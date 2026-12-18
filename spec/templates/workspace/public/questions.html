@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="app-version" content="{{APP_VERSION}}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Questions · Forward Deployed Engineer video</title>
+  <title>Questions · {{VIDEO_TITLE}} video</title>
   <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
   <style>
     main.wide { max-width: none; padding: 14px 14px 30px; }
@@ -302,7 +302,7 @@
       try { await navigator.clipboard.writeText(text); btn.textContent = '✅ Copied'; } catch { btn.textContent = '⚠️ Blocked'; }
       setTimeout(() => { btn.textContent = label; }, 1500);
     }
-    $('copyPrompt').onclick = () => copy($('copyPrompt'), `You are helping a creator improve the script of a 3D explainer video, "Forward Deployed Engineer".
+    $('copyPrompt').onclick = () => copy($('copyPrompt'), `You are helping a creator improve the script of a 3D explainer video, "{{VIDEO_TITLE}}".
 Answer each open question below about the script. Quote the scene ID you mean. Use only the script and well-known public sources; label every claim SOURCED, ESTIMATED or OPINION, and say "don't know" rather than invent numbers or personal facts. Keep each answer under 80 words and end with one concrete edit (scene ID + new line).
 
 # Open questions

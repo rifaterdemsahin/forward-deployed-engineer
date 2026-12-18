@@ -9,6 +9,20 @@
   },
   "updates": [
     {
+      "version": "0.7.36",
+      "date": "2026-12-18",
+      "title": "Live Fly.io links in README.md",
+      "kind": "pattern",
+      "sections": [
+        "§16.7"
+      ],
+      "change": "Added the live Fly.io links (`/`, `/research`, `/script`, `/notes`, `/healthz`) to `README.md`, documented §16.7 in `MASTER_SPEC.md` and `spec/README.md`, and updated `spec/templates/tokens.json` (`{{APP_NAME}}`).",
+      "why": "Anyone opening the repository on GitHub should immediately see and click the live Fly.io workspace, research, script, and health check URLs.",
+      "trigger": "Erdem: \"have the fly.io links in readme.md ... have that in the spec\".",
+      "pr": null,
+      "where": "main"
+    },
+    {
       "version": "0.7.35",
       "date": "2026-12-18",
       "title": "Feedback Enter-save, colored left menu + ⏳/✅ toggles, themes & batch feedback",

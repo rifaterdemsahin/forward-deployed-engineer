@@ -115,7 +115,7 @@
       if (!byPage.has(i.page)) byPage.set(i.page, []);
       byPage.get(i.page).push(i);
     });
-    const out = ['# Forward Deployed Engineer — page feedback to implement', ''];
+    const out = ['# {{VIDEO_TITLE}} — page feedback to implement', ''];
     out.push(`${open.length} open annotation${open.length === 1 ? '' : 's'} across ${byPage.size} page${byPage.size === 1 ? '' : 's'}. Collected ${new Date().toISOString()}.`);
     out.push('');
     [...byPage.keys()].sort().forEach((page) => {

@@ -3,7 +3,7 @@
 //
 // Usage:
 //   AZURE_SAS_URL="https://<account>.blob.core.windows.net/images?sv=...&sig=..." \
-//     node tools/azure/upload-competitor-shots.mjs [--prefix forward-deployed-engineer/competitor2]
+//     node tools/azure/upload-competitor-shots.mjs [--prefix {{APP_NAME}}/competitor2]
 //
 // The SAS URL must allow create/write on the container. The token is read from the
 // environment only and never written to disk.
@@ -19,7 +19,7 @@ const opt = (name, fallback) => {
   const i = args.indexOf(name);
   return i >= 0 && args[i + 1] ? args[i + 1] : fallback;
 };
-const prefix = opt('--prefix', 'forward-deployed-engineer/competitor2').replace(/^\/|\/$/g, '');
+const prefix = opt('--prefix', '{{APP_NAME}}/competitor2').replace(/^\/|\/$/g, '');
 const containerUrl = process.env.AZURE_SAS_URL || '';
 if (!containerUrl) {
   console.error('AZURE_SAS_URL is not set (container URL plus SAS query).');

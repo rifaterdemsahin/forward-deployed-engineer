@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="app-version" content="{{APP_VERSION}}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>🎬 Render · Forward Deployed Engineer video</title>
+  <title>🎬 Render · {{VIDEO_TITLE}} video</title>
   <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
   <style>
     .rs-search { flex: 1 1 360px; min-width: 240px; font: inherit; font-size: 15px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.03); color: inherit; }
@@ -85,15 +85,15 @@
     const STATE = { animated: ['green', '✅ animated'], draft: ['gold', '🎞️ draft only'], rendering: ['gold', '🎬 rendering draft'], capturing: ['gold', '⏺ capturing'], encoding: ['gold', '⚙️ encoding'], stalled: ['', '⏸ stalled'], failed: ['', '❌ failed'], partial: ['', '… partial'] };
 
     const STEPS = [
-      { t: '1 · Script → voice-over timings', d: 'After a script change: regenerate changed scene MP3s and the per-word timings every build-in is anchored to.', c: "node tools/kokoro/word-timings.mjs --script 'https://forward-deployed-engineer.fly.dev/api/scripts?doc=ours' --write-audio" },
+      { t: '1 · Script → voice-over timings', d: 'After a script change: regenerate changed scene MP3s and the per-word timings every build-in is anchored to.', c: "node tools/kokoro/word-timings.mjs --script 'https://{{APP_NAME}}.fly.dev/api/scripts?doc=ours' --write-audio" },
       { t: '2 · Slides, plates and regions', d: 'Draw the slides, a plate per slide (components painted out), regions.json and the connector links.', c: 'python3 tools/render/make-clean-assets.py' },
       { t: '2b · Presenter cards and infographics', d: 'Presenter photo, name card with LinkedIn, the S8 infographic, the outro end card and redacted shot-list stills (HTML → Chrome screenshot, emoji included).', c: 'python3 tools/render/make-cards.py' },
-      { t: '3 · Draft render (static + VO)', d: 'One screenshot per scene in its layout (A/B/C/F) plus plate frames, concatenated with the Kokoro voice-over.', c: "SCRIPT_URL='https://forward-deployed-engineer.fly.dev/api/scripts?doc=ours' HIDE_CAP=1 OUT_NAME=<id>.mp4 OUT_JSON=<id>.json python3 tools/render/initial-format-render.py" },
-      { t: '4 · Captions, frames, animation plan', d: '8–12-word caption cues, the storyboard frames + plates, and the motion plan with build-ins and links.', c: "node tools/hyperframes/build-captions.mjs <id>\nnode tools/hyperframes/extract-frames.mjs <id> --script 'https://forward-deployed-engineer.fly.dev/api/scripts?doc=ours'\nnode tools/hyperframes/build-animation-plan.mjs <id>" },
+      { t: '3 · Draft render (static + VO)', d: 'One screenshot per scene in its layout (A/B/C/F) plus plate frames, concatenated with the Kokoro voice-over.', c: "SCRIPT_URL='https://{{APP_NAME}}.fly.dev/api/scripts?doc=ours' HIDE_CAP=1 OUT_NAME=<id>.mp4 OUT_JSON=<id>.json python3 tools/render/initial-format-render.py" },
+      { t: '4 · Captions, frames, animation plan', d: '8–12-word caption cues, the storyboard frames + plates, and the motion plan with build-ins and links.', c: "node tools/hyperframes/build-captions.mjs <id>\nnode tools/hyperframes/extract-frames.mjs <id> --script 'https://{{APP_NAME}}.fly.dev/api/scripts?doc=ours'\nnode tools/hyperframes/build-animation-plan.mjs <id>" },
       { t: '5 · Animated capture', d: 'With a local server on 8091 (SYNC_URL=off, temp DATA_DIR): draw every frame of /animatic-render and encode with the VO. Progress shows here live.', c: 'PORT=8091 SYNC_URL=off DATA_DIR=$(mktemp -d) node server.mjs &\nnode tools/render/capture-animatic.mjs <id>' },
       { t: '5b · Final mix (music + sound effects)', d: 'Composed music bed ducked 20 dB under the voice (measured), synthesised whoosh/pop/click/hit on cuts, cards and big labels, loudness -14 LUFS / -1 dBTP. Keeps the dry voice; writes <id>-mix.json with every effect and its time.', c: 'node tools/render/mix-audio.mjs <id>' },
       { t: '5c · Vertical Short (≤60 s)', d: 'Write spec/shorts/<id>.json (layout cards: beats of voice-over phrases on their words, hook first, payoff last, end card); the tool snaps to words, renders each card with Chrome, 1080×1920, −14 LUFS, plus the vertical thumbnail (--thumb-only for just the cover). Watch it on /short.', c: 'node tools/render/make-short.mjs spec/shorts/<id>.json --dry-run\nnode tools/render/make-short.mjs spec/shorts/<id>.json' },
-      { t: '6 · Review, critic, ship', d: 'Make it the current option on /review, rewrite public/data/critique.json for /critic, then check → commit → push → deploy.', c: 'npm run templates:update && npm run check\ngit push origin main && fly deploy -a forward-deployed-engineer' },
+      { t: '6 · Review, critic, ship', d: 'Make it the current option on /review, rewrite public/data/critique.json for /critic, then check → commit → push → deploy.', c: 'npm run templates:update && npm run check\ngit push origin main && fly deploy -a {{APP_NAME}}' },
     ];
 
     let data = null, sel = null, frames = [], timer = null;

@@ -1,6 +1,6 @@
-# Fly.io config for the Forward Deployed Engineer video workspace.
+# Fly.io config for the {{VIDEO_TITLE}} video workspace.
 # Create the app and volume first: see skills/{{SKILL_DIR}}/SETUP.md §5.
-app = "forward-deployed-engineer"
+app = "{{APP_NAME}}"
 primary_region = "{{REGION}}"
 
 [build]

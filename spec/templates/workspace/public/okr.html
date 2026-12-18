@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="app-version" content="{{APP_VERSION}}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>OKRs · Forward Deployed Engineer video</title>
+  <title>OKRs · {{VIDEO_TITLE}} video</title>
   <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
 </head>
 <body data-page="okr">
@@ -12,7 +12,7 @@
   <main>
     <h1>🎯 OKRs · ship the 3-minute explainer</h1>
     <p class="stat" style="margin-top:-8px">OKR page <b>v2.0</b> · app <b data-app-version>…</b> · <a href="/changes">changes</a></p>
-    <p class="lead">One outcome: a <b>simple 3-minute explainer</b> of Forward Deployed Engineer with one thesis — AI raises expectations, so we build, fix and adapt — live on YouTube. Delete any line you do not want with 🗑 — it is hidden here, saved on the server and logged in the feedback section below.</p>
+    <p class="lead">One outcome: a <b>simple 3-minute explainer</b> of {{VIDEO_TITLE}} with one thesis — AI raises expectations, so we build, fix and adapt — live on YouTube. Delete any line you do not want with 🗑 — it is hidden here, saved on the server and logged in the feedback section below.</p>
 
     <div class="toolbar">
       <span class="status" id="delStatus"></span>
@@ -55,7 +55,7 @@
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
     const UNDERSTOOD = [
-      { id: 'U1', text: '<b>Project:</b> a simple 3-minute explainer of Forward Deployed Engineer, built from the source transcript (<a href="{{SOURCE_URL}}" target="_blank" rel="noopener">youtu.be/7chPHR49EA0</a>), shot with <b>your own face and voice</b>.' },
+      { id: 'U1', text: '<b>Project:</b> a simple 3-minute explainer of {{VIDEO_TITLE}}, built from the source transcript (<a href="{{SOURCE_URL}}" target="_blank" rel="noopener">youtu.be/7chPHR49EA0</a>), shot with <b>your own face and voice</b>.' },
       { id: 'U2', text: '<b>Format:</b> 1920×1080, 30 fps, 8 scenes, ~485 words at 160 wpm; one short phone demo instead of a full walkthrough.' },
       { id: 'U3', text: '<b>Claims:</b> every price, plan, country count and date is verified against Anthropic\'s docs on publish day; personal results are <code>[PROOF]</code> or blurred.' },
       { id: 'U4', text: '<b>Publishing:</b> YouTube plus this workspace; <a href="/competitor">/competitor</a> keeps the reference at arm\'s length.' },

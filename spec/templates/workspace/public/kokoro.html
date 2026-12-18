@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="app-version" content="{{APP_VERSION}}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kokoro guide &amp; alerts · Forward Deployed Engineer video</title>
+  <title>Kokoro guide &amp; alerts · {{VIDEO_TITLE}} video</title>
   <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
   <style>
     .stage { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid #1e2a4a; }
@@ -38,7 +38,7 @@
     <div class="card">
       <p>The hosted app cannot see <code>localhost:8880</code>. A Cloudflare quick tunnel gives it a public URL, and one command points the Fly app at it:</p>
       <pre><code>bash tools/kokoro/tunnel.sh --fly</code></pre>
-      <p class="stat">It starts <code>cloudflared</code> at <code>127.0.0.1:8880</code>, then runs <code>fly secrets set KOKORO_BASE=&lt;url&gt; -a forward-deployed-engineer</code>. The app restarts (~30–60 s) and every 🔊 on the hosted site flows through the tunnel. Current base: <code id="remoteBase">checking…</code></p>
+      <p class="stat">It starts <code>cloudflared</code> at <code>127.0.0.1:8880</code>, then runs <code>fly secrets set KOKORO_BASE=&lt;url&gt; -a {{APP_NAME}}</code>. The app restarts (~30–60 s) and every 🔊 on the hosted site flows through the tunnel. Current base: <code id="remoteBase">checking…</code></p>
       <ul class="stat" style="line-height:1.7">
         <li><b>Keep the terminal open.</b> Ctrl-C stops the tunnel; the hosted app then shows Kokoro offline.</li>
         <li><b>The URL changes every run</b> (quick tunnels are anonymous). Re-run with <code>--fly</code> to update the secret.</li>
@@ -115,12 +115,12 @@
         <li><b>First run:</b> Kokoro loads the model for ~20–30 s; the first request can time out. Press <b>🔊 Test voice</b>, then retry.</li>
         <li><b>Port changed?</b> If you moved Kokoro off 8880, update <code>KOKORO_BASE</code> for the server and the extension's URL together.</li>
       </ul>
-      <p class="stat">The extension bypasses this server: it talks to your Mac directly, which is why it still works on <a href="https://forward-deployed-engineer.fly.dev/kokoro">the hosted page</a> when the site's own 🔊 buttons cannot.</p>
+      <p class="stat">The extension bypasses this server: it talks to your Mac directly, which is why it still works on <a href="https://{{APP_NAME}}.fly.dev/kokoro">the hosted page</a> when the site's own 🔊 buttons cannot.</p>
     </div>
 
     <h2>🎙️ Try it here</h2>
     <div class="card">
-      <textarea class="say" id="sayText">AI just raised the bar again. Anthropic released Forward Deployed Engineer to everyone, and this is the simple version in three minutes.</textarea>
+      <textarea class="say" id="sayText">AI just raised the bar again. Anthropic released {{VIDEO_TITLE}} to everyone, and this is the simple version in three minutes.</textarea>
       <div class="row" style="margin-top:8px">
         <label class="stat">Voice <select id="voice"><option>af_heart</option><option>bm_daniel</option></select></label>
         <label class="stat">Speed <input type="number" id="speed" value="1" min="0.5" max="2" step="0.05" style="width:70px"></label>
@@ -143,7 +143,7 @@ curl -s localhost:8880/v1/audio/voices | head -c 200</code></pre>
 node tools/kokoro/generate-captioned.mjs  # word-timed VO for HyperFrames captions</code></pre>
       <h3>Speak any text from the terminal</h3>
       <pre><code>curl -s localhost:8880/v1/audio/speech -H 'content-type: application/json' \
-  -d '{"model":"kokoro","input":"Hello from Forward Deployed Engineer.","voice":"af_heart","response_format":"mp3"}' -o hello.mp3 && afplay hello.mp3</code></pre>
+  -d '{"model":"kokoro","input":"Hello from {{VIDEO_TITLE}}.","voice":"af_heart","response_format":"mp3"}' -o hello.mp3 && afplay hello.mp3</code></pre>
       <h3>Stop when done (frees RAM)</h3>
       <pre><code>bash tools/kokoro/stop.sh</code></pre>
     </div>
@@ -259,7 +259,7 @@ node tools/kokoro/generate-captioned.mjs  # word-timed VO for HyperFrames captio
       $('nextText').textContent = n.text; $('nextCmd').textContent = n.cmd;
       $('copyNext').style.display = n.cmd ? '' : 'none';
       $('nextCard').classList.toggle('ready', n.ready);
-      document.title = (n.ready ? '✅' : '❌') + ' Kokoro guide & alerts · Forward Deployed Engineer video';
+      document.title = (n.ready ? '✅' : '❌') + ' Kokoro guide & alerts · {{VIDEO_TITLE}} video';
     }
     $('copyNext').onclick = () => navigator.clipboard.writeText($('nextCmd').textContent).then(() => $('copyNext').textContent = '✅ Copied').then(() => setTimeout(() => $('copyNext').textContent = '📋 Copy', 1500));
 

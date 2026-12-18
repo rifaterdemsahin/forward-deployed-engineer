@@ -367,7 +367,7 @@ const SCENES = {
         ${T(800, 560, 'Humans + automations', 60, '#fff', 'a-rise', '@w:automations', 900)}`)],
     ["And there isn't just one role", () => svg(`
         ${[0, 1, 2, 3, 4].map((i) => `<g><rect class="a-fade" data-at="@+${(0.2 + i * 0.15).toFixed(2)}" x="${210 + i * 250}" y="120" width="180" height="300" rx="10" fill="#0f1830" stroke="${C.dim}" stroke-width="4"/><rect class="a-door" data-at="@w:opening" x="${210 + i * 250}" y="120" width="180" height="300" rx="10" fill="${[C.sky, C.green, C.pink, C.violet, C.amber][i]}" fill-opacity=".85"/></g>`).join('')}
-        ${T(800, 540, 'Forward Deployed Engineer', 72, C.amber, 'a-rise', '@w:forward', 900)}
+        ${T(800, 540, '{{VIDEO_TITLE}}', 72, C.amber, 'a-rise', '@w:forward', 900)}
         ${T(800, 620, 'and many more new roles', 44, C.mute, 'a-fade', '@w:forward', 700)}`)],
     ['Focus on getting certifications', () => svg(`
         ${ga(800, 170, `<circle r="110" fill="none" stroke="${C.amber}" stroke-width="12"/><circle r="80" fill="${C.amber}" fill-opacity=".2"/>${T(0, 16, 'CERT', 44, '#fff')}`, 'a-pop', '@+0', 1)}

@@ -4,7 +4,7 @@ Instructions for AI coding agents (Claude Code, Codex, Cursor and others) workin
 
 ## What this project is
 
-The production workspace for a **Forward Deployed Engineer** release-breakdown video, built from the source transcript of <{{SOURCE_URL}}>. It's a static site plus a small JSON API, served by `server.mjs`, and deployed to Fly.io at <https://forward-deployed-engineer.fly.dev>. The pages cover script, storyboard, previs, render and review. The video itself is a HyperFrames composition in `public/video/`; the scripts live in `spec/skills/{{SKILL_DIR}}/example/`.
+The production workspace for a **{{VIDEO_TITLE}}** release-breakdown video, built from the source transcript of <{{SOURCE_URL}}>. It's a static site plus a small JSON API, served by `server.mjs`, and deployed to Fly.io at <https://{{APP_NAME}}.fly.dev>. The pages cover script, storyboard, previs, render and review. The video itself is a HyperFrames composition in `public/video/`; the scripts live in `spec/skills/{{SKILL_DIR}}/example/`.
 
 The source of truth for production rules is [`spec/MASTER_SPEC.md`](spec/MASTER_SPEC.md). The operating procedure is [`spec/skills/{{SKILL_DIR}}/SKILL.md`](spec/skills/{{SKILL_DIR}}/SKILL.md).
 
@@ -12,11 +12,11 @@ The source of truth for production rules is [`spec/MASTER_SPEC.md`](spec/MASTER_
 
 | Fact | This video |
 |---|---|
-| Deploy target | Fly.io app `forward-deployed-engineer` (region `fra`, volume `dp_data`). Never Azure App Service. |
+| Deploy target | Fly.io app `{{APP_NAME}}` (region `fra`, volume `dp_data`). Never Azure App Service. |
 | Google Ads account | `info@deliverypilot.net` (Delivery Pilot GBP Expert-mode account; store raw email only in runtime `alertEmail`, never in `public/`). |
 | Tokens | Azure Key Vault `dp-kv-deliverypilot` (`FLY-API-TOKEN`, `FAL-API-KEY`), read with the `az` login on the creator's MacBook Pro. Never ask for a key in chat. |
 | Repo on the Mac | `~/projects/december-2026-video-1-long` |
-| Deploys | **Every merge to `main` deploys** through GitHub Actions (`.github/workflows/fly-deploy.yml`, repo secret `FLY_API_TOKEN`). Don't run `fly deploy` by hand unless Actions is down; then `caffeinate -i fly deploy -a forward-deployed-engineer` on the Mac (L03). |
+| Deploys | **Every merge to `main` deploys** through GitHub Actions (`.github/workflows/fly-deploy.yml`, repo secret `FLY_API_TOKEN`). Don't run `fly deploy` by hand unless Actions is down; then `caffeinate -i fly deploy -a {{APP_NAME}}` on the Mac (L03). |
 | Runs only on the Mac | Live-store writes, fal.ai, Canva media, Reverse Response. |
 | Standing rules | Every round: update the spec → commit → push → merge (that deploys; check the Actions run) → open `/review` (or the changed page). When the script changes, update every dependent place until `/dependencies` is green. |
 
@@ -35,7 +35,7 @@ curl -s localhost:8080/healthz    # {"ok":true,"version":"…"}
 curl -s localhost:8080/api/prereq-status   # Docker + Kokoro readiness
 bash tools/kokoro/start.sh        # Colima + Kokoro TTS on :8880
 npm run build:video               # VO → line-art → audio mix
-# deploy = merge to main (GitHub Actions, .github/workflows/fly-deploy.yml); fallback on the Mac: caffeinate -i fly deploy -a forward-deployed-engineer
+# deploy = merge to main (GitHub Actions, .github/workflows/fly-deploy.yml); fallback on the Mac: caffeinate -i fly deploy -a {{APP_NAME}}
 node tools/spec/lessons.mjs write # regenerate spec/LESSONS.md after editing public/data/lessons.json
 ```
 
@@ -129,7 +129,7 @@ Before editing anything in `public/video/`, read [`public/video/AGENTS.md`](publ
 2. Make the smallest change that does the job, matching the existing style.
 3. Run `npm run check` and load the page in a browser (`open -a "Google Chrome" http://localhost:8080/<page>`). If you changed an API, curl it.
 4. For user-visible changes, bump `version` in `package.json` (semver), add an entry at the top of `spec/CHANGELOG.md` (then `node tools/changes/sync-changes.mjs` for `/changes`), update `spec/MASTER_SPEC.md`, update this file if rules changed, and update the workflow state.
-5. **Always finish with commit → push → deploy:** commit with a short imperative subject and a body that explains why, `git push origin main`, then `fly deploy -a forward-deployed-engineer` and confirm `https://forward-deployed-engineer.fly.dev/healthz` returns `ok`.
+5. **Always finish with commit → push → deploy:** commit with a short imperative subject and a body that explains why, `git push origin main`, then `fly deploy -a {{APP_NAME}}` and confirm `https://{{APP_NAME}}.fly.dev/healthz` returns `ok`.
 
 ## Where things are
 

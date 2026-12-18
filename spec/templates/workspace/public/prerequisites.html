@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="app-version" content="{{APP_VERSION}}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Prerequisites · Forward Deployed Engineer video</title>
+  <title>Prerequisites · {{VIDEO_TITLE}} video</title>
   <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
 </head>
 <body data-page="prerequisites">
@@ -23,7 +23,7 @@
     </div>
     <div class="card" style="margin-top:12px">
       <div class="toolbar" style="margin:0 0 6px"><b>🧰 Machine check · <code>npm run doctor</code></b> <span class="stat" id="docSummary">checking…</span> <button class="btn" id="docCopy" title="Copy every fix command">📋 Copy fixes</button></div>
-      <p class="stat">The same report as running <code>npm run doctor</code> in a terminal on the machine that serves this page (on forward-deployed-engineer.fly.dev that is the Fly.io server, which only needs Node). It never installs anything: each missing tool shows the exact command for your package manager. Required tools decide <b>ready</b>; the rest only matter for the step they name. Keys show “set” or “not set”, never their value.</p>
+      <p class="stat">The same report as running <code>npm run doctor</code> in a terminal on the machine that serves this page (on {{APP_NAME}}.fly.dev that is the Fly.io server, which only needs Node). It never installs anything: each missing tool shows the exact command for your package manager. Required tools decide <b>ready</b>; the rest only matter for the step they name. Keys show “set” or “not set”, never their value.</p>
       <table class="table" style="width:100%"><thead><tr><th>Group</th><th>Tool</th><th>Status</th><th>Fix</th></tr></thead><tbody id="docRows"><tr><td colspan="4" class="stat">checking…</td></tr></tbody></table>
     </div>
     <div class="card" style="margin-top:12px">
@@ -61,7 +61,7 @@ brew install --cask google-chrome  # headless screenshots for draft renders
 python3 -m pip install --user Pillow   # slide graphics
 brew install colima docker         # Kokoro voice (or Docker Desktop)</code></pre>
       <h3>2. Run the workspace</h3>
-      <pre><code>cd forward-deployed-engineer
+      <pre><code>cd {{APP_NAME}}
 npm start        # http://localhost:8080</code></pre>
       <h3>3. Check the tools</h3>
       <pre><code>npm run doctor   # ✓ ready / the exact fix for anything missing
@@ -74,7 +74,7 @@ curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
 sudo apt install -y nodejs
 curl -L https://fly.io/install.sh | sh</code></pre>
       <h3>2. Run the workspace</h3>
-      <pre><code>cd forward-deployed-engineer
+      <pre><code>cd {{APP_NAME}}
 npm start        # http://localhost:8080</code></pre>
       <h3>3. Check the tools</h3>
       <pre><code>npm run doctor   # names the apt/dnf/pacman/apk/zypper command for anything missing</code></pre>
@@ -139,10 +139,10 @@ req = urllib.request.Request(
 fly auth login
 fly auth whoami</code></pre>
       <h3>2. Create the data volume (once)</h3>
-      <pre><code>fly volumes create dp_data --size 1 --region ams -a forward-deployed-engineer</code></pre>
+      <pre><code>fly volumes create dp_data --size 1 --region ams -a {{APP_NAME}}</code></pre>
       <h3>3. Deploy and check</h3>
-      <pre><code>fly deploy -a forward-deployed-engineer
-curl -s https://forward-deployed-engineer.fly.dev/healthz</code></pre>
+      <pre><code>fly deploy -a {{APP_NAME}}
+curl -s https://{{APP_NAME}}.fly.dev/healthz</code></pre>
     </div>
 
     <h2>🧰 Tool matrix</h2>
@@ -198,7 +198,7 @@ curl -s https://forward-deployed-engineer.fly.dev/healthz</code></pre>
       'Set up camera, mic and a quiet room for your own takes',
       'Read the script on /script in teleprompter view once',
       'Install and log in to the Fly.io CLI',
-      'Confirm the live site at forward-deployed-engineer.fly.dev responds',
+      'Confirm the live site at {{APP_NAME}}.fly.dev responds',
       'Pay Azure subscription invoice so Key Vault dp-kv-deliverypilot is enabled for YouTube upload: <a href="https://portal.azure.com/#@infodeliverypilot.onmicrosoft.com/resource/subscriptions/b85b029d-9f7c-4c5a-8939-819480780c5d/invoices" target="_blank" rel="noopener">Azure Invoices ↗</a>',
     ];
     document.getElementById('totalCount').textContent = ITEMS.length;

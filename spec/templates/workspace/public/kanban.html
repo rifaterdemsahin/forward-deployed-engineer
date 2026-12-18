@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="app-version" content="{{APP_VERSION}}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kanban · Forward Deployed Engineer</title>
+  <title>Kanban · {{VIDEO_TITLE}}</title>
   <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
   <style>
     .kb { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: start; }
@@ -220,7 +220,7 @@
     document.getElementById('reloadBoard').onclick = load;
     document.getElementById('copyBoard').onclick = async () => {
       const groups = grouped();
-      const lines = ['# Kanban · Forward Deployed Engineer', `At: ${new Date().toISOString()}`, ''];
+      const lines = ['# Kanban · {{VIDEO_TITLE}}', `At: ${new Date().toISOString()}`, ''];
       ORDER.forEach((st, i) => {
         lines.push(`## ${st.toUpperCase()} (${groups[i].length})`);
         groups[i].forEach((c) => lines.push(`- ${c.title}${c.owner ? ` [${c.owner}]` : ''}${c.note ? ` — ${c.note}` : ''}`));

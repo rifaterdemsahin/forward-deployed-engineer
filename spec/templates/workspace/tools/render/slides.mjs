@@ -306,7 +306,7 @@ function endscreen(b) {
       <div style="margin-top:24px;display:inline-block;background:${C.amber};color:#111;font:800 28px 'JetBrains Mono',monospace;padding:12px 24px;border-radius:12px">💬 Comment below: what do you want to see next?</div>
     </div>
     <div style="width:720px;height:405px;border:5px solid ${two ? C.amber : '#334155'};border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;${two ? 'box-shadow:0 0 120px #f59e0b66' : ''}">
-      <div style="font-size:90px">▶️</div><div style="font-size:38px;font-weight:800">NEXT VIDEO</div><div style="font-size:28px;color:${C.dim}">🛠️ What a Forward Deployed Engineer actually does</div>
+      <div style="font-size:90px">▶️</div><div style="font-size:38px;font-weight:800">NEXT VIDEO</div><div style="font-size:28px;color:${C.dim}">🛠️ What a {{VIDEO_TITLE}} actually does</div>
       <div class="mono" style="font-size:20px;color:#475569">YouTube end-screen card area</div>
     </div></div>`);
 }
@@ -479,7 +479,7 @@ function cicdCurve() {
         <path d="M 100 130 Q 280 265 560 245 Q 880 220 1280 35" fill="none" stroke="#38bdf8" stroke-width="10" stroke-linecap="round"/>
         <circle cx="180" cy="185" r="12" fill="#38bdf8"/><text x="120" y="110" fill="#38bdf8" font-size="24" font-weight="800" font-family="Inter">1. Integration</text>
         <circle cx="560" cy="245" r="16" fill="#f59e0b"/><text x="430" y="210" fill="#f59e0b" font-size="28" font-weight="800" font-family="Inter">✈️ Delivery Pilot (J-curve bottom)</text>
-        <circle cx="1180" cy="70" r="16" fill="#34d399"/><text x="900" y="55" fill="#34d399" font-size="28" font-weight="800" font-family="Inter">🛠️ Forward Deployed Engineer</text>
+        <circle cx="1180" cy="70" r="16" fill="#34d399"/><text x="900" y="55" fill="#34d399" font-size="28" font-weight="800" font-family="Inter">🛠️ {{VIDEO_TITLE}}</text>
       </svg>
     </div></div>`);
 }

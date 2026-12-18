@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="app-version" content="{{APP_VERSION}}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>🖼️ Frames · Forward Deployed Engineer video</title>
+  <title>🖼️ Frames · {{VIDEO_TITLE}} video</title>
   <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
   <style>
     main { max-width: 1320px; }
@@ -1091,7 +1091,7 @@
       const rows = animationRows();
       const head = ['X-sheet frame', 'Timecode', 'Exposure (frames)', 'Layer', 'Keyframe', 'Action / dialogue', 'Tween', 'Vector tween', 'Note', 'Animation description', 'Motion (JSON)', 'Scene', 'Render'];
       const body = rows.map((r) => [r.frame, r.timecode, r.exposure, r.layer, r.keyframe, r.action, r.tween, r.vectorTween.type, r.note, r.description, r.motion ? JSON.stringify(r.motion) : '', r.scene, r.render].map(csvCell).join(','));
-      download(`forward-deployed-engineer-xsheet-${data.version}.csv`, [head.map(csvCell).join(','), ...body].join('\n'), 'text/csv;charset=utf-8');
+      download(`{{APP_NAME}}-xsheet-${data.version}.csv`, [head.map(csvCell).join(','), ...body].join('\n'), 'text/csv;charset=utf-8');
       $('xsheetMsg').textContent = `${rows.length} X-sheet rows exported.`;
     };
     $('xsheetJson').onclick = () => {
@@ -1106,7 +1106,7 @@
         },
         rows,
       };
-      download(`forward-deployed-engineer-opentoonz-${data.version}.json`, JSON.stringify(payload, null, 2), 'application/json');
+      download(`{{APP_NAME}}-opentoonz-${data.version}.json`, JSON.stringify(payload, null, 2), 'application/json');
       $('xsheetMsg').textContent = `${rows.length} rows exported for OpenToonz.`;
     };
     $('xsheetCopy').onclick = async () => {
@@ -1154,7 +1154,7 @@
         return `- ${e.severity ? '[' + e.severity + '] ' : ''}${where}${tags}${said}\n  Feedback: ${e.text.trim() || '(tags only)'}`;
       });
       $('prompt').value = lines.length ? [
-        `Apply this frame-by-frame review feedback to the Forward Deployed Engineer video (render ${data.version}, ${data.render}).`,
+        `Apply this frame-by-frame review feedback to the {{VIDEO_TITLE}} video (render ${data.version}, ${data.render}).`,
         'Sources: tools/render/initial-format-render.py + tools/render/make-clean-assets.py for the draft render (or tools/hyperframes/build-composition.mjs for a HyperFrames render), plus the latest script version.',
         'Rebuild, re-render as the next version, then re-extract frames with tools/hyperframes/extract-frames.mjs <version>.',
         '',

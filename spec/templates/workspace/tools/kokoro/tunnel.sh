@@ -8,7 +8,7 @@
 set -euo pipefail
 
 PORT="${KOKORO_PORT:-8880}"
-APP="${FLY_APP:-forward-deployed-engineer}"
+APP="${FLY_APP:-{{APP_NAME}}}"
 FLY=0
 TEST=0
 for arg in "$@"; do

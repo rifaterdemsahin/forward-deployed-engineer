@@ -152,7 +152,7 @@ if [ "$JSON" = 1 ]; then
   done
   printf ']}\n'
 else
-  echo "Forward Deployed Engineer prerequisites ($OS)"
+  echo "{{VIDEO_TITLE}} prerequisites ($OS)"
   last=""
   printf '%s' "$ROWS" | while IFS='|' read -r id group req ok detail fix; do
     [ -n "$id" ] || continue

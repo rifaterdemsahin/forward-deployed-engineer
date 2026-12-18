@@ -214,7 +214,7 @@
         {
           "id": "deploy",
           "t": "Deploy the workspace (fly deploy)",
-          "cmd": "fly deploy -a {{APP_NAME}}"
+          "cmd": "fly deploy -a claude-architect-exam"
         },
         {
           "id": "short",

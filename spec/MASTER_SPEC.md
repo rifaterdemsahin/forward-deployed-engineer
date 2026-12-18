@@ -712,6 +712,11 @@ The page edits only the dictionary; fixes go into the source files. Reuse: copy 
 - **Per-video unique theme switcher (`#themePicker`):** Top-right of `.nav-inner` switches between unique themes (`fde-midnight`, `studio-gold`, `palantir-obsidian`, `pilot-amber`, `daylight`) via `data-theme` on `<html>`, persisted per host in `localStorage`.
 - **Feedback popup Enter-to-save (`public/assets/feedback.js`):** Pressing `Enter` (without `Shift`) in `#duetFbNote` saves the annotation immediately; `Shift+Enter` inserts a newline.
 
+### 16.7 Live Fly.io Links in `README.md` (v0.7.36)
+
+- Every video workspace's root `README.md` must include its live Fly.io URLs (`https://<app>.fly.dev/`, `/research`, `/script`, `/notes`, `/healthz`).
+- `spec/templates/tokens.json` maps `<app>` → `{{APP_NAME}}` so `npm run templates:update` and `npm run new-video` automatically carry the live Fly.io link structure into every new video repository.
+
 ## 17. Kokoro listening, diagnostics and the Mac tunnel (reusable pattern)
 
 - **`public/assets/kokoro.js`** (loaded by `nav.js`): wraps `/api/kokoro/speak` with a blob cache (40 entries), stop, queueing by await and a `kokoro-state` event (`synth|playing|idle|error`). Exposes `KokoroCtl.speak(text,{voice,speed,label})`, `.stop()`, `.status()`, `.isSpeaking(label)`.

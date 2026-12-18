@@ -73,9 +73,9 @@ const progress = (state, frame, extra = {}) => {
 process.on('exit', (c) => { if (c !== 0) progress('failed', f0, { exitCode: c }); });
 progress('capturing', f0);
 // ⭐ a render started: pin /render in the menu favorites on the capture server and the synced site
-// (SYNC_URL, default https://forward-deployed-engineer.fly.dev; SYNC_URL=off for tests). Fail-soft, 3 s each.
+// (SYNC_URL, default https://{{APP_NAME}}.fly.dev; SYNC_URL=off for tests). Fail-soft, 3 s each.
 {
-  const sync = (process.env.SYNC_URL ?? 'https://forward-deployed-engineer.fly.dev').replace(/\/$/, '').replace(/^off$/, '');
+  const sync = (process.env.SYNC_URL ?? 'https://{{APP_NAME}}.fly.dev').replace(/\/$/, '').replace(/^off$/, '');
   await Promise.all([...new Set([base.replace(/\/$/, ''), sync].filter(Boolean))].map((u) => fetch(`${u}/api/menu/favorite`, {
     method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key: 'render', reason: `capture of ${id} started` }), signal: AbortSignal.timeout(3000),
   }).then((r) => r.json()).then((j) => console.log(`⭐ /render favorite on ${u}: ${j.added ? 'added' : 'already there'}`)).catch(() => console.log(`⭐ /render favorite: ${u} not reachable (skipped)`))));

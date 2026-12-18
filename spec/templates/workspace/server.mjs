@@ -251,7 +251,7 @@ function defaultAds() {
   return {
     route: 'ads', // 'ads' = Google Ads video campaign + spend guard (can exclude your own audience); 'promote' = YouTube Studio → Promote
     video: 'https://www.youtube.com/watch?v=0MnWa7aAZFs',
-    campaignName: 'forward-deployed-engineer · min-spend',
+    campaignName: '{{APP_NAME}} · min-spend',
     currency: 'GBP', // the owner's Google Ads account bills in GBP (lesson from the first launch)
     totalCap: 3.9, // ≤ $5 at GBP/USD 1.25–1.35
     dailyBudget: 0.65, // 6 days
@@ -502,7 +502,7 @@ function defaultCost() {
       L('aigen', '💻 Local mflux + Kokoro TTS', { qty: 1, amount: 0, status: 'actual', note: 'Runs on the Mac: $0' }),
       L('subs', '🤖 Claude subscription', { qty: 1, share: 25, note: 'Monthly price [CONFIRM] · share of the month used for this video' }),
       L('subs', '🧩 Other AI tools (Canva, etc.)', { qty: 1, share: 0, note: 'Monthly price [CONFIRM]' }),
-      L('infra', '🛫 Fly.io app forward-deployed-engineer', { qty: 1, amount: 0, note: 'Auto-stops when idle; check the Fly bill [CONFIRM]' }),
+      L('infra', '🛫 Fly.io app {{APP_NAME}}', { qty: 1, amount: 0, note: 'Auto-stops when idle; check the Fly bill [CONFIRM]' }),
       L('infra', '💾 Fly volume (1 GB)', { qty: 1, amount: 0, note: '[CONFIRM] on the Fly bill' }),
       L('infra', '🐙 GitHub repo', { qty: 1, amount: 0, status: 'actual', note: 'Free plan' }),
     ],
@@ -700,7 +700,7 @@ function buildDirectionPdf(canva, scenes, scriptLabel) {
     }
   };
   const when = (iso) => (iso ? new Date(iso).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : '—');
-  text('Forward Deployed Engineer · Canva direction', { size: 19, bold: true, gap: 8 });
+  text('{{VIDEO_TITLE}} · Canva direction', { size: 19, bold: true, gap: 8 });
   text(`Script: ${scriptLabel || 'latest'} · exported ${when(new Date().toISOString())}`, { size: 9, gap: 14 });
   text('Source PDF', { size: 12, bold: true, gap: 3 });
   text(canva.file ? `${canva.file.name} · ${Math.round(canva.file.size / 1024)} KB · imported ${when(canva.file.updatedAt)}` : 'No PDF imported yet.', { size: 10, gap: 12 });
@@ -774,7 +774,7 @@ function buildStageDeckPdf(ctx) {
   let y = 0;
   const flush = () => {
     if (!ops.length) return;
-    ops.push(`${COL.dim} rg BT /F1 7.5 Tf ${M} 18 Td (${pdfEscape(`Forward Deployed Engineer stage deck · v${APP_VERSION}`)}) Tj ET`);
+    ops.push(`${COL.dim} rg BT /F1 7.5 Tf ${M} 18 Td (${pdfEscape(`{{VIDEO_TITLE}} stage deck · v${APP_VERSION}`)}) Tj ET`);
     ops.push(`${COL.dim} rg BT /F1 7.5 Tf ${W - M - 18} 18 Td (${pages.length + 1}) Tj ET`);
     pages.push(ops); ops = [];
   };
@@ -1090,7 +1090,7 @@ async function buildPrompterPdf(version, { dirs = true, only = '', emotions = tr
     y -= gap;
   };
   newPage();
-  text('Forward Deployed Engineer', { size: 20, bold: true, gap: 4 });
+  text('{{VIDEO_TITLE}}', { size: 20, bold: true, gap: 4 });
   const words = scenes.reduce((n, s) => n + String(s.vo || '').split(/\s+/).filter(Boolean).length, 0);
   text(`Prompter copy - script ${label} - ${scenes.length} scenes, ${words} words, full text - ~${Math.round(words / 150)} min at 150 wpm${emotions ? ' - emoji = delivery cue' : ''}`, { size: 9, color: MUT, gap: 18 });
   for (const s of scenes) {
@@ -1203,7 +1203,7 @@ async function buildStoryboardPdf(data) {
   let pageNo = 0;
   const flush = () => {
     if (!ops.length) return;
-    ops.push(`${MUT} rg BT /F1 7.5 Tf ${M} 18 Td (${pdfEscape(`Forward Deployed Engineer · storyboard & X-sheet · ${render}`)}) Tj ET`);
+    ops.push(`${MUT} rg BT /F1 7.5 Tf ${M} 18 Td (${pdfEscape(`{{VIDEO_TITLE}} · storyboard & X-sheet · ${render}`)}) Tj ET`);
     ops.push(`${MUT} rg BT /F1 7.5 Tf ${W - M - 14} 18 Td (${pageNo}) Tj ET`);
     pages.push(ops); ops = [];
   };
@@ -1549,7 +1549,7 @@ async function workflowView(store) {
 // Fly.io holds the shared copy. A local server pulls from it on read and pushes to it on save, so
 // localhost and the live site show the same versions. Fly can't reach your Mac, so sync starts locally.
 // SYNC_URL=off disables it; on Fly itself (FLY_APP_NAME set) it is off.
-const SYNC_URL = process.env.FLY_APP_NAME ? '' : (process.env.SYNC_URL ?? 'https://forward-deployed-engineer.fly.dev').replace(/\/$/, '').replace(/^off$/, '');
+const SYNC_URL = process.env.FLY_APP_NAME ? '' : (process.env.SYNC_URL ?? 'https://{{APP_NAME}}.fly.dev').replace(/\/$/, '').replace(/^off$/, '');
 const stamp = (v) => v.updatedAt || v.createdAt || '';
 
 function cleanVersion(v) {
@@ -2234,7 +2234,7 @@ const server = createServer(async (req, res) => {
       res.writeHead(200, {
         'content-type': 'application/pdf',
         'content-length': pdf.length,
-        'content-disposition': 'attachment; filename="forward-deployed-engineer-canva-direction.pdf"',
+        'content-disposition': 'attachment; filename="{{APP_NAME}}-canva-direction.pdf"',
         'cache-control': 'no-store',
       });
       return res.end(pdf);
@@ -2245,7 +2245,7 @@ const server = createServer(async (req, res) => {
       res.writeHead(200, {
         'content-type': 'application/pdf',
         'content-length': pdf.length,
-        'content-disposition': 'attachment; filename="forward-deployed-engineer-stage-deck.pdf"',
+        'content-disposition': 'attachment; filename="{{APP_NAME}}-stage-deck.pdf"',
         'cache-control': 'no-store',
       });
       return res.end(pdf);
@@ -2258,7 +2258,7 @@ const server = createServer(async (req, res) => {
       const at = new Date().toISOString();
       store.canva = {
         ...(store.canva || defaultCanva()),
-        file: { name: `forward-deployed-engineer-stage-${at.slice(0, 10)}.pdf`, size: pdf.length, updatedAt: at },
+        file: { name: `{{APP_NAME}}-stage-${at.slice(0, 10)}.pdf`, size: pdf.length, updatedAt: at },
         updatedAt: at,
       };
       store.activity.push({ id: randomUUID(), at, action: 'canva', detail: `stage deck generated (${pages} pages) and placed as the source PDF` });
@@ -3055,5 +3055,5 @@ const server = createServer(async (req, res) => {
 await recordDeployment();
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`forward-deployed-engineer listening on :${PORT} (data: ${DATA_DIR}; sync: ${SYNC_URL || 'off'})`);
+  console.log(`{{APP_NAME}} listening on :${PORT} (data: ${DATA_DIR}; sync: ${SYNC_URL || 'off'})`);
 });

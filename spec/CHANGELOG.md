@@ -2,6 +2,11 @@
 
 All notable changes to the Forward Deployed Engineer workspace. The app version is in `package.json` and reported by `/healthz`.
 
+## 0.7.36 · Live Fly.io links in `README.md` (§16.7)
+
+- 🔗 Added live Fly.io links (`https://forward-deployed-engineer.fly.dev/`, `/research`, `/script`, `/notes`, `/healthz`) to `README.md`.
+- 📐 Documented **§16.7 Live Fly.io Links in `README.md`** in `spec/MASTER_SPEC.md` and `spec/README.md`, and updated `spec/templates/tokens.json` so `forward-deployed-engineer` tokenizes to `{{APP_NAME}}`.
+
 ## 0.7.35 · Feedback Enter-save, colored left menu + ⏳/✅ toggles, themes & batch feedback
 
 - ⌨️ **Feedback popup Enter-to-save:** Pressing `Enter` (without `Shift`) in `#duetFbNote` (`public/assets/feedback.js`) now saves immediately.

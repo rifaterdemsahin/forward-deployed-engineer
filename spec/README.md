@@ -17,7 +17,7 @@ Use this reusable video production spec: https://github.com/rifaterdemsahin/forw
 4. Update `/research` (`public/research.html`), `/notes` (`public/notes/` + `public/data/notes.json`), and the initial script (`spec/skills/claude-duet-video/example/script-ours.json`) with bidirectional links (`researchRefs` ↔ `.script-links`, spec §16.5).
 5. Ensure every page has `📄 Export PDF` (`nav.js` + `site.css` `@media print` for workspace pages, and standalone `@media print` for any custom pages).
 6. Run `npm run templates:update && npm run check` until all checks pass.
-7. Start the local server on a port > 30000 (`PORT=30091 SYNC_URL=off node server.mjs`), deploy to Fly.io (`fly deploy -a <fly-app-name>`), commit, push, and open `/research` and `/script` in Google Chrome.
+7. Start the local server on a port > 30000 (`PORT=30091 SYNC_URL=off node server.mjs`), deploy to Fly.io (`fly deploy -a <fly-app-name>`), add the live Fly.io links (`https://<fly-app-name>.fly.dev/`, `/research`, `/script`, `/notes`, `/healthz`) to `README.md`, commit, push, and open `/research` and `/script` in Google Chrome.
 ```
 
 ---

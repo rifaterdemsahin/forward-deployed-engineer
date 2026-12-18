@@ -149,7 +149,7 @@
     },
     {
       "file": "README.md",
-      "line": 9,
+      "line": 15,
       "words": [
         "Delivery Pilot"
       ],
@@ -218,7 +218,7 @@
         "Grok bot",
         "ChatGPT Dots"
       ],
-      "text": "const racers = f.items && f.items.length ? f.items : ['🤖 Grok bot', '💬 ChatGPT Dots', '🎨 Muse', '✨ Forward Deployed Engineer'];"
+      "text": "const racers = f.items && f.items.length ? f.items : ['🤖 Grok bot', '💬 ChatGPT Dots', '🎨 Muse', '✨ {{VIDEO_TITLE}}'];"
     },
     {
       "file": "public/assets/animatic.js",
@@ -306,7 +306,7 @@
       "words": [
         "Delivery Pilot"
       ],
-      "text": " Concept lower-thirds: Explain key terms ( Delivery Pilot , Ikigai , Forward Deployed Engineer ) visually as they're spoken. "
+      "text": " Concept lower-thirds: Explain key terms ( Delivery Pilot , Ikigai , {{VIDEO_TITLE}} ) visually as they're spoken. "
     },
     {
       "file": "public/design.html",
@@ -379,7 +379,7 @@
       "words": [
         "3-minute"
       ],
-      "text": " One outcome: a simple 3-minute explainer of Forward Deployed Engineer with one thesis — AI raises expectations, so we build, fix and adapt "
+      "text": " One outcome: a simple 3-minute explainer of {{VIDEO_TITLE}} with one thesis — AI raises expectations, so we build, fix and adapt — live on "
     },
     {
       "file": "public/okr.html",
@@ -387,7 +387,7 @@
       "words": [
         "3-minute"
       ],
-      "text": "{ id: 'U1', text: ' Project: a simple 3-minute explainer of Forward Deployed Engineer, built from the source transcript ( youtu.be/7chPHR49E"
+      "text": "{ id: 'U1', text: ' Project: a simple 3-minute explainer of {{VIDEO_TITLE}}, built from the source transcript ( youtu.be/7chPHR49EA0 ), shot"
     },
     {
       "file": "public/okr.html",
@@ -455,7 +455,7 @@
       "words": [
         "Delivery Pilot"
       ],
-      "text": " What a Forward Deployed Engineer (FDE) does, why the role exists, how they work inside customer environments, and why Delivery Pilots (test"
+      "text": " What a {{VIDEO_TITLE}} (FDE) does, why the role exists, how they work inside customer environments, and why Delivery Pilots (testing in sma"
     },
     {
       "file": "public/research.html",
@@ -471,7 +471,7 @@
       "words": [
         "Delivery Pilot"
       ],
-      "text": " \"The dynamism of DeliveryPilot collectively reflect a product development paradigm known as Forward Deployed Engineering, which can be thou"
+      "text": " \"The dynamism of DeliveryPilot collectively reflect a product development paradigm known as {{VIDEO_TITLE}}ing, which can be thought of as "
     },
     {
       "file": "public/research.html",
@@ -487,7 +487,7 @@
       "words": [
         "Delivery Pilot"
       ],
-      "text": " FIELD NOTE · palantir-delivery-pilots.md Palantir is moving too fast with Forward Deployed Engineers. Before committing to full-scale FDE r"
+      "text": " FIELD NOTE · palantir-delivery-pilots.md Palantir is moving too fast with {{VIDEO_TITLE}}s. Before committing to full-scale FDE rollouts, o"
     },
     {
       "file": "public/research.html",
@@ -543,7 +543,7 @@
       "words": [
         "3-minute"
       ],
-      "text": "'# Pre-production strategy · Forward Deployed Engineer 3-minute explainer',"
+      "text": "'# Pre-production strategy · {{VIDEO_TITLE}} 3-minute explainer',"
     },
     {
       "file": "public/strategy.html",

@@ -93,7 +93,7 @@
         { href: '/cost', label: '💸 Cost', key: 'cost' },
         { href: '/kokoro', label: '🔊 Kokoro guide & alerts', key: 'kokoro' },
         { href: '/skills', label: '🧩 Skills', key: 'skills' },
-        { href: 'https://github.com/{{GITHUB_OWNER}}/forward-deployed-engineer', label: '🐙 GitHub Repo ↗', key: 'github', external: true },
+        { href: 'https://github.com/{{GITHUB_OWNER}}/{{APP_NAME}}', label: '🐙 GitHub Repo ↗', key: 'github', external: true },
       ],
     },
   ];
@@ -121,7 +121,7 @@
 
   nav.innerHTML = `
     <header class="nav"><div class="nav-inner">
-      <a class="brand" href="/">🎬 🎬 Forward Deployed Engineer · video workspace</a>
+      <a class="brand" href="/">🎬 {{BRAND}}</a>
       ${groupHtml}
       <a class="link" id="whereNowPill" href="/review" title="Jump to the marked current workflow page" style="border-color:var(--ok);color:var(--ok);font-size:12px">📍 Here: …</a>
       <button type="button" class="nav-drop-btn" id="markHereBtn" title="Mark this page as your current workflow step" style="border-color:var(--line);font-size:12px">📌 Mark current</button>
@@ -523,7 +523,7 @@
     if (v0) meta.textContent = `App v${v0}`;
     // 🌐 The hosted (Fly.io) link for this page, on every page (the focus view adds the local link too).
     if (!foot.querySelector('.foot-link')) {
-      const FLY = 'https://forward-deployed-engineer.fly.dev';
+      const FLY = 'https://{{APP_NAME}}.fly.dev';
       const here = location.pathname + location.search;
       const link = document.createElement('span');
       link.className = 'foot-link';

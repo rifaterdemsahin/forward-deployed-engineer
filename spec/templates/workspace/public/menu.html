@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="app-version" content="{{APP_VERSION}}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Menu manager · Forward Deployed Engineer</title>
+  <title>Menu manager · {{VIDEO_TITLE}}</title>
   <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
 </head>
 <body data-page="menu">
@@ -236,7 +236,7 @@
       });
       const savedAt = (saved && saved.updatedAt) || new Date().toISOString();
       return [
-        '# Forward Deployed Engineer · menu order',
+        '# {{VIDEO_TITLE}} · menu order',
         `Saved: ${savedAt}`,
         '',
         '```json',

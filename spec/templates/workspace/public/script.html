@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="app-version" content="{{APP_VERSION}}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Script · Forward Deployed Engineer video</title>
+  <title>Script · {{VIDEO_TITLE}} video</title>
   <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
 </head>
 <body data-page="script">
@@ -167,7 +167,7 @@
         const mmss = (sec) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
         const planned = (String((v.scenes[v.scenes.length - 1] || {}).time || '').split('-')[1] || '').trim();
         const longest = v.scenes.map((s) => ({ id: s.id, n: wc(s.vo) })).sort((a, b) => b.n - a.n)[0] || { id: '–', n: 0 };
-        const LOCAL = 'http://localhost:8080', FLY = 'https://forward-deployed-engineer.fly.dev';
+        const LOCAL = 'http://localhost:8080', FLY = 'https://{{APP_NAME}}.fly.dev';
         const here = location.pathname + location.search;
         root.innerHTML = `
           <div class="bar"><span class="kst" id="fKst"></span><button type="button" id="fReadAll" title="Read every scene with Kokoro">🔊 Read all</button><button type="button" id="fStop" title="Stop Kokoro">⏹ Stop</button><button type="button" id="fOs">On-screen text</button><button type="button" onclick="print()">📄 Export PDF</button><a href="/script">Exit (Esc)</a></div>

@@ -4,7 +4,7 @@
 // Usage: node tools/script/push-script-version.mjs [baseUrl] [--notes "why"]
 import { readFile } from 'node:fs/promises';
 const args = process.argv.slice(2);
-const base = (args.find((a) => /^https?:/.test(a)) || 'https://forward-deployed-engineer.fly.dev').replace(/\/$/, '');
+const base = (args.find((a) => /^https?:/.test(a)) || 'https://{{APP_NAME}}.fly.dev').replace(/\/$/, '');
 const ni = args.indexOf('--notes');
 const notes = ni >= 0 ? args[ni + 1] : 'Synced from spec/skills/{{SKILL_DIR}}/example/script-ours.json';
 const src = JSON.parse(await readFile(new URL('../../spec/skills/{{SKILL_DIR}}/example/script-ours.json', import.meta.url), 'utf8'));

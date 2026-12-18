@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="app-version" content="{{APP_VERSION}}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>💡 Script inspiration · Forward Deployed Engineer video</title>
+  <title>💡 Script inspiration · {{VIDEO_TITLE}} video</title>
   <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
   <style>
     main { max-width: 1500px; }
@@ -57,7 +57,7 @@
 
     <div class="cols-head">
       <h3>🎬 Original · <span class="stat" id="refHead"></span></h3>
-      <h3>😂 Mine · Forward Deployed Engineer <span class="stat" id="oursHead"></span></h3>
+      <h3>😂 Mine · {{VIDEO_TITLE}} <span class="stat" id="oursHead"></span></h3>
     </div>
     <div id="rows">Loading…</div>
 
@@ -124,7 +124,7 @@
     function stats() {
       const w = scenes.reduce((a, s) => a + words(s.vo), 0);
       const gaps = scenes.reduce((a, s) => a + ((`${s.vo} ${s.onscreen} ${s.visual}`).match(/\[(CONFIRM|PROOF)[^\]]*\]/g) || []).length, 0);
-      document.getElementById('oursTitle').textContent = `Forward Deployed Engineer · ${latest.label}`;
+      document.getElementById('oursTitle').textContent = `{{VIDEO_TITLE}} · ${latest.label}`;
       document.getElementById('oursMeta').textContent = `${scenes.length} scenes · ${w} words · ~${mmss((w / WPM) * 60)} at ${WPM} wpm`;
       document.getElementById('oursHead').textContent = `${scenes.length} scenes · ~${mmss((w / WPM) * 60)}`;
       document.getElementById('gapCount').textContent = gaps;
@@ -247,7 +247,7 @@
 
     document.getElementById('copyBtn').addEventListener('click', async (e) => {
       const txt = [
-        `Script feedback for "Forward Deployed Engineer" (${latest.label}), from /inspiration:`,
+        `Script feedback for "{{VIDEO_TITLE}}" (${latest.label}), from /inspiration:`,
         '', document.getElementById('feedback').value.trim() || '(no notes)', '',
         'Keep the comedy tone, keep the reference structure as inspiration only, and resolve or keep every [CONFIRM]/[PROOF] marker.',
       ].join('\n');

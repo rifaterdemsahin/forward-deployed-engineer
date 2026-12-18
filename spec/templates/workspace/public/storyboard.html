@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="app-version" content="{{APP_VERSION}}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Storyboard · Forward Deployed Engineer video</title>
+  <title>Storyboard · {{VIDEO_TITLE}} video</title>
   <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
   <style>
     body.sb-lock { overflow: hidden; }
@@ -72,7 +72,7 @@ FAL_KEY="id:secret" node tools/fal/reference-images.mjs --model fal-ai/flux/dev 
         <select id="cut" style="width:auto;min-width:300px">
           <option value="all">Full video (all scenes)</option>
           <option value="A">Path A cut: core + Delivery Pilot (business owners)</option>
-          <option value="B">Path B cut: core + Forward Deployed Engineer</option>
+          <option value="B">Path B cut: core + {{VIDEO_TITLE}}</option>
         </select>
       </label>
     </div>

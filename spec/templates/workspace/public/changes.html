@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="app-version" content="{{APP_VERSION}}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Changes · Forward Deployed Engineer</title>
+  <title>Changes · {{VIDEO_TITLE}}</title>
   <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
 </head>
 <body data-page="changes">
@@ -34,7 +34,7 @@
       <ol>
         <li>📝 Run <code>node tools/changes/sync-changes.mjs</code> after writing the CHANGELOG entry: it adds the version to <code>public/data/changes.json</code> with its release time (<code>at</code>), shown here as date · time · how long ago.</li>
         <li>🔖 Bump <code>version</code> in <code>package.json</code> and add the matching <code>spec/CHANGELOG.md</code> entry.</li>
-        <li>✅ Run <code>npm run check</code>, commit, push, then 🌍 <code>fly deploy -a forward-deployed-engineer</code>.</li>
+        <li>✅ Run <code>npm run check</code>, commit, push, then 🌍 <code>fly deploy -a {{APP_NAME}}</code>.</li>
       </ol>
       <p class="stat">Script saves, restores and workflow notes appear below automatically from the API — no need to duplicate them here.</p>
     </div>

@@ -53,7 +53,7 @@ const SHOTS = [
     id: 's8-cnc-pilots-fde',
     scene: 'S8',
     file: 's8-cnc-pilots-fde.jpg',
-    prompt: 'Isometric Command & Conquer style tactical strategy map on dark navy #0b1020 grid: a glowing amber central command brain hub (Delivery Pilot) directing agile cyan field engineer units (Forward Deployed Engineers) across live production nodes, crisp sci-fi UI aesthetic, no text',
+    prompt: 'Isometric Command & Conquer style tactical strategy map on dark navy #0b1020 grid: a glowing amber central command brain hub (Delivery Pilot) directing agile cyan field engineer units ({{VIDEO_TITLE}}s) across live production nodes, crisp sci-fi UI aesthetic, no text',
     rationale: 'Review item #53: Command & Conquer tactical view — Delivery Pilot as brain, FDEs as field units',
   },
   {

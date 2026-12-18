@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="app-version" content="{{APP_VERSION}}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Retro · Forward Deployed Engineer video</title>
+  <title>Retro · {{VIDEO_TITLE}} video</title>
   <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
   <style>
     .form { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px 16px; }
@@ -167,7 +167,7 @@
       const m = doc.metrics || {}, r = doc.ads?.results || {}, cur = doc.ads?.currency || '';
       const L = doc.learnings || [];
       return [
-        `# 🔁 Retro · Forward Deployed Engineer`,
+        `# 🔁 Retro · {{VIDEO_TITLE}}`,
         ``, `- ▶️ ${doc.video || '[video link]'} · published ${doc.publishedAt || '–'} · ad ${doc.adStart || '–'} → ${doc.adEnd || '–'} · retro ${doc.reviewedAt || '–'}`,
         `- 🚦 Verdict: **${doc.verdict || 'not decided'}**`,
         ``, `## 📊 Performance (all traffic)`, ...METRICS.map(([k, l]) => `- ${l}: ${m[k] ?? '–'}`),

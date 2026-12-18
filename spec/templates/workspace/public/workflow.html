@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="app-version" content="{{APP_VERSION}}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Workflow · Forward Deployed Engineer video</title>
+  <title>Workflow · {{VIDEO_TITLE}} video</title>
   <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
   <style>
     .mermaid-wrap {
@@ -88,7 +88,7 @@
       <div class="card">
         <b>✅ After every change (keep the kit current)</b>
         <ol id="wfAfter" style="margin:6px 0 0;padding-left:20px;line-height:1.7"></ol>
-        <p class="stat">Agents follow the same list in <a href="https://github.com/{{GITHUB_OWNER}}/forward-deployed-engineer/blob/main/AGENTS.md" target="_blank" rel="noopener">AGENTS.md</a>.</p>
+        <p class="stat">Agents follow the same list in <a href="https://github.com/{{GITHUB_OWNER}}/{{APP_NAME}}/blob/main/AGENTS.md" target="_blank" rel="noopener">AGENTS.md</a>.</p>
       </div>
     </div>
 
@@ -136,7 +136,7 @@ flowchart TD
     Decision -->|No · Collect Notes| Script
     Decision -->|Yes| Shoot[Record Face-Cam &amp; Screen Takes<br/>Using /script Teleprompter]
     Shoot --> Edit[Edit 1920x1080 30fps<br/>Path A &amp; Path B Cuts]
-    Edit --> Deploy[Publish to Skool &amp; Deploy Workspace<br/>fly deploy -a forward-deployed-engineer]
+    Edit --> Deploy[Publish to Skool &amp; Deploy Workspace<br/>fly deploy -a {{APP_NAME}}]
     Deploy --> End([Done])
         </pre>
       </div>
@@ -205,7 +205,7 @@ flowchart LR
     end
 
     subgraph Prod["Production (Fly.io &amp; Skool)"]
-        FlyApp["forward-deployed-engineer.fly.dev<br/>Docker + server.mjs"]
+        FlyApp["{{APP_NAME}}.fly.dev<br/>Docker + server.mjs"]
         FlyVol["Fly Volume: dp_data<br/>scripts.json versions"]
         Skool["Skool Community<br/>Final Intro Video"]
     end
@@ -229,7 +229,7 @@ flowchart LR
         <h3><span class="step-num">1</span> Strategy, OKRs &amp; Script</h3>
         <p class="stat">Align the message with measurable goals before touching a camera.</p>
         <ul>
-          <li><a href="/okr">🎯 OKRs</a> &amp; <a href="/spec">📐 Master spec</a> define the 2-path structure (Path A: Business owners, Path B: Forward Deployed Engineers).</li>
+          <li><a href="/okr">🎯 OKRs</a> &amp; <a href="/spec">📐 Master spec</a> define the 2-path structure (Path A: Business owners, Path B: {{VIDEO_TITLE}}s).</li>
           <li><a href="/competitor">🆚 Competitor</a> captures pacing benchmarks.</li>
           <li><a href="/script">✍️ Script</a> edits and versions <code>script-ours.json</code> with a teleprompter mode.</li>
         </ul>
@@ -270,7 +270,7 @@ flowchart LR
       <a class="card" href="/tools" style="text-decoration:none;color:inherit">🧰 <b>Tools</b><p class="stat">Kokoro &amp; Samsung drive scripts.</p></a>
     </div>
   </main>
-  <footer>Workflow documentation &amp; UML diagrams for Forward Deployed Engineer video.</footer>
+  <footer>Workflow documentation &amp; UML diagrams for {{VIDEO_TITLE}} video.</footer>
 
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
   <script type="module">

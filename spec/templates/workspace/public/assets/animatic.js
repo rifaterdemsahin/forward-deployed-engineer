@@ -271,7 +271,7 @@
       } else if (f.type === 'race' && f.box) {
         const el = Object.assign(document.createElement('div'), { className: 'race' });
         el.style.left = pct(f.box[0]); el.style.top = pct(f.box[1]); el.style.width = pct(f.box[2]); el.style.height = pct(f.box[3]);
-        const racers = f.items && f.items.length ? f.items : ['🤖 Grok bot', '💬 ChatGPT Dots', '🎨 Muse', '✨ Forward Deployed Engineer'];
+        const racers = f.items && f.items.length ? f.items : ['🤖 Grok bot', '💬 ChatGPT Dots', '🎨 Muse', '✨ {{VIDEO_TITLE}}'];
         el.innerHTML = racers.map((r, i) => `<div class="race-lane"><div class="race-fin"></div><span class="race-flag">🏁</span><span class="race-racer${i === racers.length - 1 ? ' win' : ''}">${esc(r)}</span></div>`).join('');
         v.fx.appendChild(el); n.el = el; n.racers = [...el.querySelectorAll('.race-racer')];
       } else if (f.type === 'burn' && f.box) {
