@@ -33,6 +33,7 @@
         <option value="thumbnail">📺 Thumbnails</option>
         <option value="music">🎵 Music</option>
         <option value="sfx">🔊 Sound Effects</option>
+        <option value="avatar">🧑‍🎤 Avatar Clips</option>
       </select>
       <select id="used">
         <option value="all">All usage</option>
@@ -45,7 +46,7 @@
     <div class="type-chips" id="typeChips"></div>
     <div class="grid cols-3" id="list"></div>
   </main>
-  <footer>Reads <code>/data/generations.json</code> · linked with <code>/cost</code> (MASTER_SPEC §6).</footer>
+  <footer>Reads <code>/data/generations.json</code> and finished avatar clips from <code>/api/avatar</code> · linked with <code>/cost</code> (MASTER_SPEC §6).</footer>
 
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
   <script src="/assets/media-modal.js?v={{APP_VERSION}}"></script>
@@ -59,6 +60,7 @@
       thumbnail: { icon: '📺', label: 'Thumbnails' },
       music: { icon: '🎵', label: 'Music' },
       sfx: { icon: '🔊', label: 'Sound Effects' },
+      avatar: { icon: '🧑‍🎤', label: 'Avatar Clip' },
     };
     let data = { items: [], totalCostUsd: 0 };
 
@@ -66,7 +68,7 @@
       const counts = { all: (data.items || []).length };
       for (const it of (data.items || [])) counts[it.kind] = (counts[it.kind] || 0) + 1;
       const cur = document.getElementById('kind').value;
-      const order = ['all', 'voice-clone', 'tts', 'image', 'video', 'thumbnail', 'music', 'sfx'];
+      const order = ['all', 'voice-clone', 'tts', 'image', 'video', 'thumbnail', 'music', 'sfx', 'avatar'];
       document.getElementById('typeChips').innerHTML = order
         .filter((k) => k === 'all' || counts[k])
         .map((k) => {
@@ -81,6 +83,9 @@
       }
       if (x.kind === 'video') {
         return `<video controls preload="metadata" playsinline src="${esc(x.file)}?v={{APP_VERSION}}"></video>`;
+      }
+      if (x.kind === 'avatar') {
+        return `<a class="btn" href="/avatar" style="text-decoration:none">🧑‍🎤 Open avatar clip on /avatar</a>`;
       }
       return `<audio controls preload="none" src="${esc(x.file)}?v={{APP_VERSION}}"></audio>`;
     }
@@ -130,7 +135,24 @@
       }).join('') || '<div class="card">No matching generations.</div>';
     }
 
-    fetch('/data/generations.json?v={{APP_VERSION}}').then((r) => r.json()).then((d) => { data = d; render(); });
+    Promise.all([
+      fetch('/data/generations.json?v={{APP_VERSION}}').then((r) => r.json()),
+      fetch('/api/avatar', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({ done: {} })),
+    ]).then(([d, avatar]) => {
+      const done = avatar && avatar.done && typeof avatar.done === 'object' ? avatar.done : {};
+      const avatarItems = Object.keys(done).map((id) => ({
+        id: `avatar-${id}`,
+        kind: 'avatar',
+        scene: String(id).split('-')[0] || 'Avatar',
+        model: 'Google Flow / avatar (optional)',
+        rationale: `Finished avatar clip marked good on /avatar (${id}).`,
+        file: '/avatar',
+        costUsd: 0,
+        usedIn: [],
+      }));
+      data = { ...d, items: [...(d.items || []), ...avatarItems] };
+      render();
+    });
     document.getElementById('q').addEventListener('input', render);
     document.getElementById('kind').addEventListener('change', render);
     document.getElementById('used').addEventListener('change', render);

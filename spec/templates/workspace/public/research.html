@@ -37,6 +37,15 @@
     <p class="stat" style="margin-top:-8px">Research page <b>v1.1</b> · grounded in existing project docs (<code>README.md</code>, <code>index.html</code>), <a href="/notes">🗒️ field notes</a> &amp; spec kit · app <b data-app-version>…</b> · <a href="/framework">🧭 framework</a> · <a href="/script">✍️ script</a> · <a href="/workflow">🧩 workflow</a></p>
     <p class="lead">What a {{VIDEO_TITLE}} (FDE) does, why the role exists, how they work inside customer environments, and why <b>Delivery Pilots</b> (testing in small increments) are needed before full FDE deployment — with bidirectional links to the <a href="/script">✍️ initial script</a>.</p>
 
+    <div class="card" id="verifiedPanel" style="border-left:4px solid var(--ok);margin-bottom:16px">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
+        <b>✅ Verified today</b>
+        <span class="stat">Re-check each source and tick it. Saved on the server so Mac and Fly.io agree.</span>
+        <span class="status" id="verifiedStatus"></span>
+      </div>
+      <div id="verifiedList" class="grid cols-2" style="gap:6px"><span class="stat">Loading…</span></div>
+    </div>
+
     <nav class="toc">
       <a href="#foundation">📄 Project Foundation</a>
       <a href="#palantir">🛰️ What is Palantir?</a>
@@ -298,5 +307,77 @@
   <footer>Research compiled from existing project docs (<code>README.md</code>, <code>index.html</code>), <a href="/notes"><code>public/notes/palantir-delivery-pilots.md</code></a>, and <code>spec/FRAMEWORK.md</code>.</footer>
 
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    (function () {
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      let facts = [];
+      let verified = {};
+      const statusEl = document.getElementById('verifiedStatus');
+      const setStatus = (msg, cls = '') => { if (statusEl) { statusEl.textContent = msg; statusEl.className = 'status ' + cls; } };
+      const isOk = (v) => v === true || !!(v && v.ok);
+      const label = (f) => `<label style="display:flex;gap:8px;align-items:flex-start;padding:4px 0;cursor:pointer;font-size:13px"><input type="checkbox" data-fact="${esc(f.id)}" ${isOk(verified[f.id]) ? 'checked' : ''} style="width:auto;margin-top:2px"><span>${esc(f.label)} <a href="${esc(f.anchor)}" style="font-size:12px">jump ↗</a>${verified[f.id] && verified[f.id].at ? ` <span class="stat">✓ ${esc(new Date(verified[f.id].at).toLocaleString())}</span>` : ''}</span></label>`;
+      function renderPanel() {
+        document.getElementById('verifiedList').innerHTML = facts.map(label).join('') || '<span class="stat">No facts listed.</span>';
+      }
+      function injectSectionBoxes() {
+        const targets = [
+          ['foundation', document.querySelector('#foundation h2')],
+          ['palantir', document.querySelector('#palantir h2')],
+          ['delivery-pilots', document.querySelector('#delivery-pilots h2')],
+          ['what', document.querySelector('#what')],
+        ];
+        targets.forEach(([id, el]) => {
+          if (!facts.some((f) => f.id === id) || !el) return;
+          if (document.querySelector(`[data-fact-inline="${id}"]`)) return;
+          const wrap = document.createElement('div');
+          wrap.dataset.factInline = id;
+          wrap.style.cssText = 'margin:6px 0 10px';
+          wrap.innerHTML = `<label style="display:inline-flex;gap:6px;align-items:center;font-size:12.5px;color:var(--muted);cursor:pointer"><input type="checkbox" data-fact="${esc(id)}" ${isOk(verified[id]) ? 'checked' : ''} style="width:auto"> ✅ Verified today</label>`;
+          el.after(wrap);
+        });
+        const evidenceCards = [...document.querySelectorAll('#evidence ~ .grid .card, #evidence + .grid .card')];
+        const evIds = ['mckinsey', 'wef-linkedin', 'pwc'];
+        evidenceCards.forEach((card, i) => {
+          const id = evIds[i];
+          if (!id || !facts.some((f) => f.id === id) || card.querySelector(`[data-fact-inline="${id}"]`)) return;
+          const wrap = document.createElement('div');
+          wrap.dataset.factInline = id;
+          wrap.style.cssText = 'margin-top:8px';
+          wrap.innerHTML = `<label style="display:inline-flex;gap:6px;align-items:center;font-size:12.5px;color:var(--muted);cursor:pointer"><input type="checkbox" data-fact="${esc(id)}" ${isOk(verified[id]) ? 'checked' : ''} style="width:auto"> ✅ Verified today</label>`;
+          card.appendChild(wrap);
+        });
+      }
+      function paint() {
+        renderPanel();
+        injectSectionBoxes();
+        const n = facts.filter((f) => isOk(verified[f.id])).length;
+        setStatus(`${n}/${facts.length} verified today`, n === facts.length && facts.length ? 'ok' : '');
+      }
+      async function save() {
+        setStatus('Saving…');
+        try {
+          const res = await fetch('/api/research', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ verified }) });
+          const d = await res.json();
+          if (!res.ok) throw new Error(d.error || 'save failed');
+          verified = d.verified || verified;
+          paint();
+          setStatus('✓ Saved on server', 'ok');
+        } catch (err) { setStatus('✗ ' + err.message, 'err'); }
+      }
+      document.addEventListener('change', (e) => {
+        const cb = e.target.closest('input[data-fact]');
+        if (!cb) return;
+        const id = cb.dataset.fact;
+        verified[id] = { ok: cb.checked, at: new Date().toISOString() };
+        document.querySelectorAll(`input[data-fact="${CSS.escape(id)}"]`).forEach((x) => { x.checked = cb.checked; });
+        save();
+      });
+      fetch('/api/research', { cache: 'no-store' }).then((r) => r.json()).then((d) => {
+        facts = d.facts || [];
+        verified = d.verified || {};
+        paint();
+      }).catch((err) => { document.getElementById('verifiedList').innerHTML = `<span class="stat flag">Could not load: ${esc(err.message)}</span>`; });
+    })();
+  </script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "[CONFIRM: date]",
+  "updatedAt": "2026-12-18T21:06:58.392Z",
   "entries": [
     {
       "version": "0.1.0",
@@ -8,7 +8,8 @@
       "items": [
         "Created from the reusable video kit.",
         "Replace this starter entry with your own history; newest first."
-      ]
+      ],
+      "at": "2026-12-18T10:55:48.000Z"
     }
   ]
 }

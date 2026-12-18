@@ -52,11 +52,6 @@
       <div class="card"><div class="stat">MY NOTES</div><div style="font-size:26px;font-weight:800;margin-top:4px;color:var(--brand)" id="notesCount">0</div><div class="stat">beats noted to steal/adapt</div></div>
     </div>
 
-    <details class="card" style="margin-bottom:14px">
-      <summary style="font-size:15px;color:var(--brand);font-weight:700">📝 Your initial draft, as you wrote it (the source of every claim)</summary>
-      <div class="draft" id="draft">Loading…</div>
-    </details>
-
     <div class="toolbar">
       <button class="btn primary" id="copyTopBtn" title="Copy all beat notes as a prompt to iterate on your script">📋 Copy notes as prompt</button>
       <label class="stat"><input type="checkbox" id="showTx" checked> show the original transcript</label>
@@ -76,7 +71,7 @@
       <div class="toolbar"><button class="btn primary" id="copyBtn">📋 Copy notes as prompt</button></div>
     </div>
   </main>
-  <footer>Original: YouTube auto-captions of the reference, split by beat (<code>/data/reference-script.json</code>), for research only. Yours: the latest version from <code>/api/scripts?doc=ours</code>, seeded from <code>spec/skills/claude-duet-video/example/script-ours.json</code>.</footer>
+  <footer>Original: YouTube auto-captions of the reference, split by beat (<code>/data/reference-script.json</code>), for research only. Yours: the latest version from <code>/api/scripts?doc=ours</code>. Beat notes and general direction save on the server through <code>/api/inspiration</code>.</footer>
   <script src="/assets/save-status.js?v={{APP_VERSION}}"></script>
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
   <script>
@@ -119,20 +114,28 @@
     try { beatNotes = JSON.parse(localStorage.getItem(NOTES_KEY) || '{}') || {}; } catch { beatNotes = {}; }
     const refKey = (r) => (r && (r.url || r.title)) || 'default';
     const noteKey = (r, beatId) => `${refKey(r)}::${beatId}`;
+    let notesTimer = null;
 
     async function load() {
-      const [r, multi, o, d] = await Promise.all([
+      const [r, multi, o, srv] = await Promise.all([
         fetch('/data/reference-script.json?v={{APP_VERSION}}').then((x) => x.json()),
         fetch('/data/inspiration-scripts.json?v={{APP_VERSION}}').then((x) => x.ok ? x.json() : { scripts: [] }).catch(() => ({ scripts: [] })),
         fetch('/api/scripts?doc=ours').then((x) => x.json()),
-        fetch('/skills/claude-duet-video/example/draft-initial.md').then((x) => x.text()).catch(() => ''),
+        fetch('/api/inspiration', { cache: 'no-store' }).then((x) => x.json()).catch(() => ({})),
       ]);
       refs = [...(multi.scripts || []), r].filter((x) => x && Array.isArray(x.beats));
       latest = o.versions[o.versions.length - 1];
       scenes = JSON.parse(JSON.stringify(latest.scenes));
-      document.getElementById('draft').textContent = d.replace(/^# .*\n+/, '');
-      const savedFb = localStorage.getItem(FEEDBACK_KEY);
-      if (savedFb !== null) document.getElementById('feedback').value = savedFb;
+      const serverNotes = srv && srv.notes && typeof srv.notes === 'object' ? srv.notes : {};
+      const serverGeneral = srv && typeof srv.general === 'string' ? srv.general : '';
+      if (Object.keys(serverNotes).length || serverGeneral) {
+        beatNotes = serverNotes;
+        document.getElementById('feedback').value = serverGeneral;
+      } else {
+        const savedFb = localStorage.getItem(FEEDBACK_KEY);
+        if (savedFb !== null) document.getElementById('feedback').value = savedFb;
+        if (Object.keys(beatNotes).length || savedFb) saveNotesLocal(true);
+      }
       paintRefPicker();
       selectRef(0);
     }
@@ -171,13 +174,25 @@
       stats();
     }
 
-    function saveNotesLocal() {
+    function saveNotesLocal(immediate = false) {
       try { localStorage.setItem(NOTES_KEY, JSON.stringify(beatNotes)); } catch {}
       const st = document.getElementById('notesStatus');
-      if (st) {
-        st.className = 'ss-pill ok';
-        st.textContent = `💾 Notes saved (${new Date().toLocaleTimeString()})`;
-      }
+      if (st) { st.className = 'ss-pill'; st.textContent = '💾 Saving to server…'; }
+      clearTimeout(notesTimer);
+      const run = async () => {
+        try {
+          const res = await fetch('/api/inspiration', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ notes: beatNotes, general: document.getElementById('feedback').value }),
+          });
+          if (!res.ok) throw new Error('save failed');
+          if (st) { st.className = 'ss-pill ok'; st.textContent = `💾 Saved on server (${new Date().toLocaleTimeString()})`; }
+        } catch (e) {
+          if (st) { st.className = 'ss-pill err'; st.textContent = '✗ Could not save: ' + e.message; }
+        }
+      };
+      if (immediate) run(); else notesTimer = setTimeout(run, 600);
     }
 
     document.getElementById('rows').addEventListener('input', (e) => {

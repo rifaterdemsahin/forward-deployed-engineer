@@ -45,7 +45,8 @@
   <div id="nav"></div>
   <main>
     <h1>💡 Video Recommendations</h1>
-    <p class="lead">Bulk, versioned review recommendations for the rendered intro video. Each recommendation version is tied to the render it reviewed — pick a version, track status, bulk-update and copy open items as a prompt for the next render.</p>
+    <p class="lead">Bulk, versioned review recommendations for the rendered intro video. Each recommendation version is tied to the render it reviewed — pick a version, track status, bulk-update, push open items into the shared iteration queue and copy them as a prompt for the next render.</p>
+    <div id="iterationQueueMount" data-source="recommendations" data-render=""></div>
 
     <h2>Recommendation versions</h2>
     <div class="vtabs" id="vtabs"></div>
@@ -70,6 +71,7 @@
       <span class="stat" id="selCount">0 selected</span>
       <select id="bulkStatus"><option value="">Bulk set status…</option><option value="open">Open</option><option value="doing">Doing</option><option value="done">Done</option><option value="wont">Won't do</option></select>
       <button id="bulkApply">Apply to selected</button>
+      <button id="pushQueue">＋ Push selected/open to shared queue</button>
     </div>
     <div class="list" id="list"></div>
 
@@ -81,9 +83,10 @@
     </div>
     <textarea class="prompt" id="prompt" readonly></textarea>
 
-    <p class="stat" style="margin-top:22px">Add a new version by appending to <code>public/data/recommendations.json</code> after each render review. Status is saved per version in this browser.</p>
+    <p class="stat" style="margin-top:22px">Add a new version by appending to <code>public/data/recommendations.json</code> after each render review. Status is saved per version in this browser; pushed fixes live in the shared server queue.</p>
   </main>
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/iteration-queue.js?v={{APP_VERSION}}"></script>
   <script>
   (function () {
     const $ = (id) => document.getElementById(id);
@@ -100,6 +103,8 @@
     function setVersion(id) {
       cur = versions.find((v) => v.id === id) || versions[versions.length - 1];
       selected.clear();
+      const mount = document.getElementById('iterationQueueMount');
+      if (mount) mount.dataset.render = cur.render.split('/').pop();
       history.replaceState(null, '', '?v=' + cur.id);
       $('vtabs').innerHTML = versions.map((v) => `<button class="vtab ${v.id === cur.id ? 'active' : ''}" data-id="${esc(v.id)}">${esc(v.label)} · ${v.items.length}</button>`).join('');
       $('vtabs').querySelectorAll('.vtab').forEach((b) => b.onclick = () => setVersion(b.dataset.id));
@@ -150,7 +155,7 @@
       const st = loadStatus();
       const pick = selected.size ? cur.items.filter((i) => selected.has(i.id)) : cur.items.filter((i) => ['open', 'doing'].includes(stOf(st, i)));
       $('prompt').value = [
-        `Apply these video review recommendations (${cur.label}, reviewed render ${cur.render}) to the HyperFrames composition in public/video/index.html, then re-render as the next local-ai-vs-api-vN.mp4.`,
+        `Apply these video review recommendations (${cur.label}, reviewed render ${cur.render}) to the HyperFrames composition in public/video/index.html, then re-render as the next version.`,
         '',
         ...pick.map((i) => `- [${i.priority}] ${i.id} ${i.title} (${i.tc})\n  Problem: ${i.detail}\n  Fix: ${i.fix}`),
         '',
@@ -170,6 +175,25 @@
       const all = loadStatus(); selected.forEach((id) => { all[id] = v; }); saveStatus(all);
       fetch('/api/activity', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'recs bulk', detail: `${cur.label}: ${[...selected].join(', ')} → ${STATUS[v]}` }) }).catch(() => {});
       selected.clear(); $('bulkStatus').value = ''; render();
+    };
+    $('pushQueue').onclick = async () => {
+      const st = loadStatus();
+      const pick = selected.size ? cur.items.filter((i) => selected.has(i.id)) : cur.items.filter((i) => ['open', 'doing'].includes(stOf(st, i)));
+      if (!pick.length) { $('copyMsg').textContent = 'Nothing open to push'; return; }
+      let n = 0;
+      for (const i of pick) {
+        try {
+          const res = await fetch('/api/iteration', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ item: { title: `${i.id} ${i.title}`, note: `${i.priority} · ${i.area} · ${i.tc}\nProblem: ${i.detail}\nFix: ${i.fix}`, scene: String(i.tc || '').split(/[–-]/)[0].trim(), source: 'recommendations', render: cur.render.split('/').pop(), status: 'open' } }),
+          });
+          if (res.ok) n += 1;
+        } catch {}
+      }
+      window.dispatchEvent(new CustomEvent('duet-iteration-changed'));
+      $('copyMsg').textContent = `Pushed ${n} item(s) to the shared queue`;
+      setTimeout(() => { $('copyMsg').textContent = ''; }, 2500);
     };
     $('copyPrompt').onclick = async () => {
       try { await navigator.clipboard.writeText($('prompt').value); $('copyMsg').textContent = 'Copied ✓'; }

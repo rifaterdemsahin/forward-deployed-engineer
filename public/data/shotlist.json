@@ -1,0 +1,90 @@
+{
+  "source": "Latest script (v4) · 6 scenes",
+  "updatedAt": "2026-12-20T00:00:00.000Z",
+  "direction": {
+    "S1": ["A-roll: studio desk, crisp light, direct to camera", "Open on the cost question: buying AI is not the same as paying for AI. Cut to the messy-systems diagram and keep the right side clear for the cost-question graphic."],
+    "S2": ["A-roll + lower third (Palantir Technologies · NASDAQ: PLTR) + AIP callout", "Set up the speed warning with the kitchen-contractor analogy, then lower-third the Palantir proof. Keep the delivery-pilot map ready for the cut."],
+    "S3": ["A-roll + 4-pillar grid + Why cards", "Walk through the multiple hats: AI handles integration and admin, while the FDE stays high-tech and high-touch. Contrast a clean GitHub repo with a messy company repo."],
+    "S4": ["A-roll + flow SVG + 5-step loop + Traits checklist", "Draw the human-backpropagation loop on screen: Listen → Build → Deploy → Observe → Feed back. Land each step on a beat and keep the traits list visible."],
+    "S5": ["A-roll + comparison table + incremental spend bar", "Compare Delivery Pilots and FDEs, then show the small-increment spending bar. Emphasise value and OpEx over blind CAPEX."],
+    "S6": ["A-roll + end card", "Bring in the AI-age context with the McKinsey callout and archetype A3, then close on the value-recognition bridge and end card."]
+  },
+  "broll": [
+    {
+      "id": "s1-messy-systems",
+      "scene": "S1",
+      "title": "Messy enterprise systems diagram",
+      "desc": "Screen capture or animated diagram showing disconnected tools, permissions and legacy repos. Must stay text-free if AI-generated.",
+      "status": "todo"
+    },
+    {
+      "id": "s2-pltr-lower-third",
+      "scene": "S2",
+      "title": "Palantir lower-third and AIP callout",
+      "desc": "Lower-third with Palantir Technologies (NASDAQ: PLTR) and the AIP callout. Capture from a browser or build as a motion graphic.",
+      "status": "todo"
+    },
+    {
+      "id": "s3-repo-contrast",
+      "scene": "S3",
+      "title": "Clean GitHub repo vs messy company repo",
+      "desc": "Side-by-side screen capture: tidy demo repo on the left, real enterprise repo with tickets, permissions and legacy folders on the right.",
+      "status": "todo"
+    },
+    {
+      "id": "s4-loop",
+      "scene": "S4",
+      "title": "Human backpropagation 5-step loop",
+      "desc": "Animated flow SVG: Listen → Build → Deploy → Observe → Feed back. Build each step in as the voiceover reaches it.",
+      "status": "todo"
+    },
+    {
+      "id": "s5-comparison-table",
+      "scene": "S5",
+      "title": "Delivery Pilot vs FDE comparison table",
+      "desc": "Comparison table plus the incremental spend bar. Highlight that value is proven in small increments.",
+      "status": "todo"
+    },
+    {
+      "id": "s6-end-card",
+      "scene": "S6",
+      "title": "McKinsey callout and end card",
+      "desc": "McKinsey callout, archetype A3 card and the closing end card with the viewer question.",
+      "status": "todo"
+    }
+  ],
+  "references": [
+    {
+      "id": "ref-caleb-curry",
+      "scene": "S2",
+      "title": "What is a Forward Deployed Engineer (FDE)? · Caleb Curry",
+      "url": "https://www.youtube.com/watch?v=3fHMwRqD8Mo",
+      "note": "Structure reference for the role explainer. Borrow the question/answer pacing, never the wording or personal claims."
+    },
+    {
+      "id": "ref-nate-herk",
+      "scene": "S3",
+      "title": "How I'd Become a Forward Deployed Engineer in 2027 (no code) · Nate Herk",
+      "url": "https://www.youtube.com/watch?v=ypvVi0oITFw",
+      "note": "Reference for the no-code / AI-automation angle. Use it to frame the role demand, then contrast with messy company repos."
+    },
+    {
+      "id": "ref-tech-with-tim",
+      "scene": "S1",
+      "title": "Tech With Tim · Forward Deployed Engineer inspiration",
+      "url": "",
+      "note": "Inspiration note for the opening hook and the cost question. Verify any claim before using it."
+    },
+    {
+      "id": "ref-master-97",
+      "scene": "S5",
+      "title": "Master 97% of Forward Deployed Engineer in Under 23 Minutes",
+      "url": "https://youtu.be/tDE2FVehUw4",
+      "note": "Second reference beat sheet. Use for delivery-pilot pacing and comparison-table ideas only; do not copy claims."
+    }
+  ],
+  "animations": {
+    "render": null,
+    "scenes": {}
+  }
+}

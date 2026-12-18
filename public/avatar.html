@@ -40,8 +40,8 @@
 <body data-page="avatar">
   <div id="nav"></div>
   <main>
-    <h1>🧑‍🎤 Avatar</h1>
-    <p class="lead">Turn the anime portrait into a talking presenter for the A-roll window, one short clip at a time, using the current voice-over. Every prompt below has a copy button; paste them into Google Flow with the portrait as the start frame.</p>
+    <h1>🧑‍🎤 Avatar <span class="pill">Optional</span></h1>
+    <p class="lead"><b>Optional — not every video uses an avatar.</b> Turn the anime portrait into a talking presenter for the A-roll window, one short clip at a time, using the current voice-over. Every prompt below has a copy button; paste them into Google Flow with the portrait as the start frame. Finished clip checkmarks save on the server and appear on <a href="/generations">/generations</a>.</p>
 
     <div class="top">
       <div class="portrait">
@@ -80,6 +80,7 @@
       <button class="primary" id="copyAll">Copy all prompts</button>
       <button id="copyLines">Copy all lines only</button>
       <span class="stat" id="src"></span>
+      <span class="status" id="avatarStatus">Checkmarks save on the server</span>
     </div>
     <div id="list"><p class="stat">Loading…</p></div>
   </main>
@@ -93,6 +94,34 @@
     const DONE_KEY = 'dp-avatar-done';
     let done = JSON.parse(localStorage.getItem(DONE_KEY) || '{}');
     let data = null, clips = [];
+    let avatarSaveTimer = null;
+    function saveAvatar(immediate = false) {
+      try { localStorage.setItem(DONE_KEY, JSON.stringify(done)); } catch (e) {}
+      const st = document.getElementById('avatarStatus');
+      if (st) st.textContent = 'Saving checkmarks to server…';
+      clearTimeout(avatarSaveTimer);
+      const run = async () => {
+        try {
+          const r = await fetch('/api/avatar', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ done }) });
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          if (st) st.textContent = `✅ Saved on server (${new Date().toLocaleTimeString()})`;
+        } catch (e) { if (st) st.textContent = '✗ Not saved: ' + e.message; }
+      };
+      if (immediate) return run();
+      avatarSaveTimer = setTimeout(run, 300);
+    }
+    async function loadAvatar() {
+      try {
+        const r = await fetch('/api/avatar', { cache: 'no-store' });
+        const d = await r.json();
+        if (d.updatedAt && d.done && Object.keys(d.done).length) {
+          done = d.done;
+          localStorage.setItem(DONE_KEY, JSON.stringify(done));
+        } else if (Object.keys(done).length) {
+          saveAvatar(true);
+        }
+      } catch (e) {}
+    }
 
     // Group caption lines into clips no longer than maxLen seconds (one Flow generation each).
     function buildClips(maxLen) {
@@ -134,7 +163,7 @@
           <div class="box"><pre id="p-${c.id}">${esc(prompt(c, voice))}</pre><button class="copy" data-copy="#p-${c.id}">Copy</button></div>
         </div>`).join('')}</section>`).join('');
       const n = clips.length, d = clips.filter((c) => done[c.id]).length;
-      document.getElementById('stats').innerHTML = `<span class="chip"><b>${n}</b>clips</span><span class="chip"><b>${d}</b>good takes</span><span class="chip"><b>${n - d}</b>to generate</span><span class="chip"><b>${tc(data.totalDuration)}</b>total</span>`;
+      document.getElementById('stats').innerHTML = `<span class="chip"><b>Optional</b>avatar track</span><span class="chip"><b>${n}</b>clips</span><span class="chip"><b>${d}</b>good takes</span><span class="chip"><b>${n - d}</b>to generate</span><span class="chip"><b>${tc(data.totalDuration)}</b>total</span>`;
     }
 
     async function copyText(text, btn) {
@@ -148,7 +177,7 @@
     document.addEventListener('change', (e) => {
       const id = e.target.dataset?.done; if (!id) return;
       if (e.target.checked) done[id] = true; else delete done[id];
-      localStorage.setItem(DONE_KEY, JSON.stringify(done)); render();
+      saveAvatar(); render();
     });
     document.getElementById('copyAll').onclick = (e) => {
       const voice = document.getElementById('fVoice').value;
@@ -157,7 +186,10 @@
     document.getElementById('copyLines').onclick = (e) => copyText(clips.map((c) => `${c.id}: ${c.text}`).join('\n'), e.target);
     ['fScene', 'fVoice', 'fLen'].forEach((id) => (document.getElementById(id).onchange = render));
 
-    fetch('/video/scenes.json?v={{APP_VERSION}}').then((r) => r.json()).then((d) => {
+    Promise.all([
+      loadAvatar(),
+      fetch('/video/scenes.json?v={{APP_VERSION}}').then((r) => r.json()),
+    ]).then(([, d]) => {
       data = d;
       document.getElementById('fScene').innerHTML += d.scenes.map((s) => `<option value="${s.id}">${esc(s.label)}</option>`).join('');
       document.getElementById('src').textContent = `Lines and timings from the latest render (${tc(d.totalDuration)})`;

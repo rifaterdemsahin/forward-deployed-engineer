@@ -26,6 +26,7 @@
   <main>
     <h1>❓ Why build this video?</h1>
     <p class="lead">The rationale behind the video and a weighted score that decides go / no-go. Score each reason <b>0–5</b> before building (<b>planned</b>) and again after publishing (<b>actual</b>); the totals are out of 100. Every new video starts with this page (spec §18).</p>
+    <div id="audienceNote"></div>
 
     <div class="toolbar">
       <button class="btn primary" type="button" id="saveBtn">💾 Save</button>
@@ -65,6 +66,11 @@
     const $ = (id) => document.getElementById(id);
     const pill = SaveStatus.pill($('status'));
     const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const AUD = { engineers: 'Engineers / {{VIDEO_TITLE}}s', pilots: 'Delivery Pilots', leads: 'Team leads', learners: 'Learners' };
+    const audience = new URLSearchParams(location.search).get('audience');
+    if (audience && AUD[audience]) {
+      $('audienceNote').innerHTML = `<div class="card" style="border-left:4px solid var(--accent);margin-bottom:14px">🎯 Viewer type from <a href="/framework">/framework</a>: <b>${esc(AUD[audience])}</b>. Score the reasons for this viewer and mention them in the rationale. <a href="/framework">Change viewer</a> · <a href="/ads?audience=${encodeURIComponent(audience)}">Target in /ads</a></div>`;
+    }
     let doc = null;
 
     const SCORES = ['', '0', '0.5', '1', '1.5', '2', '2.5', '3', '3.5', '4', '4.5', '5'];

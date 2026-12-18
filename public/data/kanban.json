@@ -1,6 +1,6 @@
 {
   "_about": "MASTER_SPEC §27: repo-synced kanban cards merged forward-only on GET /api/kanban. Owner: erdem | claude | both.",
-  "updatedAt": "2026-12-18T18:30:00Z",
+  "updatedAt": "2026-12-18T21:10:00Z",
   "cards": [
     {
       "id": "FDE1",
@@ -56,6 +56,22 @@
       "status": "todo",
       "owner": "erdem",
       "note": "Online gate G3 on /checkpoints before YouTube upload, Short, and £3.90 ad test.",
+      "prs": []
+    },
+    {
+      "id": "FDE8",
+      "title": "Implement selected UX-01–UX-20 producer fixes across workspace",
+      "status": "done",
+      "owner": "claude",
+      "note": "Server-backed notes/ticks/verified facts, live readiness/business health/launch readiness, delivery format, shared iteration queue, live sanity, cost rollups, old-template cleanup and page tooltips; spec/changelog/spec-updates updated.",
+      "prs": []
+    },
+    {
+      "id": "FDE9",
+      "title": "Browser smoke-test UX-01–UX-20 on the live Fly site",
+      "status": "todo",
+      "owner": "both",
+      "note": "Open the changed pages on forward-deployed-engineer.fly.dev, confirm server saves persist after refresh and no console errors remain.",
       "prs": []
     }
   ]

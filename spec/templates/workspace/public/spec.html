@@ -6,24 +6,56 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Master spec · {{VIDEO_TITLE}} video</title>
   <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .spec-layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 18px; align-items: start; }
+    .spec-toc { position: sticky; top: 78px; max-height: calc(100vh - 96px); overflow-y: auto; font-size: 13px; }
+    .spec-toc h2 { margin: 0 0 8px; font-size: 14px; }
+    .spec-toc a { display: block; color: var(--muted); text-decoration: none; padding: 3px 0; line-height: 1.35; border-radius: 5px; }
+    .spec-toc a:hover { color: var(--text); }
+    .spec-toc a.lvl-1 { color: var(--text); font-weight: 800; margin-top: 8px; }
+    .spec-toc a.lvl-2 { padding-left: 8px; font-weight: 700; }
+    .spec-toc a.lvl-3 { padding-left: 18px; }
+    .spec-toc a.lvl-4 { padding-left: 28px; font-size: 12px; }
+    #spec { min-width: 0; overflow-wrap: anywhere; }
+    #spec table { display: block; overflow-x: auto; max-width: 100%; }
+    #spec h1, #spec h2, #spec h3, #spec h4 { scroll-margin-top: 90px; }
+    @media (max-width: 900px) { .spec-layout { grid-template-columns: 1fr; } .spec-toc { position: static; max-height: 260px; } }
+  </style>
 </head>
 <body data-page="spec">
   <div id="nav"></div>
   <main>
     <h1>📐 Master spec</h1>
     <p class="lead">Current master spec: <code>spec/MASTER_SPEC.md</code>. It references the reusable skill kit <code>spec/skills/{{SKILL_DIR}}/</code>. Raw file: <a href="/spec/MASTER_SPEC.md">/spec/MASTER_SPEC.md</a> · How to reuse: <a href="/spec/README.md">/spec/README.md</a> · Previous: <a href="/spec/reference/MASTER_SPEC_v2.md">v2 (reference)</a>.</p>
-    <div class="card md" id="spec"><p class="stat">Loading…</p></div>
+    <div class="spec-layout">
+      <nav class="card spec-toc" id="specToc" aria-label="Spec table of contents"><h2>📑 Jump to</h2><div id="specTocList"><span class="stat">Loading…</span></div></nav>
+      <div class="card md" id="spec"><p class="stat">Loading…</p></div>
+    </div>
   </main>
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script src="/assets/markdown.js?v={{APP_VERSION}}"></script>
   <script>
+    const slug = (s) => String(s || '').toLowerCase().replace(/[^\w]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80) || 'section';
     fetch('/spec/MASTER_SPEC.md')
-      .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
-      .then(md => {
+      .then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then((md) => {
         const el = document.getElementById('spec');
-        el.innerHTML = (window.marked ? marked.parse(md) : '<pre>' + md.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])) + '</pre>');
+        el.innerHTML = (window.DuetMarkdown ? window.DuetMarkdown.parse(md) : '<pre>' + md.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])) + '</pre>');
+        const heads = [...el.querySelectorAll('h1, h2, h3, h4')];
+        const used = new Set();
+        const toc = [];
+        heads.forEach((h) => {
+          let id = slug(h.textContent);
+          let n = 2;
+          while (used.has(id)) id = `${slug(h.textContent)}-${n++}`;
+          used.add(id);
+          h.id = id;
+          const lvl = Number(h.tagName.slice(1));
+          toc.push(`<a class="lvl-${lvl}" href="#${id}">${h.textContent.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))}</a>`);
+        });
+        document.getElementById('specTocList').innerHTML = toc.join('') || '<span class="stat">No headings found.</span>';
       })
-      .catch(err => { document.getElementById('spec').textContent = 'Could not load spec: ' + err.message; });
+      .catch((err) => { document.getElementById('spec').textContent = 'Could not load spec: ' + err.message; });
   </script>
 </body>
 </html>

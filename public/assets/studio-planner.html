@@ -440,7 +440,11 @@
 
     // Workspace addition (MASTER_SPEC §5.5): the last layout and lens persist in localStorage ('studio-layout').
     const SAVE_KEY = 'studio-layout';
-    function saveLayout() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ items, lens: activeLens, room: { w: ROOM_W, h: ROOM_H }, savedAt: new Date().toISOString() })); } catch (e) {} }
+    function saveLayout() {
+      const layout = { items, lens: activeLens, room: { w: ROOM_W, h: ROOM_H }, savedAt: new Date().toISOString() };
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(layout)); } catch (e) {}
+      try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'duet-studio-layout', layout }, '*'); } catch (e) {}
+    }
     // A layout saved for another room size (the old 2m × 4m plan) is scaled into this room, the camera becomes the ZV-1,
     // the door is hinged at the right wall so it opens flat against it, and the new gear is added once.
     function migrateLayout(saved) {
@@ -1295,6 +1299,15 @@
       setTimeout(() => status.classList.add('hidden'), 2500);
     }
 
+    window.addEventListener('message', (e) => {
+      const m = e.data || {};
+      if (m.type !== 'duet-studio-load' || !m.layout || !Array.isArray(m.layout.items) || !m.layout.items.length) return;
+      activeLens = (LENSES.includes(m.layout.lens) || m.layout.lens === 0) ? m.layout.lens : activeLens;
+      setLens(activeLens);
+      items = migrateLayout(m.layout);
+      selectedId = 'cam-1';
+      renderAll();
+    });
     window.addEventListener('DOMContentLoaded', init);
   </script>
 </body>

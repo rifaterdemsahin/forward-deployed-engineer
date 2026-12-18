@@ -10,9 +10,10 @@
 <body data-page="okr">
   <div id="nav"></div>
   <main>
-    <h1>🎯 OKRs · ship the 3-minute explainer</h1>
-    <p class="stat" style="margin-top:-8px">OKR page <b>v2.0</b> · app <b data-app-version>…</b> · <a href="/changes">changes</a></p>
-    <p class="lead">One outcome: a <b>simple 3-minute explainer</b> of {{VIDEO_TITLE}} with one thesis — AI raises expectations, so we build, fix and adapt — live on YouTube. Delete any line you do not want with 🗑 — it is hidden here, saved on the server and logged in the feedback section below.</p>
+    <h1>🎯 OKRs · ship the {{VIDEO_TITLE}} video</h1>
+    <p class="stat" style="margin-top:-8px">OKR page <b>v3.0</b> · app <b data-app-version>…</b> · <a href="/changes">changes</a></p>
+    <p class="lead">One outcome: a clear <b>{{VIDEO_TITLE}}</b> video in the delivery length chosen on /strategy — grounded in primary sources, tested with Delivery Pilots, and live on YouTube. Ticks, rounds and notes save on the server. Delete any line you do not want with 🗑 — it is hidden here, saved on the server and logged in the feedback section below.</p>
+    <div id="deliveryFormat"></div>
 
     <div class="toolbar">
       <span class="status" id="delStatus"></span>
@@ -48,48 +49,49 @@
       </div>
     </div>
   </main>
-  <footer>Deleted lines are saved in the workspace store; feedback drafts stay in this browser. Every delete is logged on <a href="/changes">/changes</a>.</footer>
+  <footer>Deleted lines, OKR ticks, round counts and notes are saved in the workspace store. Every delete is logged on <a href="/changes">/changes</a>.</footer>
 
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/delivery-format.js?v={{APP_VERSION}}"></script>
   <script>
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
     const UNDERSTOOD = [
-      { id: 'U1', text: '<b>Project:</b> a simple 3-minute explainer of {{VIDEO_TITLE}}, built from the source transcript (<a href="{{SOURCE_URL}}" target="_blank" rel="noopener">youtu.be/7chPHR49EA0</a>), shot with <b>your own face and voice</b>.' },
-      { id: 'U2', text: '<b>Format:</b> 1920×1080, 30 fps, 8 scenes, ~485 words at 160 wpm; one short phone demo instead of a full walkthrough.' },
-      { id: 'U3', text: '<b>Claims:</b> every price, plan, country count and date is verified against Anthropic\'s docs on publish day; personal results are <code>[PROOF]</code> or blurred.' },
-      { id: 'U4', text: '<b>Publishing:</b> YouTube plus this workspace; <a href="/competitor">/competitor</a> keeps the reference at arm\'s length.' },
+      { id: 'U1', text: '<b>Project:</b> a clear {{VIDEO_TITLE}} video built from the source transcript (<a href="{{SOURCE_URL}}" target="_blank" rel="noopener">source video ↗</a>), grounded in <a href="/research">/research</a> and <a href="/notes">/notes</a>.' },
+      { id: 'U2', text: '<b>Format:</b> 1920×1080, 30 fps; scene count, runtime and delivery length come from the live script and the choice on /strategy.' },
+      { id: 'U3', text: '<b>Claims:</b> every statistic, price, plan and date is verified on publish day; personal results stay <code>[PROOF]</code> or are removed.' },
+      { id: 'U4', text: '<b>Publishing:</b> YouTube plus this workspace; <a href="/competitor">/competitor</a> keeps references at arm\'s length and <a href="/strategy">/strategy</a> locks the plan.' },
     ];
 
     const OPEN = [
-      { id: 'Q1', text: 'Confirm Duet, Grok bot and ChatGPT Dots prices and plan names on publish day.' },
-      { id: 'Q2', text: '<code>[PROOF]</code> the app screenshots: blur emails, sponsor names and leads.' },
-      { id: 'Q3', text: 'End-card App Store link and the free-tier comparison promise.' },
+      { id: 'Q1', text: 'Confirm every source statistic on /research (tick ✅ Verified today) before publish.' },
+      { id: 'Q2', text: 'Clear all <code>[CONFIRM]</code>/<code>[PROOF]</code> markers in the latest script version.' },
+      { id: 'Q3', text: 'Confirm the delivery length/format on /strategy and the launch gates on /videos.' },
     ];
 
     const OBJECTIVES = [
       {
-        id: 'O1', title: 'Lock the 3-minute script',
+        id: 'O1', title: 'Lock the {{VIDEO_TITLE}} script',
         krs: [
-          { id: 'O1.KR1', text: 'Script v9 is live on /script: CTA now says membership is free for students ([CONFIRM] eligibility)', target: '8 scenes, ≤3:10' },
-          { id: 'O1.KR2', text: 'Prices and plan names verified from /strategy (Duet $20, Grok bot $30/≈$200, Dots $20); 150+ countries, not worldwide yet', target: 'publish-day re-check' },
-          { id: 'O1.KR3', text: 'Read-through at 160 wpm stays under 3:10 and every scene has one on-screen line', target: '≤3:10' },
+          { id: 'O1.KR1', text: 'Latest script is a named save on /script with the delivery length chosen on /strategy', target: 'named version' },
+          { id: 'O1.KR2', text: 'Research facts verified today and every D1–D7 distraction answered in the live script', target: '100% verified' },
+          { id: 'O1.KR3', text: 'Why planned score is 80+ and all strategy items are approved', target: '≥80 / all approved' },
         ],
       },
       {
-        id: 'O2', title: 'Record and cut it simply',
+        id: 'O2', title: 'Shoot, voice and cut it simply',
         krs: [
-          { id: 'O2.KR1', text: 'Face-cam takes recorded for the five face scenes (S1, S2, S5, S7, S8)', target: '5 / 5 takes' },
-          { id: 'O2.KR2', text: 'Phone walkthrough captured once, with personal data blurred', target: '1 clean capture' },
+          { id: 'O2.KR1', text: 'Shotlist marked good for every scene, with references saved on the server', target: 'all scenes' },
+          { id: 'O2.KR2', text: 'Previs frames sourced and storyboard/format notes saved', target: 'frames ready' },
           { id: 'O2.KR3', text: 'Export 1920×1080, 30 fps, about −14 LUFS, captions of 8–12 words per beat', target: '1 cut' },
         ],
       },
       {
         id: 'O3', title: 'Publish and keep the loop',
         krs: [
-          { id: 'O3.KR1', text: 'Upload to YouTube with the App Store link and the next-video tease', target: '1 upload' },
+          { id: 'O3.KR1', text: 'Clear every G3/launch gate on /videos and /checkpoints', target: 'all gates green' },
           { id: 'O3.KR2', text: 'Every change logged on /changes with a script or app version', target: '0 unlogged' },
-          { id: 'O3.KR3', text: 'No open feedback on /okr when the video ships', target: '0 open' },
+          { id: 'O3.KR3', text: 'No open feedback or fix-queue items when the video ships', target: '0 open' },
         ],
       },
     ];
@@ -113,6 +115,9 @@
     let notes = JSON.parse(localStorage.getItem(NOTE_KEY) || '{"general":"","items":{}}');
     notes.items = notes.items || {};
     notes.general = notes.general || '';
+    let ticks = {};
+    let progressTimer = null;
+    const totalKrs = () => OBJECTIVES.flatMap((o) => o.krs).length;
 
     let hidden = new Set();
     let pendingUndo = null;
@@ -148,6 +153,7 @@
                 <span class="pill gold">${esc(k.id)}</span>
                 <span style="flex:1;min-width:240px">${esc(k.text)} <span data-check="${esc(k.id)}" class="ok" style="font-weight:800"></span></span>
                 <span class="stat">target: <b>${esc(k.target)}</b></span>
+                <label class="stat" title="Tick when this key result is done (saved on the server)"><input type="checkbox" data-tick="${esc(k.id)}" ${(ticks[k.id] || status[k.id] === 'Done') ? 'checked' : ''} style="width:auto"> ✅ tick</label>
                 <select data-status="${esc(k.id)}" style="width:auto">
                   ${['Not started', 'In progress', 'Done', 'Blocked'].map((v) => `<option ${(status[k.id] || 'Not started') === v ? 'selected' : ''}>${v}</option>`).join('')}
                 </select>
@@ -258,7 +264,32 @@
       render();
     });
 
-    const saveNotes = () => { localStorage.setItem(NOTE_KEY, JSON.stringify(notes)); updateCount(); };
+    async function saveProgress(immediate = false) {
+      const payload = {
+        progress: {
+          ticks,
+          rounds,
+          notes: { ...notes.items, general: notes.general },
+          total: totalKrs(),
+        },
+      };
+      const run = async () => {
+        try {
+          const res = await fetch('/api/okr', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) });
+          if (!res.ok) throw new Error('save failed');
+          noteStatus(`💾 Saved on server (${new Date().toLocaleTimeString()})`, 'ok');
+        } catch (e) { noteStatus('✗ Could not save: ' + e.message, 'err'); }
+      };
+      clearTimeout(progressTimer);
+      if (immediate) await run(); else progressTimer = setTimeout(run, 600);
+    }
+    const saveNotes = () => {
+      localStorage.setItem(NOTE_KEY, JSON.stringify(notes));
+      localStorage.setItem(STATUS_KEY, JSON.stringify(status));
+      localStorage.setItem(ROUNDS_KEY, String(rounds));
+      updateCount();
+      saveProgress();
+    };
     const noteStatus = (msg, cls = '') => { const el = document.getElementById('noteStatus'); el.textContent = msg; el.className = 'status ' + cls; };
 
     document.getElementById('okrs').addEventListener('input', (e) => {
@@ -266,8 +297,17 @@
     });
     document.getElementById('okrs').addEventListener('change', (e) => {
       if (e.target.dataset.status) {
-        status[e.target.dataset.status] = e.target.value;
-        localStorage.setItem(STATUS_KEY, JSON.stringify(status));
+        const id = e.target.dataset.status;
+        status[id] = e.target.value;
+        ticks[id] = e.target.value === 'Done';
+        saveNotes();
+      }
+      if (e.target.dataset.tick) {
+        const id = e.target.dataset.tick;
+        if (e.target.checked) { ticks[id] = true; status[id] = 'Done'; }
+        else { delete ticks[id]; if (status[id] === 'Done') status[id] = 'In progress'; }
+        saveNotes();
+        renderOkrs();
       }
     });
 
@@ -300,26 +340,47 @@
       notes = { general: '', items: {} };
       general.value = '';
       saveNotes();
+      await saveProgress(true);
       document.querySelectorAll('textarea[data-note]').forEach((t) => { t.value = ''; });
       render();
       noteStatus(`Round ${rounds} collected and copied. Notes cleared. Paste it to Claude.`, 'ok');
     };
-    document.getElementById('clearNotes').onclick = () => {
-      if (!confirm('Clear all OKR notes in this browser?')) return;
+    document.getElementById('clearNotes').onclick = async () => {
+      if (!confirm('Clear all OKR notes on the server and in this browser?')) return;
       notes = { general: '', items: {} };
       general.value = '';
       saveNotes();
+      await saveProgress(true);
       document.querySelectorAll('textarea[data-note]').forEach((t) => { t.value = ''; });
+      render();
       noteStatus('Cleared.', 'ok');
     };
 
     (async () => {
+      let hadServerProgress = false;
       try {
         const res = await fetch('/api/okr', { cache: 'no-store' });
         const d = await res.json();
         hidden = new Set(Array.isArray(d.hidden) ? d.hidden : []);
+        const p = d.progress || {};
+        if (p.updatedAt) {
+          hadServerProgress = true;
+          ticks = p.ticks || {};
+          rounds = Number(p.rounds) || 0;
+          const serverNotes = p.notes || {};
+          notes.general = serverNotes.general || '';
+          notes.items = { ...serverNotes };
+          delete notes.items.general;
+          OBJECTIVES.flatMap((o) => o.krs).forEach((k) => {
+            if (ticks[k.id]) status[k.id] = 'Done';
+            else if (status[k.id] === 'Done') status[k.id] = 'In progress';
+          });
+        }
       } catch (e) {}
       render();
+      general.value = notes.general;
+      updateCount();
+      if (!hadServerProgress && (Object.keys(notes.items).length || notes.general || rounds)) await saveProgress(true);
       loadRecent();
     })();
   </script>

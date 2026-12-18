@@ -22,6 +22,8 @@
       <span class="stat" id="progress"></span>
     </div>
 
+    <div id="deliveryFormat"></div>
+
     <div id="items"><p class="stat">Loading…</p></div>
 
     <h2>📋 Strategy brief (copy or edit)</h2>
@@ -39,6 +41,7 @@
   <footer>Saved on the server (Fly volume). Approvals and edits log to the activity feed on <a href="/changes">/changes</a>.</footer>
 
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/delivery-format.js?v={{APP_VERSION}}"></script>
   <script>
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const STATUS = {
@@ -55,8 +58,9 @@
 
     function buildBrief() {
       const approved = model.items.filter((x) => x.status === 'approved').length;
+      const delivery = window.__duetDelivery || { label: 'delivery length chosen above' };
       const lines = [
-        '# Pre-production strategy · {{VIDEO_TITLE}} 3-minute explainer',
+        `# Pre-production strategy · {{VIDEO_TITLE}} video · ${delivery.label}`,
         `Updated: ${new Date().toISOString()}`,
         `Progress: ${approved}/${model.items.length} approved`,
         '',
@@ -202,17 +206,26 @@
       }
     });
 
+    window.addEventListener('duet-delivery-changed', (e) => {
+      window.__duetDelivery = e.detail || {};
+      if (!briefEdited) refreshBrief();
+    });
     (async () => {
       try {
-        const res = await fetch('/api/strategy', { cache: 'no-store' });
-        const d = await res.json();
+        const [sres, dres] = await Promise.all([
+          fetch('/api/strategy', { cache: 'no-store' }),
+          fetch('/api/delivery', { cache: 'no-store' }),
+        ]);
+        const d = await sres.json();
+        const delivery = await dres.json();
+        window.__duetDelivery = delivery || {};
         model = { items: Array.isArray(d.items) ? d.items : [], brief: d.brief || '' };
       } catch (e) {
         model = { items: [], brief: '' };
       }
       render();
       if (model.brief) { briefEl.value = model.brief; briefEdited = false; }
-      statusEl.textContent = 'Ready — changes save automatically.';
+      statusEl.textContent = 'Ready — changes save automatically. Approving every item auto-ticks /workflow.';
     })();
   </script>
 </body>

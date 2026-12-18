@@ -1173,12 +1173,47 @@
 
     $('fScene').onchange = render; $('fShow').onchange = render; $('fScenesOnly').onchange = render;
 
+    async function showNoFrames() {
+      const box = $('board');
+      let renders = [];
+      try {
+        const d = await fetch('/api/renders', { cache: 'no-store' }).then((r) => r.json());
+        renders = d.renders || [];
+      } catch (e) {}
+      const list = renders.map((r) => {
+        const file = (r.animated && r.animated.url) || (r.draft && r.draft.url) || '';
+        const cmd = `node tools/hyperframes/extract-frames.mjs ${r.id}`;
+        return `<div class="card" style="margin-bottom:10px">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <span class="pill">${esc(r.id)}</span>${r.current ? '<span class="pill green">current</span>' : ''}<span class="stat">${esc(r.state || '')}</span>
+            <span style="flex:1"></span>
+            ${file ? `<a class="btn" href="${esc(file)}" target="_blank" rel="noopener">▶ Open MP4</a>` : ''}
+          </div>
+          <div class="stat" style="margin:6px 0">${file ? esc(file) : 'No MP4 file yet'}</div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <code style="flex:1;min-width:240px;background:#0d1426;border:1px solid var(--line);border-radius:8px;padding:6px 9px">${esc(cmd)}</code>
+            <button class="btn" type="button" data-copy-cmd="${esc(cmd)}">📋 Copy extract command</button>
+          </div>
+        </div>`;
+      }).join('');
+      box.innerHTML = `<div class="card">
+        <b>No frames extracted yet.</b>
+        <p class="stat">Existing MP4 renders are listed below. Copy the <b>Extract frames now</b> command for a render, run it, then reload this page.</p>
+        ${list || '<p class="stat">No MP4 renders yet. Create one on <a href="/render">/render</a>.</p>'}
+      </div>`;
+      box.querySelectorAll('[data-copy-cmd]').forEach((b) => {
+        b.onclick = async () => {
+          try { await navigator.clipboard.writeText(b.dataset.copyCmd); b.textContent = '✅ Copied'; }
+          catch { b.textContent = 'Clipboard blocked'; }
+        };
+      });
+    }
     fetch('/video/frames/index.json?ts=' + Date.now()).then((r) => r.json()).then((idx) => {
       versions = idx.versions || [];
-      if (!versions.length) { $('board').innerHTML = '<p class="stat">No frames extracted yet. Run <code>node tools/hyperframes/extract-frames.mjs initial-format-v1</code>.</p>'; return; }
+      if (!versions.length) { showNoFrames(); return; }
       const want = new URLSearchParams(location.search).get('v');
       loadVersion(versions.some((v) => v.version === want) ? want : versions[versions.length - 1].version);
-    }).catch(() => { $('board').innerHTML = '<p class="stat">No frames extracted yet. Run <code>node tools/hyperframes/extract-frames.mjs initial-format-v1</code>.</p>'; });
+    }).catch(() => showNoFrames());
   })();
   </script>
 </body>

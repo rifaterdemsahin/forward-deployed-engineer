@@ -44,7 +44,8 @@
   <div id="nav"></div>
   <main>
     <h1>📝 Video Review Tool</h1>
-    <p class="lead">Watch the newest render, jump by scene, and leave timecoded feedback notes. Notes are stored per render version. Attach screenshots or reference images to a note — pick, drop or paste them — to show the fix you want.</p>
+    <p class="lead">Watch the newest render, jump by scene, and leave timecoded feedback notes. Every note can also be pushed to the shared server-saved iteration queue below, linked to its render version, so /review, /recommendations and /critic all show the same fixes. Attach screenshots or reference images to a note — pick, drop or paste them.</p>
+    <div id="iterationQueueMount" data-source="review" data-render=""></div>
 
     <section class="card" style="margin:0 0 14px;padding:14px 16px">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px">
@@ -70,18 +71,18 @@
     <div class="toolbar" style="margin:0 0 12px">
       <label class="stat">Render version
         <select id="vsel" style="width:auto;min-width:220px">
-          <option value="format-v12" data-src="/video/renders/initial-format-v12.mp4" data-json="/video/renders/initial-format-v12.json" selected>format-v12 · Tighter S1 + S7 Skool lab + clean S9 CTA (voice clone) + caption fixes · 12:13</option>
-          <option value="format-v11" data-src="/video/renders/initial-format-v11.mp4" data-json="/video/renders/initial-format-v11.json">format-v11 · v10 + Age 46 in S1 + centered animated no-face end card · 12:50 · superseded by v12</option>
-          <option value="format-v10" data-src="/video/renders/initial-format-v10-web.mp4" data-json="/video/renders/initial-format-v10.json">format-v10 · Your 13 v9 notes: clean-plate key (full head and hair), marked cuts and silences out, cruise ship clip, real Skool pages, dissolves · 12:50 · superseded by v11</option>
-          <option value="format-v9" data-src="/video/renders/initial-format-v9.mp4" data-json="/video/renders/initial-format-v9.json">format-v9 · Publish candidate: no watermark, 10 Mbps H.264 + 192 kbps AAC (−14 LUFS / −1 dBTP), 1-line keyword captions, punch-in screens, 12s end card · 14:46</option>
-          <option value="format-v8" data-src="/video/renders/initial-format-v8.mp4" data-json="/video/renders/initial-format-v8.json">format-v8 · A-roll v5: crispier unsharp A-roll, tightened silences, S1/S2/S6/S8 visual &amp; timing fixes · 14:38 · superseded by v9</option>
-          <option value="format-v7" data-src="/video/renders/initial-format-v7.mp4" data-json="/video/renders/initial-format-v7.json">format-v7 · A-roll v4: v6 + generated fal.ai comic/sketch B-roll (T-Rex, University attempts 1 &amp; 2, S3 overhead sketch) · 14:53 · superseded by v8</option>
-          <option value="format-v6" data-src="/video/renders/initial-format-v6.mp4" data-json="/video/renders/initial-format-v6.json">format-v6 · A-roll v3: 1.1x pace, silence-trimmed, last-take-only, zero-stretch + hands-out-of-box, clean SFX, script-fixed non-overlapping red-in-white captions · 14:53 · superseded by v7</option>
-          <option value="format-v5" data-src="/video/renders/initial-format-v5.mp4" data-json="/video/renders/initial-format-v5.json">format-v5 · A-roll v2: zoomed MCU crop + fixed head key, fal.ai music &amp; SFX (−14 LUFS), animated red-in-white captions · 17:45 · superseded by v6</option>
-          <option value="format-v4" data-src="/video/renders/initial-format-v4.mp4" data-json="/video/renders/initial-format-v4.json">format-v4 · A-roll v1: first green-screen + Zoom WAV composite · 17:45 · superseded by v5</option>
-          <option value="format-v1" data-src="/video/renders/initial-format-v1.mp4" data-json="/video/renders/initial-format-v1.json">format-v1 · Initial draft from the screenplay: Kokoro bm_daniel VO, A-roll placeholders, comic panels, diagrams, 8–12-word captions · 10:09 (current)</option>
-          <option value="format-v3" data-src="/video/renders/initial-format-v3.mp4" data-json="/video/renders/initial-format-v3.json">format-v3 · Frames candidate: v2 + prompter script edits (S1 “which”, S2 “AI”, S9 upcoming video), S1/S2/S9 re-voiced · 10:06 · 🔒 awaiting frames approval (review /frames?v=initial-format-v3 first)</option>
-          <option value="format-v2" data-src="/video/renders/initial-format-v2.mp4" data-json="/video/renders/initial-format-v2.json">format-v2 · Frames candidate: shot-list screens in S1, S3, S5, S7 · 10:09 · superseded by v3</option>
+          <option value="format-v12" data-src="/video/renders/initial-format-v12.mp4" data-json="/video/renders/initial-format-v12.json" selected>format-v12 · current render</option>
+          <option value="format-v11" data-src="/video/renders/initial-format-v11.mp4" data-json="/video/renders/initial-format-v11.json">format-v11 · prior render</option>
+          <option value="format-v10" data-src="/video/renders/initial-format-v10-web.mp4" data-json="/video/renders/initial-format-v10.json">format-v10 · prior render</option>
+          <option value="format-v9" data-src="/video/renders/initial-format-v9.mp4" data-json="/video/renders/initial-format-v9.json">format-v9 · prior render</option>
+          <option value="format-v8" data-src="/video/renders/initial-format-v8.mp4" data-json="/video/renders/initial-format-v8.json">format-v8 · prior render</option>
+          <option value="format-v7" data-src="/video/renders/initial-format-v7.mp4" data-json="/video/renders/initial-format-v7.json">format-v7 · prior render</option>
+          <option value="format-v6" data-src="/video/renders/initial-format-v6.mp4" data-json="/video/renders/initial-format-v6.json">format-v6 · prior render</option>
+          <option value="format-v5" data-src="/video/renders/initial-format-v5.mp4" data-json="/video/renders/initial-format-v5.json">format-v5 · prior render</option>
+          <option value="format-v4" data-src="/video/renders/initial-format-v4.mp4" data-json="/video/renders/initial-format-v4.json">format-v4 · prior render</option>
+          <option value="format-v3" data-src="/video/renders/initial-format-v3.mp4" data-json="/video/renders/initial-format-v3.json">format-v3 · frames candidate</option>
+          <option value="format-v2" data-src="/video/renders/initial-format-v2.mp4" data-json="/video/renders/initial-format-v2.json">format-v2 · prior render</option>
+          <option value="format-v1" data-src="/video/renders/initial-format-v1.mp4" data-json="/video/renders/initial-format-v1.json">format-v1 · initial draft</option>
         </select>
       </label>
       <button class="btn" id="implementedBtn" title="Archive current notes as implemented and clear active notes">✅ Mark Implemented &amp; Clear Notes</button>
@@ -199,7 +200,7 @@
       </aside>
     </div>
   </main>
-  <footer>Notes and their guide images are saved locally in your browser (<code>dp-review-notes-v1</code>).</footer>
+  <footer>Review notes and guide images are browser-local drafts (<code>dp-review-notes-v1</code>); anything pushed to the shared queue above is saved on the server and linked to its render version.</footer>
 
   <div class="lightbox" id="lb">
     <img id="lbImg" alt="Review reference image">
@@ -213,6 +214,7 @@
   </div>
 
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/iteration-queue.js?v={{APP_VERSION}}"></script>
   <script>
     const KEY_PREFIX = 'dp-review-notes-';
     const HIST_KEY = 'dp-review-history-v1';
@@ -223,6 +225,8 @@
       if ([...vsel.options].some(o => o.value === normV)) vsel.value = normV;
     }
     let VERSION = vsel.value;
+    const iterationMount = document.getElementById('iterationQueueMount');
+    if (iterationMount) iterationMount.dataset.render = VERSION;
     const notesKey = () => KEY_PREFIX + VERSION;
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const fmt = (s) => {
@@ -285,6 +289,7 @@
 
     vsel.addEventListener('change', () => {
       VERSION = vsel.value;
+      if (iterationMount) iterationMount.dataset.render = VERSION;
       const opt = vsel.selectedOptions[0];
       vid.src = `${opt.dataset.src}?v={{APP_VERSION}}`;
       notes = JSON.parse(localStorage.getItem(notesKey()) || '[]');
@@ -376,7 +381,7 @@
         aBox.style.borderColor = 'var(--line)';
         aTitle.style.color = 'var(--ok)';
         aTitle.textContent = '✓ A-Roll Not Required (End Card)';
-        document.getElementById('expAroll').innerHTML = `<span class="pill blue">End Card</span><br><span class="stat">Logo + Skool link only</span>`;
+        document.getElementById('expAroll').innerHTML = `<span class="pill blue">End Card</span><br><span class="stat">Logo + link only</span>`;
       } else {
         aBox.style.background = 'rgba(248,113,113,0.08)';
         aBox.style.borderColor = 'rgba(248,113,113,0.45)';
@@ -458,6 +463,19 @@
           <button class="rm" data-rm="${i}" title="Remove image">✕</button>
         </div>`).join('');
     }
+    async function pushIteration(n) {
+      const title = (n.text || (n.imgs && n.imgs.length ? 'Review image note' : '')).slice(0, 120);
+      if (!title) return;
+      const tc = n.noTc ? 'GENERAL' : (n.cutEnd != null ? `${fmt(n.t)} → ${fmt(n.cutEnd)}` : fmt(n.t));
+      try {
+        const res = await fetch('/api/iteration', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ item: { title, note: `${tc} · ${n.cat} · ${n.prio}${n.text ? ': ' + n.text : ''}`, scene: n.scene, source: 'review', render: VERSION, status: 'open' } }),
+        });
+        if (res.ok) window.dispatchEvent(new CustomEvent('duet-iteration-changed'));
+      } catch (e) {}
+    }
     function saveNote() {
       const txt = document.getElementById('txt');
       const text = txt.value.trim();
@@ -472,7 +490,9 @@
         document.getElementById('cancelBtn').hidden = true;
         document.getElementById('saveBtn').textContent = '＋ Add note';
       } else {
-        notes.push({ id: Date.now().toString(36), noTc, t: noTc ? null : +stampT.toFixed(2), scene: s.id, cat: document.getElementById('cat').value, prio: document.getElementById('prio').value, text, imgs });
+        const fresh = { id: Date.now().toString(36), noTc, t: noTc ? null : +stampT.toFixed(2), scene: s.id, cat: document.getElementById('cat').value, prio: document.getElementById('prio').value, text, imgs };
+        notes.push(fresh);
+        pushIteration(fresh);
       }
       pending = []; renderPending();
       txt.value = ''; document.getElementById('noTc').checked = false;
@@ -581,7 +601,9 @@
       const reason = document.getElementById('cutReason').value.trim();
       const dur = (cutOut - cutIn).toFixed(1);
       const text = `CUT OUT [${fmt(cutIn)} → ${fmt(cutOut)}] (${dur}s)${reason ? ' — ' + reason : ''}`;
-      notes.push({ id: Date.now().toString(36), noTc: false, t: cutIn, cutEnd: cutOut, scene: s.id, cat: 'cutout', prio: 'must', text, imgs: [] });
+      const cutNote = { id: Date.now().toString(36), noTc: false, t: cutIn, cutEnd: cutOut, scene: s.id, cat: 'cutout', prio: 'must', text, imgs: [] };
+      notes.push(cutNote);
+      pushIteration(cutNote);
       cutIn = null; cutOut = null; document.getElementById('cutReason').value = '';
       syncCutRange(); save(); renderList(); drawTimeline();
     };

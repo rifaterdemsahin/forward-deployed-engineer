@@ -18,8 +18,11 @@
     .dep .upd { font-size: 12.5px; color: var(--muted); margin: 4px 0; }
     .dep .pg a { font-size: 12.5px; margin-right: 8px; }
     .arrow { text-align: center; color: #64748b; font-size: 13px; margin: -4px 0 8px; }
-    .uml-wrap { overflow-x: auto; background: #0B1120; border: 1px solid var(--line); border-radius: 14px; padding: 8px; margin: 12px 0 8px; }
-    #uml { display: block; min-width: 1300px; width: 100%; height: auto; font-family: Inter, system-ui, sans-serif; }
+    body[data-page="dependencies"] { overflow-x: hidden; }
+    .uml-wrap { overflow: hidden; max-width: 100%; background: #0B1120; border: 1px solid var(--line); border-radius: 14px; padding: 8px; margin: 12px 0 8px; }
+    #uml { display: block; min-width: 0; max-width: 100%; width: 100%; height: auto; font-family: Inter, system-ui, sans-serif; }
+    table.rd { table-layout: fixed; }
+    table.rd td, table.rd th { overflow-wrap: anywhere; }
     #uml .node rect.box { fill: #111827; stroke: #334155; stroke-width: 1.5; }
     #uml .node.ok rect.box { stroke: #22c55e; } #uml .node.stale rect.box, #uml .node.missing rect.box { stroke: #ef4444; } #uml .node.waiting rect.box, #uml .node.blocked rect.box { stroke: #f59e0b; }
     #uml .node text { fill: #e5e7eb; font-size: 13px; } #uml .node text.stereo { fill: #94a3b8; font-size: 11px; font-style: italic; } #uml .node text.st { font: 700 11px ui-monospace, monospace; }

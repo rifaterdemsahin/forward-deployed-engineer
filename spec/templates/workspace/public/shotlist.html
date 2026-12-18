@@ -108,6 +108,16 @@
       <span class="stat" id="src"></span>
     </div>
     <div id="list"><p class="stat">Loading…</p></div>
+
+    <h2>🔎 References to shoot from</h2>
+    <div class="card" style="margin-bottom:14px">
+      <p class="stat" style="margin-top:0">References from the shotlist data file (<code>/data/shotlist.json</code>). Pick the ones to use and add notes — saved on the server and shared with the team.</p>
+      <div id="shotlistRefs" class="grid cols-3"><p class="stat">Loading…</p></div>
+      <label class="stat" style="display:block;margin-top:12px"><b>Overall reference direction</b></label>
+      <textarea id="refGeneral" style="width:100%;min-height:64px" placeholder="Overall look, pacing, or how references should be used…"></textarea>
+      <div class="toolbar" style="margin-top:8px"><span class="status" id="refServerStatus">Saved on the server</span></div>
+    </div>
+
     <h2 id="competitor2">🖼️ Competitor reference shots</h2>
     <div class="bar">
       <button class="btn" type="button" id="copyRefNotes">📋 Copy reference notes</button>
@@ -152,14 +162,44 @@
     let refNotes = {};
     let refUse = {};
     let refEdits = {};
+    let refGeneral = '';
+    let refSaveTimer = null;
     try { refNotes = JSON.parse(localStorage.getItem(REF_NOTE_KEY) || '{}'); } catch (e) {}
     try { refUse = JSON.parse(localStorage.getItem(REF_USE_KEY) || '{}'); } catch (e) {}
     try { refEdits = JSON.parse(localStorage.getItem(REF_EDIT_KEY) || '{}'); } catch (e) {}
     const refCaption = (s) => (refEdits[s.id] && refEdits[s.id].caption) || s.caption;
     const refUseCase = (s) => (refEdits[s.id] && refEdits[s.id].useCase) || '';
+    function refStatus(msg) {
+      const el = document.getElementById('refServerStatus');
+      if (el) el.textContent = msg;
+      const modal = document.getElementById('slRefStatus');
+      if (modal) modal.textContent = msg;
+    }
+    function persistRefs(immediate = false) {
+      try {
+        localStorage.setItem(REF_NOTE_KEY, JSON.stringify(refNotes));
+        localStorage.setItem(REF_USE_KEY, JSON.stringify(refUse));
+        localStorage.setItem(REF_EDIT_KEY, JSON.stringify(refEdits));
+      } catch (e) {}
+      clearTimeout(refSaveTimer);
+      const run = async () => {
+        refStatus('Saving references to server…');
+        try {
+          const r = await fetch('/api/shotlist', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ kind: 'reference', picks: refUse, notes: refNotes, edits: refEdits, general: refGeneral }),
+          });
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          refStatus(`✅ References saved on server (${new Date().toLocaleTimeString()})`);
+        } catch (e) { refStatus('✗ References not saved: ' + e.message); }
+      };
+      if (immediate) return run();
+      refSaveTimer = setTimeout(run, 600);
+    }
     const saveRefEdit = (id, patch) => {
       refEdits[id] = { ...(refEdits[id] || {}), ...patch };
-      localStorage.setItem(REF_EDIT_KEY, JSON.stringify(refEdits));
+      persistRefs();
     };
     let refShots = [];
     const stateFor = (s) => refUse[s.id] !== undefined ? (refUse[s.id] ? 'use' : 'dont')
@@ -174,7 +214,7 @@
       : 'background:#1f2937;color:#e5e7eb;border-color:#374151';
     const toggleUse = (id) => {
       refUse[id] = refUse[id] === true ? false : true;
-      localStorage.setItem(REF_USE_KEY, JSON.stringify(refUse));
+      persistRefs();
     };
     let modalNoteTimer = null;
 
@@ -187,8 +227,44 @@
       ]);
       data = sc; manifest = mf; state = st.items || {};
       DIRECTION = sl.direction || {}; BROLL = sl.broll || []; ANIM = sl.animations || { scenes: {} };
+      const refs = st.references || {};
+      const hasLocal = Object.keys(refNotes).length || Object.keys(refUse).length || Object.keys(refEdits).length || refGeneral;
+      if (refs.updatedAt) {
+        refNotes = refs.notes || {};
+        refUse = refs.picks || {};
+        refEdits = refs.edits || {};
+        refGeneral = refs.general || '';
+      } else if (hasLocal) {
+        persistRefs(true);
+      }
+      const generalEl = document.getElementById('refGeneral');
+      if (generalEl) generalEl.value = refGeneral;
+      renderShotRefs(sl.references || []);
       document.getElementById('src').textContent = `Timings from the latest render · ${tc(sc.totalDuration)} total`;
       render();
+    }
+
+    function renderShotRefs(references) {
+      const box = document.getElementById('shotlistRefs');
+      if (!box) return;
+      if (!references.length) { box.innerHTML = '<p class="stat">No references in shotlist.json yet.</p>'; return; }
+      box.innerHTML = references.map((r) => {
+        const key = 'sl:' + r.id;
+        const picked = refUse[key] === true;
+        const media = r.img ? `<img src="${esc(r.img)}" alt="${esc(r.caption || r.id)}" style="width:100%;border-radius:8px;border:1px solid var(--line);margin-bottom:8px">` : '';
+        return `<div class="card" style="margin:0">
+          ${media}
+          <div style="display:flex;gap:6px;align-items:flex-start;flex-wrap:wrap">
+            <span class="pill">${esc(r.id)}</span>${r.scene ? `<span class="pill gold">${esc(r.scene)}</span>` : ''}
+            <b style="flex:1;min-width:120px">${esc(r.caption || r.title || r.id)}</b>
+            <label class="stat" style="display:flex;gap:4px;align-items:center"><input type="checkbox" data-sl-ref-use="${esc(key)}" ${picked ? 'checked' : ''} style="width:auto"> Use</label>
+          </div>
+          ${r.use || r.useCase ? `<div class="stat" style="margin-top:4px"><b>Use:</b> ${esc(r.use || r.useCase)}</div>` : ''}
+          ${r.note ? `<div class="stat" style="margin-top:4px">${esc(r.note)}</div>` : ''}
+          ${r.url ? `<div class="stat"><a href="${esc(r.url)}" target="_blank" rel="noopener">↗ Open reference</a></div>` : ''}
+          <textarea data-sl-ref-note="${esc(key)}" placeholder="Note on this reference…" style="width:100%;min-height:58px;margin-top:8px">${esc(refNotes[key] || '')}</textarea>
+        </div>`;
+      }).join('');
     }
 
     function shotsFor(s) {
@@ -364,21 +440,20 @@
             <div class="toolbar" style="margin-top:8px">
               <button class="btn" type="button" id="slCopyRef">📋 Copy reference</button>
               <a class="btn" href="${s.azureUrl || s.file}" target="_blank" rel="noopener">↗ Open image</a>
-              <span class="status" id="slRefStatus">Saved in this browser</span>
+              <span class="status" id="slRefStatus">Saved on the server</span>
             </div>
           </div>
         </div>`);
       const n = document.getElementById('slRefNote');
       n.addEventListener('input', () => {
         refNotes[s.id] = n.value;
-        localStorage.setItem(REF_NOTE_KEY, JSON.stringify(refNotes));
-        document.getElementById('slRefStatus').textContent = '✅ Saved locally ' + new Date().toLocaleTimeString();
+        persistRefs();
       });
-      const markSaved = () => { document.getElementById('slRefStatus').textContent = '✅ Saved locally ' + new Date().toLocaleTimeString(); };
+      const markSaved = () => { persistRefs(); };
       document.getElementById('slUseCheck').addEventListener('change', (e) => {
         refUse[s.id] = e.target.checked;
-        localStorage.setItem(REF_USE_KEY, JSON.stringify(refUse));
-        document.getElementById('slRefStatus').textContent = e.target.checked ? '✅ Use' : '🚫 Don’t use';
+        persistRefs();
+        refStatus(e.target.checked ? '✅ Use' : '🚫 Don’t use');
         if (window.renderRefGallery) window.renderRefGallery();
       });
       document.getElementById('slRefCaption').addEventListener('input', (e) => {
@@ -425,6 +500,24 @@
       const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'shotlist.csv'; a.click();
     };
+    const slRefsBox = document.getElementById('shotlistRefs');
+    if (slRefsBox) {
+      slRefsBox.addEventListener('input', (e) => {
+        const t = e.target.closest('[data-sl-ref-note]');
+        if (!t) return;
+        refNotes[t.dataset.slRefNote] = t.value;
+        persistRefs();
+      });
+      slRefsBox.addEventListener('change', (e) => {
+        const cb = e.target.closest('[data-sl-ref-use]');
+        if (!cb) return;
+        if (cb.checked) refUse[cb.dataset.slRefUse] = true;
+        else refUse[cb.dataset.slRefUse] = false;
+        persistRefs();
+      });
+    }
+    const refGeneralEl = document.getElementById('refGeneral');
+    if (refGeneralEl) refGeneralEl.addEventListener('input', (e) => { refGeneral = e.target.value; persistRefs(); });
     load();
 
     // Competitor 2 screenshots (reverse-engineered, with Azure status)
@@ -470,7 +563,7 @@
           if (!cb) return;
           e.stopPropagation();
           refUse[cb.dataset.useCheck] = cb.checked;
-          localStorage.setItem(REF_USE_KEY, JSON.stringify(refUse));
+          persistRefs();
           renderRefGallery();
         });
         box.addEventListener('click', (e) => {

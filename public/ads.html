@@ -28,6 +28,7 @@
   <main>
     <h1>📣 YouTube Ads · cold-audience test</h1>
     <p class="lead">🧪 Goal: show the video to a <b>sample audience outside your own</b> (not subscribers, not past viewers) and learn whether strangers watch it, for the <b>least money possible</b>. 💵 Start with a <b>hard cap of about $5</b> (£3.90 in the GBP account). This workspace <b>never spends anything</b>: it plans the campaign, estimates the reach, and writes a Google Ads <b>spend guard</b> script that pauses the campaign once the cap is reached.</p>
+    <div id="audienceNote"></div>
 
     <div class="toolbar">
       <button class="btn primary" id="saveBtn">💾 Save plan</button>
@@ -143,6 +144,11 @@
   <script>
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const AUD = { engineers: 'Engineers / Forward Deployed Engineers', pilots: 'Delivery Pilots', leads: 'Team leads', learners: 'Learners' };
+    const audience = new URLSearchParams(location.search).get('audience');
+    if (audience && AUD[audience]) {
+      $('audienceNote').innerHTML = `<div class="card" style="border-left:4px solid var(--accent);margin-bottom:14px">🎯 Viewer type from <a href="/framework">/framework</a>: <b>${esc(AUD[audience])}</b>. Use this audience when choosing keywords, ages and countries for the cold test. <a href="/framework">Change viewer</a> · <a href="/why?audience=${encodeURIComponent(audience)}">Score in /why</a></div>`;
+    }
     const pill = SaveStatus.pill($('status'));
     const FIELDS = ['route', 'goal', 'format', 'video', 'campaignName', 'currency', 'totalCap', 'dailyBudget', 'maxCpv', 'cpvLow', 'cpvHigh', 'countries', 'languages', 'ages', 'keywords', 'headline', 'line1', 'line2', 'alertEmail'];
     const NUMS = new Set(['totalCap', 'dailyBudget', 'maxCpv', 'cpvLow', 'cpvHigh']);

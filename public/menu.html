@@ -68,16 +68,33 @@
     }
 
     function applySavedOrder(order) {
-      model = defaultModel();
-      model.forEach((g) => {
-        const keys = order && Array.isArray(order[g.id]) ? order[g.id] : null;
-        if (!keys) return;
-        const rank = new Map(keys.map((k, i) => [k, i]));
-        g.items = g.items
-          .map((it, idx) => ({ it, r: rank.has(it.key) ? rank.get(it.key) : keys.length + idx }))
-          .sort((a, b) => a.r - b.r)
-          .map((x) => x.it);
+      const base = defaultModel();
+      const byKey = new Map(base.flatMap((g) => g.items).map((it) => [it.key, it]));
+      const modelMap = new Map(base.map((g) => [g.id, { id: g.id, label: g.label, items: [] }]));
+      // Saved order arrays define group membership too, so a page moved to another group stays there after refresh.
+      if (order && typeof order === 'object') {
+        for (const [gid, keys] of Object.entries(order)) {
+          if (!Array.isArray(keys)) continue;
+          if (!modelMap.has(gid)) {
+            const fallback = base.find((g) => g.id === gid) || { id: gid, label: gid };
+            modelMap.set(gid, { id: gid, label: fallback.label, items: [] });
+          }
+          const target = modelMap.get(gid);
+          keys.forEach((k) => {
+            const it = byKey.get(String(k));
+            if (it && !target.items.some((x) => x.key === it.key)) target.items.push({ ...it });
+          });
+        }
+      }
+      // Any item not mentioned in the saved order keeps its default group, appended at the end.
+      base.forEach((g) => {
+        const target = modelMap.get(g.id);
+        g.items.forEach((it) => {
+          if ([...modelMap.values()].some((x) => x.items.some((i) => i.key === it.key))) return;
+          target.items.push({ ...it });
+        });
       });
+      model = [...modelMap.values()];
     }
 
     function orderFromModel() {
@@ -272,7 +289,7 @@
     document.getElementById('copyOrder').addEventListener('click', copyOrder);
     document.getElementById('resetOrder').addEventListener('click', reset);
 
-    // Drag-and-drop reorder within groups on /menu + sync with left sidebar drags
+    // Drag-and-drop reorder and cross-group moves on /menu + sync with left sidebar drags
     let dragInfo = null;
     groupsEl.addEventListener('dragstart', (e) => {
       const row = e.target.closest('.menu-row');
@@ -283,7 +300,7 @@
     });
     groupsEl.addEventListener('dragover', (e) => {
       const row = e.target.closest('.menu-row');
-      if (!dragInfo || !row || row.dataset.group !== dragInfo.group || row.dataset.key === dragInfo.key) return;
+      if (!dragInfo || !row || row.dataset.key === dragInfo.key) return;
       e.preventDefault();
       row.style.background = 'rgba(56,189,248,.08)';
     });
@@ -293,18 +310,21 @@
     });
     groupsEl.addEventListener('drop', (e) => {
       const row = e.target.closest('.menu-row');
-      if (!dragInfo || !row || row.dataset.group !== dragInfo.group || row.dataset.key === dragInfo.key) return;
+      if (!dragInfo || !row || row.dataset.key === dragInfo.key) return;
       e.preventDefault();
       row.style.background = '';
-      const g = model.find((x) => x.id === dragInfo.group);
-      if (!g) return;
-      const fromIdx = g.items.findIndex((x) => x.key === dragInfo.key);
-      const toIdx = g.items.findIndex((x) => x.key === row.dataset.key);
-      if (fromIdx === -1 || toIdx === -1) return;
-      const [moved] = g.items.splice(fromIdx, 1);
-      g.items.splice(toIdx, 0, moved);
+      const fromGroup = model.find((x) => x.id === dragInfo.group);
+      const toGroup = model.find((x) => x.id === row.dataset.group);
+      if (!fromGroup || !toGroup) return;
+      const fromIdx = fromGroup.items.findIndex((x) => x.key === dragInfo.key);
+      if (fromIdx === -1) return;
+      const [moved] = fromGroup.items.splice(fromIdx, 1);
+      const toIdx = toGroup.items.findIndex((x) => x.key === row.dataset.key);
+      toGroup.items.splice(toIdx === -1 ? toGroup.items.length : toIdx, 0, moved);
       render();
-      scheduleSave(`drag-reordered ${moved.label} in ${g.label}`);
+      scheduleSave(fromGroup.id === toGroup.id
+        ? `drag-reordered ${moved.label} in ${toGroup.label}`
+        : `moved ${moved.label} from ${fromGroup.label} to ${toGroup.label}`);
     });
     groupsEl.addEventListener('dragend', () => { dragInfo = null; render(); });
     window.addEventListener('duet-menu-order-changed', (e) => {

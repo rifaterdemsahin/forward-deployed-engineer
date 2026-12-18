@@ -1,0 +1,82 @@
+{
+  "doc": "competitor",
+  "title": "Competitor: What is a Forward Deployed Engineer (FDE)? · Caleb Curry",
+  "format": "Talking-head & role explainer. Structure, pacing and visual grammar only: never copy wording, numbers or personal claims.",
+  "source": "https://www.youtube.com/watch?v=YbeJxi0Ju1A",
+  "links": [
+    {
+      "label": "Caleb Curry — What is a Forward Deployed Engineer (FDE)?",
+      "url": "https://www.youtube.com/watch?v=YbeJxi0Ju1A"
+    },
+    {
+      "label": "Nate Herk — How I'd Become a Forward Deployed Engineer in 2027 (no code)",
+      "url": "https://www.youtube.com/watch?v=ypvVi0oITFw"
+    },
+    {
+      "label": "Tech With Tim — How to Become a Forward Deployed Engineer in 2026",
+      "url": "https://youtu.be/vLlIBT0HSSc"
+    }
+  ],
+  "ourAngle": {
+    "title": "Forward Deployed Engineer + Delivery Pilot (Test Before Deploy)",
+    "summary": "While competitor videos explain what an FDE is and how to get hired, our video adds the missing operational reality: Palantir is moving too fast with FDEs, contractor syndrome makes organizations want visibility, and Delivery Pilots let teams test in small increments before full FDE deployment.",
+    "deltas": [
+      "Introduces Delivery Pilots as the bounded proving ground before full FDE spend.",
+      "Frames Forward Deployed Engineering as human backpropagation (Listen → Build → Deploy → Observe → Feed back).",
+      "Contrasts GitHub repos vs messy company repos, red tape, and high-tech + high-touch collaboration.",
+      "Grounds every claim in /research and /notes with bidirectional links."
+    ]
+  },
+  "scenes": [
+    {
+      "id": "R1",
+      "time": "0:00-0:45",
+      "name": "Hook: What is an FDE?",
+      "path": "Core",
+      "framing": "Face full",
+      "vo": "Introduces the Forward Deployed Engineer title and why it sounds mysterious compared to standard SWE roles.",
+      "onscreen": "WHAT IS AN FDE?",
+      "visual": "Our answer: Open with 'Software fails in the customer's messy reality' + lower cost of change (S1)."
+    },
+    {
+      "id": "R2",
+      "time": "0:45-2:00",
+      "name": "Origins & Enterprise Reality (Palantir)",
+      "path": "Core",
+      "framing": "Face + diagrams",
+      "vo": "Explains how Palantir popularized embedding engineers directly with customers to solve hard enterprise problems.",
+      "onscreen": "PALANTIR & EMBEDDED ENG",
+      "visual": "Our answer: Show Gotham, Foundry & AIP — and warn about moving too fast + contractor syndrome (S2)."
+    },
+    {
+      "id": "R3",
+      "time": "2:00-3:30",
+      "name": "What FDEs Actually Do Day-to-Day",
+      "path": "Core",
+      "framing": "Talking head + role breakdown",
+      "vo": "Breaks down integration, rapid prototyping, customer communication, and production debugging.",
+      "onscreen": "INTEGRATE · PROTOTYPE · DIAGNOSE",
+      "visual": "Our answer: Contrast GitHub vs company repos, fixing gear on the go with AI, and high-tech + high-touch (S3)."
+    },
+    {
+      "id": "R4",
+      "time": "3:30-5:00",
+      "name": "How the Feedback Loop Works",
+      "path": "Core",
+      "framing": "Flow diagram",
+      "vo": "Shows how field engineers relay customer pain back to the core product team.",
+      "onscreen": "FIELD → CORE PRODUCT",
+      "visual": "Our answer: Human backpropagation + 5-step loop where operators are Delivery Pilots (S4)."
+    },
+    {
+      "id": "R5",
+      "time": "5:00-6:30",
+      "name": "How to Prepare & Closing CTA",
+      "path": "Core",
+      "framing": "Face full",
+      "vo": "Summarizes who succeeds in the role and invites viewers to share their thoughts.",
+      "onscreen": "NEXT STEPS",
+      "visual": "Our answer: Delivery Pilots test in small increments first + Archetype A3 CTA question (S5, S6)."
+    }
+  ]
+}

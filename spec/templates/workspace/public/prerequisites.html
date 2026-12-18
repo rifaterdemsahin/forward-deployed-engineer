@@ -6,12 +6,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Prerequisites · {{VIDEO_TITLE}} video</title>
   <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .neutral { color: var(--muted); }
+  </style>
 </head>
 <body data-page="prerequisites">
   <div id="nav"></div>
   <main>
     <h1>✅ Prerequisites</h1>
     <p class="lead">Everything needed to shoot your own face-cam intro, build the storyboard, and deploy this workspace. Check the live status first, then work through the checklist and copy the commands for your system.</p>
+    <div id="envBadge" style="margin-bottom:12px"></div>
 
     <h2>🩺 Live status</h2>
     <div class="grid cols-3">
@@ -234,8 +238,20 @@ curl -s https://{{APP_NAME}}.fly.dev/healthz</code></pre>
     Object.keys(tabs).forEach(k => document.getElementById('tab-' + k).onclick = () => showTab(k));
     showTab('mac');
 
-    function setChk(id, ok, text) {
+    const IS_FLY = /\.fly\.dev$/i.test(location.hostname);
+    const envBadge = document.getElementById('envBadge');
+    if (envBadge) {
+      envBadge.innerHTML = IS_FLY
+        ? '<span class="pill gold">☁️ Fly.io server</span> <span class="stat">Local-only checks (Docker, Kokoro, ffmpeg, Python, keys) are marked Mac only and do not show red on Fly.</span>'
+        : '<span class="pill green">💻 Local Mac</span> <span class="stat">Local tools are checked on this machine.</span>';
+    }
+    function setChk(id, ok, text, localOnly = false) {
       const el = document.getElementById(id);
+      if (localOnly && IS_FLY) {
+        el.textContent = '⏭️ Mac only · ' + text;
+        el.className = 'stat neutral';
+        return;
+      }
       el.textContent = (ok ? '✅ ' : '❌ ') + text;
       el.className = 'stat ' + (ok ? 'ok' : 'err');
     }
@@ -249,17 +265,20 @@ curl -s https://{{APP_NAME}}.fly.dev/healthz</code></pre>
       .then(r => r.ok ? setChk('chkMedia', true, 'OK · walkthrough copy present') : setChk('chkMedia', false, 'HTTP ' + r.status))
       .catch(() => setChk('chkMedia', false, 'unavailable'));
     fetch('/api/prereq-status').then(r => r.json()).then(d => {
-      setChk('chkDocker', d.docker.ok, d.docker.ok ? 'OK · ' + d.docker.detail : d.docker.detail);
-      setChk('chkKokoro', d.kokoro.ok, d.kokoro.ok ? 'OK · ' + d.kokoro.detail : d.kokoro.detail);
+      setChk('chkDocker', d.docker.ok, d.docker.ok ? 'OK · ' + d.docker.detail : d.docker.detail, true);
+      setChk('chkKokoro', d.kokoro.ok, d.kokoro.ok ? 'OK · ' + d.kokoro.detail : d.kokoro.detail, true);
       const t = d.tools || { checks: [] };
       const esc = (x) => String(x || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-      const bad = t.checks.filter((c) => !c.ok);
+      const isFlyCheck = (c) => IS_FLY && c.id !== 'node' && c.id !== 'git';
+      const bad = t.checks.filter((c) => !c.ok && !isFlyCheck(c));
       document.getElementById('docSummary').textContent = t.error ? `❌ ${t.error}`
-        : `${t.ok ? '✅ ready' : '❌ not ready'} · ${t.checks.length - bad.length}/${t.checks.length} checks ok · ${t.os || ''}`;
+        : IS_FLY
+          ? `${bad.length ? '❌' : '✅'} Fly.io server · ${t.checks.filter((c) => c.id === 'node' || c.id === 'git').filter((c) => c.ok).length}/2 server checks ok · local-only tools marked Mac only`
+          : `${t.ok ? '✅ ready' : '❌ not ready'} · ${t.checks.length - bad.length}/${t.checks.length} checks ok · ${t.os || ''}`;
       document.getElementById('docRows').innerHTML = t.checks.map((c) => `<tr><td class="stat">${esc(c.group)}</td><td><code>${esc(c.id)}</code></td>
-        <td>${c.ok ? '✅' : c.required ? '❌' : '⚠️'} ${esc(c.detail)}</td><td>${c.fix ? `<code>${esc(c.fix)}</code>` : ''}</td></tr>`).join('') || '<tr><td colspan="4" class="stat">no report</td></tr>';
+        <td>${isFlyCheck(c) ? `<span class="neutral">⏭️ Mac only · ${esc(c.detail)}</span>` : `${c.ok ? '✅' : c.required ? '❌' : '⚠️'} ${esc(c.detail)}`}</td><td>${isFlyCheck(c) ? '' : c.fix ? `<code>${esc(c.fix)}</code>` : ''}</td></tr>`).join('') || '<tr><td colspan="4" class="stat">no report</td></tr>';
       document.getElementById('docCopy').onclick = () => navigator.clipboard.writeText(bad.filter((c) => c.fix).map((c) => c.fix).join('\n') || '# nothing to fix');
-    }).catch(() => { setChk('chkDocker', false, 'check unavailable'); setChk('chkKokoro', false, 'check unavailable'); document.getElementById('docSummary').textContent = '❌ check unavailable'; });
+    }).catch(() => { setChk('chkDocker', false, 'check unavailable', true); setChk('chkKokoro', false, 'check unavailable', true); document.getElementById('docSummary').textContent = '❌ check unavailable'; });
   </script>
 </body>
 </html>

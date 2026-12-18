@@ -23,12 +23,13 @@
 <body data-page="studio">
   <div id="nav"></div>
   <main>
-    <h1>🟩 Studio</h1>
-    <p class="lead">Plan the 2.10 m × 3.30 m green screen room for the A-roll shoot: drag the gear (desk, TV, pegboards, boom bars included), rotate with the green handle, check the Sony ZV-1 field of view (24 / 35 / 50 / 70 mm) and the diagnostics, then <b>Export Feedback</b> or <b>🖼️ Export to image</b>. <b>Your Layout</b> is the room as it is now; <b>Suggested Fix</b> loads the recommended geometry. Your last layout is kept in this browser.</p>
+    <h1>🟩 Studio <span class="pill">Optional</span></h1>
+    <p class="lead"><b>Optional — not used in every video.</b> Plan the 2.10 m × 3.30 m green screen room for the A-roll shoot: drag the gear (desk, TV, pegboards, boom bars included), rotate with the green handle, check the Sony ZV-1 field of view (24 / 35 / 50 / 70 mm) and the diagnostics, then <b>Export Feedback</b> or <b>🖼️ Export to image</b>. <b>Your Layout</b> is the room as it is now; <b>Suggested Fix</b> loads the recommended geometry. Your layout autosaves on the server.</p>
     <div class="sbar">
       <button class="btn" type="button" id="exportImg" title="Save the floor plan, spacing telemetry and studio check as a PNG">🖼️ Export to image</button>
       <a class="btn" href="/assets/studio-planner.html?v={{APP_VERSION}}" target="_blank" rel="noopener">⛶ Open full window</a>
       <span class="src" id="exportStatus"></span>
+      <span class="status" id="studioSyncStatus">Layout saves on the server</span>
       <a class="btn" href="/prompter">🎙️ Prompter</a>
       <span class="src">Shoot order: set the room here → read from the Prompter → frames on /frames.</span>
     </div>
@@ -99,6 +100,33 @@
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
   <script src="/assets/dom-to-png.js?v={{APP_VERSION}}"></script>
   <script>
+    const studioStatus = (msg) => { const el = document.getElementById('studioSyncStatus'); if (el) el.textContent = msg; };
+    let studioSaveTimer = null;
+    window.addEventListener('message', (e) => {
+      const m = e.data || {};
+      if (m.type !== 'duet-studio-layout' || !m.layout) return;
+      clearTimeout(studioSaveTimer);
+      studioSaveTimer = setTimeout(async () => {
+        studioStatus('Saving layout to server…');
+        try {
+          const r = await fetch('/api/layouts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'studio', data: m.layout }) });
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          studioStatus(`✅ Layout saved on server (${new Date().toLocaleTimeString()})`);
+        } catch (err) { studioStatus('✗ Layout not saved: ' + err.message); }
+      }, 500);
+    });
+    const plannerFrame = document.getElementById('planner');
+    plannerFrame.addEventListener('load', async () => {
+      try {
+        const r = await fetch('/api/layouts?kind=studio', { cache: 'no-store' });
+        const d = await r.json();
+        if (d.data && Array.isArray(d.data.items) && d.data.items.length && plannerFrame.contentWindow) {
+          plannerFrame.contentWindow.postMessage({ type: 'duet-studio-load', layout: d.data }, '*');
+          studioStatus('✅ Loaded layout from server');
+        }
+      } catch (err) { studioStatus('Using local layout: ' + err.message); }
+    });
+
     // 🖼️ Export to image (MASTER_SPEC §5.5): rasterise the planner's <main> (floor plan + telemetry + check) to PNG.
     document.getElementById('exportImg').onclick = async () => {
       const st = document.getElementById('exportStatus');

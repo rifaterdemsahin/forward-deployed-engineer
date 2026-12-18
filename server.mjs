@@ -490,6 +490,7 @@ function sanitizeRetro(body) {
 // AI generation (per-run API spend), AI subscriptions (monthly price × months × share used for this video)
 // and infrastructure (hosting, storage, domains). Unknown amounts stay 0 with a [CONFIRM] note; nothing is invented.
 const COST_CATS = ['time', 'aigen', 'subs', 'infra'];
+const DEFAULT_OPPORTUNITY_RATE_USD = 50; // used when the ledger hourly rate is still 0, so opportunity cost is always calculated
 function defaultCost() {
   const L = (cat, name, o = {}) => ({ id: randomUUID().slice(0, 8), cat, name, qty: 1, amount: 0, currency: 'USD', share: 100, status: 'estimate', note: '', ...o });
   return {
@@ -637,6 +638,327 @@ function defaultCanva() {
 
 function defaultMenu() {
   return { order: {}, favorites: ['research', 'script'], hidden: [], done: {}, states: {}, updatedAt: null }; // start of a project: research and script
+}
+
+// ---------- Producer UX state (spec §16.10): server-backed checklists, notes, layouts & shared fix queue ----------
+// Every page that used to keep working notes in localStorage writes them through one of these store keys,
+// so the Mac and Fly.io show the same producer state and /api/readiness can score real progress.
+const RESEARCH_FACTS = [
+  { id: 'foundation', label: '📄 Project foundation: Delivery Pilot / human backpropagation', anchor: '#foundation' },
+  { id: 'palantir', label: '🛰️ Palantir platforms: Gotham, Foundry, AIP', anchor: '#palantir' },
+  { id: 'delivery-pilots', label: '🧪 Delivery Pilots: test before deploy, spend in small increments', anchor: '#delivery-pilots' },
+  { id: 'what', label: '🛠️ What FDEs do: integrate, prototype, diagnose, relay signal', anchor: '#what' },
+  { id: 'mckinsey', label: '📊 McKinsey: value comes from workflow redesign', anchor: '#evidence' },
+  { id: 'wef-linkedin', label: '📊 WEF 39% / LinkedIn 70% skills shift by 2030', anchor: '#evidence' },
+  { id: 'pwc', label: '📊 PwC 56% AI-skills wage premium', anchor: '#evidence' },
+];
+const DELIVERY_FORMATS = [
+  { id: 'long-short', label: 'Long short (vertical ≤60s)', minutes: 1 },
+  { id: '3-minute', label: '3-minute video', minutes: 3 },
+  { id: '6-minute', label: '6-minute video', minutes: 6 },
+  { id: '12-minute', label: '12-minute video', minutes: 12 },
+  { id: '45-minute', label: '45-minute video', minutes: 45 },
+];
+function defaultDelivery() {
+  return { format: '6-minute', minutes: 6, label: '6-minute video', updatedAt: null };
+}
+function defaultResearch() {
+  return { verified: {}, updatedAt: null };
+}
+function defaultInspiration() {
+  return { notes: {}, general: '', updatedAt: null };
+}
+function defaultLayouts() {
+  return { studio: null, storyboard: null, format: null, 'ads-runbook': null };
+}
+function defaultIteration() {
+  return { items: [], updatedAt: null };
+}
+function defaultAvatar() {
+  return { done: {}, updatedAt: null };
+}
+function defaultPrevis() {
+  return { notes: { general: '', scenes: {} }, updatedAt: null };
+}
+function defaultScriptNotes() {
+  return { general: '', scenes: {}, updatedAt: null };
+}
+const countWords = (t) => ((t || '').match(/\b[\w’'-]+\b/g) || []).length;
+const cleanText = (v, max = 4000) => String(v ?? '').replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').slice(0, max);
+function cleanKeyMap(obj, maxKeys = 200, maxLen = 4000) {
+  const out = {};
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return out;
+  for (const [k, v] of Object.entries(obj).slice(0, maxKeys)) {
+    const key = String(k).replace(/[^\w.-]/g, '').slice(0, 60);
+    if (!key) continue;
+    if (v && typeof v === 'object' && !Array.isArray(v)) out[key] = { ...v };
+    else if (String(v ?? '').trim()) out[key] = cleanText(v, maxLen);
+  }
+  return out;
+}
+function normalizeDelivery(d) {
+  const b = d && typeof d === 'object' ? d : {};
+  const preset = DELIVERY_FORMATS.find((f) => f.id === b.format) || DELIVERY_FORMATS.find((f) => f.id === defaultDelivery().format);
+  return { format: preset.id, minutes: preset.minutes, label: preset.label, updatedAt: b.updatedAt || null };
+}
+function cleanDelivery(body) {
+  return { ...normalizeDelivery(body), updatedAt: new Date().toISOString() };
+}
+async function readGenerations() {
+  return readFile(join(PUBLIC, 'data', 'generations.json'), 'utf8').then((s) => JSON.parse(s)).catch(() => ({ items: [], totalCostUsd: 0 }));
+}
+
+// One cost calculation for /cost, /retro, /workflow and the Business Health scoreboard.
+// Includes the five ledger categories, ad spend, AI asset costs from the generations ledger and an
+// opportunity-cost estimate that grows with the live script length.
+async function costSummary(store) {
+  const cost = store.cost || defaultCost();
+  const ads = store.ads || defaultAds();
+  const gbp = Number(cost.gbpToUsd) || 1.27;
+  const toUsd = (amt, cur) => (cur === 'GBP' ? amt * gbp : amt);
+  const adSpent = ads.results && ads.results.spend !== null && ads.results.spend !== undefined ? Number(ads.results.spend) : Number(ads.totalCap || 0);
+  const totals = { ad: Math.round(toUsd(adSpent, ads.currency) * 100) / 100, time: 0, aigen: 0, subs: 0, infra: 0, assets: 0 };
+  let confirmLines = 0;
+  const ledgerRate = Number(cost.hourlyRate) || 0;
+  const effectiveRate = ledgerRate > 0 ? ledgerRate : DEFAULT_OPPORTUNITY_RATE_USD;
+  let loggedHours = 0;
+  const ledger = (cost.lines || []).map((l) => {
+    let usd = 0;
+    if (l.cat === 'time') { loggedHours += Number(l.qty) || 0; usd = (Number(l.qty) || 0) * effectiveRate; }
+    else {
+      const base = toUsd((Number(l.qty) || 0) * (Number(l.amount) || 0), l.currency);
+      usd = l.cat === 'subs' ? base * (Number(l.share) || 0) / 100 : base;
+    }
+    if (['time', 'aigen', 'subs', 'infra'].includes(l.cat)) totals[l.cat] += usd;
+    if (/\[CONFIRM\]/i.test(l.note || '')) confirmLines++;
+    return { ...l, usd: Math.round(usd * 100) / 100, source: 'ledger' };
+  });
+  const gens = await readGenerations();
+  const genItems = Array.isArray(gens.items) ? gens.items : [];
+  const assetLines = genItems.filter((g) => Number(g.costUsd) > 0).map((g) => {
+    const usd = Math.round((Number(g.costUsd) || 0) * 100) / 100;
+    totals.assets += usd;
+    return { id: `gen-${String(g.id || 'asset').replace(/[^\w.-]/g, '').slice(0, 24)}`, cat: 'aigen', name: `🎨 ${g.kind || 'asset'} · ${g.id || 'generation'}`, qty: 1, amount: usd, currency: 'USD', share: 100, status: 'actual', note: `from /generations${g.model ? ` · ${g.model}` : ''}`, usd, source: 'generations' };
+  });
+  const latest = store.ours && store.ours.versions && store.ours.versions.length ? store.ours.versions[store.ours.versions.length - 1] : null;
+  const words = latest ? latest.scenes.reduce((n, s) => n + countWords(s.vo), 0) : 0;
+  const scriptMinutes = Math.round((words / 150) * 10) / 10;
+  const estimatedHours = Math.round((scriptMinutes / 60 * 6 + 0.5) * 10) / 10; // 6 production hours per finished minute + 0.5 h setup
+  const hourlyRate = effectiveRate;
+  const uncoveredHours = Math.max(0, Math.round((estimatedHours - loggedHours) * 10) / 10);
+  const opportunityCostUsd = Math.round(uncoveredHours * hourlyRate * 100) / 100;
+  const ledgerTotal = Math.round((totals.ad + totals.time + totals.aigen + totals.subs + totals.infra) * 100) / 100;
+  const totalUsd = Math.round((ledgerTotal + totals.assets + opportunityCostUsd) * 100) / 100;
+  return {
+    cost, ads,
+    ledger, assetLines,
+    totals: Object.fromEntries(Object.entries(totals).map(([k, v]) => [k, Math.round(v * 100) / 100])),
+    ledgerTotalUsd: ledgerTotal,
+    assetTotalUsd: Math.round(totals.assets * 100) / 100,
+    totalUsd,
+    confirmLines,
+    script: { label: latest ? latest.label : 'none', scenes: latest ? latest.scenes.length : 0, words, minutes: scriptMinutes },
+    opportunity: { hourlyRate, rateSource: ledgerRate > 0 ? 'ledger' : 'default', estimatedHours, loggedHours, uncoveredHours, opportunityCostUsd, basis: '6 production hours per finished minute + 0.5 h setup, scaled from the live script word count' },
+  };
+}
+
+async function businessHealth(store) {
+  const why = store.why || defaultWhy();
+  const cs = await costSummary(store);
+  const adsReady = await adsStatus(store);
+  const retro = store.retro || defaultRetro();
+  const filled = Object.values(retro.answers || {}).filter((v) => String(v || '').trim()).length;
+  const delivery = normalizeDelivery(store.delivery || defaultDelivery());
+  return {
+    why: { planned: whyTotal(why.criteria, 'planned'), actual: whyTotal(why.criteria, 'actual'), question: why.question || '', video: why.video || '' },
+    cost: { totalUsd: cs.totalUsd, ledgerTotalUsd: cs.ledgerTotalUsd, assetTotalUsd: cs.assetTotalUsd, opportunityCostUsd: cs.opportunity.opportunityCostUsd, estimatedHours: cs.opportunity.estimatedHours, hourlyRate: cs.opportunity.hourlyRate, totals: cs.totals, confirmLines: cs.confirmLines, currency: 'USD' },
+    ads: { ok: !!adsReady.ok, passed: (adsReady.checks || []).filter((c) => c.ok).length, total: (adsReady.checks || []).length, cap: cs.ads.totalCap, currency: cs.ads.currency, checks: adsReady.checks || [] },
+    retro: { verdict: retro.verdict || '', filled, totalQuestions: RETRO_QUESTIONS.length, updatedAt: retro.updatedAt || null },
+    script: cs.script,
+    delivery,
+    generatedAt: new Date().toISOString(),
+  };
+}
+
+// Live Launch Readiness shared by /videos, /short and /pinned-comment (MASTER_SPEC §6.6).
+async function launchReadiness(store) {
+  const renders = await rendersStatus();
+  const latestRender = (renders.renders || []).find((r) => r.id === renders.current) || (renders.renders || [])[0] || null;
+  const sigs = Object.values(store.reviewSignoff || {}).filter((x) => x && x.confirmed).sort((a, b) => (b.at || '').localeCompare(a.at || ''));
+  const reviewOk = sigs.length > 0;
+  const latestSig = sigs[0] || null;
+  const azure = store.azureRelease || store.azureBackup || null;
+  const azureOk = !!(azure && (azure.ok || azure.status === 'ok' || azure.url || azure.blob || azure.savedAt));
+  const shortsIdx = await readFile(join(PUBLIC, 'video/shorts/index.json'), 'utf8').then((s) => JSON.parse(s)).catch(() => ({ shorts: [] }));
+  const shorts = Array.isArray(shortsIdx.shorts) ? shortsIdx.shorts : [];
+  const shortOk = shorts.length > 0;
+  const pinned = store.pinnedComments || {};
+  const pinnedItems = Array.isArray(pinned.items) ? pinned.items : [];
+  const pinnedOk = pinnedItems.length > 0 && pinnedItems.every((it) => it && it.pinned && String(it.text || '').trim());
+  const ads = store.ads || defaultAds();
+  const adsCapOk = Number(ads.totalCap) > 0 && Number(ads.dailyBudget) > 0;
+  const g3 = store.lessons && store.lessons.checks ? store.lessons.checks : {};
+  const checks = [
+    { id: 'review-pdf', label: '🖨️ Review PDF signed', ok: reviewOk, detail: latestSig ? `${latestSig.render} confirmed by ${latestSig.by || 'creator'}` : 'Confirm the Review PDF on /frames or /checkpoints', href: '/frames' },
+    { id: 'azure-backup', label: '☁️ Azure backup saved', ok: azureOk, detail: azureOk ? 'Release archived to Azure Storage' : 'Run the Azure backup from /checkpoints', href: '/checkpoints' },
+    { id: 'short-cut', label: '📱 Short cut', ok: shortOk, detail: shortOk ? `${shorts.length} Short(s) built` : 'Build a Short on /short', href: '/short' },
+    { id: 'pinned-comment', label: '📌 Pinned comment ready', ok: pinnedOk, detail: pinnedOk ? `${pinnedItems.length} comment(s) pinned` : 'Prepare and pin comments on /pinned-comment', href: '/pinned-comment' },
+    { id: 'ad-cap', label: '📣 Ad cap set', ok: adsCapOk, detail: adsCapOk ? `${ads.totalCap} ${ads.currency} cap · ${ads.dailyBudget}/day` : 'Set the hard cap on /ads', href: '/ads' },
+    { id: 'g3-pdf', label: '🚦 G3 PDF checkpoint', ok: !!(g3['g3-pdf'] || reviewOk), detail: g3['g3-pdf'] ? 'G3 PDF gate ticked' : 'Ticks with the Review PDF sign-off', href: '/checkpoints' },
+    { id: 'g3-short-packaging', label: '🚦 G3 Short packaging', ok: !!g3['g3-short-packaging'], detail: g3['g3-short-packaging'] ? 'Short packaging gate ticked' : 'Tick on /checkpoints', href: '/checkpoints' },
+    { id: 'g3-pinned-comment', label: '🚦 G3 pinned comment', ok: !!(g3['g3-pinned-comment'] || pinnedOk), detail: g3['g3-pinned-comment'] ? 'G3 pinned-comment gate ticked' : 'Ticks when every comment is pinned', href: '/checkpoints' },
+  ];
+  const passed = checks.filter((c) => c.ok).length;
+  return { ok: passed === checks.length, passed, total: checks.length, latestRender: latestRender ? { id: latestRender.id, file: latestRender.animated?.url || latestRender.draft?.url || `/video/renders/${latestRender.id}.mp4` } : null, checks, generatedAt: new Date().toISOString() };
+}
+
+// Real per-page readiness (MASTER_SPEC §16.9): replaces the hardcoded percentages that used to live in
+// public/assets/critic.js. Every score is computed from saved producer state, and every gap is live.
+async function pageReadiness(store) {
+  const latest = store.ours && store.ours.versions && store.ours.versions.length ? store.ours.versions[store.ours.versions.length - 1] : null;
+  const scenes = latest ? latest.scenes : [];
+  const words = scenes.reduce((n, s) => n + countWords(s.vo), 0);
+  const gaps = scenes.reduce((n, sc) => n + (Object.values(sc).join(' ').match(GAP_RE) || []).length, 0);
+  const why = store.why || defaultWhy();
+  const whyPlanned = whyTotal(why.criteria, 'planned');
+  const cs = await costSummary(store);
+  const adsReady = await adsStatus(store);
+  const launch = await launchReadiness(store);
+  const wf = await workflowView(store);
+  const research = { ...defaultResearch(), ...(store.research || {}) };
+  const verifiedCount = RESEARCH_FACTS.filter((f) => research.verified && research.verified[f.id] && (research.verified[f.id] === true || research.verified[f.id].ok)).length;
+  const insp = { ...defaultInspiration(), ...(store.inspiration || {}) };
+  const inspNotes = Object.values(insp.notes || {}).filter((v) => String(v || '').trim()).length + (String(insp.general || '').trim() ? 1 : 0);
+  const okr = store.okr || {};
+  const okrProgress = okr.progress || {};
+  const okrTicks = Object.values(okrProgress.ticks || {}).filter(Boolean).length;
+  const strategy = store.strategy || defaultStrategy();
+  const stratItems = strategy.items || [];
+  const stratApproved = stratItems.filter((x) => x.status === 'approved').length;
+  const shotState = store.shotlist || {};
+  const shotDone = Object.values(shotState).filter((x) => x && ['good', 'shot'].includes(x.status)).length;
+  const shotTotal = Math.max(1, scenes.length);
+  const previs = { ...defaultPrevis(), ...(store.previs || {}) };
+  const previsManifest = await readFile(join(PUBLIC, 'previs', 'manifest.json'), 'utf8').then((s) => JSON.parse(s)).catch(() => ({ frames: [] }));
+  const previsFrames = Array.isArray(previsManifest.frames) ? previsManifest.frames : [];
+  const previsReady = previsFrames.filter((f) => f.source && f.source !== 'pending').length;
+  const avatar = { ...defaultAvatar(), ...(store.avatar || {}) };
+  const avatarDone = Object.keys(avatar.done || {}).filter((k) => avatar.done[k]).length;
+  const layouts = { ...defaultLayouts(), ...(store.layouts || {}) };
+  const iteration = { ...defaultIteration(), ...(store.iteration || {}) };
+  const iterItems = Array.isArray(iteration.items) ? iteration.items : [];
+  const iterOpen = iterItems.filter((x) => x.status !== 'done').length;
+  const feedback = Array.isArray(store.pageFeedback) ? store.pageFeedback : [];
+  const fbOpen = feedback.filter((x) => x.status === 'open').length;
+  const renders = await rendersStatus();
+  const renderList = renders.renders || [];
+  const framesIdx = await readFile(join(PUBLIC, 'video', 'frames', 'index.json'), 'utf8').then((s) => JSON.parse(s)).catch(() => ({ versions: [] }));
+  const framesVersions = Array.isArray(framesIdx.versions) ? framesIdx.versions : [];
+  const gens = await readGenerations();
+  const genItems = Array.isArray(gens.items) ? gens.items : [];
+  const kanban = await mergeKanban(store.kanban);
+  const kbCards = kanban.cards || [];
+  const kbDone = kbCards.filter((c) => c.status === 'done').length;
+  const lessons = store.lessons || { checks: {}, inbox: [], notes: {} };
+  const lessonsInbox = (lessons.inbox || []).filter((x) => !x.done).length;
+  const retro = store.retro || defaultRetro();
+  const retroFilled = Object.values(retro.answers || {}).filter((v) => String(v || '').trim()).length;
+  const pinned = store.pinnedComments || {};
+  const pinnedItems = Array.isArray(pinned.items) ? pinned.items : [];
+  const pinnedDone = pinnedItems.filter((x) => x && x.pinned).length;
+  const shortIdx = await readFile(join(PUBLIC, 'video/shorts/index.json'), 'utf8').then((s) => JSON.parse(s)).catch(() => ({ shorts: [] }));
+  const shortList = Array.isArray(shortIdx.shorts) ? shortIdx.shorts : [];
+  const layoutsRaw = store.layouts || {};
+  const runbook = layoutsRaw['ads-runbook'] || {};
+  const runbookTicks = Object.values(runbook.ticks || runbook || {}).filter(Boolean).length;
+  const scriptGapsScore = gaps ? Math.max(10, 70 - Math.min(60, gaps * 10)) : 100;
+  const latestAutosave = !!(latest && latest.autosave);
+  const scriptScore = Math.round(Math.min(100, (latest ? 55 : 0) + scriptGapsScore * 0.35 + (latestAutosave ? 0 : 10) + (scenes.length ? 5 : 0)));
+  const compAtt = await readFile(join(PUBLIC, 'data', 'competitor-attention.json'), 'utf8').then((s) => JSON.parse(s)).catch(() => ({ distractionPoints: [] }));
+  const dPoints = compAtt.distractionPoints || [];
+  const scriptText = scenes.map((s) => `${s.id} ${s.name} ${s.vo} ${s.onscreen}`).join(' ').toLowerCase();
+  const answered = dPoints.filter((p) => {
+    const ids = [...String(p.ourCounter || '').matchAll(/\bS\d+\b/g)].map((m) => m[0]);
+    if (ids.length) return ids.some((id) => scenes.some((s) => s.id === id));
+    return String(p.ourCounter || '').split(/\s+/).some((w) => w.length > 5 && scriptText.includes(w.toLowerCase().replace(/[^\w]/g, '')));
+  }).length;
+  const strategyScore = stratItems.length ? Math.round((stratApproved / stratItems.length) * 100) : 0;
+  const okrScore = okrProgress.total ? Math.min(100, Math.round((okrTicks / Math.max(1, okrProgress.total)) * 80 + (okrProgress.rounds ? 20 : 0))) : 0;
+  const researchScore = Math.round((verifiedCount / RESEARCH_FACTS.length) * 100);
+  const competitorScore = dPoints.length ? Math.round((answered / dPoints.length) * 100) : 0;
+  const inspirationScore = inspNotes ? Math.min(100, 55 + inspNotes * 10) : 10;
+  const shotlistScore = Object.keys(shotState).length ? Math.min(100, 50 + Math.round((shotDone / shotTotal) * 50)) : 25;
+  const previsScore = previsFrames.length ? Math.round((previsReady / previsFrames.length) * 80 + (Object.values(previs.notes.scenes || {}).some((v) => String(v || '').trim()) ? 20 : 0)) : 0;
+  const avatarScore = avatarDone ? Math.min(100, 60 + avatarDone * 5) : 45; // optional, not a blocker
+  const layoutsSaved = (k) => !!(layouts[k] && Object.keys(layouts[k] || {}).length);
+  const designScore = scenes.length ? (layoutsSaved('format') ? 100 : 75) : 25;
+  const reviewScore = iterItems.length ? Math.round((iterItems.filter((x) => x.status === 'done').length / iterItems.length) * 100) : (fbOpen ? 35 : 15);
+  const criticScore = iterItems.length ? reviewScore : 30;
+  const costScore = cs.totalUsd > 0 && cs.confirmLines === 0 ? 100 : cs.totalUsd > 0 ? 70 : 25;
+  const launchScore = launch.total ? Math.round((launch.passed / launch.total) * 100) : 0;
+  const adsScore = adsReady.checks && adsReady.checks.length ? Math.round(((adsReady.checks || []).filter((c) => c.ok).length / adsReady.checks.length) * 100) : 0;
+  const retroScore = retroFilled ? Math.min(100, Math.round((retroFilled / RETRO_QUESTIONS.length) * 80 + (retro.verdict ? 20 : 0))) : 10;
+  const base = (key, title, href, score, strengths, gapsList, next) => ({ key, title, href, score: Math.max(0, Math.min(100, Math.round(score))), readiness: score >= 85 ? 'Ready' : score >= 50 ? 'In Review' : 'Waiting', strengths, gaps: gapsList.filter(Boolean), next });
+  const notesData = await readFile(join(PUBLIC, 'data', 'notes.json'), 'utf8').then((s) => JSON.parse(s)).catch(() => ({ docs: [] }));
+  const pages = [
+    base('index', '🏠 About', '/', launchScore ? Math.min(100, 60 + Math.round(launchScore * 0.4)) : 60, 'Premise, live business health and the current workflow stage.', ['Business health waits for the why score and cost ledger'], 'Fill the why score and cost ledger to raise the business health score.'),
+    base('research', '🔎 Research', '/research', researchScore, 'Primary sources mapped to the script; checkboxes save verified-today status on the server.', [`${verifiedCount}/${RESEARCH_FACTS.length} facts verified today`], 'Tick every fact you re-checked on /research.'),
+    base('questions', '❔ Questions', '/questions', 75, 'Questions, infographics and the live script in three columns.', ['Answers are typed or pasted back'], 'Ask 10 questions and paste answers back.'),
+    base('inspiration', '💡 Script inspiration', '/inspiration', inspirationScore, 'Rival beats beside your notes; notes and direction now save on the server.', [inspNotes ? '' : 'No inspiration notes saved yet'], 'Write beat notes and save them on /inspiration.'),
+    base('competitor', '🆚 Competitor', '/competitor', competitorScore, 'Audience attention map with live script lines beside D1–D7.', [`${answered}/${dPoints.length} distraction points answered in the latest script`], 'Make sure every D1–D7 counter-argument is in the latest script.'),
+    base('framework', '💎 Value Proposition', '/framework', 80, 'Audience segments linked straight into /why and /ads targeting.', ['Audience links are in place'], 'Pick a viewer type and carry it into /why and /ads.'),
+    base('script', '✍️ Script', '/script', scriptScore, `${scenes.length} scenes · ${words} words · ${latest ? latest.label : 'no version'}`, [gaps ? `${gaps} [CONFIRM]/[PROOF] markers` : '', latestAutosave ? 'Latest version is an autosave: save a named version' : ''], 'Resolve markers and save a named version.'),
+    base('screenplay', '🎞️ Screenplay', '/script?view=play', scriptScore, 'Screenplay view reads the latest script and server-saved notes.', [], 'Save the latest script version.'),
+    base('why', '❓ Why', '/why', whyPlanned ? Math.min(100, whyPlanned) : 15, `Planned score ${whyPlanned ?? '–'}/100.`, [whyPlanned >= 80 ? '' : 'Planned score below 80'], 'Score the planned column to 80+.'),
+    base('shotlist', '🎥 Shotlist', '/shotlist', shotlistScore, 'Starter shotlist created from the live script with reference notes saved on the server.', [shotDone ? '' : 'No shot marked good yet'], 'Mark shots and save reference notes on /shotlist.'),
+    base('strategy', '✳️ Strategy', '/strategy', strategyScore, `${stratApproved}/${stratItems.length} strategy items approved.`, [stratApproved === stratItems.length && stratItems.length ? '' : 'Approve all strategy items'], 'Approve all items to auto-tick the workflow.'),
+    base('okr', '🎯 OKRs', '/okr', okrScore, 'Forward Deployed Engineer OKRs with server-saved ticks, rounds and notes.', [okrTicks ? '' : 'No OKR ticks saved yet'], 'Tick progress on /okr.'),
+    base('design', '🎨 Design', '/design', designScore, 'Scene count reads the live script; swatches follow the chosen theme.', [layoutsSaved('format') ? '' : 'Format sketches not saved yet'], 'Save a format sketch on /format.'),
+    base('emojis', '😀 Emojis', '/emojis', 80, 'Emoji dictionary and consistency check.', [], 'Agree the dictionary and resolve clashes.'),
+    base('canva', '📄 Canva', '/canva', store.canva && store.canva.file ? 85 : 40, 'Canva direction board and stage deck.', [store.canva && store.canva.file ? '' : 'No Canva PDF imported yet'], 'Import the Canva PDF on /canva.'),
+    base('prompter', '🎙️ Prompter', '/prompter', latest ? 90 : 30, 'Always reads the latest script version.', [], 'Save a script version.'),
+    base('production', '🎬 Production', '/production', Object.keys((store.production || {}).scenes || {}).length ? 75 : 35, 'Shoot-day takes and gear state on the server.', ['Record takes on shoot day'], 'Record the shoot-day checklist.'),
+    base('studio', '🟩 Studio', '/studio', layoutsSaved('studio') ? 90 : 50, 'Optional room layout backed up to the server.', ['Studio is optional, not used in every video'], 'Save the studio layout if this video uses the green screen.'),
+    base('storyboard', '🎞️ Storyboard', '/storyboard', layoutsSaved('storyboard') ? 90 : 55, 'Storyboard reads the live script; notes save on the server.', [layoutsSaved('storyboard') ? '' : 'No storyboard notes saved yet'], 'Add notes on /storyboard.'),
+    base('broll', '🎞️ B-roll', '/broll', shotlistScore, 'Counts come from the live script and shotlist.', [shotDone ? '' : 'B-roll not marked ready'], 'Mark B-roll shots on /shotlist.'),
+    base('previs', '🎬 Previs', '/previs', previsScore, 'Previs manifest with server-saved notes.', [`${previsReady}/${previsFrames.length} frames sourced`], 'Source previs frames and add notes on /previs.'),
+    base('format', '🖼️ Format', '/format', layoutsSaved('format') ? 90 : 55, 'Format sketches save to the server automatically.', [layoutsSaved('format') ? '' : 'No format sketches saved yet'], 'Draw or note a format sketch on /format.'),
+    base('avatar', '🧑‍🎤 Avatar', '/avatar', avatarScore, 'Optional talking-presenter clips; checkmarks sync to /generations.', ['Avatar is optional, not required for every video'], 'Mark good takes if you use an avatar.'),
+    base('frames', '🖼️ Frames', '/frames', framesVersions.length ? 85 : renderList.length ? 50 : 25, 'Frame-by-frame review with extract commands when empty.', [framesVersions.length ? '' : renderList.length ? 'Frames not extracted yet' : 'No render yet'], 'Extract frames from the latest MP4 on /frames.'),
+    base('generations', '✨ Generations', '/generations', genItems.length ? 85 : 45, 'Asset ledger including finished avatar clips.', [genItems.length ? '' : 'No generations logged yet'], 'Log generated assets in public/data/generations.json.'),
+    base('review', '📝 Review', '/review', reviewScore, 'Review notes feed the shared server fix queue.', [`${iterOpen} open fix item(s)`], 'Add notes and mark fixes done in the shared queue.'),
+    base('render', '🎬 Render', '/render', renderList.length ? 85 : 25, 'Render status list.', [renderList.length ? '' : 'No render yet'], 'Run a draft render.'),
+    base('player', '▶️ Player', '/player', renderList.length ? 85 : 25, 'Downloads the latest render from the live render list.', [renderList.length ? '' : 'No render yet'], 'Render the video.'),
+    base('critic', '🎭 Critic & EDL', '/critic', criticScore, 'Critic fixes feed the shared server fix queue.', [`${iterOpen} open fix item(s)`], 'Resolve critic fixes in the shared queue.'),
+    base('recommendations', '💡 Recommendations', '/recommendations', criticScore, 'Shows the same shared server fix queue as /review and /critic.', [`${iterOpen} open fix item(s)`], 'Resolve the shared fix queue.'),
+    base('ai-studio-feedback', '🤖 AI Studio', '/ai-studio-feedback', latest ? 75 : 30, 'Reads the live script version and scene count.', [], 'Save a script version.'),
+    base('animatic-render', '🎞️ Animatic render', '/animatic-render', renderList.length ? 70 : 25, 'Animatic render page.', [], 'Render the animatic.'),
+    base('videos', '📺 YouTube Publish', '/videos', launchScore, 'Launch readiness bar shows all G3 gates.', [`${launch.passed}/${launch.total} launch gates green`], 'Clear every launch gate.'),
+    base('short', '📱 Short', '/short', launchScore, 'Launch readiness bar shows all G3 gates.', [shortList.length ? '' : 'No Short built yet'], 'Build the vertical Short.'),
+    base('pinned-comment', '📌 Pinned comment', '/pinned-comment', launchScore, 'Launch readiness bar shows all G3 gates.', [pinnedDone ? '' : 'Pinned comments not ready'], 'Post and pin comments.'),
+    base('ads', '📣 YouTube Ads', '/ads', adsScore, 'Capped cold-audience plan and spend guard.', [`${(adsReady.checks || []).filter((c) => c.ok).length}/${(adsReady.checks || []).length} readiness checks`], 'Publish the video and finish the ad readiness checks.'),
+    base('ads-runbook', '📘 Ad runbook', '/ads-runbook', runbookTicks ? Math.min(100, 50 + runbookTicks * 5) : 40, 'Launch-day ticks save on the server.', [runbookTicks ? '' : 'No runbook ticks saved yet'], 'Follow the runbook and tick steps.'),
+    base('retro', '🔁 Retro', '/retro', retroScore, 'Retro shows total cost and cost per view.', [retroFilled ? '' : 'Retro answers not filled yet'], 'Fill the retro after the ad ends.'),
+    base('checkpoints', '🚦 Checkpoints', '/checkpoints', Math.round((Object.values((lessons || {}).checks || {}).filter(Boolean).length / Math.max(1, Object.keys((lessons || {}).checks || {}).length)) * 100), 'Gate checkpoints.', [], 'Pass the gates.'),
+    base('lessons', '🧠 Lessons', '/lessons', lessonsInbox ? 70 : 90, 'Lessons register and inbox.', [lessonsInbox ? `${lessonsInbox} open inbox item(s)` : ''], 'Process the lesson inbox.'),
+    base('dependencies', '🕸️ Script dependencies', '/dependencies', gaps ? 55 : 90, 'Dependency map reads the live script.', [gaps ? `${gaps} script markers` : ''], 'Update dependent places until green.'),
+    base('spec-updates', '📜 Spec updates', '/spec-updates', 85, 'Every release has a why and trigger.', [], 'Keep spec-updates in sync.'),
+    base('spec', '📐 Master spec', '/spec', 90, 'Master spec with a jump-menu and local markdown renderer.', [], 'Keep the spec current.'),
+    base('tools', '🧰 Tools', '/tools', 80, 'Commands use the current workspace path.', [], 'Run the command you need.'),
+    base('prerequisites', '✅ Prerequisites', '/prerequisites', 80, 'Fly vs Mac checks are badged; local-only tools fail soft.', [], 'Fix missing tools on the Mac where they are needed.'),
+    base('workflow', '🔄 Workflow', '/workflow', wf.stages.length ? Math.round((wf.stages.filter((s) => s.status === 'done').length / wf.stages.length) * 100) : 0, `Current stage: ${wf.current}.`, [`${wf.current} stage in progress`], 'Finish the current stage tasks.'),
+    base('ux-audit', '🧭 UX & Business Audit', '/ux-audit', 85, 'Producer UX audit with live telemetry.', [], 'Review the audit list.'),
+    base('feedback', '🗨️ Feedback hub', '/feedback', fbOpen ? 60 : 90, 'Feedback hub.', [fbOpen ? `${fbOpen} open feedback item(s)` : ''], 'Close open feedback.'),
+    base('changes', '🔀 Changes', '/changes', 85, 'Change log.', [], 'Keep the changelog synced.'),
+    base('kanban', '🗂️ Kanban', '/kanban', kbCards.length ? Math.round((kbDone / kbCards.length) * 100) : 0, `${kbDone}/${kbCards.length} cards done.`, [kbCards.length - kbDone ? `${kbCards.length - kbDone} open card(s)` : ''], 'Move open cards forward.'),
+    base('menu', '🧭 Menu manager', '/menu', 90, 'Producer Controls and Setup/Reference groups; cross-group moves persist.', [], 'Organise the menu.'),
+    base('sanity', '🩺 Sanity', '/sanity', gaps ? 55 : 90, 'Live script and render checks.', [gaps ? `${gaps} script markers` : '', renderList.length ? '' : 'No render yet'], 'Resolve live sanity warnings.'),
+    base('cost', '💸 Cost', '/cost', costScore, `Total $${cs.totalUsd} including AI assets and opportunity cost.`, [cs.confirmLines ? `${cs.confirmLines} [CONFIRM] cost line(s)` : '', cs.totalUsd ? '' : 'Cost ledger is empty'], 'Fill in real hours and prices.'),
+    base('kokoro', '🔊 Kokoro guide & alerts', '/kokoro', 75, 'Local Kokoro readiness and alerts.', ['Local-only service on the Mac'], 'Start Kokoro on the Mac when you need TTS.'),
+    base('skills', '🧩 Skills', '/skills', 85, 'Reusable skill kit docs.', [], 'Read the skill before running the pipeline.'),
+    base('notes', '🗒️ Notes', '/notes', (notesData.docs || []).length ? 85 : 40, 'Working docs listed from public/notes.', [], 'Add working notes.'),
+  ];
+  return { generatedAt: new Date().toISOString(), pages };
 }
 
 async function syncJsonToAzure(blobName, payload) {
@@ -1321,6 +1643,16 @@ async function readStore() {
     existing.canva = existing.canva || defaultCanva();
     existing.uxAudit = existing.uxAudit || defaultUxAudit();
     existing.production = existing.production || { day: {}, gear: {}, scenes: {}, updatedAt: null };
+    existing.research = existing.research || defaultResearch();
+    existing.inspiration = existing.inspiration || defaultInspiration();
+    existing.delivery = existing.delivery || defaultDelivery();
+    existing.scriptNotes = existing.scriptNotes || defaultScriptNotes();
+    existing.previs = existing.previs || defaultPrevis();
+    existing.avatar = existing.avatar || defaultAvatar();
+    existing.layouts = existing.layouts || defaultLayouts();
+    existing.iteration = existing.iteration || defaultIteration();
+    existing.okr = existing.okr || { progress: { ticks: {}, rounds: 0, notes: {}, total: 0, updatedAt: null } };
+    if (!existing.okr.progress) existing.okr.progress = { ticks: {}, rounds: 0, notes: {}, total: 0, updatedAt: null };
     // One-time privacy migration (MASTER_SPEC §21 lesson L17): the shoot-day location is public, so it becomes the generic "Home studio".
     existing.migrations = existing.migrations || {};
     if (!existing.migrations.homeStudio) {
@@ -1348,6 +1680,15 @@ async function readStore() {
     kanban: defaultKanban(),
     canva: defaultCanva(),
     uxAudit: defaultUxAudit(),
+    research: defaultResearch(),
+    inspiration: defaultInspiration(),
+    delivery: defaultDelivery(),
+    scriptNotes: defaultScriptNotes(),
+    previs: defaultPrevis(),
+    avatar: defaultAvatar(),
+    layouts: defaultLayouts(),
+    iteration: defaultIteration(),
+    okr: { progress: { ticks: {}, rounds: 0, notes: {}, total: 0, updatedAt: null } },
   };
   for (const key of DOCS_KEYS) {
     const seed = await loadSeed(key);
@@ -1844,6 +2185,229 @@ const server = createServer(async (req, res) => {
 
     if (path === '/api/workflow' && req.method === 'GET') return send(res, 200, await workflowView(await readStore()));
 
+    // ---------- Live readiness, business health & launch gates (spec §16.9, §16.10, §6.6) ----------
+    if (path === '/api/readiness' && req.method === 'GET') {
+      const store = await readStore();
+      return send(res, 200, await pageReadiness(store));
+    }
+    if (path === '/api/business-health' && req.method === 'GET') {
+      const store = await readStore();
+      return send(res, 200, await businessHealth(store));
+    }
+    if (path === '/api/launch-readiness' && req.method === 'GET') {
+      const store = await readStore();
+      return send(res, 200, await launchReadiness(store));
+    }
+
+    // ---------- Research verified-today checkboxes (/research) ----------
+    if (path === '/api/research' && req.method === 'GET') {
+      const store = await readStore();
+      const r = { ...defaultResearch(), ...(store.research || {}) };
+      return send(res, 200, { facts: RESEARCH_FACTS, verified: r.verified || {}, updatedAt: r.updatedAt || null });
+    }
+    if (path === '/api/research' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 32 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
+      const store = await readStore();
+      const prev = (store.research && store.research.verified) || {};
+      const verified = {};
+      const input = body && typeof body.verified === 'object' && body.verified ? body.verified : {};
+      for (const f of RESEARCH_FACTS) {
+        const v = input[f.id];
+        const ok = v === true || (v && typeof v === 'object' && v.ok);
+        if (ok) verified[f.id] = { ok: true, at: (v && typeof v === 'object' && v.at) || prev[f.id]?.at || new Date().toISOString() };
+        else if (prev[f.id]) verified[f.id] = { ok: false, at: new Date().toISOString() };
+      }
+      store.research = { verified, updatedAt: new Date().toISOString() };
+      store.activity.push({ id: randomUUID(), at: store.research.updatedAt, action: 'research', detail: `verified today: ${Object.values(verified).filter((v) => v.ok).length}/${RESEARCH_FACTS.length} facts` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, { facts: RESEARCH_FACTS, ...store.research });
+    }
+
+    // ---------- Inspiration notes (/inspiration) ----------
+    if (path === '/api/inspiration' && req.method === 'GET') {
+      const store = await readStore();
+      return send(res, 200, { ...defaultInspiration(), ...(store.inspiration || {}) });
+    }
+    if (path === '/api/inspiration' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 128 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
+      const store = await readStore();
+      store.inspiration = { notes: cleanKeyMap(body.notes, 60, 2000), general: cleanText(body.general, 4000), updatedAt: new Date().toISOString() };
+      store.activity.push({ id: randomUUID(), at: store.inspiration.updatedAt, action: 'inspiration', detail: `inspiration notes: ${Object.keys(store.inspiration.notes).length} beat(s)` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, store.inspiration);
+    }
+
+    // ---------- Delivery format selection (/strategy, /script; spec §5.3) ----------
+    if (path === '/api/delivery' && req.method === 'GET') {
+      const store = await readStore();
+      return send(res, 200, normalizeDelivery(store.delivery || defaultDelivery()));
+    }
+    if (path === '/api/delivery' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 8 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
+      const store = await readStore();
+      store.delivery = cleanDelivery(body);
+      store.activity.push({ id: randomUUID(), at: store.delivery.updatedAt, action: 'delivery', detail: `delivery format: ${store.delivery.label}` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, store.delivery);
+    }
+
+    // ---------- Script & screenplay notes (/script, /script?view=play) ----------
+    if (path === '/api/script-notes' && req.method === 'GET') {
+      const store = await readStore();
+      const n = { ...defaultScriptNotes(), ...(store.scriptNotes || {}) };
+      return send(res, 200, { general: n.general || '', scenes: n.scenes || {}, updatedAt: n.updatedAt || null });
+    }
+    if (path === '/api/script-notes' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 128 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
+      const store = await readStore();
+      store.scriptNotes = { general: cleanText(body.general, 4000), scenes: cleanKeyMap(body.scenes, 120, 2000), updatedAt: new Date().toISOString() };
+      store.activity.push({ id: randomUUID(), at: store.scriptNotes.updatedAt, action: 'script notes', detail: `script notes: ${Object.keys(store.scriptNotes.scenes).length} scene(s)` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, store.scriptNotes);
+    }
+
+    // ---------- Previs notes (/previs) ----------
+    if (path === '/api/previs' && req.method === 'GET') {
+      const store = await readStore();
+      const p = { ...defaultPrevis(), ...(store.previs || {}) };
+      return send(res, 200, { notes: { general: p.notes?.general || '', scenes: p.notes?.scenes || {} }, updatedAt: p.updatedAt || null });
+    }
+    if (path === '/api/previs' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 64 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
+      const store = await readStore();
+      const n = body.notes && typeof body.notes === 'object' ? body.notes : body;
+      store.previs = { notes: { general: cleanText(n.general, 4000), scenes: cleanKeyMap(n.scenes, 80, 2000) }, updatedAt: new Date().toISOString() };
+      store.activity.push({ id: randomUUID(), at: store.previs.updatedAt, action: 'previs', detail: `previs notes: ${Object.keys(store.previs.notes.scenes).length} frame(s)` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, store.previs);
+    }
+
+    // ---------- Avatar clip checkmarks (/avatar; optional) ----------
+    if (path === '/api/avatar' && req.method === 'GET') {
+      const store = await readStore();
+      return send(res, 200, { ...defaultAvatar(), ...(store.avatar || {}) });
+    }
+    if (path === '/api/avatar' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 32 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
+      const store = await readStore();
+      const prev = (store.avatar && store.avatar.done) || {};
+      const done = {};
+      const input = body && typeof body.done === 'object' && body.done ? body.done : {};
+      for (const [k, v] of Object.entries(input).slice(0, 120)) {
+        const key = String(k).replace(/[^\w.-]/g, '').slice(0, 40);
+        if (key && (v === true || v)) done[key] = true;
+      }
+      store.avatar = { done, updatedAt: new Date().toISOString() };
+      store.activity.push({ id: randomUUID(), at: store.avatar.updatedAt, action: 'avatar', detail: `avatar clips: ${Object.keys(done).length} finished` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, store.avatar);
+    }
+
+    // ---------- Layout / sketch backups (/studio, /storyboard, /format, /ads-runbook) ----------
+    const LAYOUT_KINDS = ['studio', 'storyboard', 'format', 'ads-runbook'];
+    if (path === '/api/layouts' && req.method === 'GET') {
+      const store = await readStore();
+      const layouts = { ...defaultLayouts(), ...(store.layouts || {}) };
+      const kind = String(url.searchParams.get('kind') || '').replace(/[^\w-]/g, '');
+      if (kind) {
+        if (!LAYOUT_KINDS.includes(kind)) return send(res, 400, { error: 'unknown kind' });
+        return send(res, 200, { kind, data: layouts[kind] || null, updatedAt: layouts[kind]?.updatedAt || null });
+      }
+      return send(res, 200, layouts);
+    }
+    if (path === '/api/layouts' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 1024 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
+      const kind = String(body.kind || '').replace(/[^\w-]/g, '');
+      if (!LAYOUT_KINDS.includes(kind)) return send(res, 400, { error: 'unknown kind' });
+      const store = await readStore();
+      store.layouts = store.layouts || defaultLayouts();
+      const data = body.data && typeof body.data === 'object' ? body.data : {};
+      // Keep only bounded primitives/nested maps so a runaway canvas cannot bloat the store.
+      const safe = JSON.parse(JSON.stringify(data, (k, v) => (typeof v === 'string' ? v.slice(0, 40000) : v)));
+      store.layouts[kind] = { ...safe, updatedAt: new Date().toISOString() };
+      store.activity.push({ id: randomUUID(), at: store.layouts[kind].updatedAt, action: 'layout', detail: `${kind} saved` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, { kind, data: store.layouts[kind], updatedAt: store.layouts[kind].updatedAt });
+    }
+
+    // ---------- Shared iteration / fix queue (/review, /recommendations, /critic) ----------
+    if (path === '/api/iteration' && req.method === 'GET') {
+      const store = await readStore();
+      const it = { ...defaultIteration(), ...(store.iteration || {}) };
+      const renders = await rendersStatus();
+      return send(res, 200, { ...it, items: Array.isArray(it.items) ? it.items : [], latestRender: renders.current || (renders.renders[0]?.id || null) });
+    }
+    if (path === '/api/iteration' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 256 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
+      const store = await readStore();
+      const cur = { ...defaultIteration(), ...(store.iteration || {}) };
+      const cleanItem = (x, i) => {
+        const id = String(x && x.id ? x.id : `fx-${randomUUID().slice(0, 8)}`).replace(/[^\w.-]/g, '').slice(0, 40) || `fx-${i}`;
+        return {
+          id,
+          title: cleanText(x && x.title, 200).trim(),
+          note: cleanText(x && x.note, 2000),
+          scene: cleanText(x && x.scene, 40),
+          source: ['review', 'recommendations', 'critic', 'manual'].includes(x && x.source) ? x.source : 'review',
+          render: cleanText(x && x.render, 60),
+          status: ['open', 'done', 'hold'].includes(x && x.status) ? x.status : 'open',
+          createdAt: (x && x.createdAt && !Number.isNaN(Date.parse(x.createdAt))) ? x.createdAt : new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+      };
+      let items;
+      if (Array.isArray(body.items)) items = body.items.slice(0, 200).map(cleanItem).filter((x) => x.title);
+      else if (body.item && typeof body.item === 'object') {
+        items = (Array.isArray(cur.items) ? cur.items : []).map((x) => ({ ...x }));
+        const item = cleanItem(body.item, items.length);
+        if (!item.title) return send(res, 400, { error: 'title required' });
+        const idx = items.findIndex((x) => x.id === item.id);
+        if (idx >= 0) items[idx] = { ...items[idx], ...item, createdAt: items[idx].createdAt || item.createdAt };
+        else items.push(item);
+      } else if (body.remove) {
+        items = (Array.isArray(cur.items) ? cur.items : []).filter((x) => x.id !== String(body.remove));
+      } else return send(res, 400, { error: 'items, item or remove required' });
+      store.iteration = { items, updatedAt: new Date().toISOString() };
+      store.activity.push({ id: randomUUID(), at: store.iteration.updatedAt, action: 'iteration', detail: `fix queue: ${items.filter((x) => x.status !== 'done').length} open / ${items.length} total` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, store.iteration);
+    }
+
+    // ---------- Live sanity checks (/sanity) ----------
+    if (path === '/api/sanity' && req.method === 'GET') {
+      const store = await readStore();
+      const latest = store.ours && store.ours.versions && store.ours.versions.length ? store.ours.versions[store.ours.versions.length - 1] : null;
+      const scenes = latest ? latest.scenes : [];
+      const words = scenes.reduce((n, s) => n + countWords(s.vo), 0);
+      const gaps = scenes.reduce((n, sc) => n + (Object.values(sc).join(' ').match(GAP_RE) || []).length, 0);
+      const renders = await rendersStatus();
+      const renderList = renders.renders || [];
+      const checks = [
+        { id: 'script', label: 'Live script loaded', ok: !!latest, detail: latest ? `${latest.label} · ${scenes.length} scenes · ${words} words` : 'No script version' },
+        { id: 'markers', label: 'No [CONFIRM]/[PROOF] markers', ok: gaps === 0, detail: gaps ? `${gaps} marker(s) left` : 'Clean' },
+        { id: 'named', label: 'Latest version is a named save', ok: !!(latest && !latest.autosave), detail: latest ? (latest.autosave ? 'Latest is an autosave' : latest.label) : 'No version' },
+        { id: 'render', label: 'At least one MP4 render', ok: renderList.length > 0, detail: renderList.length ? `${renderList.length} render(s)` : 'No renders yet' },
+        { id: 'signoff', label: 'Review PDF signed for a render', ok: Object.values(store.reviewSignoff || {}).some((x) => x && x.confirmed), detail: Object.values(store.reviewSignoff || {}).some((x) => x && x.confirmed) ? 'Signed' : 'Not signed yet' },
+      ];
+      return send(res, 200, { ok: checks.every((c) => c.ok), checks, script: { label: latest?.label || 'none', scenes: scenes.length, words, gaps }, renders: renderList.map((r) => ({ id: r.id, state: r.state, current: r.current, url: r.animated?.url || r.draft?.url || null })), generatedAt: new Date().toISOString() });
+    }
+
     // Review PDF sign-off (MASTER_SPEC §6 "Online gate"): the creator confirms the 🖨️ Review PDF of a render
     // on /frames. Publishing pages read this and stay blocked until the render they publish is confirmed.
     if (path === '/api/review-signoff' && req.method === 'GET') {
@@ -2226,7 +2790,9 @@ const server = createServer(async (req, res) => {
       if (!DOCS_KEYS.includes(doc)) return send(res, 400, { error: 'unknown doc' });
       const sync = await syncDoc(doc);
       const store = await readStore();
-      return send(res, 200, { doc, versions: store[doc].versions, sync });
+      const seed = await loadSeed(doc);
+      const meta = { title: seed.title || '', format: seed.format || '', source: seed.source || '', channel: seed.channel || '', duration: seed.duration || '', url: seed.url || '', links: seed.links || [] };
+      return send(res, 200, { doc, versions: store[doc].versions, sync, meta });
     }
 
     // Receive versions from a local workspace and merge them into this (shared) copy.
@@ -2523,7 +3089,21 @@ const server = createServer(async (req, res) => {
     if (path === '/api/cost' && req.method === 'GET') {
       const store = await readStore();
       const ads = store.ads || defaultAds();
-      return send(res, 200, { ...(store.cost || defaultCost()), ads: { currency: ads.currency, totalCap: ads.totalCap, spend: ads.results ? ads.results.spend : null, campaignName: ads.campaignName } });
+      const summary = await costSummary(store);
+      return send(res, 200, {
+        ...(store.cost || defaultCost()),
+        ads: { currency: ads.currency, totalCap: ads.totalCap, spend: ads.results ? ads.results.spend : null, campaignName: ads.campaignName },
+        summary: {
+          assetLines: summary.assetLines,
+          assetTotalUsd: summary.assetTotalUsd,
+          totalUsd: summary.totalUsd,
+          ledgerTotalUsd: summary.ledgerTotalUsd,
+          totals: summary.totals,
+          confirmLines: summary.confirmLines,
+          script: summary.script,
+          opportunity: summary.opportunity,
+        },
+      });
     }
 
     if (path === '/api/cost' && req.method === 'POST') {
@@ -2567,7 +3147,22 @@ const server = createServer(async (req, res) => {
       const store = await readStore();
       const ads = store.ads || defaultAds();
       const why = store.why || defaultWhy();
-      return send(res, 200, { ...(store.retro || defaultRetro()), questions: RETRO_QUESTIONS, ads: { ...ads, estimate: adsEstimate(ads) }, why: { planned: whyTotal(why.criteria, 'planned'), actual: whyTotal(why.criteria, 'actual') } });
+      const cs = await costSummary(store);
+      return send(res, 200, {
+        ...(store.retro || defaultRetro()),
+        questions: RETRO_QUESTIONS,
+        ads: { ...ads, estimate: adsEstimate(ads) },
+        why: { planned: whyTotal(why.criteria, 'planned'), actual: whyTotal(why.criteria, 'actual') },
+        cost: {
+          totalUsd: cs.totalUsd,
+          ledgerTotalUsd: cs.ledgerTotalUsd,
+          assetTotalUsd: cs.assetTotalUsd,
+          opportunityCostUsd: cs.opportunity.opportunityCostUsd,
+          estimatedHours: cs.opportunity.estimatedHours,
+          hourlyRate: cs.opportunity.hourlyRate,
+          totals: cs.totals,
+        },
+      });
     }
 
     if (path === '/api/retro' && req.method === 'POST') {
@@ -2610,6 +3205,13 @@ const server = createServer(async (req, res) => {
       const store = await readStore();
       const approved = items.filter((x) => x.status === 'approved').length;
       store.strategy = { items, brief, updatedAt: new Date().toISOString() };
+      if (items.length && approved === items.length) {
+        store.workflow = store.workflow || {};
+        store.workflow.done = store.workflow.done || {};
+        store.workflow.done['script.strategy'] = true;
+        store.workflow.note = 'All strategy items approved — workflow task auto-ticked.';
+        store.workflow.updatedAt = store.strategy.updatedAt;
+      }
       const detail = note
         ? `${note} · ${approved}/${items.length} approved`
         : `${approved}/${items.length} pre-production items approved`;
@@ -2619,27 +3221,53 @@ const server = createServer(async (req, res) => {
       return send(res, 200, store.strategy);
     }
 
-    // ---------- OKR line deletions (/okr) ----------
+    // ---------- OKR progress + line deletions (/okr) ----------
     if (path === '/api/okr' && req.method === 'GET') {
       const store = await readStore();
-      return send(res, 200, { hidden: store.okrHidden || [] });
+      const p = (store.okr && store.okr.progress) || {};
+      return send(res, 200, {
+        hidden: store.okrHidden || [],
+        progress: { ticks: p.ticks || {}, rounds: Number(p.rounds) || 0, notes: p.notes || {}, total: Number(p.total) || 0, updatedAt: p.updatedAt || null },
+      });
     }
 
     if (path === '/api/okr' && req.method === 'POST') {
       let body;
       try {
-        body = JSON.parse(await readBody(req, 16 * 1024));
+        body = JSON.parse(await readBody(req, 128 * 1024));
       } catch (err) {
         return send(res, 400, { error: err.message });
       }
-      const hidden = (Array.isArray(body.hidden) ? body.hidden : [])
-        .map((id) => String(id).replace(/[^\w.-]/g, '').slice(0, 40))
-        .filter(Boolean)
-        .slice(0, 200);
       const store = await readStore();
-      store.okrHidden = hidden;
+      if (Array.isArray(body.hidden)) {
+        store.okrHidden = body.hidden
+          .map((id) => String(id).replace(/[^\w.-]/g, '').slice(0, 40))
+          .filter(Boolean)
+          .slice(0, 200);
+      }
+      if (body.progress && typeof body.progress === 'object') {
+        const prev = (store.okr && store.okr.progress) || {};
+        const ticks = {};
+        const rawTicks = body.progress.ticks && typeof body.progress.ticks === 'object' ? body.progress.ticks : prev.ticks || {};
+        for (const [k, v] of Object.entries(rawTicks).slice(0, 400)) {
+          const key = String(k).replace(/[^\w.-]/g, '').slice(0, 80);
+          if (key && (v === true || v)) ticks[key] = true;
+        }
+        store.okr = {
+          progress: {
+            ticks,
+            rounds: Math.max(0, Math.min(999, Math.round(Number(body.progress.rounds ?? prev.rounds ?? 0)) || 0)),
+            notes: cleanKeyMap(body.progress.notes ?? prev.notes, 100, 2000),
+            total: Math.max(0, Math.min(400, Math.round(Number(body.progress.total ?? prev.total ?? 0)) || 0)),
+            updatedAt: new Date().toISOString(),
+          },
+        };
+        store.activity.push({ id: randomUUID(), at: store.okr.progress.updatedAt, action: 'okr', detail: `okr progress: ${Object.keys(ticks).length} tick(s) · ${store.okr.progress.rounds} round(s)` });
+        store.activity = store.activity.slice(-300);
+      }
       await writeStore(store);
-      return send(res, 200, { hidden });
+      const p = store.okr?.progress || {};
+      return send(res, 200, { hidden: store.okrHidden || [], progress: { ticks: p.ticks || {}, rounds: Number(p.rounds) || 0, notes: p.notes || {}, total: Number(p.total) || 0, updatedAt: p.updatedAt || null } });
     }
 
     // ---------- menu manager (/menu) ----------
@@ -3147,15 +3775,32 @@ const server = createServer(async (req, res) => {
     // ---------- shoot tracking (/shotlist) ----------
     if (path === '/api/shotlist' && req.method === 'GET') {
       const store = await readStore();
-      return send(res, 200, { items: store.shotlist || {} });
+      return send(res, 200, { items: store.shotlist || {}, references: store.shotlistRefs || { picks: {}, notes: {}, edits: {}, general: '', updatedAt: null } });
     }
 
     if (path === '/api/shotlist' && req.method === 'POST') {
       let body;
       try {
-        body = JSON.parse(await readBody(req, 32 * 1024));
+        body = JSON.parse(await readBody(req, 128 * 1024));
       } catch (err) {
         return send(res, 400, { error: err.message });
+      }
+      if (body.kind === 'reference') {
+        const store = await readStore();
+        const picks = cleanKeyMap(body.picks, 80, 200);
+        const notes = cleanKeyMap(body.notes, 80, 2000);
+        const rawEdits = body.edits && typeof body.edits === 'object' ? body.edits : {};
+        const edits = {};
+        for (const [k, v] of Object.entries(rawEdits).slice(0, 120)) {
+          const key = String(k).replace(/[^\w:.-]/g, '').slice(0, 80);
+          if (!key || !v || typeof v !== 'object') continue;
+          edits[key] = { caption: cleanText(v.caption, 300), useCase: cleanText(v.useCase, 1000) };
+        }
+        store.shotlistRefs = { picks, notes, edits, general: cleanText(body.general, 4000), updatedAt: new Date().toISOString() };
+        store.activity.push({ id: randomUUID(), at: store.shotlistRefs.updatedAt, action: 'shot refs', detail: `shotlist references: ${Object.keys(picks).length} pick(s), ${Object.keys(notes).length} note(s)` });
+        store.activity = store.activity.slice(-300);
+        await writeStore(store);
+        return send(res, 200, { ok: true, references: store.shotlistRefs });
       }
       const key = String(body.key || '').replace(/[^\w.-]/g, '').slice(0, 40);
       if (!key) return send(res, 400, { error: 'key required' });

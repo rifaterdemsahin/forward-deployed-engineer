@@ -41,6 +41,8 @@
       <div class="card"><b>⏱️ Retention: paid vs organic</b><div class="big" id="kRet">–</div><div class="stat" id="kRetSub"></div></div>
       <div class="card"><b>👥 Community</b><div class="big" id="kComm">–</div><div class="stat" id="kCommSub">Joins and posts that came from the video.</div></div>
       <div class="card"><b>❓ Why score</b><div class="big" id="kWhy">–</div><div class="stat" id="kWhySub">Score the actual column on <a href="/why">/why</a>.</div></div>
+      <div class="card"><b>💰 Total production cost</b><div class="big" id="kCost">–</div><div class="stat" id="kCostSub">Includes hours, AI tools and opportunity cost.</div></div>
+      <div class="card"><b>📊 Cost per view</b><div class="big" id="kCpv">–</div><div class="stat" id="kCpvSub">Total cost ÷ total views.</div></div>
     </div>
 
     <h2>📅 The video and the test</h2>
@@ -158,6 +160,16 @@
       const w = doc.why || {};
       $('kWhy').textContent = `${w.planned ?? '–'} → ${w.actual ?? '–'}`;
       $('kWhySub').innerHTML = w.actual == null ? 'planned → actual /100. Score the actual column on <a href="/why">/why</a>.' : `planned → actual /100 (${w.actual - w.planned >= 0 ? '+' : ''}${w.actual - w.planned})`;
+      const c = doc.cost || {};
+      const t = c.totals || {};
+      const totalCost = Number(c.totalUsd) || 0;
+      $('kCost').textContent = `$${fmt(totalCost, 2)}`;
+      $('kCostSub').textContent = `AI tools $${fmt(c.assetTotalUsd || 0, 2)} · time $${fmt(t.time || 0, 2)} · ads $${fmt(t.ad || 0, 2)} · opportunity $${fmt(c.opportunityCostUsd || 0, 2)} (${fmt(c.estimatedHours || 0, 1)} h @ $${fmt(c.hourlyRate || 0, 2)}/h)`;
+      const views = Number(m.views) || 0;
+      $('kCpv').textContent = views > 0 ? `$${fmt(totalCost / views, 3)}` : '–';
+      $('kCpvSub').textContent = views > 0
+        ? `$${fmt(totalCost, 2)} total ÷ ${fmt(views)} views, including ${fmt(c.estimatedHours || 0, 1)} h of production time and AI tools.`
+        : 'Enter total views to compute cost per view.';
       $('verdictHint').textContent = gap == null ? '' : gap >= -5 ? '💡 The numbers lean towards 🚀 Scale.' : '💡 The numbers lean towards 🔁 Iterate (hook first).';
     }
     document.querySelector('main').addEventListener('input', () => kpis());
@@ -173,6 +185,8 @@
         ``, `## 📊 Performance (all traffic)`, ...METRICS.map(([k, l]) => `- ${l}: ${m[k] ?? '–'}`),
         ``, `## 📣 Ad test (from /ads)`, `- Spend ${r.spend ?? '–'} ${cur} of ${doc.ads?.totalCap ?? '–'} · paid views ${r.views ?? '–'} · avg % viewed ${r.avgViewPct ?? '–'} · likes ${r.likes ?? '–'} · subscribers ${r.subscribers ?? '–'} · clicks ${r.clicks ?? '–'}`,
         `- ❓ Why score: planned ${doc.why?.planned ?? '–'} → actual ${doc.why?.actual ?? '–'} /100`,
+        ``, `## 💰 Production cost`,
+        `- Total $${fmt(doc.cost?.totalUsd || 0, 2)} · cost per view $${(Number(doc.metrics?.views) > 0 ? fmt((doc.cost?.totalUsd || 0) / Number(doc.metrics.views), 3) : '–')} · AI tools $${fmt(doc.cost?.assetTotalUsd || 0, 2)} · time $${fmt(doc.cost?.totals?.time || 0, 2)} · ads $${fmt(doc.cost?.totals?.ad || 0, 2)} · opportunity $${fmt(doc.cost?.opportunityCostUsd || 0, 2)} (${fmt(doc.cost?.estimatedHours || 0, 1)} h @ $${fmt(doc.cost?.hourlyRate || 0, 2)}/h)`,
         ``, `## 🧠 Answers`, ...(doc.questions || []).flatMap((q) => [`### ${q.q}`, doc.answers?.[q.id] || '_(blank)_', '']),
         `## 💡 Learnings`, ...(L.length ? L.map((l) => `- ${TAGS[l.tag] || l.tag}${l.keep ? ' ⭐' : ''}: ${l.text}`) : ['- _(none yet)_']),
       ].join('\n');

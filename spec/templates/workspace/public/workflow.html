@@ -55,6 +55,7 @@
   <main>
     <h1>🔄 Production Workflow</h1>
     <p class="lead">Where the video is right now, what to do next, and how the whole pipeline fits together. The tracker follows the spec; the diagrams below show the end-to-end flow.</p>
+    <div id="businessHealth"></div>
     <h2>📍 Where we are now <span class="stat" id="wfChecked"></span></h2>
     <p class="stat">Follows the stages in <code>spec/workflow.json</code> (spec §12). Tasks marked 🔄 are checked live by the server; tick the others yourself. The 🔔 bell in the top bar shows the same reminder on every page.</p>
     <div class="stepper" id="wfStepper"></div>
@@ -69,7 +70,7 @@
         </div>
         <div class="card" style="margin-top:14px">
           <b>📝 What's happening now</b> <span class="stat" id="wfNoteState"></span>
-          <textarea class="wf-note" id="wfNote" placeholder="e.g. waiting for Apo's OK on S2; rewriting the hangar joke"></textarea>
+          <textarea class="wf-note" id="wfNote" placeholder="e.g. waiting for creator approval on S2; tightening the opening line"></textarea>
           <div class="stat">Autosaved. Shows up in the 🔔 bell on every page.</div>
         </div>
       </div>
@@ -187,7 +188,7 @@ flowchart LR
 
     subgraph CloudAPIs["External Services"]
         DeepInfraCloud["DeepInfra Inference<br/>FLUX-1-schnell"]
-        GitHub["GitHub Repo<br/>{{SKILL_DIR}}"]
+        GitHub["GitHub Repo<br/>{{APP_NAME}}"]
     end
 
     subgraph Prod["Production (Fly.io &amp; Skool)"]
@@ -296,6 +297,7 @@ flowchart LR
   <footer>Workflow documentation &amp; UML diagrams for {{VIDEO_TITLE}} video.</footer>
 
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/business-health.js?v={{APP_VERSION}}"></script>
   <script type="module">
     import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
     mermaid.initialize({

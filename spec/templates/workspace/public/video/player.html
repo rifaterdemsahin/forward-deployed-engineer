@@ -120,7 +120,7 @@
       <a href="/sanity">🩺 Sanity</a>
       <a href="/spec">📐 Spec</a>
       <button type="button" onclick="window.print()" title="Export this page as a PDF">📄 Export PDF</button>
-      <a href="/video/renders/local-ai-vs-api-v1.mp4" target="_blank" rel="noopener">⬇ Render MP4 (v1)</a>
+      <a id="renderDownload" href="/video/renders/" target="_blank" rel="noopener">⬇ Latest render MP4</a>
     </div>
   </header>
 
@@ -157,6 +157,25 @@
 <script>
 let SCENES = [];
 let TOTAL_DURATION = 240;
+fetch('/api/renders', { cache: 'no-store' }).then((r) => r.json()).then((d) => {
+  const list = d.renders || [];
+  const latest = list.find((r) => r.current) || list[0];
+  const link = document.getElementById('renderDownload');
+  if (!link) return;
+  if (!latest) {
+    link.textContent = '⬇ No render yet';
+    link.href = '/render';
+    return;
+  }
+  const file = (latest.animated && latest.animated.url) || (latest.draft && latest.draft.url) || '';
+  if (file) {
+    link.href = file;
+    link.textContent = `⬇ Latest render MP4 · ${latest.id}`;
+  } else {
+    link.href = '/render';
+    link.textContent = `⬇ Render ${latest.id} (not ready yet)`;
+  }
+}).catch(() => {});
 const stageWrap = document.getElementById('stageWrap');
 const stageBox = document.getElementById('stageBox');
 const compFrame = document.getElementById('compFrame');

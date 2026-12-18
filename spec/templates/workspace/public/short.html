@@ -24,6 +24,7 @@
   <main>
     <h1>📱 Short render</h1>
     <p class="lead">A vertical Short (1080×1920, ≤60 s) cut from the final render. v2+ uses simple cards that show only what the voice-over says, hook first, with the call to action on the end card (older versions in the picker). The segments come from <code>spec/shorts/&lt;id&gt;.json</code> and are built by <code>tools/render/make-short.mjs</code> (spec §6.1).</p>
+    <div id="launchReadiness"></div>
 
     <div class="toolbar">
       <select id="pick" class="btn"></select>
@@ -64,6 +65,7 @@
   <footer>Reads <code>/video/shorts/index.json</code> and <code>/video/shorts/&lt;id&gt;.json</code>, written by <code>tools/render/make-short.mjs</code>. Spec §6.1.</footer>
 
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/launch-readiness.js?v={{APP_VERSION}}"></script>
   <script>
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

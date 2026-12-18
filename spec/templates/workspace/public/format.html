@@ -327,6 +327,7 @@
       <button class="btn" id="undo">↶ Undo</button>
       <button class="btn danger" id="clearScene">Clear this scene</button>
       <button class="btn primary" id="collect">📋 Collect feedback</button>
+      <span class="status" id="sketchSaveStatus">Sketches save on the server</span>
     </div>
     <div class="stat" id="drawHint" style="margin-bottom:8px">Drawing is off. Pick Pen, Box or Note to mark the frame.</div>
 
@@ -776,6 +777,7 @@
     let scenes = [];
     let idx = 0;
     let drawings = JSON.parse(localStorage.getItem(KEY) || '{}');
+    let sketchSaveTimer = null;
     let tool = 'none';
     let cur = null;          // item being drawn
     const frame = document.getElementById('frame');
@@ -784,7 +786,34 @@
     const showStatus = (m, c = '') => { const el = document.getElementById('status'); el.textContent = m; el.className = 'status ' + c; };
 
     function data() { const id = scenes[idx] ? scenes[idx].id : 'none'; drawings[id] = drawings[id] || { items: [] }; return drawings[id]; }
-    function save() { localStorage.setItem(KEY, JSON.stringify(drawings)); }
+    function save(immediate = false) {
+      try { localStorage.setItem(KEY, JSON.stringify(drawings)); } catch (e) {}
+      const st = document.getElementById('sketchSaveStatus');
+      if (st) st.textContent = 'Saving sketches to server…';
+      clearTimeout(sketchSaveTimer);
+      const run = async () => {
+        try {
+          const r = await fetch('/api/layouts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'format', data: { drawings } }) });
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          if (st) st.textContent = `✅ Sketches saved on server (${new Date().toLocaleTimeString()})`;
+        } catch (e) { if (st) st.textContent = '✗ Sketches not saved: ' + e.message; }
+      };
+      if (immediate) return run();
+      sketchSaveTimer = setTimeout(run, 600);
+    }
+    async function loadFormatSketches() {
+      try {
+        const r = await fetch('/api/layouts?kind=format', { cache: 'no-store' });
+        const d = await r.json();
+        const data = d.data || null;
+        if (data && data.drawings && typeof data.drawings === 'object' && Object.keys(data.drawings).length) {
+          drawings = data.drawings;
+          localStorage.setItem(KEY, JSON.stringify(drawings));
+        } else if (Object.keys(drawings).length) {
+          save(true);
+        }
+      } catch (e) {}
+    }
     const pct = (v) => Math.round(v * 100);
     const noteCount = (d) => d.items.filter(i => i.t === 'note').length;
 
@@ -942,7 +971,7 @@
       document.getElementById('presenter').style.display = /end card/i.test(s.framing || '') ? 'none' : 'flex';
       render(); notesList();
     }
-    fetch('/api/scripts?doc=ours')
+    loadFormatSketches().then(() => fetch('/api/scripts?doc=ours'))
       .then(r => r.json())
       .then(({ versions }) => {
         const v = versions[versions.length - 1];

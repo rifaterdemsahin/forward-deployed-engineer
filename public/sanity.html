@@ -13,140 +13,133 @@
     .ok-txt { color: var(--ok); }
     .warn-txt { color: var(--brand); }
     .bad-txt { color: var(--bad); }
+    .sanity-list { margin: 6px 0 0; padding-left: 18px; line-height: 1.65; }
+    .sanity-list li { margin: 5px 0; }
   </style>
 </head>
 <body data-page="sanity">
   <div id="nav"></div>
   <main>
     <h1>🩺 Sanity Check &amp; Video Review</h1>
-    <p class="lead">Live automated health check across script, previs images, Kokoro voiceovers, and pacing — plus an honest editorial review of how this video lands for Skool visitors.</p>
+    <p class="lead">Live automated health check across the saved script, renders and previs assets — plus an honest editorial review computed from the latest script version.</p>
 
-    <h2>1. Live Asset &amp; Pipeline Checks</h2>
+    <h2>1. Live Script &amp; Render Checks</h2>
     <div class="score-grid">
-      <div class="score-card"><div class="stat">Frames in Manifest</div><div class="score-val" id="chkFrames">…</div><div class="stat" id="chkFramesSub">checking</div></div>
-      <div class="score-card"><div class="stat">Images Ready (200 OK)</div><div class="score-val" id="chkImages">…</div><div class="stat" id="chkImagesSub">checking</div></div>
-      <div class="score-card"><div class="stat">Kokoro Audio (MP3)</div><div class="score-val" id="chkAudio">…</div><div class="stat" id="chkAudioSub">checking</div></div>
-      <div class="score-card"><div class="stat">Total Word Count / WPM</div><div class="score-val" id="chkWpm">…</div><div class="stat" id="chkWpmSub">target ~150 wpm</div></div>
+      <div class="score-card"><div class="stat">Live script</div><div class="score-val" id="chkScript">…</div><div class="stat" id="chkScriptSub">checking</div></div>
+      <div class="score-card"><div class="stat">Open markers</div><div class="score-val" id="chkGaps">…</div><div class="stat" id="chkGapsSub">[CONFIRM]/[PROOF]</div></div>
+      <div class="score-card"><div class="stat">Latest render</div><div class="score-val" id="chkRender">…</div><div class="stat" id="chkRenderSub">checking</div></div>
+      <div class="score-card"><div class="stat">Total words / runtime</div><div class="score-val" id="chkWpm">…</div><div class="stat" id="chkWpmSub">target ~150 wpm</div></div>
     </div>
 
     <div class="card" style="overflow-x:auto">
       <table>
         <thead>
-          <tr><th>Scene</th><th>Time</th><th>Words</th><th>WPM</th><th>Image</th><th>Kokoro VO</th><th>Status</th></tr>
+          <tr><th>Scene</th><th>Path</th><th>Words</th><th>Est. time</th><th>On-screen</th><th>Live line</th></tr>
         </thead>
         <tbody id="sceneRows">
-          <tr><td colspan="7" class="stat">Running checks…</td></tr>
+          <tr><td colspan="6" class="stat">Running checks…</td></tr>
         </tbody>
       </table>
     </div>
 
-    <h2>2. Editorial Review · What I Think About This Video</h2>
+    <h2>2. Editorial Review · Computed from the live script</h2>
     <div class="grid cols-2">
       <div class="card">
-        <h3 style="margin-top:0;color:var(--ok)">✅ What Works Really Well</h3>
-        <ul>
-          <li><b>Anti-hype positioning:</b> Opening with honesty and closing with <i>"We are not a ten-thousand-a-month company"</i> + <i>"Students are always free"</i> immediately builds trust on Skool, where visitors are fatigued by get-rich-quick pitches.</li>
-          <li><b>Clear Two-Path Split (S4–S6):</b> Explicitly welcoming both business builders (Path A) and enterprise/contract engineers (Path B: Forward Deployed Engineer) doubles the addressable audience without diluting the message.</li>
-          <li><b>Grounded Credibility (S2 &amp; S6):</b> Specific, verifiable proof — Cambridge UK, 600+ GitHub repos, 30k LinkedIn, ~1% of contractors with 40+ contracts — lands far better than vague claims.</li>
-          <li><b>Real-world Community (S9–S10):</b> Weekly UK meetups (Cambridge, London, Reading, Oxford) + Sunday live sessions make the community feel tangible and active.</li>
-        </ul>
+        <h3 style="margin-top:0;color:var(--ok)">✅ What Works</h3>
+        <ul class="sanity-list" id="worksList"><li class="stat">Loading…</li></ul>
       </div>
-
       <div class="card">
-        <h3 style="margin-top:0;color:var(--brand)">⚠️ What to Watch Out For / Tighten</h3>
-        <ul>
-          <li><b>Total Runtime (~5m 22s):</b> Cold visitors on a Skool landing page often drop off after 90–120 seconds. S1–S3 need to hook fast so viewers stay for the two paths in S4–S6.</li>
-          <li><b>S2 Bio Weight:</b> S2 is 51 seconds of founder bio before the viewer hears the vision (S3) or their two paths (S4). Keep S2 brisk on camera so momentum doesn't dip early.</li>
-          <li><b>Replace Mood Boards in Final Cut:</b> The generated Flux images are great for previs pacing, but in the final edit, S5 (roadmap screen recording), S6 (3-column role card), and S9 (real meetup photos/UK map) will convert much better than static illustrations.</li>
-          <li><b>Teleprompter Polish:</b> Check small spoken details before recording (e.g., <i>Ray Kurzweil</i> spelling in S1 notes, and keeping S10's RTS game analogy punchy).</li>
-        </ul>
+        <h3 style="margin-top:0;color:var(--brand)">⚠️ What to Watch / Tighten</h3>
+        <ul class="sanity-list" id="watchList"><li class="stat">Loading…</li></ul>
       </div>
     </div>
 
     <h2>3. Quick Actions</h2>
     <div class="grid cols-3">
-      <a class="card" href="/previs" style="text-decoration:none;color:inherit">🎬 <b>Open Previs</b><p class="stat">Listen to Kokoro VO and review all 11 frames.</p></a>
+      <a class="card" href="/previs" style="text-decoration:none;color:inherit">🎬 <b>Open Previs</b><p class="stat">Review the live previs frames and voiceovers.</p></a>
       <a class="card" href="/script" style="text-decoration:none;color:inherit">✍️ <b>Edit Script</b><p class="stat">Tighten lines or use teleprompter mode.</p></a>
-      <a class="card" href="/workflow" style="text-decoration:none;color:inherit">🔄 <b>View Workflow</b><p class="stat">See the end-to-end UML diagrams.</p></a>
+      <a class="card" href="/render" style="text-decoration:none;color:inherit">🎬 <b>Render</b><p class="stat">Run the next render and extract frames.</p></a>
     </div>
   </main>
-  <footer>Live sanity checks run against this server's <code>/previs/manifest.json</code> and static assets.</footer>
+  <footer>Live sanity checks read <code>/api/sanity</code>, <code>/api/scripts?doc=ours</code> and <code>/api/renders</code>.</footer>
 
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
   <script>
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    function durSec(t) {
-      const [a, b] = String(t || '0:0-0:10').split('-');
-      const p = (x) => { const [m, s] = (x || '0:0').split(':').map(Number); return m * 60 + s; };
-      return Math.max(1, p(b) - p(a));
-    }
-    async function headOk(url) {
-      try {
-        const r = await fetch(url, { method: 'HEAD' });
-        return r.ok;
-      } catch { return false; }
-    }
+    const wordsOf = (t) => String(t || '').split(/\s+/).filter(Boolean).length;
+    const mmss = (sec) => `${Math.floor(sec / 60)}m ${Math.round(sec % 60)}s`;
+    const pathOf = (s) => s.path || s.framing || 'Core';
 
     (async () => {
       try {
-        const m = await fetch('/previs/manifest.json').then(r => r.json());
-        const frames = m.frames || [];
-        document.getElementById('chkFrames').textContent = frames.length;
-        document.getElementById('chkFramesSub').textContent = frames.length === 11 ? 'All 11 scenes present' : `${frames.length} scenes`;
+        const [sanity, script, renders] = await Promise.all([
+          fetch('/api/sanity', { cache: 'no-store' }).then((r) => r.json()),
+          fetch('/api/scripts?doc=ours', { cache: 'no-store' }).then((r) => r.json()),
+          fetch('/api/renders', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({ renders: [] })),
+        ]);
+        const versions = script.versions || [];
+        const latest = versions[versions.length - 1];
+        const scenes = latest ? (latest.scenes || []) : [];
+        const totalWords = scenes.reduce((n, s) => n + wordsOf(s.vo), 0);
+        const totalSec = Math.round((totalWords / 150) * 60);
+        const gaps = Number(sanity.script?.gaps) || 0;
+        const renderList = renders.renders || [];
+        const current = renderList.find((r) => r.current) || renderList[0];
+        const checks = sanity.checks || [];
 
-        let imgOk = 0, audOk = 0, totalWords = 0, totalSec = 0;
-        const rows = await Promise.all(frames.map(async (f) => {
-          const words = (f.vo || '').trim().split(/\s+/).filter(Boolean).length;
-          const sec = durSec(f.time);
-          const wpm = Math.round((words / sec) * 60);
-          totalWords += words;
-          totalSec += sec;
+        document.getElementById('chkScript').textContent = latest ? latest.label : 'None';
+        document.getElementById('chkScript').className = 'score-val ' + (latest ? 'ok-txt' : 'bad-txt');
+        document.getElementById('chkScriptSub').textContent = latest
+          ? `${scenes.length} scenes · ${totalWords} words${latest.autosave ? ' · latest is an autosave' : ' · named save'}`
+          : 'No script saved yet';
+        document.getElementById('chkGaps').textContent = gaps;
+        document.getElementById('chkGaps').className = 'score-val ' + (gaps === 0 ? 'ok-txt' : 'warn-txt');
+        document.getElementById('chkGapsSub').textContent = gaps ? 'Resolve [CONFIRM]/[PROOF] markers on /script' : 'No [CONFIRM]/[PROOF] markers';
+        document.getElementById('chkRender').textContent = current ? current.id : 'None';
+        document.getElementById('chkRender').className = 'score-val ' + (current ? 'ok-txt' : 'warn-txt');
+        document.getElementById('chkRenderSub').textContent = current
+          ? `${current.state || 'render'}${current.current ? ' · current' : ''} · ${renderList.length} render(s)`
+          : 'Create a render on /render';
+        document.getElementById('chkWpm').textContent = `${totalWords} w`;
+        document.getElementById('chkWpm').className = 'score-val ' + (totalWords > 0 ? 'ok-txt' : 'warn-txt');
+        document.getElementById('chkWpmSub').textContent = totalWords ? `~${mmss(totalSec)} at 150 wpm` : 'No words in latest script';
 
-          const hasImg = Boolean(f.image) && await headOk('/previs/' + encodeURI(f.image));
-          const hasAud = Boolean(f.vo_audio) && await headOk('/previs/' + encodeURI(f.vo_audio));
-          if (hasImg) imgOk++;
-          if (hasAud) audOk++;
-
-          const issues = [];
-          if (!hasImg) issues.push('Missing image');
-          if (!hasAud) issues.push('Missing audio');
-          if (wpm > 195) issues.push('Fast (' + wpm + ' wpm)');
-          if (wpm < 95) issues.push('Slow (' + wpm + ' wpm)');
-
-          const statusHtml = issues.length === 0
-            ? '<span class="pill green">✓ Ready</span>'
-            : `<span class="pill gold">${esc(issues.join(' · '))}</span>`;
-
+        document.getElementById('sceneRows').innerHTML = scenes.length ? scenes.map((s) => {
+          const w = wordsOf(s.vo);
+          const sec = Math.round((w / 150) * 60);
           return `<tr>
-            <td><a href="/previs#${esc(f.id)}"><b>${esc(f.id)}</b> · ${esc(f.name)}</a></td>
-            <td class="stat">${esc(f.time)}</td>
-            <td class="stat">${words}</td>
-            <td class="stat">${wpm}</td>
-            <td>${hasImg ? '<span class="ok-txt">✓ ' + esc(f.image) + '</span>' : '<span class="bad-txt">✗ missing</span>'}</td>
-            <td>${hasAud ? '<span class="ok-txt">✓ ' + esc(f.vo_audio) + '</span>' : '<span class="bad-txt">✗ missing</span>'}</td>
-            <td>${statusHtml}</td>
+            <td><a href="/script"><b>${esc(s.id)}</b> · ${esc(s.name || '')}</a></td>
+            <td class="stat">${esc(pathOf(s))}</td>
+            <td class="stat">${w}</td>
+            <td class="stat">${sec}s</td>
+            <td class="stat">${esc(s.onscreen || '—')}</td>
+            <td>${esc(s.vo || '')}</td>
           </tr>`;
-        }));
+        }).join('') : '<tr><td colspan="6" class="stat">No scenes in the live script. Save a version on /script first.</td></tr>';
 
-        document.getElementById('sceneRows').innerHTML = rows.join('');
+        const works = [];
+        const watch = [];
+        if (latest) works.push(`<b>Live script:</b> ${esc(latest.label)} has ${scenes.length} scenes and ${totalWords} words (~${mmss(totalSec)} at 150 wpm).`);
+        if (scenes.length) works.push(`<b>Scene structure:</b> the script is split into ${scenes.length} beats, so each line can be reviewed, voiced and rendered independently.`);
+        if (gaps === 0) works.push('<b>Clean claims:</b> no [CONFIRM] or [PROOF] markers are left in the saved script.');
+        if (latest && !latest.autosave) works.push(`<b>Named save:</b> the latest version is a named save (${esc(latest.label)}), so the render pipeline has a stable source.`);
+        if (current) works.push(`<b>Render available:</b> ${esc(current.id)} (${esc(current.state || 'render')}) is ready for frames and review.`);
+        if (!works.length) works.push('Nothing to praise yet: save a named script version and run a render.');
 
-        const imgEl = document.getElementById('chkImages');
-        imgEl.textContent = `${imgOk} / ${frames.length}`;
-        imgEl.className = 'score-val ' + (imgOk === frames.length ? 'ok-txt' : 'warn-txt');
-        document.getElementById('chkImagesSub').textContent = imgOk === frames.length ? 'Every scene has an image' : `${frames.length - imgOk} missing`;
-
-        const audEl = document.getElementById('chkAudio');
-        audEl.textContent = `${audOk} / ${frames.length}`;
-        audEl.className = 'score-val ' + (audOk === frames.length ? 'ok-txt' : 'warn-txt');
-        document.getElementById('chkAudioSub').textContent = audOk === frames.length ? 'All Kokoro MP3s ready' : `${frames.length - audOk} missing`;
-
-        const avgWpm = Math.round((totalWords / Math.max(1, totalSec)) * 60);
-        const wpmEl = document.getElementById('chkWpm');
-        wpmEl.textContent = `${totalWords} w · ${avgWpm}`;
-        wpmEl.className = 'score-val ' + (avgWpm >= 125 && avgWpm <= 175 ? 'ok-txt' : 'warn-txt');
-        document.getElementById('chkWpmSub').textContent = `${Math.floor(totalSec / 60)}m ${totalSec % 60}s total runtime`;
+        if (!latest) watch.push('<b>No script:</b> save a version on <a href="/script">/script</a> before checking renders.');
+        if (gaps > 0) watch.push(`<b>${gaps} open marker(s):</b> resolve [CONFIRM]/[PROOF] before publishing.`);
+        if (latest && latest.autosave) watch.push('<b>Autosave is latest:</b> press 💾 Save on /script to create a named version.');
+        if (totalWords > 0 && totalSec > 360) watch.push(`<b>Runtime ~${mmss(totalSec)}:</b> long for a cold audience; tighten the hook and keep the first 90 seconds brisk.`);
+        const longScenes = scenes.map((s) => ({ id: s.id, w: wordsOf(s.vo), sec: Math.round((wordsOf(s.vo) / 150) * 60) })).filter((s) => s.sec > 30).sort((a, b) => b.sec - a.sec);
+        if (longScenes.length) watch.push(`<b>Long scenes:</b> ${longScenes.slice(0, 4).map((s) => `${esc(s.id)} (~${s.sec}s)`).join(', ')}. Split or trim the heaviest beats.`);
+        if (!current) watch.push('<b>No MP4 render yet:</b> run a render on <a href="/render">/render</a>, then extract frames.');
+        if (!watch.length) watch.push('No obvious issues from the live checks. Do a human review on <a href="/frames">/frames</a> and <a href="/review">/review</a>.');
+        document.getElementById('worksList').innerHTML = works.map((x) => `<li>${x}</li>`).join('');
+        document.getElementById('watchList').innerHTML = watch.map((x) => `<li>${x}</li>`).join('');
       } catch (err) {
-        document.getElementById('sceneRows').innerHTML = `<tr><td colspan="7" class="bad-txt">Failed to load manifest: ${esc(err.message)}</td></tr>`;
+        document.getElementById('sceneRows').innerHTML = `<tr><td colspan="6" class="bad-txt">Failed to load live checks: ${esc(err.message)}</td></tr>`;
+        document.getElementById('worksList').innerHTML = `<li class="bad-txt">${esc(err.message)}</li>`;
+        document.getElementById('watchList').innerHTML = '<li class="bad-txt">Reload the page or check the server.</li>';
       }
     })();
   </script>

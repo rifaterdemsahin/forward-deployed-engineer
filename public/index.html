@@ -12,7 +12,9 @@
   <main>
     <h1>🎬 Forward Deployed Engineer</h1>
     <p class="lead">Forward Deployed Engineering: what a Forward Deployed Engineer does, why the role exists, and how they work embedded with customers as the human equivalent of backpropagation.</p>
-    <p class="stat">Workspace created from the reusable video kit (kit v0.7.32). Follow <a href="/workflow">🔄 Workflow</a> and the 🔔 bell: they tell you where the video is and what to do next.</p>
+    <p class="stat">Follow <a href="/workflow">🔄 Workflow</a> and the 🔔 bell: they tell you where the video is and what to do next.</p>
+
+    <div id="businessHealth"></div>
 
     <div class="grid cols-3">
       <a class="card" href="/workflow" style="text-decoration:none;color:inherit">🔄 <b>Workflow</b><p class="stat">Where we are now, what to do next. Start here.</p></a>
@@ -32,13 +34,14 @@
     <h2>⚖️ Honesty rules (from the spec)</h2>
     <div class="card">
       <ul style="margin:0;padding-left:18px;line-height:1.8">
-        <li>Every claim traces to <a href="/skills/claude-duet-video/example/draft-initial.md">your initial draft</a> or a source you can point to. Mark unknowns <code>[CONFIRM: …]</code> or <code>[PROOF: …]</code>.</li>
+        <li>Every claim traces to the <a href="/research">research sources</a> or a source you can point to. Mark unknowns <code>[CONFIRM: …]</code> or <code>[PROOF: …]</code>.</li>
         <li>Anyone real who appears on camera agrees before publishing.</li>
         <li>Borrow a reference's structure, never its lines, numbers or personal stories.</li>
       </ul>
     </div>
   </main>
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/business-health.js?v={{APP_VERSION}}"></script>
   <script>
     fetch('/api/workflow').then((r) => r.json()).then((d) => {
       document.getElementById('stages').innerHTML = d.stages.map((s) =>

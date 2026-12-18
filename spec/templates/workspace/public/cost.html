@@ -36,7 +36,7 @@
   <div id="nav"></div>
   <main>
     <h1>💸 Video cost</h1>
-    <p class="lead">Five kinds of cost: 📣 ads, ⏳ your time, 🎨 AI generation, 🤖 AI subscriptions and 🏗️ infrastructure. Totals are in USD; GBP lines convert at the rate below. A line stays <b>estimate</b> until you mark it <b>actual</b> from a bill. Unknown amounts stay 0 with <span class="conf">[CONFIRM]</span>: nothing is invented.</p>
+    <p class="lead">Five kinds of cost: 📣 ads, ⏳ your time, 🎨 AI generation, 🤖 AI subscriptions and 🏗️ infrastructure. Totals are in USD; GBP lines convert at the rate below. A line stays <b>estimate</b> until you mark it <b>actual</b> from a bill. Unknown amounts stay 0 with <span class="conf">[CONFIRM]</span>: nothing is invented. AI asset costs roll in automatically from <a href="/generations">/generations</a>, and the opportunity cost scales with the live script length.</p>
 
     <div class="kpis" id="kpis"></div>
     <div class="card">
@@ -63,6 +63,14 @@
     <section class="card cat" id="cat-aigen"><div class="toolbar" style="margin:0 0 6px"><h2>🎨 AI generation cost</h2><span class="sum" id="sum-aigen"></span><button class="btn" type="button" data-add="aigen">➕ Add</button></div>
       <p class="stat" style="margin:0 0 6px">Pay-per-run APIs: images, video, voice. Runs × price per run. Local models (mflux, Kokoro) are $0. Keep paid runs under the $2.00 cap (dry run first).</p>
       <div data-body="aigen"></div></section>
+
+    <section class="card cat" id="cat-assets"><div class="toolbar" style="margin:0 0 6px"><h2>✨ AI assets from /generations</h2><span class="sum" id="sum-assets"></span></div>
+      <p class="stat" style="margin:0 0 6px">Rolled in automatically from the <a href="/generations">/generations</a> ledger (cost per generated asset). No double entry: update the cost on /generations.</p>
+      <div id="assetBody"><span class="stat">Loading…</span></div></section>
+
+    <section class="card cat" id="cat-opportunity"><div class="toolbar" style="margin:0 0 6px"><h2>⏳ Opportunity cost (live script length)</h2><span class="sum" id="sum-opportunity"></span></div>
+      <p class="stat" style="margin:0 0 6px">Estimated production time grows with the live script word count (6 h per finished minute + 0.5 h setup) × your hourly rate. Longer scripts cost more.</p>
+      <div id="opportunityBody"><span class="stat">Loading…</span></div></section>
 
     <section class="card cat" id="cat-subs"><div class="toolbar" style="margin:0 0 6px"><h2>🤖 AI usage cost (subscriptions)</h2><span class="sum" id="sum-subs"></span><button class="btn" type="button" data-add="subs">➕ Add</button></div>
       <p class="stat" style="margin:0 0 6px">Monthly plans: price × months × the share of that time spent on this video.</p>
@@ -93,11 +101,17 @@
       subs: { qty: 'Months', amount: 'Price / month', share: true },
       infra: { qty: 'Months', amount: 'Price / month', share: false },
     };
-    let C = { lines: [], hourlyRate: 0, gbpToUsd: 1.27, ads: null };
+    let C = { lines: [], hourlyRate: 0, gbpToUsd: 1.27, ads: null, summary: null };
+    const assetLines = () => (C.summary && Array.isArray(C.summary.assetLines)) ? C.summary.assetLines : [];
+    const assetTotal = () => assetLines().reduce((a, l) => a + (Number(l.usd) || 0), 0);
     const usd = (n) => `$${(Math.round(n * 100) / 100).toFixed(2)}`;
     const toUsd = (amount, cur) => (cur === 'GBP' ? amount * C.gbpToUsd : amount);
+    function effectiveRate() {
+      const opp = (C.summary && C.summary.opportunity) || {};
+      return Number(C.hourlyRate) || Number(opp.hourlyRate) || 0;
+    }
     function lineCost(l) {
-      if (l.cat === 'time') return l.qty * C.hourlyRate;
+      if (l.cat === 'time') return l.qty * effectiveRate();
       const base = toUsd(l.qty * l.amount, l.currency);
       return l.cat === 'subs' ? base * l.share / 100 : base;
     }
@@ -127,12 +141,34 @@
     }
 
     function paintSummary() {
-      const t = totals(); const all = Object.values(t).reduce((a, b) => a + b, 0);
-      $('kpis').innerHTML = `<div class="kpi total"><div class="n">${usd(all)}</div><div class="l">💸 total for this video</div></div>` +
-        CATS.map((c) => `<div class="kpi" data-jump="${c.id}"><div class="n">${usd(t[c.id])}</div><div class="l"><span class="sw" style="background:${c.color}"></span>${c.label}${all ? ` · ${Math.round(t[c.id] / all * 100)}%` : ''}</div></div>`).join('');
-      $('stack').innerHTML = all ? CATS.filter((c) => t[c.id] > 0).map((c) => `<div style="flex:${t[c.id]};background:${c.color}" title="${c.label}: ${usd(t[c.id])}"></div>`).join('') : '';
-      $('legend').innerHTML = CATS.map((c) => `<span><i style="background:${c.color}"></i>${c.label} ${usd(t[c.id])}</span>`).join('') + (all ? '' : '<span>All zero so far: fill in hours and prices.</span>');
-      CATS.forEach((c) => { $(`sum-${c.id}`).textContent = usd(t[c.id]); });
+      const t = totals();
+      const assetUsd = assetTotal();
+      const ledgerAll = Object.values(t).reduce((a, b) => a + b, 0);
+      const opp = (C.summary && C.summary.opportunity) || {};
+      const oppUsd = Number(opp.opportunityCostUsd) || 0;
+      const all = ledgerAll + assetUsd + oppUsd;
+      const catVal = (id) => id === 'aigen' ? t[id] + assetUsd : t[id];
+      $('kpis').innerHTML = `<div class="kpi total"><div class="n">${usd(all)}</div><div class="l">💸 total for this video (incl. AI assets + opportunity)</div></div>` +
+        CATS.map((c) => `<div class="kpi" data-jump="${c.id}"><div class="n">${usd(catVal(c.id))}</div><div class="l"><span class="sw" style="background:${c.color}"></span>${c.label}${all ? ` · ${Math.round(catVal(c.id) / all * 100)}%` : ''}</div></div>`).join('') +
+        `<div class="kpi" data-jump="assets"><div class="n">${usd(assetUsd)}</div><div class="l">✨ From /generations</div></div>` +
+        `<div class="kpi" data-jump="opportunity"><div class="n">${usd(oppUsd)}</div><div class="l">⏳ Opportunity (${esc(opp.estimatedHours ?? '–')} h)</div></div>`;
+      const stackParts = CATS.map((c) => ({ label: c.label, color: c.color, val: catVal(c.id) })).filter((x) => x.val > 0);
+      $('stack').innerHTML = all ? stackParts.map((x) => `<div style="flex:${x.val};background:${x.color}" title="${x.label}: ${usd(x.val)}"></div>`).join('') : '';
+      $('legend').innerHTML = CATS.map((c) => `<span><i style="background:${c.color}"></i>${c.label} ${usd(catVal(c.id))}</span>`).join('') +
+        `<span><i style="background:#f472b6"></i>✨ /generations assets ${usd(assetUsd)}</span>` + (all ? '' : '<span>All zero so far: fill in hours and prices.</span>');
+      CATS.forEach((c) => { $(`sum-${c.id}`).textContent = usd(catVal(c.id)); });
+      $('sum-assets').textContent = usd(assetUsd);
+      $('assetBody').innerHTML = assetLines().length
+        ? `<table class="led"><thead><tr><th>Asset</th><th class="num">USD</th><th>Note</th></tr></thead><tbody>${assetLines().map((l) => `<tr><td><code>${esc(l.id)}</code> ${esc(l.name || '')}</td><td class="num">${usd(Number(l.usd) || 0)}</td><td class="stat">${esc(l.note || '')}</td></tr>`).join('')}</tbody></table>`
+        : '<span class="stat">No generation costs yet. Add assets and their cost on <a href="/generations">/generations</a>.</span>';
+      $('sum-opportunity').textContent = usd(oppUsd);
+      const sc = (C.summary && C.summary.script) || {};
+      $('opportunityBody').innerHTML = `<table class="led"><tbody>
+        <tr><td>Live script</td><td>${esc(sc.label || 'none')} · ${esc(sc.scenes ?? 0)} scenes · ${esc(sc.words ?? 0)} words · ~${esc(sc.minutes ?? 0)} min</td></tr>
+        <tr><td>Estimated production time</td><td>${esc(opp.estimatedHours ?? 0)} h (${esc(opp.basis || '6 h per finished minute + 0.5 h setup')})</td></tr>
+        <tr><td>Hourly rate</td><td>$${esc(opp.hourlyRate ?? 0)}/h${opp.rateSource === 'default' ? ' <span class="stat">(default estimate — set your rate above)</span>' : ''}</td></tr>
+        <tr><td><b>Opportunity cost</b></td><td><b>${usd(oppUsd)}</b></td></tr>
+      </tbody></table>`;
       const a = adCost();
       $('adBody').innerHTML = C.ads ? `<table class="led"><thead><tr><th>Campaign</th><th class="num">Cap</th><th class="num">Spent</th><th class="num">USD</th><th>Status</th></tr></thead><tbody><tr>
         <td>${esc(C.ads.campaignName)}</td><td class="num">${C.ads.totalCap} ${esc(C.ads.currency)}</td><td class="num">${a.actual ? `${C.ads.spend} ${esc(C.ads.currency)}` : '–'}</td><td class="num">${usd(a.usd)}</td>
@@ -172,10 +208,17 @@
       const j = ev.target.closest('[data-jump]'); if (j) $(`cat-${j.dataset.jump}`).scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     $('copyMd').onclick = async () => {
-      const t = totals(); const all = Object.values(t).reduce((a, b) => a + b, 0);
-      const md = ['# 💸 Video cost', '', `**Total: ${usd(all)}** (hourly rate $${C.hourlyRate}, 1 GBP = ${C.gbpToUsd} USD)`, '', ...CATS.map((c) => `- ${c.label}: ${usd(t[c.id])}`), '',
+      const t = totals();
+      const assetUsd = assetTotal();
+      const all = Object.values(t).reduce((a, b) => a + b, 0) + assetUsd;
+      const opp = (C.summary && C.summary.opportunity) || {};
+      const sc = (C.summary && C.summary.script) || {};
+      const md = ['# 💸 Video cost', '', `**Total: ${usd(all)}** (incl. AI assets + opportunity cost; hourly rate $${effectiveRate()}, 1 GBP = ${C.gbpToUsd} USD)`, '', ...CATS.map((c) => `- ${c.label}: ${usd(c.id === 'aigen' ? t[c.id] + assetUsd : t[c.id])}`),
+        `- ✨ AI assets from /generations: ${usd(assetUsd)}`,
+        `- ⏳ Opportunity cost: ${usd(Number(opp.opportunityCostUsd) || 0)} (${opp.estimatedHours || 0} h from ${sc.label || 'none'} · ${sc.words || 0} words)`, '',
         '| Category | Item | Qty | Amount | USD | Status | Note |', '|---|---|---|---|---|---|---|',
-        ...C.lines.map((l) => `| ${CATS.find((c) => c.id === l.cat).label} | ${l.name} | ${l.qty} | ${l.cat === 'time' ? '' : `${l.amount} ${l.currency}`}${l.cat === 'subs' ? ` × ${l.share}%` : ''} | ${usd(lineCost(l))} | ${l.status} | ${l.note} |`)].join('\n');
+        ...C.lines.map((l) => `| ${CATS.find((c) => c.id === l.cat).label} | ${l.name} | ${l.qty} | ${l.cat === 'time' ? '' : `${l.amount} ${l.currency}`}${l.cat === 'subs' ? ` × ${l.share}%` : ''} | ${usd(lineCost(l))} | ${l.status} | ${l.note} |`),
+        ...assetLines().map((l) => `| ✨ AI assets | ${l.name || l.id} | 1 | ${l.amount} ${l.currency || 'USD'} | ${usd(Number(l.usd) || 0)} | actual | ${l.note || ''} |`)].join('\n');
       try { await navigator.clipboard.writeText(md); pill.saved('markdown copied'); } catch { pill.failed(); }
     };
 

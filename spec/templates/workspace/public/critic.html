@@ -55,6 +55,7 @@
 <body data-page="critic">
   <div id="nav"></div>
   <main>
+    <div id="iterationQueueMount" data-source="critic" data-render=""></div>
     <div class="kn-tools kn-hide-present" style="margin-bottom:14px">
       <button class="btn primary" id="presentBtn" title="Full-screen slides · ↑/↓ or Space to move · Esc to leave">▶ Present</button>
       <button class="btn" id="copyFixes">📋 Copy fixes as prompt</button>
@@ -64,10 +65,11 @@
         <h2 style="margin:0">📝 Recommendations → prompt</h2>
         <span class="stat" id="recMeta">Loading…</span>
       </div>
-      <p class="stat" style="margin:6px 0 10px">The critic watched the whole render and wrote these, one per line with the timecode. Edit, add or delete anything: it saves in this browser for this render. Then copy it and paste it back to Claude.</p>
+      <p class="stat" style="margin:6px 0 10px">The critic watched the whole render and wrote these, one per line with the timecode. Edit, add or delete anything, push them into the shared server-saved iteration queue, then copy and paste back to Claude.</p>
       <textarea id="recText" spellcheck="true" rows="16" style="width:100%;box-sizing:border-box;font:13px/1.55 ui-monospace,Menlo,monospace;padding:12px;border-radius:10px;resize:vertical"></textarea>
       <div class="toolbar" style="margin-top:10px;gap:8px;flex-wrap:wrap">
         <button class="btn primary" id="recCopy">📋 Copy as prompt</button>
+        <button class="btn" id="recPushQueue">＋ Push recommendations to shared queue</button>
         <button class="btn" id="recReset" title="Discard your edits and reload the critic's text">↺ Reset to critic</button>
         <span class="stat" id="recSaved"></span>
       </div>
@@ -99,6 +101,7 @@
   </main>
   <footer>Critique of the latest render: <code>/data/critique.json</code> (the words) + <code>/data/animation-plan.json</code> and the render's <code>frames.json</code> (the numbers, computed live).</footer>
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/iteration-queue.js?v={{APP_VERSION}}"></script>
   <script src="/assets/critic.js?v={{APP_VERSION}}"></script>
   <script src="/assets/animatic.js?v={{APP_VERSION}}"></script>
   <script type="module">
@@ -109,6 +112,8 @@
 
     const crit = await fetch('/data/critique.json?v={{APP_VERSION}}').then((r) => r.json());
     const v = crit.render;
+    const iterationMount = document.getElementById('iterationQueueMount');
+    if (iterationMount) iterationMount.dataset.render = v;
     if (Array.isArray(crit.externalReviews) && crit.externalReviews.length) {
       const box = document.getElementById('extBox'), sel = document.getElementById('extVer'), pr = document.getElementById('extPrompt'), body = document.getElementById('extBody');
       box.style.display = '';
@@ -259,6 +264,24 @@
       let tmr;
       ta.addEventListener('input', () => { clearTimeout(tmr); saved.textContent = 'Saving…'; tmr = setTimeout(() => { localStorage.setItem(KEY, ta.value); saved.textContent = '✓ Saved in this browser'; }, 400); });
       document.getElementById('recReset').onclick = () => { localStorage.removeItem(KEY); ta.value = base(); saved.textContent = '↺ Reset to the critic\'s text'; };
+      document.getElementById('recPushQueue').onclick = async () => {
+        const lines = ta.value.split('\n').filter((l) => /^\d+\.\s/.test(l.trim()));
+        let n = 0;
+        for (const line of lines) {
+          const m = line.trim().match(/^\d+\.\s*\[([^\]]+)\]\s*(?:(S\d+)\s*·\s*)?(.*)$/i);
+          const at = m ? m[1] : 'general';
+          const scene = m && m[2] ? m[2] : '';
+          const title = (m ? m[3] : line.trim()).slice(0, 120);
+          if (!title) continue;
+          try {
+            const res = await fetch('/api/iteration', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ item: { title, note: `${at} · critic recommendation`, scene, source: 'critic', render: crit.render || v, status: 'open' } }) });
+            if (res.ok) n += 1;
+          } catch (e) {}
+        }
+        window.dispatchEvent(new CustomEvent('duet-iteration-changed'));
+        saved.textContent = `Pushed ${n} item(s) to the shared queue`;
+        setTimeout(() => { saved.textContent = ''; }, 2500);
+      };
       document.getElementById('recCopy').onclick = async (e) => {
         const b = e.currentTarget;
         try { await navigator.clipboard.writeText(ta.value); b.textContent = '✓ Copied: paste it to Claude'; } catch { ta.select(); b.textContent = 'Select-all done: ⌘C to copy'; }
@@ -276,9 +299,12 @@
     };
 
     // ---- page readiness scoreboard (critic.js) ----
-    const pages = window.DP_CRITIC_PAGES || window.DUET_CRITIC_PAGES || [];
-    document.getElementById('scoreTable').innerHTML = pages.map((p) => `<tr><td><a href="${esc(p.href)}"><b>${esc(p.title)}</b></a></td><td style="font-weight:800">${p.score}/100</td>
-      <td>${esc(p.readiness)}</td><td>${p.gaps.length ? `<span style="color:var(--bad)">${p.gaps.map(esc).join(' · ')}</span>` : '<span class="stat">None</span>'}</td><td class="stat">${esc(p.next)}</td></tr>`).join('') || '<tr><td colspan="5" class="stat">No page scores loaded.</td></tr>';
+    function renderScoreTable(pages) {
+      document.getElementById('scoreTable').innerHTML = (pages || []).map((p) => `<tr><td><a href="${esc(p.href)}"><b>${esc(p.title)}</b></a></td><td style="font-weight:800">${p.score}/100</td>
+        <td>${esc(p.readiness)}</td><td>${p.gaps.length ? `<span style="color:var(--bad)">${p.gaps.map(esc).join(' · ')}</span>` : '<span class="stat">None</span>'}</td><td class="stat">${esc(p.next)}</td></tr>`).join('') || '<tr><td colspan="5" class="stat">Loading live page scores…</td></tr>';
+    }
+    renderScoreTable(window.DP_CRITIC_PAGES || window.DUET_CRITIC_PAGES || []);
+    window.addEventListener('duet-critic-ready', (e) => renderScoreTable((e.detail && e.detail.pages) || []));
   </script>
 </body>
 </html>

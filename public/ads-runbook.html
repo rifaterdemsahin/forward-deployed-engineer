@@ -20,7 +20,7 @@
   <div id="nav"></div>
   <main>
     <h1>📘 YouTube ad runbook</h1>
-    <p class="lead">How to make the ad, launch the capped cold-audience test through Claude in Chrome, watch it, and hand over to the 🔁 Retro. Source: <a href="/spec/ads/RUNBOOK.md" target="_blank">spec/ads/RUNBOOK.md</a>. Tick steps as you go on launch day (saved in this browser only).</p>
+    <p class="lead">How to make the ad, launch the capped cold-audience test through Claude in Chrome, watch it, and hand over to the 🔁 Retro. Source: <a href="/spec/ads/RUNBOOK.md" target="_blank">spec/ads/RUNBOOK.md</a>. Tick steps as you go on launch day (saved on the server).</p>
     <div class="toolbar">
       <span class="pill gold" id="prog">–</span>
       <a class="btn" href="/ads">📣 Plan, readiness &amp; spend guard</a>
@@ -29,13 +29,37 @@
     </div>
     <div class="card" id="doc" data-feedback="Ad runbook"><span class="stat">Loading…</span></div>
   </main>
-  <footer>Renders <code>/spec/ads/RUNBOOK.md</code>; ticks live in <code>localStorage</code> (<code>ads-runbook-ticks-v1</code>). Spec §6.2.</footer>
+  <footer>Renders <code>/spec/ads/RUNBOOK.md</code>; ticks save on the server through <code>/api/layouts?kind=ads-runbook</code>. Spec §6.2.</footer>
 
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script src="/assets/markdown.js?v={{APP_VERSION}}"></script>
   <script>
     const KEY = 'ads-runbook-ticks-v1';
-    const ticks = JSON.parse(localStorage.getItem(KEY) || '{}');
+    let ticks = JSON.parse(localStorage.getItem(KEY) || '{}');
+    let tickTimer = null;
+    function saveTicks(immediate = false) {
+      try { localStorage.setItem(KEY, JSON.stringify(ticks)); } catch (e) {}
+      clearTimeout(tickTimer);
+      const run = async () => {
+        try {
+          await fetch('/api/layouts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'ads-runbook', data: { ticks } }) });
+        } catch (e) {}
+      };
+      if (immediate) return run();
+      tickTimer = setTimeout(run, 500);
+    }
+    async function loadTicks() {
+      try {
+        const r = await fetch('/api/layouts?kind=ads-runbook', { cache: 'no-store' });
+        const d = await r.json();
+        if (d.data && d.data.ticks && Object.keys(d.data.ticks).length) {
+          ticks = d.data.ticks;
+          localStorage.setItem(KEY, JSON.stringify(ticks));
+        } else if (Object.keys(ticks).length) {
+          saveTicks(true);
+        }
+      } catch (e) {}
+    }
     const doc = document.getElementById('doc');
     function progress() {
       const all = doc.querySelectorAll('input.tick');
@@ -44,7 +68,10 @@
       p.textContent = `🧭 ${done}/${all.length} launch steps ticked`;
       p.className = `pill ${done === all.length && all.length ? 'green' : 'gold'}`;
     }
-    fetch('/spec/ads/RUNBOOK.md', { cache: 'no-store' }).then((r) => r.text()).then((md) => {
+    Promise.all([
+      fetch('/spec/ads/RUNBOOK.md', { cache: 'no-store' }).then((r) => r.text()),
+      loadTicks(),
+    ]).then(([md]) => {
       doc.innerHTML = marked.parse(md);
       doc.querySelector('h1')?.remove();
       // Relative links in the markdown point next to it in spec/ads/.
@@ -59,14 +86,16 @@
           const box = document.createElement('input');
           box.type = 'checkbox'; box.className = 'tick'; box.checked = Boolean(ticks[id]);
           li.classList.toggle('ticked', box.checked);
-          box.onchange = () => { ticks[id] = box.checked; localStorage.setItem(KEY, JSON.stringify(ticks)); li.classList.toggle('ticked', box.checked); progress(); };
+          box.onchange = () => { ticks[id] = box.checked; saveTicks(); li.classList.toggle('ticked', box.checked); progress(); };
           li.prepend(box);
         });
       }
       progress();
     }).catch(() => { doc.innerHTML = '<span class="stat">❌ Could not load spec/ads/RUNBOOK.md</span>'; });
     document.getElementById('reset').onclick = () => {
+      ticks = {};
       localStorage.removeItem(KEY);
+      saveTicks(true);
       doc.querySelectorAll('input.tick').forEach((b) => { b.checked = false; b.closest('li').classList.remove('ticked'); });
       progress();
     };

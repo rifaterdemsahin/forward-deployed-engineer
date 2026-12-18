@@ -42,7 +42,7 @@
     <h2>🧭 Where We Hold Attention Differently</h2>
     <div class="card">
       <ul>
-        <li>6 tight scenes (~3 minutes at ~150 wpm) focused on the operational loop, not 20+ minutes of button-click bloat.</li>
+        <li id="liveSummary">Tight scenes focused on the operational loop, not 20+ minutes of button-click bloat.</li>
         <li>Calls out the prompt-only illusion early: software fails in messy company reality, not in the prompt box.</li>
         <li>Separates buying AI once from continuously paying for AI (OpEx) and the J-curve.</li>
         <li>Replaces closed-map planning and contractor syndrome with bounded <b>Delivery Pilots</b> and small-increment spend.</li>
@@ -63,7 +63,22 @@
     let data = null;
     let attention = null;
     let activeFilter = 'All';
-
+    let latestScenes = [];
+    let latestLabel = 'latest script';
+    const words = (s) => String(s || '').split(/\s+/).filter(Boolean).length;
+    function liveScriptFor(p) {
+      const ids = [...String(p.ourCounter || '').matchAll(/\bS\d+\b/g)].map((m) => m[0]);
+      const matches = ids.map((id) => latestScenes.find((s) => s.id === id)).filter(Boolean);
+      if (!matches.length) return `<div class="stat flag" style="margin-top:8px">No live scene in ${esc(latestLabel)} matches this counter yet.</div>`;
+      return matches.map((s) => {
+        const w = words(s.vo);
+        const line = String(s.vo || '').replace(/\s+/g, ' ').trim();
+        return `<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(56,189,248,.08);border:1px solid rgba(56,189,248,.35);font-size:13px">
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span class="pill blue">🎬 Live ${esc(s.id)}</span><b>${esc(s.name || '')}</b><span class="pill">${w} words</span><span class="stat">${esc(latestLabel)}</span></div>
+          <div class="stat" style="margin-top:4px">${esc(line.slice(0, 180))}${line.length > 180 ? '…' : ''}</div>
+        </div>`;
+      }).join('');
+    }
     function renderDistractions() {
       if (!attention) return;
       const list = (attention.distractionPoints || []).filter(p => activeFilter === 'All' || p.severity === activeFilter);
@@ -79,8 +94,19 @@
           <div style="padding:8px 10px;border-radius:10px;background:#0d1426;border:1px solid var(--line);font-size:13px">
             <span class="pill green">Our counter</span> ${esc(p.ourCounter)}
           </div>
+          ${liveScriptFor(p)}
         </div>`).join('') || '<div class="card"><span class="stat">No points match this filter.</span></div>';
     }
+    fetch('/api/scripts?doc=ours', { cache: 'no-store' }).then((r) => r.json()).then((d) => {
+      const versions = d.versions || [];
+      const latest = versions[versions.length - 1];
+      latestScenes = latest ? latest.scenes : [];
+      latestLabel = latest ? latest.label : 'latest script';
+      const totalWords = latestScenes.reduce((n, s) => n + words(s.vo), 0);
+      const mins = (totalWords / 150).toFixed(1);
+      document.getElementById('liveSummary').textContent = `${latestScenes.length} tight scenes (~${mins} minutes at ~150 wpm) from ${latestLabel}, focused on the operational loop, not 20+ minutes of button-click bloat.`;
+      renderDistractions();
+    }).catch(() => {});
 
     function setFilter(next) {
       activeFilter = next;
@@ -138,7 +164,7 @@
       }
     };
 
-    fetch('/skills/claude-duet-video/example/script-competitor.json')
+    fetch('/data/competitor-reference.json')
       .then(r => r.json())
       .then(d => {
         data = d;
@@ -188,7 +214,7 @@
       const box = document.getElementById('comp2');
       try {
         const [d, shots] = await Promise.all([
-          fetch('/skills/claude-duet-video/example/script-competitor2.json').then(r => r.json()),
+          fetch('/data/competitor2-reference.json').then(r => r.json()),
           fetch('/data/competitor2-shots.json').then(r => r.json()).catch(() => ({ shots: [] })),
         ]);
         const hasShots = (shots.shots || []).length > 0;

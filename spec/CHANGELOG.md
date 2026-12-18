@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.53 · Producer UX & Business Fixes (UX-01–UX-20) (§16.10)
+
+- 🗄️ Added server-backed producer state and APIs: `GET/POST /api/research`, `/api/inspiration`, `/api/delivery`, `/api/script-notes`, `/api/previs`, `/api/avatar`, `/api/layouts`, `/api/iteration`, plus `GET /api/readiness`, `/api/business-health`, `/api/launch-readiness`, `/api/sanity`; `POST /api/strategy` now auto-ticks `script.strategy`; `/api/shotlist` saves reference picks/notes/edits; `/api/okr` saves ticks/rounds/notes; `/api/cost` and `/api/retro` include live cost rollups.
+- 🧩 Added shared assets `public/assets/business-health.js`, `public/assets/launch-readiness.js`, `public/assets/delivery-format.js`, `public/assets/iteration-queue.js` and the local `public/assets/markdown.js` renderer; added `public/data/competitor-reference.json` and `public/data/competitor2-reference.json`.
+- 🎬 Implemented UX-01–UX-20: server-saved research/inspiration/OKR/script/previs/avatar/layouts/runbook ticks, live competitor lines, delivery length/format selector, live design scenes + theme swatches, live B-roll counts, shared render-linked iteration queue, latest-render player download, live AI Studio stats, frames empty-state extract command, Launch Readiness bar, retro cost/cost-per-view, live menu/Critic readiness badges, cross-group menu moves, live sanity, Fly/Mac prerequisite badges, spec TOC, dependency overflow fix and AI asset/opportunity cost rollups.
+- 🧹 Removed old template copy and legacy links (`Trafiksiz İstanbul`, `local-ai-vs-api-v1.mp4`, `11 scenes`, `3-minute explainer`, `Apo`, old repo path, old template repo fetches) and added dependency tooltips to every page via `nav.js`.
+
 All notable changes to the Forward Deployed Engineer workspace. The app version is in `package.json` and reported by `/healthz`.
 
 ## 0.7.52 · Add Rationale, Plain Layman Language & Emojis on `/ux-audit` (§16.9)

@@ -72,24 +72,30 @@
       ],
     },
     {
-      id: 'spec',
-      label: '📐 Spec & Ops',
+      id: 'producer',
+      label: '🎛️ Producer Controls',
       items: [
+        { href: '/workflow', label: '🔄 Workflow', key: 'workflow' },
         { href: '/checkpoints', label: '🚦 Checkpoints', key: 'checkpoints' },
+        { href: '/sanity', label: '🩺 Sanity', key: 'sanity' },
+        { href: '/cost', label: '💸 Cost', key: 'cost' },
+        { href: '/feedback', label: '🗨️ Feedback hub', key: 'feedback' },
+        { href: '/ux-audit', label: '🧭 UX & Business Audit', key: 'ux-audit' },
+        { href: '/kanban', label: '🗂️ Kanban', key: 'kanban' },
+        { href: '/menu', label: '🧭 Menu manager', key: 'menu' },
+        { href: '/changes', label: '🔀 Changes', key: 'changes' },
+      ],
+    },
+    {
+      id: 'setup',
+      label: '📚 Setup & Reference',
+      items: [
         { href: '/lessons', label: '🧠 Lessons', key: 'lessons' },
         { href: '/dependencies', label: '🕸️ Script dependencies', key: 'dependencies' },
         { href: '/spec-updates', label: '📜 Spec updates', key: 'spec-updates' },
         { href: '/spec', label: '📐 Master spec', key: 'spec' },
         { href: '/tools', label: '🧰 Tools', key: 'tools' },
         { href: '/prerequisites', label: '✅ Prerequisites', key: 'prerequisites' },
-        { href: '/workflow', label: '🔄 Workflow', key: 'workflow' },
-        { href: '/ux-audit', label: '🧭 UX & Business Audit', key: 'ux-audit' },
-        { href: '/feedback', label: '🗨️ Feedback hub', key: 'feedback' },
-        { href: '/changes', label: '🔀 Changes', key: 'changes' },
-        { href: '/kanban', label: '🗂️ Kanban', key: 'kanban' },
-        { href: '/menu', label: '🧭 Menu manager', key: 'menu' },
-        { href: '/sanity', label: '🩺 Sanity', key: 'sanity' },
-        { href: '/cost', label: '💸 Cost', key: 'cost' },
         { href: '/kokoro', label: '🔊 Kokoro guide & alerts', key: 'kokoro' },
         { href: '/skills', label: '🧩 Skills', key: 'skills' },
         { href: 'https://github.com/{{GITHUB_OWNER}}/{{APP_NAME}}', label: '🐙 GitHub Repo ↗', key: 'github', external: true },
@@ -191,6 +197,81 @@
     window.DUET_FLOW = { FLOW, RELATED };
   })();
 
+  // ---------- ℹ️ Page dependency tooltip on EVERY page (spec §16.10 producer note) ----------
+  // Names the pages this page depends on and what must happen before you can move on to it,
+  // plus the pages it unlocks. Shown as a hover tooltip and an expandable details panel.
+  (function mountPageHelp() {
+    const HELP = {
+      index: { needs: 'Nothing — this is the workspace front door.', before: 'Start by reading the Business Health card and current workflow stage.', unlocks: '/workflow, /research, /why' },
+      research: { needs: '/why topic decision and the source list.', before: 'Re-check every fact and tick ✅ Verified today on /research.', unlocks: '/competitor, /inspiration, /framework, /script' },
+      questions: { needs: '/script latest version and /research facts.', before: 'Answer the open viewer questions before locking the script.', unlocks: '/script, /why' },
+      inspiration: { needs: '/research and /competitor attention map.', before: 'Save beat notes and the general direction on /inspiration.', unlocks: '/script, /competitor' },
+      competitor: { needs: '/script latest version and competitor-attention.json.', before: 'Make sure D1–D7 each have a live counter-line in the script.', unlocks: '/script, /why' },
+      framework: { needs: '/research audience evidence.', before: 'Pick a viewer type and carry it into /why and /ads.', unlocks: '/why, /ads' },
+      script: { needs: '/research, /why planned score ≥ 80, /strategy approval and delivery length.', before: 'Resolve [CONFIRM]/[PROOF] markers and save a named version.', unlocks: '/screenplay, /shotlist, /storyboard, /dependencies, /prompter, /broll, /previs' },
+      screenplay: { needs: 'Latest /script version and server-saved script notes.', before: 'Read it once and save screenplay/rehearsal notes.', unlocks: '/prompter, /shotlist, /storyboard' },
+      why: { needs: '/framework audience, /research facts and /competitor gaps.', before: 'Score the planned column to 80+ before locking the script.', unlocks: '/script, /strategy, /okr, /retro' },
+      shotlist: { needs: 'Latest /script scenes and public/data/shotlist.json references.', before: 'Mark shots and save reference picks/notes on /shotlist.', unlocks: '/broll, /storyboard, /previs, /frames' },
+      strategy: { needs: '/why rationale and /framework audience.', before: 'Approve every strategy item and choose the delivery length/format.', unlocks: '/script, /okr, /workflow' },
+      okr: { needs: '/why goals and /strategy.', before: 'Save ticks, round counts and notes on /okr.', unlocks: '/workflow, /retro' },
+      design: { needs: 'Latest /script scene count and the chosen theme.', before: 'Confirm swatches match the selected theme and save format sketches.', unlocks: '/storyboard, /format, /canva' },
+      emojis: { needs: 'Latest /script, animation plan and menu labels.', before: 'Agree one concept = one emoji and fix clashes.', unlocks: '/storyboard, /canva, /format' },
+      canva: { needs: '/design, /emojis and the latest script.', before: 'Import the Canva PDF and write per-scene direction.', unlocks: '/storyboard, /frames, /videos' },
+      prompter: { needs: 'Latest named /script version.', before: 'Set the wpm to match the voice-over pace.', unlocks: '/production, /frames, /shotlist' },
+      production: { needs: '/shotlist, /prompter and the shoot-day plan.', before: 'Record day details, gear checks and takes on /production.', unlocks: '/frames, /checkpoints' },
+      studio: { needs: 'Optional room plan and the camera framing from /shotlist.', before: 'Save the studio layout to the server if this video uses the green screen.', unlocks: '/storyboard, /production' },
+      storyboard: { needs: 'Latest /script, /shotlist and previs references.', before: 'Save storyboard notes on the server automatically.', unlocks: '/frames, /format, /previs' },
+      broll: { needs: 'Latest /script, /shotlist B-roll and the previs manifest.', before: 'Mark B-roll ready or capture the missing footage.', unlocks: '/shotlist, /frames, /storyboard' },
+      previs: { needs: 'Latest /script and public/previs/manifest.json frames.', before: 'Source the frames and save previs notes on /previs.', unlocks: '/storyboard, /frames, /broll' },
+      format: { needs: '/design, /storyboard and /emojis.', before: 'Save the format sketches/notes to the server automatically.', unlocks: '/storyboard, /render, /frames' },
+      avatar: { needs: 'Optional talking-presenter script lines.', before: 'Mark finished avatar clips on /avatar (optional, not used in every video).', unlocks: '/generations, /frames' },
+      frames: { needs: 'An MP4 render in public/video/renders or /render.', before: 'Extract frames from the latest MP4, then review them on /frames.', unlocks: '/review, /critic, /videos, /checkpoints' },
+      generations: { needs: '/frames, /avatar and the asset ledger.', before: 'Log generated assets and finish optional avatar clips.', unlocks: '/frames, /review, /cost' },
+      review: { needs: '/frames and the latest render.', before: 'Add notes to the shared server fix queue and mark fixes done.', unlocks: '/critic, /recommendations, /videos' },
+      render: { needs: '/script, /storyboard and the render pipeline.', before: 'Run a draft or animated render and watch the live progress.', unlocks: '/frames, /player, /review, /critic' },
+      player: { needs: 'At least one MP4 render in public/video/renders.', before: 'Download the latest render from the live render list.', unlocks: '/review, /videos' },
+      critic: { needs: '/frames, the latest render and the shared fix queue.', before: 'Resolve critic fixes in the shared server queue.', unlocks: '/recommendations, /review, /render' },
+      recommendations: { needs: '/critic and the shared fix queue.', before: 'Resolve the shared fix queue linked to the render version.', unlocks: '/review, /render' },
+      'ai-studio-feedback': { needs: 'Latest /script version and scene count.', before: 'Read the live version and add any final editorial notes.', unlocks: '/review, /critic' },
+      'animatic-render': { needs: '/storyboard, /format and the latest render.', before: 'Build the animatic preview.', unlocks: '/frames, /render' },
+      videos: { needs: 'Signed Review PDF, latest render and launch readiness gates.', before: 'Clear every Launch Readiness gate before going public.', unlocks: '/short, /pinned-comment, /ads, /retro' },
+      short: { needs: 'Latest render and the launch readiness bar.', before: 'Build the vertical Short and clear its G3 gate.', unlocks: '/videos, /pinned-comment' },
+      'pinned-comment': { needs: 'Published video/Short IDs and the launch readiness bar.', before: 'Prepare and pin every comment.', unlocks: '/videos, /short, /retro' },
+      ads: { needs: 'Published video, launch readiness and the spend cap.', before: 'Set the hard ad cap and finish the readiness checks.', unlocks: '/ads-runbook, /retro, /cost' },
+      'ads-runbook': { needs: '/ads plan and the exact cap/dates.', before: 'Tick every launch-day step on /ads-runbook.', unlocks: '/ads, /retro' },
+      retro: { needs: '/ads results, /why goals and /cost totals.', before: 'Fill the retro and choose a verdict.', unlocks: '/cost, /lessons, /spec-updates' },
+      checkpoints: { needs: 'Gate G0–G3 evidence from the script, shoot, render and launch pages.', before: 'Tick each gate when its evidence is real.', unlocks: '/videos, /short, /pinned-comment, /ads' },
+      lessons: { needs: '/feedback, /retro and the issue inbox.', before: 'Turn repeated issues into lessons with an enforcedIn file.', unlocks: '/spec-updates, /spec' },
+      dependencies: { needs: 'Latest /script and every downstream consumer.', before: 'Update every stale consumer until /dependencies is green.', unlocks: '/script, /frames, /videos' },
+      'spec-updates': { needs: 'A version entry in spec/CHANGELOG.md.', before: 'Add the matching change/why/trigger entry.', unlocks: '/spec, /changes' },
+      spec: { needs: 'The current MASTER_SPEC.md and CHANGELOG.', before: 'Keep the spec alive with every shipped feature.', unlocks: '/spec-updates, /workflow, /skills' },
+      tools: { needs: 'A Mac with the project checked out.', before: 'Run the command for the step you need.', unlocks: '/prerequisites, /kokoro, /render' },
+      prerequisites: { needs: 'A Mac for local-only tools (Fly badges them as Mac-only).', before: 'Fix missing local tools on the Mac; Fly checks fail soft.', unlocks: '/tools, /kokoro, /production' },
+      workflow: { needs: 'The saved state from every production page.', before: 'Finish the current stage tasks to move on.', unlocks: '/index, /checkpoints, /menu' },
+      'ux-audit': { needs: 'Live telemetry from /api/ux-audit.', before: 'Review the audit list and pick the next fixes.', unlocks: '/kanban, /workflow' },
+      feedback: { needs: 'Selections saved from any page.', before: 'Close open feedback items.', unlocks: '/changes, /lessons' },
+      changes: { needs: 'spec/CHANGELOG.md and the live activity log.', before: 'Keep every user-visible change logged.', unlocks: '/spec-updates, /kanban' },
+      kanban: { needs: 'public/data/kanban.json and the current work.', before: 'Move cards forward and add PR numbers.', unlocks: '/workflow, /changes' },
+      menu: { needs: 'The menu groups in public/assets/nav.js.', before: 'Move pages between Producer Controls and Setup & Reference and save.', unlocks: 'every menu page' },
+      sanity: { needs: 'Live /script and /api/renders.', before: 'Resolve live script markers and render gaps.', unlocks: '/review, /frames, /videos' },
+      cost: { needs: '/ads spend, ledger lines, /generations assets and the live script length.', before: 'Fill real hours, rate and prices; opportunity cost follows the script length.', unlocks: '/retro, /workflow, /index' },
+      kokoro: { needs: 'Docker and Kokoro running on the Mac.', before: 'Start Kokoro locally for TTS.', unlocks: '/script, /previs, /prompter' },
+      skills: { needs: 'spec/skills/ docs.', before: 'Read the skill before running the pipeline.', unlocks: '/tools, /workflow' },
+      notes: { needs: 'Working docs in public/notes and public/data/notes.json.', before: 'Link each note to the scene it feeds.', unlocks: '/research, /script' },
+    };
+    const main = document.querySelector('main');
+    if (!main) return;
+    const key = page === 'screenplay' ? 'script' : page === 'about' ? 'index' : page;
+    const info = HELP[key] || { needs: 'The previous workflow stage.', before: 'Complete the upstream page and save your work.', unlocks: 'The next workflow stage on /workflow.' };
+    const el = document.createElement('details');
+    el.className = 'page-help';
+    el.style.cssText = 'margin:0 0 14px;background:var(--panel);border:1px dashed var(--line);border-radius:10px;padding:7px 12px;font-size:12.5px;color:var(--muted)';
+    el.innerHTML = `<summary style="cursor:pointer;list-style:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap" title="Needs: ${info.needs} | Before moving on: ${info.before} | Unlocks: ${info.unlocks}"><span>ℹ️ <b style="color:var(--text)">Page dependencies</b></span><span>Needs: ${info.needs}</span><span>· Unlocks: ${info.unlocks}</span><span style="margin-left:auto">▾</span></summary><div style="margin-top:6px;line-height:1.5"><b>Before you can move on to this page:</b> ${info.before}<br><b>Depends on:</b> ${info.needs}<br><b>Feeds:</b> ${info.unlocks}</div>`;
+    const h1 = main.querySelector('h1');
+    if (h1 && h1.nextSibling) main.insertBefore(el, h1.nextSibling);
+    else main.prepend(el);
+  })();
+
   // ---------- 📄 Export PDF (spec §5.1) ----------
   // Every page: the browser's print dialog → "Save as PDF", with the light print theme in site.css.
   // Menus, overlays and fixed popups are hidden; scroll panes expand; the file is named
@@ -265,8 +346,9 @@
         btn.classList.toggle('done', st === 'done');
       });
       groups.forEach((g) => {
-        const total = g.items.length;
-        const doneCount = g.items.filter((i) => menuStates[i.key] === 'done').length;
+        const keys = [...aside.querySelectorAll(`[data-sgroup="${g.id}"] .side-item-row[data-key]`)].map((r) => r.dataset.key);
+        const total = keys.length;
+        const doneCount = keys.filter((k) => menuStates[k] === 'done').length;
         const pct = total ? Math.round((doneCount / total) * 100) : 0;
         const full = total > 0 && doneCount === total;
         aside.querySelectorAll(`.menu-progress[data-prog="${g.id}"]`).forEach((el) => {
@@ -390,7 +472,7 @@
     aside.addEventListener('dragover', (e) => {
       if (!dragRow) return;
       const row = e.target.closest('.side-item-row');
-      if (!row || row === dragRow || row.parentElement !== dragRow.parentElement) return;
+      if (!row || row === dragRow) return;
       e.preventDefault();
       if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
       clearDragMarks();
@@ -405,7 +487,7 @@
     aside.addEventListener('drop', (e) => {
       if (!dragRow) return;
       const row = e.target.closest('.side-item-row');
-      if (!row || row === dragRow || row.parentElement !== dragRow.parentElement) return;
+      if (!row || row === dragRow) return;
       e.preventDefault();
       const rect = row.getBoundingClientRect();
       const before = e.clientY < rect.top + rect.height / 2;
@@ -574,23 +656,56 @@
     } catch {}
   });
 
-  // Apply a saved menu order (set on /menu or via left-menu drag & drop). Unknown items keep their place at the end.
+  // Apply a saved menu order (set on /menu or via left-menu drag & drop). Supports moving an item
+  // between groups (e.g. Producer Controls ↔ Setup & Reference), not only reordering within a group.
+  // Unknown items keep their place at the end of their default group.
   function applyMenuOrder(order) {
     if (!order || typeof order !== 'object') return;
+    const desired = new Map(); // key -> { gid, rank }
+    for (const [gid, keys] of Object.entries(order)) {
+      if (!Array.isArray(keys)) continue;
+      keys.forEach((k, i) => desired.set(String(k), { gid, rank: i }));
+    }
+    if (!desired.size) groups.forEach((g) => g.items.forEach((it, i) => desired.set(it.key, { gid: g.id, rank: i })));
+    const groupIds = new Set(groups.map((g) => g.id));
+    // ---- top menu anchors ----
+    const topAnchors = new Map();
+    nav.querySelectorAll('.nav-menu a[data-key]').forEach((a) => topAnchors.set(a.dataset.key, a));
     groups.forEach((g) => {
-      const hrefToKey = Object.fromEntries(g.items.map((i) => [i.href, i.key]));
-      const saved = Array.isArray(order[g.id]) ? order[g.id] : [];
-      // Top menu and the left side menu share one order.
-      document.querySelectorAll(`.nav-group[data-group="${g.id}"] .nav-menu, #sideNav [data-sgroup="${g.id}"] .side-items`).forEach((container) => [...container.children]
-        .map((node, idx) => {
-          const a = node.matches('a') ? node : node.querySelector('a');
-          const k = (node.dataset && node.dataset.key) || (a && a.dataset && a.dataset.key) || (a ? hrefToKey[a.getAttribute('href')] : '') || '';
-          const i = k ? saved.indexOf(k) : -1;
-          return { node, r: i === -1 ? saved.length + idx : i };
-        })
-        .sort((x, y) => x.r - y.r)
-        .forEach(({ node }) => container.appendChild(node)));
+      const menu = nav.querySelector(`.nav-group[data-group="${g.id}"] .nav-menu`);
+      if (!menu) return;
+      // Build final list from the order keys assigned to this group, then this menu's unassigned anchors.
+      const assignedKeys = [...desired.entries()]
+        .filter(([k, v]) => v.gid === g.id && topAnchors.has(k))
+        .sort((a, b) => a[1].rank - b[1].rank)
+        .map(([k]) => k);
+      const current = [...menu.querySelectorAll('a[data-key]')];
+      const keepKeys = current.map((a) => a.dataset.key).filter((k) => {
+        const d = desired.get(k);
+        return !d || !groupIds.has(d.gid) || d.gid === g.id;
+      });
+      const finalKeys = [...new Set([...assignedKeys, ...keepKeys])];
+      finalKeys.forEach((k) => { const a = topAnchors.get(k); if (a) menu.appendChild(a); });
     });
+    // ---- left side menu rows ----
+    const sideRows = new Map();
+    document.querySelectorAll('#sideNav .side-item-row[data-key]').forEach((r) => sideRows.set(r.dataset.key, r));
+    groups.forEach((g) => {
+      const container = document.querySelector(`#sideNav [data-sgroup="${g.id}"] .side-items`);
+      if (!container) return;
+      const assignedKeys = [...desired.entries()]
+        .filter(([k, v]) => v.gid === g.id && sideRows.has(k))
+        .sort((a, b) => a[1].rank - b[1].rank)
+        .map(([k]) => k);
+      const current = [...container.querySelectorAll('.side-item-row[data-key]')];
+      const keepKeys = current.map((r) => r.dataset.key).filter((k) => {
+        const d = desired.get(k);
+        return !d || !groupIds.has(d.gid) || d.gid === g.id;
+      });
+      const finalKeys = [...new Set([...assignedKeys, ...keepKeys])];
+      finalKeys.forEach((k) => { const r = sideRows.get(k); if (r) container.appendChild(r); });
+    });
+    if (window.paintDuetMenuProgress) window.paintDuetMenuProgress();
   }
   window.applyDuetMenuOrder = applyMenuOrder;
   // 👁 Page visibility (set on /menu): hidden pages leave both menus and the favorites; their URLs still work.
@@ -693,13 +808,12 @@
   window.refreshNavBadge = function () {
     const link = nav.querySelector('a[href="/okr"]');
     if (!link) return;
-    let notes = {};
-    try { notes = JSON.parse(localStorage.getItem('dp-okr-notes-v2') || '{}'); } catch (e) {}
-    const items = Object.values(notes.items || {}).filter((v) => v && v.trim()).length;
-    const general = notes.general && notes.general.trim() ? 1 : 0;
-    const total = items + general;
-    link.innerHTML = '🎯 OKRs' + (total ? ` <span style="background:#22c55e;color:#06210f;border-radius:999px;padding:0 7px;font-size:12px;font-weight:800">✓ ${total}</span>` : '');
-    if (window.paintNavStars) window.paintNavStars();
+    fetch('/api/okr', { cache: 'no-store' }).then((r) => r.json()).then((d) => {
+      const p = d.progress || {};
+      const total = Object.keys(p.ticks || {}).filter((k) => p.ticks[k]).length + Object.values(p.notes || {}).filter((v) => String(v || '').trim()).length;
+      link.innerHTML = '🎯 OKRs' + (total ? ` <span style="background:#22c55e;color:#06210f;border-radius:999px;padding:0 7px;font-size:12px;font-weight:800">✓ ${total}</span>` : '');
+      if (window.paintNavStars) window.paintNavStars();
+    }).catch(() => {});
   };
   window.refreshNavBadge();
 

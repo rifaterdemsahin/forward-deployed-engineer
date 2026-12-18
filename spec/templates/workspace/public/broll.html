@@ -15,64 +15,88 @@
   <div id="nav"></div>
   <main>
     <h1>🎞️ B-roll Plan &amp; Created Assets</h1>
-    <p class="lead">Hybrid sourcing: existing footage first, local/API Flux illustrations for concept mood boards, and real face-cam + screen recordings for the final edit.</p>
+    <p class="lead">Hybrid sourcing: existing footage first, local/API Flux illustrations for concept mood boards, and real face-cam + screen recordings for the final edit. Counts are computed from the live script and <code>/data/shotlist.json</code>.</p>
 
     <div class="grid cols-3" style="margin-bottom:18px">
-      <div class="card"><div class="stat">TOTAL SCENES</div><div style="font-size:30px;font-weight:800" id="cntTotal">11</div><div class="stat">All 11 have previs visuals</div></div>
-      <div class="card"><div class="stat">EXISTING FOOTAGE</div><div style="font-size:30px;font-weight:800;color:var(--ok)" id="cntFoot">3</div><div class="stat">S8, S10, S11</div></div>
-      <div class="card"><div class="stat">GENERATED FLUX STILLS</div><div style="font-size:30px;font-weight:800;color:var(--accent)" id="cntGen">8</div><div class="stat">DeepInfra (6) + local mflux (S2, S7)</div></div>
+      <div class="card"><div class="stat">TOTAL SCENES</div><div style="font-size:30px;font-weight:800" id="cntTotal">…</div><div class="stat" id="cntTotalSub">from the live script</div></div>
+      <div class="card"><div class="stat">B-ROLL ITEMS</div><div style="font-size:30px;font-weight:800;color:var(--ok)" id="cntBroll">…</div><div class="stat" id="cntBrollSub">from shotlist.json</div></div>
+      <div class="card"><div class="stat">REFERENCES</div><div style="font-size:30px;font-weight:800;color:var(--accent)" id="cntRefs">…</div><div class="stat" id="cntRefsSub">from shotlist.json</div></div>
     </div>
 
     <div class="card" style="margin-bottom:18px">
       <h2 style="margin-top:0">🧭 Sourcing Order</h2>
-      <ol style="line-height:1.85;padding-left:20px">
-        <li><b>Own footage &amp; screen recordings first:</b> Face-cam (<code>S2</code>, <code>S7</code>), Delivery Pilot roadmap screen recording (<code>S5</code>), and Classroom/Sunday/App captures (<code>S8</code>, <code>S10</code>, <code>S11</code>).</li>
-        <li><b>Local Flux (<code>mflux-generate-flux2</code>):</b> Free Apple Silicon generation for concept scenes (<code>S2</code> classroom digital board + skills-gap bridge, <code>S7</code> calm library table).</li>
-        <li><b>DeepInfra FLUX-1-schnell:</b> Budget-capped ($2.00 max) editorial 2D illustrations (<code>S1</code>, <code>S3</code>, <code>S4</code>, <code>S5</code>, <code>S6</code>, <code>S9</code>).</li>
-      </ol>
+      <ol id="sourcingOrder" style="line-height:1.85;padding-left:20px"><li class="stat">Loading…</li></ol>
     </div>
 
     <h2>🖼️ Current Previs Visuals</h2>
-    <div class="gal" id="gallery"></div>
+    <div class="gal" id="gallery"><p class="stat">Loading…</p></div>
 
     <h2>📋 Scene-by-Scene Shot List</h2>
     <div class="card" style="overflow-x:auto">
       <table>
         <thead>
-          <tr><th>Scene</th><th>Source</th><th>Previs Asset</th><th>Final Cut Plan</th></tr>
+          <tr><th>Scene</th><th>B-roll / references</th><th>Previs Asset</th><th>Final Cut Plan</th></tr>
         </thead>
         <tbody id="shotRows"></tbody>
       </table>
     </div>
   </main>
-  <footer>B-roll inventory loaded live from <code>/previs/manifest.json</code>.</footer>
+  <footer>B-roll inventory loaded live from the latest script, <code>/data/shotlist.json</code> and <code>/previs/manifest.json</code>.</footer>
 
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
   <script>
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    fetch('/previs/manifest.json')
-      .then(r => r.json())
-      .then(m => {
-        const frames = m.frames || [];
-        document.getElementById('cntTotal').textContent = frames.length;
-        document.getElementById('cntFoot').textContent = frames.filter(f => f.source === 'footage').length;
-        document.getElementById('cntGen').textContent = frames.filter(f => f.source === 'generated').length;
+    Promise.all([
+      fetch('/api/scripts?doc=ours', { cache: 'no-store' }).then((r) => r.json()),
+      fetch('/data/shotlist.json?v={{APP_VERSION}}').then((r) => r.json()).catch(() => ({})),
+      fetch('/previs/manifest.json?v={{APP_VERSION}}').then((r) => r.json()).catch(() => ({ frames: [] })),
+    ]).then(([script, shotlist, manifest]) => {
+      const versions = script.versions || [];
+      const latest = versions[versions.length - 1];
+      const scenes = latest ? latest.scenes : [];
+      const broll = shotlist.broll || [];
+      const refs = shotlist.references || [];
+      const frames = manifest.frames || [];
+      const frameFor = (id) => frames.find((f) => String(f.id).toLowerCase() === String(id).toLowerCase()) || {};
+      const sceneIds = scenes.map((s) => s.id);
 
-        document.getElementById('gallery').innerHTML = frames.map(f => `
-          <div class="card gal-card">
-            ${f.image ? `<img src="/previs/${esc(f.image)}?v={{APP_VERSION}}" alt="${esc(f.id)}">` : ''}
-            <div style="margin-top:8px"><b>${esc(f.id)} · ${esc(f.name)}</b></div>
-            <div class="stat" style="font-size:12px;margin-top:2px">${esc(f.source)} · ${esc(f.image || 'none')}</div>
-          </div>`).join('');
+      document.getElementById('cntTotal').textContent = scenes.length;
+      document.getElementById('cntTotalSub').textContent = `All ${scenes.length} from ${latest ? latest.label : 'latest script'}`;
+      document.getElementById('cntBroll').textContent = broll.length;
+      document.getElementById('cntBrollSub').textContent = `${new Set(broll.map((b) => b.scene)).size} scene(s) in shotlist.json`;
+      document.getElementById('cntRefs').textContent = refs.length;
+      document.getElementById('cntRefsSub').textContent = refs.map((r) => r.scene).filter(Boolean).join(', ') || 'saved in shotlist.json';
 
-        document.getElementById('shotRows').innerHTML = frames.map(f => `
-          <tr>
-            <td><a href="/previs#${esc(f.id)}"><b>${esc(f.id)}</b> · ${esc(f.name)}</a></td>
-            <td><span class="pill ${f.source === 'footage' ? 'green' : 'blue'}">${esc(f.source)}</span></td>
-            <td class="stat">${esc(f.image || 'missing')}</td>
-            <td class="stat">${esc(f.visual || '')}</td>
-          </tr>`).join('');
-      });
+      document.getElementById('sourcingOrder').innerHTML = `
+        <li><b>Own footage &amp; screen recordings first:</b> A-roll presenter takes and real screen captures for ${esc(sceneIds.join(', ') || 'the live scenes')}. Use <a href="/shotlist">🎥 Shotlist</a> to track takes and picks.</li>
+        <li><b>Generated stills / graphics:</b> only for concepts that cannot be captured; keep AI art text-free and label the generator.</li>
+        <li><b>References:</b> use the ${refs.length} reference item(s) in <code>/data/shotlist.json</code> for structure and visual grammar, never to copy wording or claims. Notes save on the server.</li>`;
+
+      document.getElementById('gallery').innerHTML = frames.length ? frames.map((f) => `
+        <div class="card gal-card">
+          ${f.image ? `<img src="/previs/${esc(f.image)}?v={{APP_VERSION}}" alt="${esc(f.id)}">` : ''}
+          <div style="margin-top:8px"><b>${esc(f.id)} · ${esc(f.name)}</b></div>
+          <div class="stat" style="font-size:12px;margin-top:2px">${esc(f.source)} · ${esc(f.image || 'none')}</div>
+        </div>`).join('') : '<div class="card"><p class="stat">No previs frames generated yet. Add shots on <a href="/shotlist">/shotlist</a> or run the previs pipeline.</p></div>';
+
+      document.getElementById('shotRows').innerHTML = scenes.length ? scenes.map((s) => {
+        const f = frameFor(s.id);
+        const items = broll.filter((b) => b.scene === s.id);
+        const refItems = refs.filter((r) => r.scene === s.id);
+        const lines = [
+          ...items.map((b) => `<div><span class="pill">${esc(b.id)}</span> ${esc(b.title)}${b.status ? ` <span class="stat">(${esc(b.status)})</span>` : ''}</div>`),
+          ...refItems.map((r) => `<div><span class="pill gold">ref</span> ${esc(r.title || r.caption || r.id)}</div>`),
+        ];
+        return `<tr>
+          <td><a href="/previs#${esc(s.id)}"><b>${esc(s.id)}</b> · ${esc(s.name)}</a></td>
+          <td class="stat">${lines.join('') || '<span class="stat">No B-roll plan yet</span>'}</td>
+          <td class="stat">${f.image ? esc(f.image) : (f.source || 'missing')}</td>
+          <td class="stat">${esc(s.visual || f.visual || '')}</td>
+        </tr>`;
+      }).join('') : '<tr><td colspan="4" class="stat">No scenes in the latest script.</td></tr>';
+    }).catch((err) => {
+      document.getElementById('shotRows').innerHTML = `<tr><td colspan="4" class="flag">Could not load the B-roll data: ${esc(err.message)}</td></tr>`;
+    });
   </script>
 </body>
 </html>

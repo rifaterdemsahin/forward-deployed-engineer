@@ -15,11 +15,34 @@
 
   const setStatus = (msg, cls = '') => { const el = $('status'); el.textContent = msg; el.className = 'status ' + cls; };
   const wordCount = (t) => ((t || '').match(/\b[\w’'-]+\b/g) || []).length;
-  const saveNotes = () => {
+  let notesTimer = null;
+  async function saveNotes(immediate = false) {
     localStorage.setItem(NOTE_KEY, JSON.stringify(notes));
     const n = Object.values(notes.scenes).filter(v => v && v.trim()).length + (notes.general.trim() ? 1 : 0);
-    $('notesCount').textContent = n + ' feedback note(s)';
-  };
+    $('notesCount').textContent = n + ' feedback note(s) · saving to server…';
+    clearTimeout(notesTimer);
+    const run = async () => {
+      try {
+        const res = await fetch('/api/script-notes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ general: notes.general, scenes: notes.scenes }) });
+        if (!res.ok) throw new Error('save failed');
+        $('notesCount').textContent = n + ' feedback note(s) · ✓ saved on server';
+      } catch (e) { $('notesCount').textContent = n + ' feedback note(s) · ✗ ' + e.message; }
+    };
+    if (immediate) return run();
+    notesTimer = setTimeout(run, 600);
+  }
+  async function loadNotes() {
+    try {
+      const res = await fetch('/api/script-notes', { cache: 'no-store' });
+      const d = await res.json();
+      if (d.updatedAt && ((d.general && d.general.trim()) || Object.keys(d.scenes || {}).length)) {
+        notes = { general: d.general || '', scenes: d.scenes || {} };
+        localStorage.setItem(NOTE_KEY, JSON.stringify(notes));
+      } else if (notes.general.trim() || Object.keys(notes.scenes).length) {
+        saveNotes(true);
+      }
+    } catch (e) { /* keep local notes if offline */ }
+  }
 
   // ---------- activity log (your updates, stored on the server) ----------
   let actBuf = [];
@@ -60,7 +83,7 @@
     if (!keepSelection || !ours.versions.find(v => v.id === ours.selectedId)) {
       ours.selectedId = ours.versions[ours.versions.length - 1].id;
     }
-    meta = await fetch('/skills/{{SKILL_DIR}}/example/script-ours.json').then(r => r.json()).catch(() => ({}));
+    meta = data.meta || {};
     selectVersion(ours.selectedId, false);
     renderVersionSelect();
     loadActivity();
@@ -125,7 +148,7 @@
     for (const [label, key] of musts) {
       out.push(all.includes(key) ? ['ok', `Mentions ${label}`] : ['warn', `Missing: ${label}`]);
     }
-    // inspiration-video gap checklist (Trafiksiz İstanbul format)
+    // inspiration-video gap checklist (reference structure, generic)
     const first = scenes[0];
     out.push(first && /score|result|came back/i.test(first.vo) ? ['ok', 'Inspiration format: hook previews the result'] : ['warn', 'Inspiration format: hook does not preview the result']);
     const last = scenes[scenes.length - 1];
@@ -252,7 +275,7 @@
     const DLG = ' '.repeat(10);     // dialogue column
     const out = [];
     const center = (t) => ' '.repeat(Math.max(0, Math.floor((60 - t.length) / 2))) + t;
-    out.push('', '', center('DELIVERY PILOT · SKOOL INTRO VIDEO'), center('Screenplay for review'), '',
+    out.push('', '', center(String(meta.title || 'FORWARD DEPLOYED ENGINEER VIDEO').toUpperCase()), center('Screenplay for review'), '',
       center(`Script version: ${label}`), center(`Scenes: ${scenes.length} · Words: ${scenes.reduce((n, s) => n + wordCount(s.vo), 0)}`),
       center('Draft. Source: the script editor. Review notes appear in brackets.'), '', '', '');
     for (const s of scenes) {
@@ -372,10 +395,12 @@
   // ---------- competitor reference (right side) ----------
   async function loadComp() {
     const res = await fetch('/api/scripts?doc=competitor');
-    comp.versions = (await res.json()).versions;
-    const cmeta = await fetch('/skills/{{SKILL_DIR}}/example/script-competitor.json').then(r => r.json()).catch(() => ({}));
-    $('compTitle').textContent = cmeta.title || 'Competitor reference';
+    const cdata = await res.json();
+    comp.versions = cdata.versions || [];
+    const cmeta = cdata.meta || {};
+    $('compTitle').textContent = cmeta.title || 'Reference video';
     $('compFormat').textContent = cmeta.format || '';
+    if ($('compHeadingTitle')) $('compHeadingTitle').textContent = cmeta.title || 'Reference video';
     $('compVersion').innerHTML = [...comp.versions].reverse().map(v =>
       `<option value="${esc(v.id)}">${esc(v.label)} · ${new Date(v.createdAt).toLocaleDateString()}</option>`).join('');
     showComp(comp.versions[comp.versions.length - 1]);
@@ -477,7 +502,7 @@
   if ($('listenStop')) $('listenStop').addEventListener('click', () => { ttsStopAll = true; if (window.KokoroCtl) window.KokoroCtl.stop(); setStatus('Stopped.', ''); });
   kokoroReady();
 
-  Promise.all([loadOurs(false), loadComp()])
-    .then(() => setStatus(`Loaded ${ours.versions.length} version(s) of ours and ${comp.versions.length} of the competitor reference.`, 'ok'))
+  loadNotes().then(() => Promise.all([loadOurs(false), loadComp()]))
+    .then(() => setStatus(`Loaded ${ours.versions.length} version(s) of ours and ${comp.versions.length} of the reference.`, 'ok'))
     .catch(err => setStatus(err.message, 'err'));
 })();

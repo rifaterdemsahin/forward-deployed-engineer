@@ -9,6 +9,25 @@
   },
   "updates": [
     {
+      "version": "0.7.53",
+      "date": "2026-12-18",
+      "title": "Implement all 20 selected Producer UX & business fixes (UX-01–UX-20)",
+      "kind": "pattern",
+      "sections": [
+        "§16.10",
+        "§3.1",
+        "§5",
+        "§6.5",
+        "§6.6",
+        "§18.1"
+      ],
+      "change": "Added server-backed producer state and APIs (`/api/readiness`, `/api/business-health`, `/api/launch-readiness`, `/api/research`, `/api/inspiration`, `/api/delivery`, `/api/script-notes`, `/api/previs`, `/api/avatar`, `/api/layouts`, `/api/iteration`, `/api/sanity`), shared assets (`business-health.js`, `launch-readiness.js`, `delivery-format.js`, `iteration-queue.js`, `markdown.js`), local competitor reference data, and implemented UX-01–UX-20 across the workspace pages.",
+      "why": "The creator needed every page to save state on the server, show live script/render data instead of hardcoded or old-template numbers, and present one consistent Business Health, Launch Readiness and iteration queue across the workflow.",
+      "trigger": "Erdem: implement all 20 selected UX/Business/Backend fixes (UX-01 … UX-20), update spec/changelog/spec-updates/kanban, run checks, commit, push and deploy.",
+      "pr": null,
+      "where": "main"
+    },
+    {
       "version": "0.7.52",
       "date": "2026-12-18",
       "title": "Add rationale, plain layman wording & emojis to /ux-audit",

@@ -21,6 +21,7 @@
   <main>
     <h1>📌 Pinned Comment</h1>
     <p class="lead">Prepare, post, and track pinned comments for both the main video and every YouTube Short pointing viewers to the Skool community (MASTER_SPEC §6.6, G3 checkpoint <a href="/checkpoints">🚦 Checkpoints</a>).</p>
+    <div id="launchReadiness"></div>
 
     <div class="card" style="margin-bottom:16px">
       <div class="pc-row" style="justify-content:space-between">
@@ -55,6 +56,7 @@ node tools/youtube/pinned-comment.mjs --auth-only</pre>
 
   <script src="/assets/save-status.js?v={{APP_VERSION}}"></script>
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/launch-readiness.js?v={{APP_VERSION}}"></script>
   <script>
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

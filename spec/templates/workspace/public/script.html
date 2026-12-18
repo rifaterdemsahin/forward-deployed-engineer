@@ -58,6 +58,7 @@
       <label class="stat" style="display:block"><b>General feedback</b></label>
       <textarea id="generalNote" placeholder="Direction, tone, pacing, anything missing…" style="min-height:48px"></textarea>
     </div>
+    <div id="deliveryFormat"></div>
 
     <div id="screenplayView" class="card" style="display:none;margin-bottom:18px"></div>
     <div class="split">
@@ -87,7 +88,7 @@
       </section>
 
       <aside class="sticky">
-        <h2 style="margin-top:0">💡 Inspiration video · Trafiksiz İstanbul (Fatih Demirel) · reference (read only)</h2>
+        <h2 style="margin-top:0">💡 Reference video · <span id="compHeadingTitle">reference</span> (read only)</h2>
         <div class="toolbar">
           <label class="stat">Version
             <select id="compVersion" style="width:auto;min-width:200px"></select>
@@ -104,7 +105,7 @@
       </aside>
     </div>
   </main>
-  <footer>Versions are stored on the server (Fly.io volume). Notes are saved in this browser.</footer>
+  <footer>Versions and notes are stored on the server (Fly.io volume). Choose the delivery length/format below.</footer>
 
   <div id="tp" style="display:none;position:fixed;inset:0;background:#05080f;z-index:50;flex-direction:column;align-items:center;justify-content:center;padding:40px;text-align:center">
     <div class="stat" id="tpScene" style="font-size:20px"></div>
@@ -241,6 +242,20 @@
       let notes = readNotes();
       let actTimer = null;
       let actBuf = [];
+      let noteSaveTimer = null;
+      function persistNotes(immediate = false) {
+        localStorage.setItem(NOTE_KEY, JSON.stringify(notes));
+        clearTimeout(noteSaveTimer);
+        const run = async () => {
+          try {
+            const res = await fetch('/api/script-notes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ general: notes.general, scenes: notes.scenes }) });
+            if (!res.ok) throw new Error('save failed');
+            status('💾 Notes saved on server', 'ok');
+          } catch (e) { status('✗ Notes not saved: ' + e.message, 'err'); }
+        };
+        if (immediate) return run();
+        noteSaveTimer = setTimeout(run, 600);
+      }
 
       async function flushActivity() {
         clearTimeout(actTimer);
@@ -264,8 +279,15 @@
         if (el) el.textContent = `${countNotes()} scene note(s)`;
       }
 
-      fetch('/previs/manifest.json').then((r) => r.json()).then((m) => {
+      Promise.all([
+        fetch('/previs/manifest.json').then((r) => r.json()),
+        fetch('/api/script-notes', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({})),
+      ]).then(([m, srv]) => {
         const frames = m.frames || [];
+        if (srv && srv.updatedAt && ((srv.general && srv.general.trim()) || Object.keys(srv.scenes || {}).length)) {
+          notes = { general: srv.general || '', scenes: srv.scenes || {} };
+          localStorage.setItem(NOTE_KEY, JSON.stringify(notes));
+        }
         box.innerHTML = `
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
             <h2 style="margin:0">🎞️ Screenplay view</h2>
@@ -278,7 +300,7 @@
             <button class="btn" type="button" id="playClearNotes">🗑 Clear notes</button>
             <span class="status" id="playStatus"></span>
           </div>
-          <p class="stat" style="margin-top:0">Notes save in this browser and are shared with the editor on <a href="/script">/script</a>. 🔊 uses local Kokoro (start it on <a href="/kokoro">/kokoro</a>).</p>
+          <p class="stat" style="margin-top:0">Notes save on the server and are shared with the editor on <a href="/script">/script</a>. 🔊 uses local Kokoro (start it on <a href="/kokoro">/kokoro</a>).</p>
         ` + frames.map((f, i) => `
           <div class="play-scene" id="scene-${esc(f.id)}" data-i="${i}" data-id="${esc(f.id)}" style="padding:14px 0;border-bottom:1px solid var(--line)">
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
@@ -302,7 +324,7 @@
           if (!el) return;
           const id = el.dataset.playNote;
           notes.scenes[id] = el.value;
-          localStorage.setItem(NOTE_KEY, JSON.stringify(notes));
+          persistNotes();
           const flag = box.querySelector(`[data-note-flag="${id}"]`);
           if (flag) flag.style.display = el.value.trim() ? 'inline-flex' : 'none';
           updateMeta();
@@ -348,9 +370,9 @@
             return;
           }
           if (e.target.id === 'playClearNotes') {
-            if (!confirm('Clear every scene note in this browser?')) return;
+            if (!confirm('Clear every scene note on the server and in this browser?')) return;
             notes.scenes = {};
-            localStorage.setItem(NOTE_KEY, JSON.stringify(notes));
+            persistNotes(true);
             box.querySelectorAll('[data-play-note]').forEach((t) => { t.value = ''; });
             box.querySelectorAll('[data-note-flag]').forEach((f) => { f.style.display = 'none'; });
             updateMeta();
@@ -367,7 +389,8 @@
       }).catch((err) => { box.innerHTML = `<p class="flag">Could not load the screenplay: ${esc(err.message)}</p>`; });
     })();
   </script>
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script src="/assets/markdown.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/delivery-format.js?v={{APP_VERSION}}"></script>
   <script src="/assets/script.js?v={{APP_VERSION}}"></script>
 </body>
 </html>

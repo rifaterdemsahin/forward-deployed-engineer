@@ -39,7 +39,7 @@
 
     <h2>Feedback notes</h2>
     <div class="card">
-      <p class="stat">Write notes on any scene card, or a general note below. Notes save in this browser. Then press <b>Copy all feedback</b> and paste it to Claude.</p>
+      <p class="stat">Write notes on any scene card, or a general note below. Notes save on the server. Then press <b>Copy all feedback</b> and paste it to Claude.</p>
       <label class="stat" style="display:block;margin-top:8px"><b>General notes</b> (pacing, tone, mission, onsite line)</label>
       <textarea id="generalNote" placeholder="e.g. Hook is too slow. Keep the Eventbrite line on screen longer."></textarea>
       <div class="toolbar">
@@ -130,16 +130,42 @@ FAL_KEY="id:secret" node tools/fal/reference-images.mjs --model fal-ai/flux/dev 
       return p.startsWith('Path ' + document.getElementById('cut').value);
     };
 
-    // ---- feedback notes (saved per browser) ----
+    // ---- feedback notes (server-backed via /api/layouts?kind=storyboard) ----
     const NOTE_KEY = 'dp-storyboard-notes-v1';
     let notes = JSON.parse(localStorage.getItem(NOTE_KEY) || '{"general":"","scenes":{}}');
     notes.scenes = notes.scenes || {};
     notes.general = notes.general || '';
-    const saveNotes = () => {
-      localStorage.setItem(NOTE_KEY, JSON.stringify(notes));
+    let noteSaveTimer = null;
+    function saveNotes(immediate = false) {
+      try { localStorage.setItem(NOTE_KEY, JSON.stringify(notes)); } catch (e) {}
       const n = Object.values(notes.scenes).filter(v => v && v.trim()).length + (notes.general.trim() ? 1 : 0);
-      document.getElementById('noteCount').textContent = n + ' note(s) saved';
-    };
+      const cnt = document.getElementById('noteCount');
+      if (cnt) cnt.textContent = n + ' note(s) · saving to server…';
+      clearTimeout(noteSaveTimer);
+      const run = async () => {
+        try {
+          const r = await fetch('/api/layouts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'storyboard', data: { general: notes.general, scenes: notes.scenes } }) });
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          if (cnt) cnt.textContent = n + ' note(s) · ✓ saved on server';
+        } catch (e) { if (cnt) cnt.textContent = n + ' note(s) · ✗ ' + e.message; }
+      };
+      if (immediate) return run();
+      noteSaveTimer = setTimeout(run, 600);
+    }
+    async function loadStoryboardNotes() {
+      try {
+        const r = await fetch('/api/layouts?kind=storyboard', { cache: 'no-store' });
+        const d = await r.json();
+        const data = d.data || null;
+        if (data && ((data.general && data.general.trim()) || Object.keys(data.scenes || {}).length)) {
+          notes = { general: data.general || '', scenes: data.scenes || {} };
+          localStorage.setItem(NOTE_KEY, JSON.stringify(notes));
+        } else if (notes.general.trim() || Object.keys(notes.scenes).length) {
+          saveNotes(true);
+        }
+        document.getElementById('generalNote').value = notes.general;
+      } catch (e) {}
+    }
     const noteStatus = (msg, cls = '') => { const el = document.getElementById('noteStatus'); el.textContent = msg; el.className = 'status ' + cls; };
 
     document.getElementById('generalNote').value = notes.general;
@@ -327,7 +353,7 @@ FAL_KEY="id:secret" node tools/fal/reference-images.mjs --model fal-ai/flux/dev 
       else if (d.state === 'error') listenStatus(`Kokoro: ${d.error}`, 'err');
     });
 
-    fetch('/api/scripts?doc=ours').then(r => r.json()).then(({ versions }) => {
+    loadStoryboardNotes().then(() => fetch('/api/scripts?doc=ours')).then(r => r.json()).then(({ versions }) => {
       const latest = versions[versions.length - 1];
       allScenes = latest.scenes;
       window.__label = latest.label;
