@@ -2,6 +2,11 @@
 
 All notable changes to the Forward Deployed Engineer workspace. The app version is in `package.json` and reported by `/healthz`.
 
+## 0.7.52 · Add Rationale, Plain Layman Language & Emojis on `/ux-audit` (§16.9)
+
+- 💡 Added a top **Why this page exists (Rationale)** banner and a dedicated **`rationale`** field on all 20 recommendations (`UX-01`–`UX-20`) in `public/data/ux-audit.json` and `public/ux-audit.html` (also included in the copied feedback output).
+- 😀 Rewrote all audit findings, pulse cards, filters, and the 55-page live scan table in plain layman terms with emojis (`👀 What looks wrong`, `💡 Why this matters`, `💰 Business & video impact`, `🗄️ Behind-the-scenes gap`, `🛠️ Plain-English fix`, `☁️ Saved on server`, `💻 Browser-only`).
+
 ## 0.7.51 · Full-Project 54-Page UX Scan & Bottom Copy Feedback Bar on `/ux-audit` (§16.9)
 
 - 🔍 Expanded `public/data/ux-audit.json` to **20 recommendations (`UX-01`–`UX-20`)** covering **all 6 menu groups** (`🔎 Research & topic`, `✍️ Plan & Script`, `🎥 Shoot & Previs`, `▶️ Video & Review`, `🚀 Publish`, `📐 Spec & Ops`) rather than only the Spec menu.

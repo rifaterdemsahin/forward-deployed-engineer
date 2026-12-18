@@ -7,10 +7,14 @@
   <title>🧭 UX &amp; Business Audit · {{VIDEO_TITLE}}</title>
   <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
   <style>
+    .rationale-banner { background: linear-gradient(135deg, rgba(245,158,11,.10), rgba(56,189,248,.08)); border: 1px solid var(--brand); border-radius: 14px; padding: 14px 16px; margin-bottom: 18px; }
+    .rationale-banner h2 { margin: 0 0 6px; font-size: 16px; color: var(--brand); }
+    .rationale-banner p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--text); }
+
     .pulse-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin: 12px 0 18px; }
     .pulse-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; text-decoration: none; color: inherit; display: block; transition: border-color .15s; }
     .pulse-card:hover { border-color: var(--accent); }
-    .pulse-card .k { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+    .pulse-card .k { font-size: 11.5px; font-weight: 700; color: var(--muted); }
     .pulse-card .v { font-size: 20px; font-weight: 800; margin: 3px 0; font-variant-numeric: tabular-nums; }
     .pulse-card .s { font-size: 12px; color: var(--muted); }
     .pulse-card.warn { border-left: 4px solid var(--brand); }
@@ -34,12 +38,13 @@
     .pr.P1 { color: var(--brand); border-color: rgba(245,158,11,.5); background: rgba(245,158,11,.12); }
     .pr.P2 { color: var(--accent); border-color: rgba(56,189,248,.5); background: rgba(56,189,248,.1); }
 
-    .layers { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 14px 0; }
+    .rationale-box { background: rgba(245,158,11,.10); border: 1px solid rgba(245,158,11,.4); border-radius: 12px; padding: 11px 13px; margin: 10px 0 12px; font-size: 14px; line-height: 1.5; }
+    .layers { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 12px 0; }
     .layer-box { background: #0d1426; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
-    .layer-box h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+    .layer-box h4 { margin: 0 0 6px; font-size: 12.5px; color: var(--muted); }
     .layer-box p { margin: 0; font-size: 13.5px; line-height: 1.5; }
     .fix-box { background: rgba(52,211,153,.08); border: 1px solid rgba(52,211,153,.35); border-radius: 12px; padding: 12px; margin: 10px 0 14px; font-size: 14px; line-height: 1.5; }
-    .evidence-bar { background: rgba(56,189,248,.08); border: 1px solid rgba(56,189,248,.3); border-radius: 10px; padding: 8px 12px; font-size: 13px; margin-bottom: 12px; }
+    .evidence-bar { background: rgba(56,189,248,.08); border: 1px solid rgba(56,189,248,.3); border-radius: 10px; padding: 8px 12px; font-size: 13px; margin-bottom: 10px; }
 
     .decision-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
     .btn.sel-yes { background: var(--ok); color: #052e16; border-color: var(--ok); }
@@ -69,18 +74,23 @@
   <div id="nav"></div>
   <main>
     <h1>🧭 UX &amp; Business Audit (All Pages)</h1>
-    <p class="lead">Live full-project scan across <b>all 6 menu groups and 54 pages</b> — connecting UI ergonomics, business-layer unit economics, and backend state. Walk through the recommendations <b>one by one</b>, select the ones you want to build, and use the <b>Copy Feedback</b> bar at the bottom to paste them right back into chat.</p>
+    <p class="lead">A plain-English health check of <b>all 6 menus and 55 pages</b> in your video workspace — showing what feels clunky, how it affects your budget &amp; results, and what's missing behind the scenes.</p>
 
-    <h2>1. Live Business Layer &amp; Backend State</h2>
-    <div class="pulse-grid" id="pulseGrid"><div class="pulse-card"><div class="k">Loading</div><div class="v">…</div></div></div>
+    <div class="rationale-banner">
+      <h2>💡 Why this page exists (Rationale)</h2>
+      <p>🎬 To make better videos faster, your workspace shouldn't hide broken links, lose notes when you switch computers, or show fake green badges. Walking through these 20 findings <b>one by one</b> lets you pick only the fixes that actually help your next render, shoot, or launch — and copy your choices straight back into chat.</p>
+    </div>
 
-    <h2>2. One-by-One Recommendation Selector</h2>
+    <h2>1. Live Workspace Pulse (Right Now)</h2>
+    <div class="pulse-grid" id="pulseGrid"><div class="pulse-card"><div class="k">⏳ Loading</div><div class="v">…</div></div></div>
+
+    <h2>2. Review One by One &amp; Pick What You Want</h2>
     <div class="card">
       <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
         <span class="stat" id="reviewSummary">Loading…</span>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
           <span id="saveStatus"></span>
-          <label class="stat" style="font-size:12.5px;display:inline-flex;gap:5px;align-items:center"><input type="checkbox" id="autoAdvance" checked> Auto-advance after choice</label>
+          <label class="stat" style="font-size:12.5px;display:inline-flex;gap:5px;align-items:center"><input type="checkbox" id="autoAdvance" checked> ➡️ Auto-next after choice</label>
         </div>
       </div>
       <div class="prog-wrap"><div class="prog-fill" id="reviewProg"></div></div>
@@ -90,15 +100,15 @@
 
       <div class="toolbar" style="justify-content:space-between;margin-top:14px;margin-bottom:0">
         <button class="btn" type="button" id="prevBtn">◀ Previous</button>
-        <span class="stat" id="stepCounter">1 / 20 · Use ← / → arrow keys to step</span>
+        <span class="stat" id="stepCounter">1 / 20 · Use ⬅️ / ➡️ arrow keys to step</span>
         <button class="btn" type="button" id="nextBtn">Next ▶</button>
       </div>
     </div>
 
-    <h2>3. All Scanned Recommendations Across Every Menu Group</h2>
+    <h2>3. All 20 Findings Across Every Menu</h2>
     <div class="toolbar">
       <select id="filterGroup" style="width:auto">
-        <option value="">All menu groups</option>
+        <option value="">📂 All menus</option>
         <option value="Research &amp; topic">🔎 Research &amp; topic</option>
         <option value="Plan &amp; Script">✍️ Plan &amp; Script</option>
         <option value="Shoot &amp; Previs">🎥 Shoot &amp; Previs</option>
@@ -107,16 +117,16 @@
         <option value="Spec &amp; Ops">📐 Spec &amp; Ops</option>
       </select>
       <select id="filterArea" style="width:auto">
-        <option value="">All layers</option>
-        <option value="Business Layer">Business Layer</option>
-        <option value="Backend State">Backend State</option>
-        <option value="Workflow &amp; Iteration">Workflow &amp; Iteration</option>
-        <option value="Spec Menu UI">Spec Menu UI</option>
-        <option value="Legacy Drift">Legacy Drift</option>
+        <option value="">🧩 All problem types</option>
+        <option value="Business Layer">💰 Business &amp; ROI</option>
+        <option value="Backend State">🗄️ Where data is saved</option>
+        <option value="Workflow &amp; Iteration">🔄 Workflow speed</option>
+        <option value="Spec Menu UI">🧭 Menu &amp; layout</option>
+        <option value="Legacy Drift">🧹 Old-video leftovers</option>
       </select>
       <select id="filterStatus" style="width:auto">
-        <option value="">All decisions</option>
-        <option value="open">Unreviewed</option>
+        <option value="">📌 All decisions</option>
+        <option value="open">⚪ Not decided yet</option>
         <option value="selected">✅ Selected (Want to do)</option>
         <option value="skipped">⏭️ Skipped</option>
         <option value="done">🏁 Done</option>
@@ -125,12 +135,12 @@
     </div>
     <div id="queueList"></div>
 
-    <h2>4. Full Project Page Scan (<span id="scanTotal">…</span> Pages Live)</h2>
+    <h2>4. Live Scan of Every Page (<span id="scanTotal">…</span> Pages)</h2>
     <div class="card">
       <div class="toolbar" style="margin-top:0">
         <span class="stat" id="scanSummary">Scanning…</span>
         <select id="scanGroup" style="width:auto;margin-left:auto">
-          <option value="">All groups</option>
+          <option value="">📂 All menus</option>
           <option value="Research &amp; topic">🔎 Research &amp; topic</option>
           <option value="Plan &amp; Script">✍️ Plan &amp; Script</option>
           <option value="Shoot &amp; Previs">🎥 Shoot &amp; Previs</option>
@@ -140,23 +150,23 @@
           <option value="Dock / Utility">🗒️ Dock / Utility</option>
         </select>
         <select id="scanIssueOnly" style="width:auto">
-          <option value="">All pages</option>
-          <option value="issues">Only pages with gaps / legacy drift</option>
+          <option value="">Show all pages</option>
+          <option value="issues">⚠️ Only pages with gaps or old text</option>
         </select>
       </div>
       <div style="overflow-x:auto">
         <table class="scan-table">
           <thead>
-            <tr><th>Page</th><th>Group</th><th>Persistence</th><th>APIs</th><th>Browser-only (localStorage)</th><th>Legacy drift / notes</th><th>Audit item</th></tr>
+            <tr><th>📄 Page</th><th>📂 Menu</th><th>💾 Where saved</th><th>🔌 Server feeds</th><th>💻 Browser-only risk</th><th>🧹 Old-video leftovers</th><th>🧭 Audit</th></tr>
           </thead>
-          <tbody id="scanRows"><tr><td colspan="7" class="stat">Scanning all workspace pages…</td></tr></tbody>
+          <tbody id="scanRows"><tr><td colspan="7" class="stat">🔍 Scanning all workspace pages…</td></tr></tbody>
         </table>
       </div>
     </div>
 
-    <h2 id="feedbackBottom">5. Copy Feedback to Paste Here</h2>
+    <h2 id="feedbackBottom">5. 📋 Copy Feedback to Paste Here</h2>
     <div class="card feedback-bottom">
-      <p class="stat" style="margin-top:0">Ready to hand back to Claude: copy your selected UX/business/backend fixes (or all reviewed feedback including skipped &amp; custom notes) and paste directly into the chat.</p>
+      <p class="stat" style="margin-top:0">👇 Done picking? Click <b>Copy selected feedback</b> below and paste it straight into chat so we can build the exact fixes you chose.</p>
       <textarea class="prompt-out" id="promptOut" readonly></textarea>
       <div class="toolbar" style="margin-top:10px;margin-bottom:0">
         <button class="btn primary" type="button" id="copySelected">📋 Copy selected feedback (<span id="selBadge">0</span>)</button>
@@ -166,7 +176,7 @@
       </div>
     </div>
   </main>
-  <footer>Backed by <code>public/data/ux-audit.json</code> and live workspace scan in <code>/api/ux-audit</code> (persisted in <code>DATA_DIR/scripts.json</code> + Azure sync).</footer>
+  <footer>Backed by <code>public/data/ux-audit.json</code> and live workspace scan in <code>/api/ux-audit</code> (saved on server + synced to Azure).</footer>
 
   <script src="/assets/save-status.js?v={{APP_VERSION}}"></script>
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
@@ -183,7 +193,14 @@
       let saveTimer = null;
 
       const selOf = (id) => state.selections[id] || { status: 'open', note: '' };
-      const statusBadge = (st) => st === 'selected' ? '✅ Selected' : st === 'skipped' ? '⏭️ Skipped' : st === 'done' ? '🏁 Done' : '⚪ Unreviewed';
+      const statusBadge = (st) => st === 'selected' ? '✅ Selected' : st === 'skipped' ? '⏭️ Skipped' : st === 'done' ? '🏁 Done' : '⚪ Not decided yet';
+      const prioLabel = (p) => p === 'P0' ? '🔥 P0 · Fix first' : p === 'P1' ? '⚡ P1 · Important' : '✨ P2 · Nice upgrade';
+      const persistLabel = (p) => {
+        if (p === 'Server API') return '☁️ Saved on server';
+        if (p === 'localStorage-only') return '💻 Browser-only (risky)';
+        if (p.startsWith('Mixed')) return '🔀 Half server, half browser';
+        return '📄 Read-only page';
+      };
 
       function telemetryFor(item) {
         const t = telemetry || {};
@@ -196,26 +213,26 @@
         const g = t.generations || {};
         const rec = t.recommendations || {};
         const pg = pages.find((p) => p.href === item.page || '/' + p.key === item.page);
-        const pageScan = pg ? ` · Page scan: ${pg.persistence}${pg.legacyHits.length ? ` · legacy hits: ${pg.legacyHits.join(', ')}` : ''}` : '';
+        const pageScan = pg ? ` · Page check: ${persistLabel(pg.persistence)}${pg.legacyHits.length ? ` · ⚠️ old text: ${pg.legacyHits.join(', ')}` : ''}` : '';
         switch (item.telemetryKey) {
           case 'business':
-            return `Why Planned ${b.whyPlanned ?? '—'}/100 · Cost $${(b.totalCostUsd ?? 0).toFixed(2)} (${b.costConfirmLines ?? 0} [CONFIRM] lines) · Ads ${b.adsReadyPassed ?? 0}/${b.adsReadyTotal ?? 0} ready${pageScan}`;
+            return `Why score ${b.whyPlanned ?? '—'}/100 · Total cost $${(b.totalCostUsd ?? 0).toFixed(2)} (${b.costConfirmLines ?? 0} unconfirmed) · Ads ${b.adsReadyPassed ?? 0}/${b.adsReadyTotal ?? 0} ready${pageScan}`;
           case 'script':
-            return `Script ${sc.latestLabel || 'none'} (${sc.versions ?? 0} versions, ${sc.scenes ?? 0} scenes, ${sc.gaps ?? 0} [CONFIRM]/[PROOF] gaps)${pageScan}`;
+            return `Active script ${sc.latestLabel || 'none'} (${sc.versions ?? 0} versions, ${sc.scenes ?? 0} scenes, ${sc.gaps ?? 0} [CONFIRM] gaps)${pageScan}`;
           case 'feedback':
-            return `${fb.open ?? 0} open page-feedback items (${fb.total ?? 0} total) in server store${pageScan}`;
+            return `${fb.open ?? 0} open feedback notes (${fb.total ?? 0} total) saved on server${pageScan}`;
           case 'menu':
-            return `${m.orderGroups ?? 0} groups ordered · ${m.favorites ?? 0} favorites · ${m.hidden ?? 0} hidden · ${m.states ?? 0} states${pageScan}`;
+            return `${m.orderGroups ?? 0} menus reordered · ${m.favorites ?? 0} starred · ${m.hidden ?? 0} hidden${pageScan}`;
           case 'recommendations':
-            return `recommendations.json has ${rec.versions ?? 0} version(s) · ${fb.open ?? 0} open items on /feedback${pageScan}`;
+            return `Recommendations file has ${rec.versions ?? 0} version(s) · ${fb.open ?? 0} open notes on /feedback${pageScan}`;
           case 'kanban':
-            return `kanban.json ${kb.hasRepoFile ? 'present' : 'MISSING'} · ${kb.todo ?? 0} todo, ${kb.doing ?? 0} doing, ${kb.done ?? 0} done${pageScan}`;
+            return `Kanban sync file ${kb.hasRepoFile ? 'ready ✅' : 'MISSING ⚠️'} · ${kb.todo ?? 0} to do, ${kb.doing ?? 0} doing, ${kb.done ?? 0} done${pageScan}`;
           case 'cost':
-            return `Total cost $${(b.totalCostUsd ?? 0).toFixed(2)} · generations.json $${(g.costUsd ?? 0).toFixed(2)} across ${g.count ?? 0} assets${pageScan}`;
+            return `Total video cost $${(b.totalCostUsd ?? 0).toFixed(2)} · AI assets $${(g.costUsd ?? 0).toFixed(2)} across ${g.count ?? 0} items${pageScan}`;
           case 'workflow':
-            return `Stage ${wf.currentName || wf.current || '—'} (${wf.progress || '0/0'} tasks across ${wf.stageCount || 0} stages)${pageScan}`;
+            return `Current stage: ${wf.currentName || wf.current || '—'} (${wf.progress || '0/0'} steps done across ${wf.stageCount || 0} stages)${pageScan}`;
           default:
-            return `Stage ${wf.currentName || '—'} · ${fb.open ?? 0} open feedback${pageScan}`;
+            return `Stage ${wf.currentName || '—'} · ${fb.open ?? 0} open feedback notes${pageScan}`;
         }
       }
 
@@ -229,14 +246,14 @@
         const lsOnlyCount = pages.filter((p) => p.lsKeys.length > 0 && p.apis.length === 0).length;
         const legacyCount = pages.filter((p) => p.legacyHits.length > 0).length;
         const cards = [
-          { href: '/why', k: '❓ Why Go/No-Go', v: `${b.whyPlanned ?? '—'}/100`, s: `Actual: ${b.whyActual ?? 'pending'}`, cls: (b.whyPlanned || 0) >= 80 ? 'ok' : 'warn' },
-          { href: '/cost', k: '💸 Total Cost', v: `$${(b.totalCostUsd ?? 0).toFixed(2)}`, s: `${b.costConfirmLines ?? 0} [CONFIRM] lines`, cls: (b.costConfirmLines || 0) > 0 ? 'warn' : 'ok' },
-          { href: '/ads', k: '📣 Ads Readiness', v: `${b.adsReadyPassed ?? 0}/${b.adsReadyTotal ?? 0}`, s: `Cap ${b.adsCap ?? '—'} ${b.adsCurrency || ''} · ${b.adsReadyOk ? 'Ready' : 'Blocked'}`, cls: b.adsReadyOk ? 'ok' : 'warn' },
-          { href: '/script', k: '✍️ Script State', v: sc.latestLabel || 'none', s: `${sc.scenes ?? 0} scenes · ${sc.gaps ?? 0} gaps`, cls: (sc.gaps || 0) > 0 ? 'warn' : 'ok' },
-          { href: '/workflow', k: '🔄 Workflow Stage', v: wf.currentName || '—', s: `${wf.progress || '0/0'} tasks · ${wf.stageCount || 0} stages`, cls: 'ok' },
-          { href: '/feedback', k: '🗨️ Open Feedback', v: `${fb.open ?? 0}`, s: `${fb.total ?? 0} total annotations`, cls: (fb.open || 0) > 0 ? 'warn' : 'ok' },
-          { href: '#scanRows', k: '🔍 Pages Scanned', v: `${pages.length}`, s: `${lsOnlyCount} local-only · ${legacyCount} legacy drift`, cls: legacyCount > 0 ? 'bad' : 'ok' },
-          { href: '/checkpoints', k: '🖨️ Review Sign-off', v: sig.confirmedCount ? `${sig.confirmedCount} signed` : 'Pending', s: `Kanban ${(kb.todo || 0) + (kb.doing || 0)} open`, cls: sig.confirmedCount ? 'ok' : 'warn' },
+          { href: '/why', k: '❓ Worth doing? (/why)', v: `${b.whyPlanned ?? '—'}/100`, s: `After publish: ${b.whyActual ?? 'waiting'}`, cls: (b.whyPlanned || 0) >= 80 ? 'ok' : 'warn' },
+          { href: '/cost', k: '💸 Video budget (/cost)', v: `$${(b.totalCostUsd ?? 0).toFixed(2)}`, s: `${b.costConfirmLines ?? 0} still [CONFIRM]`, cls: (b.costConfirmLines || 0) > 0 ? 'warn' : 'ok' },
+          { href: '/ads', k: '📣 Ad test ready (/ads)', v: `${b.adsReadyPassed ?? 0}/${b.adsReadyTotal ?? 0}`, s: `Cap ${b.adsCap ?? '—'} ${b.adsCurrency || ''} · ${b.adsReadyOk ? 'Ready ✅' : 'Waiting ⏳'}`, cls: b.adsReadyOk ? 'ok' : 'warn' },
+          { href: '/script', k: '✍️ Script (/script)', v: sc.latestLabel || 'none', s: `${sc.scenes ?? 0} scenes · ${sc.gaps ?? 0} gaps left`, cls: (sc.gaps || 0) > 0 ? 'warn' : 'ok' },
+          { href: '/workflow', k: '🔄 Stage (/workflow)', v: wf.currentName || '—', s: `${wf.progress || '0/0'} done · ${wf.stageCount || 0} stages`, cls: 'ok' },
+          { href: '/feedback', k: '🗨️ Open notes', v: `${fb.open ?? 0}`, s: `${fb.total ?? 0} total annotations`, cls: (fb.open || 0) > 0 ? 'warn' : 'ok' },
+          { href: '#scanRows', k: '🔍 Pages scanned', v: `${pages.length}`, s: `💻 ${lsOnlyCount} browser-only · 🧹 ${legacyCount} old text`, cls: legacyCount > 0 ? 'bad' : 'ok' },
+          { href: '/checkpoints', k: '🖨️ Final sign-off', v: sig.confirmedCount ? `✅ ${sig.confirmedCount} signed` : '⏳ Pending', s: `🗂️ ${(kb.todo || 0) + (kb.doing || 0)} open tasks`, cls: sig.confirmedCount ? 'ok' : 'warn' },
         ];
         $('pulseGrid').innerHTML = cards.map((c) => `
           <a class="pulse-card ${c.cls}" href="${c.href}">
@@ -258,7 +275,7 @@
             }),
             verify: async (d) => !!d && !!d.ok,
           });
-          if (saved) pill.saved('UX audit saved');
+          if (saved) pill.saved('Saved on server');
           else pill.failed('Save failed');
         }, 250);
       }
@@ -296,9 +313,9 @@
         const selectedCount = items.filter((x) => selOf(x.id).status === 'selected').length;
         const skippedCount = items.filter((x) => selOf(x.id).status === 'skipped').length;
         const doneCount = items.filter((x) => selOf(x.id).status === 'done').length;
-        $('reviewSummary').innerHTML = `Reviewed <b>${reviewed}/${items.length}</b> · <b style="color:var(--ok)">${selectedCount} selected</b> · ${doneCount} done · ${skippedCount} skipped`;
+        $('reviewSummary').innerHTML = `Reviewed <b>${reviewed}/${items.length}</b> · <b style="color:var(--ok)">✅ ${selectedCount} selected</b> · 🏁 ${doneCount} done · ⏭️ ${skippedCount} skipped`;
         $('reviewProg').style.width = `${Math.round((reviewed / items.length) * 100)}%`;
-        $('stepCounter').textContent = `${state.activeIndex + 1} / ${items.length} · Use ← / → arrow keys to step`;
+        $('stepCounter').textContent = `${state.activeIndex + 1} / ${items.length} · Use ⬅️ / ➡️ arrow keys to step`;
         $('prevBtn').disabled = state.activeIndex === 0;
         $('nextBtn').disabled = state.activeIndex === items.length - 1;
 
@@ -306,23 +323,24 @@
           <div class="focus-card is-${esc(sel.status)}">
             <div class="focus-meta">
               <span class="pill gold">${esc(it.id)}</span>
-              <span class="pr ${esc(it.priority)}">${esc(it.priority)}</span>
-              ${it.group ? `<span class="pill">${esc(it.group)}</span>` : ''}
+              <span class="pr ${esc(it.priority)}">${esc(prioLabel(it.priority))}</span>
+              ${it.group ? `<span class="pill">📂 ${esc(it.group)}</span>` : ''}
               <span class="pill blue">${esc(it.area)}</span>
-              <span class="pill">${esc(it.effort)} effort</span>
-              <a class="pill" href="${esc(it.page)}" style="text-decoration:none;color:var(--accent)">🔗 ${esc(it.page)} ↗</a>
+              <span class="pill">⏱️ ${esc(it.effort)} fix</span>
+              <a class="pill" href="${esc(it.page)}" style="text-decoration:none;color:var(--accent)">🔗 Open ${esc(it.page)} ↗</a>
               <span style="margin-left:auto;font-weight:800;font-size:13px">${statusBadge(sel.status)}</span>
             </div>
             <h3 style="margin:0 0 8px;font-size:20px">${esc(it.title)}</h3>
-            <div class="evidence-bar">📡 <b>Live scan &amp; backend telemetry:</b> ${esc(telemetryFor(it))}</div>
+            ${it.rationale ? `<div class="rationale-box"><b>💡 Why this matters (Rationale):</b> ${esc(it.rationale.replace(/^💡\s*/, ''))}</div>` : ''}
+            <div class="evidence-bar">📡 <b>What's happening right now:</b> ${esc(telemetryFor(it))}</div>
             <div class="layers">
-              <div class="layer-box"><h4>🎨 UI / Producer UX Issue</h4><p>${esc(it.uiIssue)}</p></div>
-              <div class="layer-box"><h4>💼 Business Layer Impact</h4><p>${esc(it.businessImpact)}</p></div>
-              <div class="layer-box"><h4>🗄️ Backend State Gap</h4><p>${esc(it.backendGap)}</p></div>
+              <div class="layer-box"><h4>👀 What looks wrong on screen</h4><p>${esc(it.uiIssue.replace(/^👀\s*/, ''))}</p></div>
+              <div class="layer-box"><h4>💰 How it hurts your video &amp; results</h4><p>${esc(it.businessImpact.replace(/^💰\s*/, ''))}</p></div>
+              <div class="layer-box"><h4>🗄️ What's missing behind the scenes</h4><p>${esc(it.backendGap.replace(/^🗄️\s*/, ''))}</p></div>
             </div>
-            <div class="fix-box"><b>🛠️ Recommended Fix:</b> ${esc(it.fix)}</div>
-            <label class="stat" style="display:block;margin-bottom:4px"><b>📝 Your producer note / preference for ${esc(it.id)}</b></label>
-            <textarea id="focusNote" placeholder="e.g. Do this first, keep the existing layout, or combine with /cost…">${esc(sel.note)}</textarea>
+            <div class="fix-box"><b>🛠️ Plain-English fix:</b> ${esc(it.fix.replace(/^🛠️\s*/, ''))}</div>
+            <label class="stat" style="display:block;margin-bottom:4px"><b>📝 Your note / preference for ${esc(it.id)}</b></label>
+            <textarea id="focusNote" placeholder="e.g. Fix this first, keep the colors, or combine with /cost…">${esc(sel.note)}</textarea>
             <div class="decision-bar">
               <button type="button" class="btn ${sel.status === 'selected' ? 'sel-yes' : 'primary'}" id="btnSelect">✅ Select — I want to do this</button>
               <button type="button" class="btn" id="btnSkip">⏭️ Skip for now</button>
@@ -364,14 +382,15 @@
               <div class="focus-meta" style="margin-bottom:4px">
                 <b>${esc(it.id)}</b>
                 <span class="pr ${esc(it.priority)}">${esc(it.priority)}</span>
-                ${it.group ? `<span class="pill">${esc(it.group)}</span>` : ''}
+                ${it.group ? `<span class="pill">📂 ${esc(it.group)}</span>` : ''}
                 <span class="pill blue">${esc(it.area)}</span>
                 <a href="${esc(it.page)}" class="stat" style="font-size:12px">${esc(it.page)}</a>
                 <span class="stat" style="font-size:12px">· ${statusBadge(sel.status)}</span>
               </div>
               <div style="font-weight:800;font-size:15px;margin-bottom:4px">${esc(it.title)}</div>
+              ${it.rationale ? `<div class="stat" style="font-size:13px;color:var(--brand);margin-bottom:3px">${esc(it.rationale)}</div>` : ''}
               <div class="stat" style="font-size:13px">${esc(it.fix)}</div>
-              ${sel.note ? `<div class="stat" style="font-size:12.5px;margin-top:4px;color:var(--brand)">📝 ${esc(sel.note)}</div>` : ''}
+              ${sel.note ? `<div class="stat" style="font-size:12.5px;margin-top:4px;color:var(--ok)">📝 Your note: ${esc(sel.note)}</div>` : ''}
             </div>
             <div class="queue-actions">
               <button class="btn" type="button" data-q-focus="${idx}">👁️ Review</button>
@@ -379,7 +398,7 @@
               <button class="btn" type="button" data-q-skip="${esc(it.id)}">⏭️ Skip</button>
             </div>
           </div>`;
-        }).join('') || '<p class="stat">No recommendations match these filters.</p>';
+        }).join('') || '<p class="stat">No findings match these filters.</p>';
       }
 
       function renderScanTable() {
@@ -396,20 +415,20 @@
         const lsOnly = pages.filter((p) => p.persistence === 'localStorage-only').length;
         const mixed = pages.filter((p) => p.persistence.startsWith('Mixed')).length;
         const leg = pages.filter((p) => p.legacyHits.length > 0).length;
-        $('scanSummary').innerHTML = `Showing <b>${rows.length}</b>/${pages.length} pages · <span class="badge-warn">${lsOnly} localStorage-only</span> · ${mixed} mixed · <span class="badge-bad">${leg} with legacy drift</span>`;
+        $('scanSummary').innerHTML = `Showing <b>${rows.length}</b>/${pages.length} pages · <span class="badge-warn">💻 ${lsOnly} browser-only</span> · 🔀 ${mixed} half-saved · <span class="badge-bad">🧹 ${leg} with old-video text</span>`;
         $('scanRows').innerHTML = rows.map((p) => {
           const pCls = p.persistence === 'Server API' ? 'badge-ok' : p.persistence === 'localStorage-only' ? 'badge-bad' : p.persistence.startsWith('Mixed') ? 'badge-warn' : 'stat';
           const linked = auditForPage(p);
           const idx = linked ? items.indexOf(linked) : -1;
           const flags = [
-            p.legacyHits.length ? `<span class="badge-bad">legacy: ${esc(p.legacyHits.join(', '))}</span>` : '',
-            p.hasCdn ? '<span class="badge-warn">CDN dep</span>' : '',
-            p.apis.length && !p.hasSaveStatus ? '<span class="stat">no save-status pill</span>' : '',
-          ].filter(Boolean).join(' · ') || '<span class="badge-ok">clean</span>';
+            p.legacyHits.length ? `<span class="badge-bad">⚠️ old text: ${esc(p.legacyHits.join(', '))}</span>` : '',
+            p.hasCdn ? '<span class="badge-warn">🌐 needs external CDN</span>' : '',
+            p.apis.length && !p.hasSaveStatus ? '<span class="stat">no save pill</span>' : '',
+          ].filter(Boolean).join(' · ') || '<span class="badge-ok">✨ Clean</span>';
           return `<tr>
             <td><a href="${esc(p.href)}"><b>${esc(p.href)}</b></a></td>
             <td class="stat">${esc(p.group)}</td>
-            <td class="${pCls}">${esc(p.persistence)}</td>
+            <td class="${pCls}">${esc(persistLabel(p.persistence))}</td>
             <td class="stat">${p.apis.length ? esc(p.apis.join(', ')) : '—'}</td>
             <td class="stat">${p.lsKeys.length ? esc(p.lsKeys.join(', ')) : '—'}</td>
             <td>${flags}</td>
@@ -425,10 +444,10 @@
         const b = telemetry.business || {};
         const wf = telemetry.workflow || {};
         if (!picked.length) {
-          return 'No recommendations selected yet. Walk through section 2 or section 3 above and click "✅ Select — I want to do this" on the fixes you want to apply, then click Copy here.';
+          return 'No recommendations selected yet. Walk through section 2 or 3 above and click "✅ Select — I want to do this" on the fixes you want, then click Copy here.';
         }
         return [
-          `Implement these ${picked.length} ${includeAll ? 'reviewed' : 'selected'} UX, Business-Layer & Backend fixes in the {{VIDEO_TITLE}} workspace:`,
+          `Implement these ${picked.length} ${includeAll ? 'reviewed' : 'selected'} UX, Business & Backend fixes in the {{VIDEO_TITLE}} workspace:`,
           `Live state: Stage ${wf.currentName || wf.current || '—'} · Why ${b.whyPlanned ?? '—'}/100 · Cost $${(b.totalCostUsd ?? 0).toFixed(2)} · Pages scanned ${pages.length} · Open feedback ${(telemetry.feedback || {}).open ?? 0}`,
           '',
           ...picked.map((it, i) => {
@@ -436,11 +455,12 @@
             const note = sel.note.trim();
             return [
               `${i + 1}. [${it.priority}] ${it.id} (${it.group} · ${it.area} · ${it.page})${includeAll ? ` [${sel.status.toUpperCase()}]` : ''} — ${it.title}`,
-              `   UI issue: ${it.uiIssue}`,
+              it.rationale ? `   Rationale: ${it.rationale}` : '',
+              `   What is wrong: ${it.uiIssue}`,
               `   Business impact: ${it.businessImpact}`,
-              `   Backend gap: ${it.backendGap}`,
+              `   Behind-the-scenes gap: ${it.backendGap}`,
               `   Fix: ${it.fix}`,
-              note ? `   Producer feedback note: ${note}` : '',
+              note ? `   Producer note: ${note}` : '',
             ].filter(Boolean).join('\n');
           }),
           '',

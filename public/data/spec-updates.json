@@ -9,6 +9,20 @@
   },
   "updates": [
     {
+      "version": "0.7.52",
+      "date": "2026-12-18",
+      "title": "Add rationale, plain layman wording & emojis to /ux-audit",
+      "kind": "pattern",
+      "sections": [
+        "§16.9"
+      ],
+      "change": "Added a top Rationale banner and per-item `rationale` on all 20 items in `public/data/ux-audit.json`, rewrote `public/ux-audit.html` and item descriptions in plain layman terms with emojis, and included `Rationale` in the copied bottom feedback output.",
+      "why": "Producer reviews move much faster when every recommendation explains *why* it matters in everyday language with clear visual emoji cues instead of internal developer jargon.",
+      "trigger": "Erdem: \"also add rationale > https://forward-deployed-engineer.fly.dev/ux-audit / use emojis to explain use layman terms\".",
+      "pr": null,
+      "where": "main"
+    },
+    {
       "version": "0.7.51",
       "date": "2026-12-18",
       "title": "Full-project 54-page UX scan across all menu groups & bottom Copy Feedback bar",
