@@ -2,6 +2,10 @@
 
 All notable changes to the Forward Deployed Engineer workspace. The app version is in `package.json` and reported by `/healthz`.
 
+## 0.7.45 · Highlight-to-Script (`✍️ Add to script`) in selection popup & feedback composer (§16.6)
+
+- ✍️ Added **`✍️ Add to script`** directly in the text-highlight popup (`#duetFbPop`) and inside the feedback composer (`#duetFbToScript`) in `public/assets/feedback.js`, opening a modal to append highlighted text to any scene (`vo`, `onscreen`, `visual`, or a new scene) via `POST /api/scripts?doc=ours`.
+
 ## 0.7.44 · Answers section at bottom of `/questions` & script `v3` (§16.1)
 
 - 💡 Added **💡 Answers to Asked Questions** (`#answersSection`) at the bottom of `public/questions.html` with inline answer editing saved to `/api/questions`.

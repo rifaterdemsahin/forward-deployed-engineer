@@ -43,8 +43,11 @@
   .duet-fb-item .m button:hover{color:#fff;border-color:#f59e0b}
   .duet-fb-item.done{opacity:.62}
   .duet-fb-hint{padding:8px 14px 12px;color:#7f8ea8;font-size:11.5px;line-height:1.45;border-top:1px solid #1c2a4a}
-  #duetFbPop{position:fixed;z-index:2147483100;display:none;background:#f59e0b;color:#111;border:0;border-radius:9px;padding:8px 12px;font:800 12.5px system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.45)}
-  #duetFbPop:hover{background:#fbbf24}
+  #duetFbPop{position:fixed;z-index:2147483100;display:none;gap:6px;align-items:center}
+  #duetFbPop button{background:#f59e0b;color:#111;border:0;border-radius:9px;padding:8px 12px;font:800 12.5px system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.45);white-space:nowrap}
+  #duetFbPop button:hover{background:#fbbf24}
+  #duetFbPop button.script-btn{background:#38bdf8;color:#08101f}
+  #duetFbPop button.script-btn:hover{background:#7dd3fc}
   #duetFbOverlay{position:fixed;inset:0;z-index:2147483200;background:rgba(3,6,14,.82);display:flex;align-items:center;justify-content:center;padding:20px}
   .duet-fb-card{width:min(640px,100%);max-height:88vh;overflow:auto;background:#0f1830;border:1px solid #24345e;border-radius:16px;padding:18px 20px;color:#e5e7eb;box-shadow:0 30px 90px rgba(0,0,0,.65)}
   .duet-fb-card h3{margin:0 0 10px;font-size:17px}
@@ -199,6 +202,7 @@
       <textarea id="duetFbNote" placeholder="Be specific: wording, number, missing link, layout…"></textarea>
       <div class="row">
         <button class="primary" id="duetFbSave">💾 Save feedback</button>
+        <button id="duetFbToScript" type="button" title="Send highlighted text directly to a script scene">✍️ Add to script</button>
         <button id="duetFbCancel">Cancel</button>
         <span class="status" id="duetFbMsg"></span>
       </div>
@@ -216,6 +220,10 @@
     });
     ov.addEventListener('click', (e) => { if (e.target === ov) closeOverlay(); });
     ov.querySelector('#duetFbCancel').onclick = closeOverlay;
+    ov.querySelector('#duetFbToScript').onclick = () => {
+      const extra = note.value.trim();
+      openAddToScriptModal({ quote: extra ? `${quote}\n${extra}` : quote, section });
+    };
     ov.querySelector('#duetFbSave').onclick = async () => {
       const text = note.value.trim();
       if (!text) { msg.textContent = 'Write the change first.'; note.focus(); return; }
@@ -393,28 +401,131 @@
     if (pop) pop.style.display = 'none';
     lastSel = null;
   }
+  async function openAddToScriptModal({ quote, section }) {
+    closeOverlay();
+    const ov = document.createElement('div');
+    ov.id = 'duetFbOverlay';
+    ov.innerHTML = `<div class="duet-fb-card" role="dialog" aria-label="Add to script">
+      <h3>✍️ Add highlight to script <a href="/script" style="float:right;font-size:12px;font-weight:600;color:#38bdf8;text-decoration:none">Open /script →</a></h3>
+      ${section ? `<div class="duet-fb-sec">From: ${esc(section)}</div>` : ''}
+      <label for="duetScSel">Target scene</label>
+      <select id="duetScSel"><option value="">Loading scenes…</option></select>
+      <label for="duetScField">Field</label>
+      <select id="duetScField">
+        <option value="vo">🎙️ Voiceover (append)</option>
+        <option value="onscreen">🔤 On-screen text (append)</option>
+        <option value="visual">🎨 Visual / shot (append)</option>
+      </select>
+      <label for="duetScText">Text to add (Enter to save, Shift+Enter for newline)</label>
+      <textarea id="duetScText">${esc(quote)}</textarea>
+      <div class="row">
+        <button class="primary" id="duetScSave">💾 Save to script</button>
+        <button id="duetScCancel">Cancel</button>
+        <span class="status" id="duetScMsg"></span>
+      </div>
+    </div>`;
+    document.body.appendChild(ov);
+    const selEl = ov.querySelector('#duetScSel');
+    const fieldEl = ov.querySelector('#duetScField');
+    const txtEl = ov.querySelector('#duetScText');
+    const msgEl = ov.querySelector('#duetScMsg');
+    txtEl.focus();
+    ov.addEventListener('click', (e) => { if (e.target === ov) closeOverlay(); });
+    ov.querySelector('#duetScCancel').onclick = closeOverlay;
+
+    let latestVersion = null;
+    try {
+      const d = await fetch('/api/scripts?doc=ours', { cache: 'no-store' }).then((r) => r.json());
+      latestVersion = d && d.versions && d.versions[d.versions.length - 1];
+      const scs = (latestVersion && latestVersion.scenes) || [];
+      selEl.innerHTML = scs.map((s, i) => `<option value="${i}">${esc(s.id)} · ${esc(s.name)}</option>`).join('') + '<option value="__new__">➕ New scene</option>';
+    } catch (err) {
+      msgEl.textContent = `Could not load script: ${err.message}`;
+    }
+
+    async function saveToScript() {
+      const text = txtEl.value.trim();
+      if (!text) { msgEl.textContent = 'Write text first.'; txtEl.focus(); return; }
+      if (!latestVersion) { msgEl.textContent = 'Script not loaded yet.'; return; }
+      const btn = ov.querySelector('#duetScSave');
+      btn.disabled = true;
+      msgEl.textContent = 'Saving…';
+      try {
+        const scenes = JSON.parse(JSON.stringify(latestVersion.scenes || []));
+        const field = fieldEl.value;
+        let targetId = '';
+        if (selEl.value === '__new__') {
+          targetId = `S${scenes.length + 1}`;
+          scenes.push({
+            id: targetId,
+            time: '',
+            name: 'New scene from highlight',
+            path: 'Core',
+            framing: '',
+            vo: field === 'vo' ? text : '',
+            onscreen: field === 'onscreen' ? text : '',
+            visual: field === 'visual' ? text : '',
+          });
+        } else {
+          const idx = Number(selEl.value);
+          const sc = scenes[idx];
+          if (!sc) throw new Error('Select a scene');
+          targetId = sc.id;
+          const sep = field === 'vo' ? ' ' : ', ';
+          sc[field] = sc[field] ? `${sc[field]}${sep}${text}` : text;
+        }
+        const res = await fetch('/api/scripts?doc=ours', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            doc: 'ours',
+            label: `Added to ${targetId} from ${pageLabel}`,
+            notes: `Highlighted on ${path}${section ? ` (${section})` : ''}`,
+            scenes,
+          }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        closeOverlay();
+        toast(`Added to ${targetId} in /script.`);
+      } catch (err) {
+        msgEl.textContent = `Could not save: ${err.message}`;
+        btn.disabled = false;
+      }
+    }
+    ov.querySelector('#duetScSave').onclick = saveToScript;
+    txtEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveToScript(); }
+    });
+    escHandler = (e) => { if (e.key === 'Escape') closeOverlay(); };
+    document.addEventListener('keydown', escHandler);
+  }
+
   function showPop(rect, quote, section) {
     if (!pop) {
-      pop = document.createElement('button');
+      pop = document.createElement('div');
       pop.id = 'duetFbPop';
-      pop.type = 'button';
-      pop.textContent = '💬 Feedback on this';
+      pop.innerHTML = `<button type="button" id="duetFbBtnPop">💬 Feedback on this</button><button type="button" class="script-btn" id="duetAddScriptPop">✍️ Add to script</button>`;
       pop.addEventListener('mousedown', (e) => e.preventDefault());
-      pop.addEventListener('click', () => {
+      pop.querySelector('#duetFbBtnPop').addEventListener('click', () => {
         const sel = lastSel || { quote, section };
         clearPop();
         composer(sel);
       });
+      pop.querySelector('#duetAddScriptPop').addEventListener('click', () => {
+        const sel = lastSel || { quote, section };
+        clearPop();
+        openAddToScriptModal(sel);
+      });
       document.body.appendChild(pop);
     }
     lastSel = { quote, section };
-    const width = 170;
+    const width = 290;
     const left = Math.max(8, Math.min(window.innerWidth - width - 8, rect.left + Math.min(rect.width / 2, 120) - width / 2));
     const below = rect.bottom + 8;
     const top = below + 38 < window.innerHeight ? below : Math.max(8, rect.top - 40);
     pop.style.left = `${Math.round(left)}px`;
     pop.style.top = `${Math.round(top)}px`;
-    pop.style.display = 'block';
+    pop.style.display = 'flex';
   }
   // Opt-in fields: a textarea/input with [data-feedback="Label"] (and anything inside a [data-feedback]
   // container, even outside <main>, e.g. a player overlay) takes selection feedback too.

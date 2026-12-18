@@ -9,6 +9,20 @@
   },
   "updates": [
     {
+      "version": "0.7.45",
+      "date": "2026-12-18",
+      "title": "Highlight-to-Script (✍️ Add to script) in selection popup & feedback composer",
+      "kind": "pattern",
+      "sections": [
+        "§16.6"
+      ],
+      "change": "Added `✍️ Add to script` to the highlight selection popover (`#duetFbPop`) and feedback composer (`#duetFbToScript`) in `public/assets/feedback.js`, saving directly to any scene in `POST /api/scripts?doc=ours`.",
+      "why": "Lets you send highlighted research or notes straight into the active script without switching tabs or copy-pasting.",
+      "trigger": "Erdem: \"when i highlight > give me add to script button while collecting my note\".",
+      "pr": null,
+      "where": "main"
+    },
+    {
       "version": "0.7.44",
       "date": "2026-12-18",
       "title": "Answers section at bottom of /questions & script v3",
