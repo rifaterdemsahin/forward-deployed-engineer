@@ -9,6 +9,20 @@
   },
   "updates": [
     {
+      "version": "0.7.34",
+      "date": "2026-12-18",
+      "title": "Universal Export PDF across all pages & generic spec/README.md",
+      "kind": "pattern",
+      "sections": [
+        "§5.1"
+      ],
+      "change": "Added `📄 Export PDF` + `@media print` rules to standalone pages without `nav.js` (`index.html`, `public/video/player.html`) and `/script?view=focus`, updated MASTER_SPEC §5.1, and made `spec/README.md` generic with a top-level prompt for new video projects.",
+      "why": "Every page in the repository — including standalone pages and the root field guide — should export cleanly to PDF, and `spec/README.md` should be reusable out of the box without previous-video references.",
+      "trigger": "Erdem: \"all pages need an export to pdf feature > update the spec > and also make the readme.md generic > and add a top level prompt how to use it in the new video production project.\"",
+      "pr": null,
+      "where": "main"
+    },
+    {
       "version": "0.7.33",
       "date": "2026-12-18",
       "title": "Bidirectional Research ↔ Script References",

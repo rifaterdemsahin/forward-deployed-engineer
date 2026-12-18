@@ -2,6 +2,12 @@
 
 All notable changes to the Forward Deployed Engineer workspace. The app version is in `package.json` and reported by `/healthz`.
 
+## 0.7.34 · Universal Export PDF across all pages (§5.1) & generic spec/README.md
+
+- 📄 Added `📄 Export PDF` + `@media print` light-theme rules to standalone pages without `nav.js` (`index.html`, `public/video/player.html`) and updated `/script?view=focus` button label to `📄 Export PDF` so every user-facing page supports PDF export.
+- 📐 Updated `spec/MASTER_SPEC.md` §5.1 to require standalone pages without `nav.js` to carry their own `📄 Export PDF` control and `@media print` rules.
+- 📖 Made `spec/README.md` generic for any new video production project and added a top-level copyable prompt at the top of `spec/README.md`.
+
 ## 0.7.33 · Bidirectional Research ↔ Script References (§16.5), Palantir & Delivery Pilot research
 
 - 🔗 Added **§16.5 Bidirectional Research ↔ Script References**: `researchRefs` on script scenes (`server.mjs` `sanitizeScenes`, `public/assets/script.js`, `public/script.html`) link directly to `/research#<anchor>`, while `/research` sections link back to `/script#scene-<id>`.

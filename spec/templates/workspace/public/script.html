@@ -170,7 +170,7 @@
         const LOCAL = 'http://localhost:8080', FLY = 'https://forward-deployed-engineer.fly.dev';
         const here = location.pathname + location.search;
         root.innerHTML = `
-          <div class="bar"><span class="kst" id="fKst"></span><button type="button" id="fReadAll" title="Read every scene with Kokoro">🔊 Read all</button><button type="button" id="fStop" title="Stop Kokoro">⏹ Stop</button><button type="button" id="fOs">On-screen text</button><button type="button" onclick="print()">Print</button><a href="/script">Exit (Esc)</a></div>
+          <div class="bar"><span class="kst" id="fKst"></span><button type="button" id="fReadAll" title="Read every scene with Kokoro">🔊 Read all</button><button type="button" id="fStop" title="Stop Kokoro">⏹ Stop</button><button type="button" id="fOs">On-screen text</button><button type="button" onclick="print()">📄 Export PDF</button><a href="/script">Exit (Esc)</a></div>
           <h1>${esc(v.label || 'Script')}</h1>
           <div class="meta">${v.scenes.length} scenes · ${words} words · ~${Math.round(words / 150)} min at 150 wpm · select any text to add a 💬 note · review all on <a href="/feedback">/feedback</a></div>
           ${v.scenes.map((s, i) => `<section data-i="${i}" data-fb-section="✍️ Script · ${esc(s.id)} ${esc(s.name)}"><h2>${esc(s.id)} · ${esc(s.name)}${s.vo ? `<button type="button" class="rd" data-read="${i}" title="Read this scene with Kokoro">🔊 Read</button>` : ''} <span>${esc(s.time || '')}</span></h2><p>${esc(s.vo)}</p>${s.onscreen ? `<div class="os">ON SCREEN: ${esc(s.onscreen)}</div>` : ''}</section>`).join('')}

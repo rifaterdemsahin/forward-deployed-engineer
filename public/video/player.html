@@ -38,10 +38,15 @@
     background: rgba(56, 189, 248, 0.08);
   }
   .header-links { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .header-links a {
+  .header-links a, .header-links button {
     color: var(--ink); text-decoration: none; font-size: 12px; font-weight: 600;
     padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12);
-    background: rgba(255,255,255,0.04);
+    background: rgba(255,255,255,0.04); cursor: pointer; font-family: inherit;
+  }
+  @media print {
+    html, body { background: #fff !important; color: #111827 !important; height: auto !important; overflow: visible !important; }
+    .app { height: auto !important; }
+    header, .header-links { display: none !important; }
   }
   .header-links a:hover, .header-links a.on {
     border-color: var(--brand); background: rgba(245, 158, 11, 0.16); color: #fff;
@@ -114,6 +119,7 @@
       <a href="/workflow">🔄 Workflow</a>
       <a href="/sanity">🩺 Sanity</a>
       <a href="/spec">📐 Spec</a>
+      <button type="button" onclick="window.print()" title="Export this page as a PDF">📄 Export PDF</button>
       <a href="/video/renders/local-ai-vs-api-v1.mp4" target="_blank" rel="noopener">⬇ Render MP4 (v1)</a>
     </div>
   </header>

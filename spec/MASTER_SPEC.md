@@ -309,7 +309,8 @@ Every page's top bar has **📄 Export PDF** (`mountPdfExport()` in `nav.js`). I
 - **Hidden in the PDF:** top bar, left side menu, readiness strip, 💬 dock, 🔔 bell, toolbar buttons and every other fixed overlay (marked `.pdf-hide` on `beforeprint`, cleared on `afterprint`). Inputs print as boxes with their values.
 - **File name:** the title gets ` · YYYY-MM-DD` while printing, so the saved file is `<page> · <date>.pdf`.
 - `beforeprint`/`afterprint` also handle Cmd/Ctrl+P. Pages with their own print layout (`/previs` sheets, `/shotlist`, the script focus view, `/canva` and `/frames` server PDFs) keep it.
-- **To reuse:** nothing to adapt; a new page gets the button from `nav.js`. A page that needs a special layout adds its own `@media print` rules.
+- **Standalone pages without `nav.js`:** any standalone user-facing page (`index.html`, `public/video/player.html`, `/script?view=focus`) must include its own `📄 Export PDF` button (`window.print()`) and `@media print` light-theme rules so 100% of pages export cleanly to PDF.
+- **To reuse:** nothing to adapt; a new workspace page gets the button from `nav.js`. A standalone page adds a `.pdf-btn` (`window.print()`) and `@media print` rules.
 
 ---
 

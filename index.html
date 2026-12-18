@@ -176,6 +176,24 @@
     border: 1px solid var(--border);
     color: var(--text-dim);
   }
+  .pdf-btn {
+    cursor: pointer;
+    font: inherit;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 8px 16px;
+    border-radius: 999px;
+    transition: transform .15s ease, border-color .15s ease;
+  }
+  .pdf-btn:hover { transform: translateY(-2px); border-color: var(--accent); }
+  @media print {
+    body { background: #fff !important; color: #111827 !important; }
+    .card, .diagram, ul.quals li { background: #fff !important; color: #111827 !important; border-color: #d1d5db !important; break-inside: avoid; }
+    p, ul.quals li { color: #374151 !important; }
+    nav.toc, .pdf-btn { display: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -191,6 +209,7 @@
       <a href="#why">💡 Why</a>
       <a href="#loop">🔁 The Loop</a>
       <a href="#traits">🧬 Traits</a>
+      <button type="button" class="pdf-btn" onclick="window.print()" title="Export this page as a PDF (print dialog → Save as PDF)">📄 Export PDF</button>
     </nav>
   </header>
 
