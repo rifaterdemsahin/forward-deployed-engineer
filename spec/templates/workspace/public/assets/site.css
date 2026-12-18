@@ -47,6 +47,18 @@ header.nav {
 .nav-inner a.link:hover, .nav-drop-btn:hover { color: var(--text); background: var(--panel); border-color: var(--line); }
 .nav-inner a.link.active, .nav-drop-btn.active { color: #111; background: var(--brand); border-color: var(--brand); }
 .nav-group { position: relative; }
+.nav-group[data-group="favorites"], #sideNav .side-group[data-sgroup="favorites"] { --g-color: #f59e0b; }
+.nav-group[data-group="research"],  #sideNav .side-group[data-sgroup="research"]  { --g-color: #38bdf8; }
+.nav-group[data-group="plan"],      #sideNav .side-group[data-sgroup="plan"]      { --g-color: #fbbf24; }
+.nav-group[data-group="previs"],    #sideNav .side-group[data-sgroup="previs"]    { --g-color: #a78bfa; }
+.nav-group[data-group="shoot"],     #sideNav .side-group[data-sgroup="shoot"]     { --g-color: #34d399; }
+.nav-group[data-group="review"],    #sideNav .side-group[data-sgroup="review"]    { --g-color: #f472b6; }
+.nav-group[data-group="publish"],   #sideNav .side-group[data-sgroup="publish"]   { --g-color: #fb923c; }
+.nav-group[data-group="spec"],      #sideNav .side-group[data-sgroup="spec"]      { --g-color: #94a3b8; }
+.nav-group[data-group] .nav-drop-btn { color: color-mix(in srgb, var(--g-color, var(--text)) 55%, #ffffff); border-bottom: 2px solid var(--g-color, transparent); }
+.nav-group[data-group] .nav-drop-btn:hover { color: #ffffff; border-color: var(--g-color, var(--line)); }
+.nav-group[data-group] .nav-drop-btn.active { color: #111; background: var(--g-color, var(--brand)); border-color: var(--g-color, var(--brand)); }
+.nav-group[data-group] .nav-menu { border-top: 2px solid var(--g-color, var(--line)); }
 .nav-menu { display: none; position: absolute; top: calc(100% + 6px); left: 0; min-width: 210px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 6px; box-shadow: 0 18px 40px rgba(0,0,0,.55); z-index: 40; flex-direction: column; gap: 2px; }
 .nav-group.open .nav-menu, .nav-group:hover .nav-menu { display: flex; }
 .nav-menu a { color: var(--muted); text-decoration: none; padding: 7px 10px; border-radius: 8px; font-weight: 600; font-size: 13px; display: flex; align-items: center; justify-content: space-between; white-space: nowrap; }
@@ -131,13 +143,6 @@ footer { color: var(--muted); font-size: 13px; text-align: center; padding: 24px
 #sideNav .side-toggle { position: sticky; top: 0; width: 100%; text-align: left; background: var(--panel); color: var(--text); border: 0; border-bottom: 1px solid var(--line); padding: 12px 14px; font-size: 18px; cursor: pointer; z-index: 1; }
 #sideNav .side-body { padding: 6px; }
 #sideNav .side-group { margin-bottom: 4px; border-left: 3px solid var(--g-color, var(--line)); border-radius: 6px; padding-left: 2px; }
-#sideNav .side-group[data-sgroup="research"] { --g-color: #38bdf8; }
-#sideNav .side-group[data-sgroup="plan"]     { --g-color: #fbbf24; }
-#sideNav .side-group[data-sgroup="previs"]   { --g-color: #a78bfa; }
-#sideNav .side-group[data-sgroup="shoot"]    { --g-color: #34d399; }
-#sideNav .side-group[data-sgroup="review"]   { --g-color: #f472b6; }
-#sideNav .side-group[data-sgroup="publish"]  { --g-color: #fb923c; }
-#sideNav .side-group[data-sgroup="spec"]     { --g-color: #94a3b8; }
 #sideNav .side-head { width: 100%; display: flex; justify-content: space-between; align-items: center; background: transparent; color: color-mix(in srgb, var(--g-color, var(--text)) 55%, #ffffff); border: 0; border-radius: 8px; padding: 8px 8px; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; text-align: left; }
 #sideNav .side-head:hover { color: #ffffff; background: rgba(255,255,255,.06); }
 #sideNav .side-group.active > .side-head { color: #ffffff; background: rgba(255,255,255,.08); }

@@ -9,6 +9,20 @@
   },
   "updates": [
     {
+      "version": "0.7.42",
+      "date": "2026-12-18",
+      "title": "Matching top/left menu colors, 😴 untouched state & Azure Blob state sync",
+      "kind": "pattern",
+      "sections": [
+        "§16.6"
+      ],
+      "change": "Applied shared `--g-color` accents to top-bar `.nav-group` buttons matching the left sidebar, upgraded menu item states to `😴` (untouched) → `⏳` (doing) → `✅` (done), and added `syncMenuStateToAzure()` in `server.mjs` (`PUT menu-state.json`).",
+      "why": "Keeps top and left menus visually consistent, distinguishes never-touched pages (`😴`) from active (`⏳`) and finished (`✅`) ones, and backs up menu state to Azure Blob Storage.",
+      "trigger": "Erdem: \"top menu each menu group should have different colors also reflect to the left menu / if the pages are newer touched use 😴 / and save the states in azure > update the spec\".",
+      "pr": null,
+      "where": "main"
+    },
+    {
       "version": "0.7.41",
       "date": "2026-12-18",
       "title": "Value Proposition page (/framework) & /questions version switcher + inline questions",

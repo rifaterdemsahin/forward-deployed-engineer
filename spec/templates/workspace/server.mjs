@@ -632,7 +632,28 @@ function defaultCanva() {
 }
 
 function defaultMenu() {
-  return { order: {}, favorites: ['research', 'script'], hidden: [], done: {}, updatedAt: null }; // start of a project: research and script
+  return { order: {}, favorites: ['research', 'script'], hidden: [], done: {}, states: {}, updatedAt: null }; // start of a project: research and script
+}
+
+async function syncMenuStateToAzure(menu) {
+  const sas = process.env.AZURE_MENU_SAS_URL || process.env.AZURE_SAS_URL || '';
+  if (!sas || !sas.includes('?')) return { ok: false, reason: 'AZURE_SAS_URL not configured' };
+  const [base, query] = sas.split('?');
+  const blobUrl = `${base.replace(/\/+$/, '')}/menu-state.json?${query}`;
+  try {
+    const res = await fetch(blobUrl, {
+      method: 'PUT',
+      headers: {
+        'content-type': 'application/json',
+        'x-ms-blob-type': 'BlockBlob',
+      },
+      body: JSON.stringify(menu, null, 2),
+      signal: AbortSignal.timeout(4000),
+    });
+    return { ok: res.ok, status: res.status, blob: 'menu-state.json' };
+  } catch (err) {
+    return { ok: false, reason: err.message };
+  }
 }
 
 // Minimal, dependency-free PDF writer for the Canva direction brief (text-only, Helvetica).
@@ -2599,16 +2620,24 @@ const server = createServer(async (req, res) => {
       if (Array.isArray(body && body.hidden)) {
         hidden = [...new Set(body.hidden.map((k) => String(k).replace(/[^\w-]/g, '').slice(0, 40)).filter((k) => k && k !== 'menu'))].slice(0, 120);
       }
-      // ✅ left-menu item completion state (⏳ / ✅)
+      // ✅ left-menu item state (😴 untouched / ⏳ doing / ✅ done)
+      let states = (prev.states && typeof prev.states === 'object' && !Array.isArray(prev.states)) ? { ...prev.states } : {};
+      if (body && body.states && typeof body.states === 'object' && !Array.isArray(body.states)) {
+        states = {};
+        for (const [k, v] of Object.entries(body.states)) {
+          const cleanKey = String(k).replace(/[^\w-]/g, '').slice(0, 40);
+          if (cleanKey && (v === 'doing' || v === 'done')) states[cleanKey] = v;
+        }
+      }
       let done = (prev.done && typeof prev.done === 'object' && !Array.isArray(prev.done)) ? { ...prev.done } : {};
       if (body && body.done && typeof body.done === 'object' && !Array.isArray(body.done)) {
         done = {};
         for (const [k, v] of Object.entries(body.done)) {
           const cleanKey = String(k).replace(/[^\w-]/g, '').slice(0, 40);
-          if (cleanKey && v) done[cleanKey] = true;
+          if (cleanKey && v) { done[cleanKey] = true; if (!states[cleanKey]) states[cleanKey] = 'done'; }
         }
       }
-      store.menu = { layout: 2, order: hasOrder ? order : (prev.order || {}), favorites, hidden, done, updatedAt: new Date().toISOString() };
+      store.menu = { layout: 2, order: hasOrder ? order : (prev.order || {}), favorites, hidden, done, states, updatedAt: new Date().toISOString() };
       const groupsN = Object.keys(store.menu.order).length;
       const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
       const favText = `${favorites.length} favorite${favorites.length === 1 ? '' : 's'}`;
@@ -2618,7 +2647,8 @@ const server = createServer(async (req, res) => {
       store.activity.push({ id: randomUUID(), at: store.menu.updatedAt, action: 'menu', detail });
       store.activity = store.activity.slice(-300);
       await writeStore(store);
-      return send(res, 200, store.menu);
+      const azure = await syncMenuStateToAzure(store.menu);
+      return send(res, 200, { ...store.menu, azure });
     }
 
     // ---------- frame-by-frame feedback (/frames) ----------

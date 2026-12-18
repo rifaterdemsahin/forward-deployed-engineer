@@ -2,6 +2,12 @@
 
 All notable changes to the Forward Deployed Engineer workspace. The app version is in `package.json` and reported by `/healthz`.
 
+## 0.7.42 · Matching top/left menu colors, `😴` untouched state & Azure Blob state sync (§16.6)
+
+- 🎨 Applied the shared `--g-color` group color palette to both the **top menu** (`.nav-group[data-group] .nav-drop-btn`) and **left sidebar** (`.side-group[data-sgroup]`).
+- 😴 Upgraded left-menu item states to 3 states: **`😴`** (untouched / never visited), **`⏳`** (`doing`, auto-set on page visit), and **`✅`** (`done`).
+- ☁️ Added `syncMenuStateToAzure(menu)` in `server.mjs` to persist `menu-state.json` to Azure Blob Storage whenever `AZURE_MENU_SAS_URL` or `AZURE_SAS_URL` is configured.
+
 ## 0.7.41 · Value Proposition page (`/framework`) & `/questions` version switcher + inline questions (§16.1, §16.1b)
 
 - 💎 Renamed `/framework` to **💎 Value Proposition** (`nav.js`, `public/framework.html`) and updated it with the audience value proposition for the Forward Deployed Engineer video (audience segments, Before vs. After viewer transformation, and script links).
