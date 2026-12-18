@@ -150,7 +150,15 @@ footer { color: var(--muted); font-size: 13px; text-align: center; padding: 24px
 #sideNav .side-group.open .side-caret { transform: rotate(90deg); }
 #sideNav .side-items { display: none; flex-direction: column; gap: 2px; padding: 2px 0 8px 6px; }
 #sideNav .side-group.open .side-items { display: flex; }
-#sideNav .side-item-row { display: flex; align-items: center; gap: 8px; min-height: 30px; }
+#sideNav .side-item-row { display: flex; align-items: center; gap: 6px; min-height: 30px; border-top: 2px solid transparent; border-bottom: 2px solid transparent; border-radius: 6px; transition: opacity .15s, border-color .1s, background .1s; }
+#sideNav .side-drag { flex-shrink: 0; color: var(--muted); font-size: 13px; line-height: 1; cursor: grab; opacity: .28; padding: 2px 1px; user-select: none; transition: opacity .15s, color .15s; }
+#sideNav .side-item-row:hover .side-drag, #sideNav .side-item-row:focus-within .side-drag { opacity: .9; color: var(--g-color, var(--text)); }
+#sideNav .side-item-row.dragging { opacity: .45; background: rgba(255,255,255,.05); }
+#sideNav .side-item-row.dragging .side-drag { cursor: grabbing; }
+#sideNav .side-item-row.drag-over-top { border-top-color: var(--g-color, var(--brand)); }
+#sideNav .side-item-row.drag-over-bottom { border-bottom-color: var(--g-color, var(--brand)); }
+#sideNav .side-save-msg { display: none; margin: 6px 6px 2px; padding: 5px 8px; border-radius: 7px; font-size: 11.5px; font-weight: 700; color: var(--ok); background: rgba(52,211,153,.1); border: 1px solid rgba(52,211,153,.3); }
+#sideNav .side-save-msg.show { display: block; }
 #sideNav .side-items a { flex: 1; min-width: 0; color: var(--muted); text-decoration: none; padding: 5px 8px; border-radius: 7px; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
 #sideNav .side-items a:hover { color: var(--text); background: rgba(255,255,255,.07); }
 #sideNav .side-items a.active { color: #111; background: var(--g-color, var(--brand)); }

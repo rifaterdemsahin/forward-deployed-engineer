@@ -49,7 +49,7 @@ const MIME = {
   '.jpeg': 'image/jpeg',
 };
 
-const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'pinned-comment', 'framework', 'ads', 'ads-runbook', 'retro', 'questions', 'emojis', 'notes', 'prompter', 'dependencies', 'studio', 'production', 'generations', 'lessons', 'checkpoints', 'spec-updates']);
+const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'pinned-comment', 'framework', 'ads', 'ads-runbook', 'retro', 'questions', 'emojis', 'notes', 'prompter', 'dependencies', 'studio', 'production', 'generations', 'lessons', 'checkpoints', 'spec-updates', 'ux-audit']);
 
 
 // ---------- Auto-favorite: a render starting pins /render in ⭐ Favorites (spec §6) ----------
@@ -163,7 +163,11 @@ async function loadSeed(key) {
 }
 
 function defaultWorkflow() {
-  return { current: 'script', done: {}, note: '', updatedAt: new Date().toISOString() };
+  return { current: 'research', done: {}, note: '', updatedAt: new Date().toISOString() };
+}
+
+function defaultUxAudit() {
+  return { selections: {}, activeIndex: 0, updatedAt: null };
 }
 
 
@@ -1315,6 +1319,7 @@ async function readStore() {
     existing.strategy = existing.strategy || defaultStrategy();
     existing.kanban = existing.kanban || defaultKanban();
     existing.canva = existing.canva || defaultCanva();
+    existing.uxAudit = existing.uxAudit || defaultUxAudit();
     existing.production = existing.production || { day: {}, gear: {}, scenes: {}, updatedAt: null };
     // One-time privacy migration (MASTER_SPEC §21 lesson L17): the shoot-day location is public, so it becomes the generic "Home studio".
     existing.migrations = existing.migrations || {};
@@ -1342,6 +1347,7 @@ async function readStore() {
     strategy: defaultStrategy(),
     kanban: defaultKanban(),
     canva: defaultCanva(),
+    uxAudit: defaultUxAudit(),
   };
   for (const key of DOCS_KEYS) {
     const seed = await loadSeed(key);
@@ -1544,7 +1550,108 @@ async function workflowChecks(store, need) {
     const files = (await Promise.all(names.map(async (f) => ({ f, m: (await stat(join(dir, f))).mtimeMs })))).sort((x, y) => x.m - y.m).map((x) => x.f);
     out.render = files.length ? { ok: true, detail: `${files.length} render(s), latest ${files[files.length - 1]}` } : { ok: false, detail: 'no render in public/video/renders' };
   }
+  if (need.has('review-signoff')) {
+    const sigs = Object.values(store.reviewSignoff || {}).filter((x) => x && x.confirmed);
+    const doneFlag = !!(store.workflow && store.workflow.done && store.workflow.done['publish.review-pdf-ok']);
+    const ok = sigs.length > 0 || doneFlag;
+    const latestSig = sigs.sort((a, b) => (b.at || '').localeCompare(a.at || ''))[0];
+    out['review-signoff'] = ok
+      ? { ok: true, detail: latestSig ? `confirmed for ${latestSig.render} by ${latestSig.by || 'Erdem'}` : 'confirmed' }
+      : { ok: false, detail: 'waiting for Review PDF confirmation on /frames or /checkpoints' };
+  }
   return out;
+}
+
+async function uxAuditTelemetry(store) {
+  const wf = await workflowView(store);
+  const why = store.why || defaultWhy();
+  const cost = store.cost || defaultCost();
+  const ads = store.ads || defaultAds();
+  const gbp = Number(cost.gbpToUsd) || 1.27;
+  const toUsd = (amt, cur) => (cur === 'GBP' ? amt * gbp : amt);
+  const adSpent = ads.results && ads.results.spend !== null && ads.results.spend !== undefined ? Number(ads.results.spend) : Number(ads.totalCap || 0);
+  let totalUsd = toUsd(adSpent, ads.currency);
+  let confirmLines = 0;
+  for (const l of cost.lines || []) {
+    if (l.cat === 'time') totalUsd += (Number(l.qty) || 0) * (Number(cost.hourlyRate) || 0);
+    else {
+      const base = toUsd((Number(l.qty) || 0) * (Number(l.amount) || 0), l.currency);
+      totalUsd += l.cat === 'subs' ? base * (Number(l.share) || 0) / 100 : base;
+    }
+    if (/\[CONFIRM\]/i.test(l.note || '')) confirmLines++;
+  }
+  const gens = await readFile(join(PUBLIC, 'data', 'generations.json'), 'utf8').then((s) => JSON.parse(s)).catch(() => ({ items: [] }));
+  const genItems = Array.isArray(gens.items) ? gens.items : [];
+  const genCostUsd = Math.round(genItems.reduce((s, g) => s + (Number(g.costUsd) || 0), 0) * 100) / 100;
+  const recsData = await readFile(join(PUBLIC, 'data', 'recommendations.json'), 'utf8').then((s) => JSON.parse(s)).catch(() => ({ versions: [] }));
+  const latestScript = store.ours.versions[store.ours.versions.length - 1];
+  const scriptGaps = latestScript ? latestScript.scenes.reduce((n, sc) => n + (Object.values(sc).join(' ').match(GAP_RE) || []).length, 0) : 0;
+  const fb = Array.isArray(store.pageFeedback) ? store.pageFeedback : [];
+  const kb = await mergeKanban(store.kanban);
+  const openKb = (kb.cards || []).filter((c) => c.status !== 'done');
+  const lessonsStore = store.lessons || { checks: {}, inbox: [] };
+  const sigs = Object.values(store.reviewSignoff || {}).filter((x) => x && x.confirmed);
+  const adsReady = await adsStatus(store);
+  const menu = store.menu || defaultMenu();
+  const curStage = wf.stages.find((s) => s.id === wf.current) || wf.stages[0];
+  return {
+    business: {
+      whyPlanned: whyTotal(why.criteria, 'planned'),
+      whyActual: whyTotal(why.criteria, 'actual'),
+      totalCostUsd: Math.round(totalUsd * 100) / 100,
+      costConfirmLines: confirmLines,
+      adsCap: ads.totalCap,
+      adsCurrency: ads.currency,
+      adsReadyOk: !!adsReady.ok,
+      adsReadyPassed: (adsReady.checks || []).filter((c) => c.ok).length,
+      adsReadyTotal: (adsReady.checks || []).length,
+      retroVerdict: (store.retro && store.retro.verdict) || '',
+    },
+    script: {
+      versions: store.ours.versions.length,
+      latestLabel: latestScript ? latestScript.label : 'none',
+      scenes: latestScript ? latestScript.scenes.length : 0,
+      gaps: scriptGaps,
+    },
+    workflow: {
+      current: wf.current,
+      currentName: `${curStage.emoji} ${curStage.name}`,
+      progress: `${curStage.progress}/${curStage.tasks.length}`,
+      stageCount: wf.stages.length,
+    },
+    feedback: {
+      open: fb.filter((x) => x.status === 'open').length,
+      total: fb.length,
+    },
+    kanban: {
+      todo: (kb.cards || []).filter((c) => c.status === 'todo').length,
+      doing: (kb.cards || []).filter((c) => c.status === 'doing').length,
+      done: (kb.cards || []).filter((c) => c.status === 'done').length,
+      erdemOpen: openKb.filter((c) => c.owner === 'erdem').length,
+      claudeOpen: openKb.filter((c) => c.owner === 'claude').length,
+      hasRepoFile: existsSync(join(PUBLIC, 'data', 'kanban.json')),
+    },
+    lessons: {
+      gatesDone: Object.values(lessonsStore.checks || {}).filter(Boolean).length,
+      inboxOpen: (lessonsStore.inbox || []).filter((x) => !x.done).length,
+    },
+    signoff: {
+      confirmedCount: sigs.length,
+    },
+    menu: {
+      orderGroups: Object.keys(menu.order || {}).length,
+      favorites: (menu.favorites || []).length,
+      hidden: (menu.hidden || []).length,
+      states: Object.keys(menu.states || {}).length,
+    },
+    generations: {
+      count: genItems.length,
+      costUsd: genCostUsd,
+    },
+    recommendations: {
+      versions: Array.isArray(recsData.versions) ? recsData.versions.length : 0,
+    },
+  };
 }
 
 async function workflowView(store) {
@@ -2581,6 +2688,44 @@ const server = createServer(async (req, res) => {
     if (path === '/api/menu' && req.method === 'GET') {
       const store = await readStore();
       return send(res, 200, store.menu || defaultMenu());
+    }
+
+    // ---------- Producer UX & Business Audit (/ux-audit) ----------
+    if (path === '/api/ux-audit' && req.method === 'GET') {
+      const store = await readStore();
+      const seed = await readFile(join(PUBLIC, 'data', 'ux-audit.json'), 'utf8').then((s) => JSON.parse(s)).catch(() => ({ items: [] }));
+      const telemetry = await uxAuditTelemetry(store);
+      return send(res, 200, { items: seed.items || [], state: store.uxAudit || defaultUxAudit(), telemetry });
+    }
+
+    if (path === '/api/ux-audit' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 64 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
+      const store = await readStore();
+      const prev = store.uxAudit || defaultUxAudit();
+      const rawSel = (body && body.selections && typeof body.selections === 'object' && !Array.isArray(body.selections)) ? body.selections : prev.selections || {};
+      const selections = {};
+      const ALLOWED = new Set(['open', 'selected', 'skipped', 'done']);
+      for (const [k, v] of Object.entries(rawSel)) {
+        const cleanId = String(k).replace(/[^\w-]/g, '').slice(0, 24);
+        if (!cleanId || !v || typeof v !== 'object') continue;
+        const st = ALLOWED.has(v.status) ? v.status : 'open';
+        const note = String(v.note || '').slice(0, 600);
+        if (st === 'open' && !note.trim()) continue;
+        selections[cleanId] = { status: st, note, updatedAt: typeof v.updatedAt === 'string' ? v.updatedAt.slice(0, 40) : new Date().toISOString() };
+      }
+      const activeIndex = Math.max(0, Math.min(200, Math.round(Number(body && body.activeIndex !== undefined ? body.activeIndex : prev.activeIndex) || 0)));
+      const at = new Date().toISOString();
+      store.uxAudit = { selections, activeIndex, updatedAt: at };
+      const selectedCount = Object.values(selections).filter((x) => x.status === 'selected').length;
+      const doneCount = Object.values(selections).filter((x) => x.status === 'done').length;
+      if (body && body.note) {
+        store.activity.push({ id: randomUUID(), at, action: 'ux-audit', detail: `${String(body.note).slice(0, 140)} · ${selectedCount} selected, ${doneCount} done` });
+        store.activity = store.activity.slice(-300);
+      }
+      await writeStore(store);
+      const azure = await syncJsonToAzure('ux-audit.json', store.uxAudit);
+      return send(res, 200, { ok: true, state: store.uxAudit, azure });
     }
 
     // ⭐ add one page to the menu favorites (idempotent): render tools call it when a render starts

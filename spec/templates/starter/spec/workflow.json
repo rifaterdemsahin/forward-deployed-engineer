@@ -2,18 +2,61 @@
   "_about": "Reusable production workflow. /workflow, the nav bell and /api/workflow read this. Runtime progress (current stage, ticked tasks, note) is stored in data/scripts.json under 'workflow', never here. Tasks with a 'check' are verified live by the server; others are ticked by hand. To reuse: edit stages and tasks for the new video, keep the 'check' names that still apply. Starter version for a new video: generic stages; edit freely.",
   "stages": [
     {
+      "id": "research",
+      "name": "Research & Topic",
+      "emoji": "🔎",
+      "page": "/research",
+      "goal": "Pick a high-pull topic, ground claims in primary sources, and map audience distractions.",
+      "doneWhen": "Topic chosen, /research sources linked, /competitor distractions mapped, and /questions answered.",
+      "direction": [
+        "Decide what to shoot first using Reverse Response before opening a blank script.",
+        "Collect primary sources on /research and map competing attention pulls on /competitor."
+      ],
+      "tasks": [
+        {
+          "id": "sources",
+          "t": "Collect primary sources and references on /research",
+          "page": "/research"
+        },
+        {
+          "id": "competitor",
+          "t": "Map competing audience attention pulls on /competitor",
+          "page": "/competitor"
+        },
+        {
+          "id": "framework",
+          "t": "Define audience segments and Value Proposition on /framework",
+          "page": "/framework"
+        },
+        {
+          "id": "inspiration",
+          "t": "Capture structural beats on /inspiration",
+          "page": "/inspiration"
+        },
+        {
+          "id": "questions",
+          "t": "Run script inquiry on /questions",
+          "page": "/questions"
+        }
+      ]
+    },
+    {
       "id": "script",
-      "name": "Script",
+      "name": "Plan & Script",
       "emoji": "✍️",
-      "page": "/inspiration",
+      "page": "/script",
       "goal": "A script where every claim traces to your draft or a source.",
       "doneWhen": "0 [CONFIRM]/[PROOF] markers, everyone who appears has said yes, and the latest version is a named save.",
       "direction": [
-        "Work beat by beat on /inspiration: borrow the reference's structure, never its lines.",
-        "Hear each scene with the right-click \"Send to Kokoro TTS\" and cut words that trip you up.",
-        "If there's humour, let it land on you more than on anyone else in the video."
+        "Pass Gate G0 and score /why before locking the script.",
+        "Hear each scene with the right-click \"Send to Kokoro TTS\" and cut words that trip you up."
       ],
       "tasks": [
+        {
+          "id": "gate-g0",
+          "t": "Pass gate G0 on /checkpoints before writing the script",
+          "page": "/checkpoints"
+        },
         {
           "id": "why",
           "t": "Write the rationale and score the planned column on /why (go at 80+)",
@@ -23,7 +66,7 @@
           "id": "gaps",
           "t": "Resolve every [CONFIRM] / [PROOF] marker",
           "check": "script-gaps",
-          "page": "/inspiration"
+          "page": "/script"
         },
         {
           "id": "consent",
@@ -31,14 +74,14 @@
         },
         {
           "id": "listen",
-          "t": "Listen to every scene with Kokoro (right-click → Send to Kokoro TTS)",
+          "t": "Listen to every scene with Kokoro",
           "page": "/kokoro"
         },
         {
           "id": "named",
           "t": "Save a named version (💾 Save, not only autosave)",
           "check": "script-named",
-          "page": "/inspiration"
+          "page": "/script"
         },
         {
           "id": "read",
@@ -49,7 +92,7 @@
     },
     {
       "id": "storyboard",
-      "name": "Storyboard",
+      "name": "Storyboard & Format",
       "emoji": "🎞️",
       "page": "/storyboard",
       "goal": "Every scene has a shot, a framing and its visual motifs placed.",
@@ -83,14 +126,14 @@
     },
     {
       "id": "previs",
-      "name": "Previs render",
+      "name": "Previs & Animatic",
       "emoji": "🎬",
       "page": "/previs",
       "goal": "A timing-accurate draft with Kokoro voice and line-art frames.",
-      "doneWhen": "Every scene has a voiceover MP3, a render exists, and /sanity is green.",
+      "doneWhen": "Every scene has a voiceover MP3, a render exists, and frames are reviewed.",
       "direction": [
         "Start Kokoro first (/kokoro shows what's missing).",
-        "Run npm run build:video, then watch on /player and note timing problems on /review."
+        "Run npm run build:video, then inspect /frames before watching on /player."
       ],
       "tasks": [
         {
@@ -112,37 +155,33 @@
           "cmd": "npm run build:video"
         },
         {
-          "id": "review",
-          "t": "Watch it and leave notes on /review",
-          "page": "/review"
-        },
-        {
-          "id": "sanity",
-          "t": "Pass /sanity",
-          "page": "/sanity"
+          "id": "frames-previs",
+          "t": "Inspect previs frames on /frames",
+          "page": "/frames"
         }
       ]
     },
     {
       "id": "shoot",
-      "name": "Shoot",
+      "name": "Shoot & Studio",
       "emoji": "🎥",
-      "page": "/shotlist",
+      "page": "/production",
       "goal": "Your face and voice on camera, plus the screen captures and B-roll.",
       "doneWhen": "Every face-cam and capture shot on the shot list is recorded.",
       "direction": [
-        "Bring the teleprompter (/script?view=play) and shoot every face-cam line in order.",
+        "Bring the teleprompter (/prompter) and shoot every face-cam line in order.",
         "Record other people only with their consent."
       ],
       "tasks": [
         {
-          "id": "facecam",
-          "t": "Record face-cam takes",
-          "page": "/script?view=play"
+          "id": "gate-g1",
+          "t": "Pass gate G1 on /checkpoints before the shoot",
+          "page": "/checkpoints"
         },
         {
-          "id": "apo",
-          "t": "Record guests or reactions (with consent)"
+          "id": "facecam",
+          "t": "Record face-cam takes",
+          "page": "/production"
         },
         {
           "id": "captures",
@@ -153,54 +192,120 @@
           "id": "brollshot",
           "t": "Film the B-roll",
           "page": "/broll"
+        },
+        {
+          "id": "gate-g2",
+          "t": "Pass gate G2 on /checkpoints after the shoot",
+          "page": "/checkpoints"
+        }
+      ]
+    },
+    {
+      "id": "review",
+      "name": "Review & Critic",
+      "emoji": "▶️",
+      "page": "/critic",
+      "goal": "Tighten the cut via frames-first review, critic scoring, and dependency sync.",
+      "doneWhen": "Frames approved, /review notes closed, /critic clean, /dependencies green, and /sanity passes.",
+      "direction": [
+        "Review /frames first, then watch the MP4 on /review.",
+        "Work through /critic until no blocking gaps remain."
+      ],
+      "tasks": [
+        {
+          "id": "frames-review",
+          "t": "Review frames on /frames and approve proposed shots",
+          "page": "/frames"
+        },
+        {
+          "id": "review",
+          "t": "Watch the render and leave notes on /review",
+          "page": "/review"
+        },
+        {
+          "id": "critic-pass",
+          "t": "Work through scene verdicts on /critic",
+          "page": "/critic"
+        },
+        {
+          "id": "sanity",
+          "t": "Pass /sanity",
+          "page": "/sanity"
         }
       ]
     },
     {
       "id": "publish",
-      "name": "Final cut & publish",
+      "name": "Publish & Ads",
       "emoji": "🚀",
-      "page": "/critic",
-      "goal": "The final 1920×1080 30 fps cut, live on Skool.",
-      "doneWhen": "Final MP4 uploaded to Skool and the workspace deployed.",
+      "page": "/videos",
+      "goal": "The final 1920×1080 30 fps cut, packaged, signed off, and live.",
+      "doneWhen": "Gate G3 passed, Review PDF confirmed, final MP4 published, and workspace deployed.",
       "direction": [
-        "Swap previs frames for real footage, then work through /critic until no gaps are red.",
-        "Get a final OK from everyone who appears before posting."
+        "Confirm the Review PDF on /checkpoints before anything goes online.",
+        "Publish main video, Short, pinned comment, and capped ad test."
       ],
       "tasks": [
         {
-          "id": "cut",
-          "t": "Edit the final cut",
-          "page": "/critic"
+          "id": "gate-g3",
+          "t": "Pass gate G3 on /checkpoints before anything goes online",
+          "page": "/checkpoints"
         },
         {
-          "id": "apook",
-          "t": "Everyone who appears approves the final cut"
+          "id": "review-pdf-ok",
+          "t": "Confirm the Review PDF on /frames or /checkpoints",
+          "check": "review-signoff",
+          "page": "/checkpoints"
         },
         {
           "id": "upload",
-          "t": "Upload to Skool"
-        },
-        {
-          "id": "deploy",
-          "t": "Deploy the workspace (fly deploy)",
-          "cmd": "fly deploy -a {{APP_NAME}}"
+          "t": "Upload main video and metadata on /videos",
+          "page": "/videos"
         },
         {
           "id": "short",
-          "t": "Cut the vertical Short (node tools/render/make-short.mjs spec/shorts/<id>.json) and upload it from /short",
+          "t": "Cut and publish the vertical Short on /short",
           "page": "/short"
+        },
+        {
+          "id": "deploy",
+          "t": "Deploy the workspace",
+          "cmd": "git push origin main"
+        }
+      ]
+    },
+    {
+      "id": "retro",
+      "name": "Retro & Learnings",
+      "emoji": "🔁",
+      "page": "/retro",
+      "goal": "Measure real performance vs Why score, lock actual costs, and freeze the spec.",
+      "doneWhen": "/retro completed, /why actual scored, /cost actuals entered, and spec snapshot frozen.",
+      "direction": [
+        "Fill /retro after the ad test ends and update /cost with real bills.",
+        "Freeze the spec snapshot when the video is final."
+      ],
+      "tasks": [
+        {
+          "id": "retro-fill",
+          "t": "Record performance and learnings on /retro",
+          "page": "/retro"
+        },
+        {
+          "id": "why-actual",
+          "t": "Score the actual column on /why a week after publishing",
+          "page": "/why"
+        },
+        {
+          "id": "cost-actual",
+          "t": "Mark actual costs from bills on /cost",
+          "page": "/cost"
         },
         {
           "id": "spec-snapshot",
           "t": "Freeze the spec folder for the final video (npm run spec:snapshot -- --label final)",
           "page": "/why",
           "cmd": "npm run spec:snapshot -- --label final"
-        },
-        {
-          "id": "why-actual",
-          "t": "Score the actual column on /why a week after publishing",
-          "page": "/why"
         }
       ]
     }
@@ -209,9 +314,11 @@
     "Update spec/MASTER_SPEC.md with the feature as a reusable pattern (and reconcile §0, §3.1, §3.2, §5)",
     "Add a spec/CHANGELOG.md entry and bump package.json",
     "Update AGENTS.md if rules, building blocks or the workflow changed",
+    "If the change fixed something a default, gate or rule could have prevented: add a lesson on /checkpoints (spec §21)",
     "Capture the templates: npm run templates:update (npm run check fails if they're stale)",
     "Update the workflow (current stage, ticked tasks, note) on /workflow",
+    "Move the cards this change finishes or starts in public/data/kanban.json and add any leftover (spec §27)",
     "If the video is final: npm run spec:snapshot -- --label final (spec §18)",
-    "git commit → git push → fly deploy → check /healthz"
+    "git commit → git push → deploy → check /healthz"
   ]
 }

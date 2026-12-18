@@ -11,7 +11,7 @@
   <div id="nav"></div>
   <main>
     <h1>🧭 Menu manager</h1>
-    <p class="lead">Reorder the ✍️ Plan &amp; Script menu (and any other group) without editing code. Every ⬆️ / ⬇️ / "Move to" saves automatically, logs the change to the feedback activity, and the percentages show each page's completion (critic readiness score). <b>👁 Visible / 🙈 Hidden</b> shows or hides a page in both menus (the page still opens by its URL).</p>
+    <p class="lead">Reorder the ✍️ Plan &amp; Script menu (and any other group) without editing code — drag rows directly in the left menu or here (or use ⬆️ / ⬇️). Every change saves automatically to the server and updates both menus. <b>👁 Visible / 🙈 Hidden</b> shows or hides a page in both menus (the page still opens by its URL).</p>
 
     <div class="toolbar">
       <button class="btn primary" type="button" id="saveOrder">💾 Save now</button>
@@ -96,7 +96,8 @@
             <span class="stat">${g.items.length} items</span>
           </div>
           ${g.items.map((it, i) => `
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line);${hidden.has(it.key) ? 'opacity:.5' : ''}">
+            <div class="menu-row" draggable="true" data-group="${esc(g.id)}" data-key="${esc(it.key)}" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 4px;border-top:1px solid var(--line);cursor:grab;${hidden.has(it.key) ? 'opacity:.5' : ''}">
+              <span class="stat" title="Drag to reorder" style="cursor:grab;user-select:none">⠿</span>
               <span class="stat" style="min-width:26px">${i + 1}.</span>
               ${scorePill(scoreOf(it.key))}
               <b style="min-width:180px">${esc(it.label)}</b>
@@ -270,6 +271,45 @@
     document.getElementById('saveOrder').addEventListener('click', () => { clearTimeout(timer); save('saved the menu order'); });
     document.getElementById('copyOrder').addEventListener('click', copyOrder);
     document.getElementById('resetOrder').addEventListener('click', reset);
+
+    // Drag-and-drop reorder within groups on /menu + sync with left sidebar drags
+    let dragInfo = null;
+    groupsEl.addEventListener('dragstart', (e) => {
+      const row = e.target.closest('.menu-row');
+      if (!row || e.target.closest('button,select')) { e.preventDefault(); return; }
+      dragInfo = { group: row.dataset.group, key: row.dataset.key };
+      row.style.opacity = '0.45';
+      if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
+    });
+    groupsEl.addEventListener('dragover', (e) => {
+      const row = e.target.closest('.menu-row');
+      if (!dragInfo || !row || row.dataset.group !== dragInfo.group || row.dataset.key === dragInfo.key) return;
+      e.preventDefault();
+      row.style.background = 'rgba(56,189,248,.08)';
+    });
+    groupsEl.addEventListener('dragleave', (e) => {
+      const row = e.target.closest('.menu-row');
+      if (row) row.style.background = '';
+    });
+    groupsEl.addEventListener('drop', (e) => {
+      const row = e.target.closest('.menu-row');
+      if (!dragInfo || !row || row.dataset.group !== dragInfo.group || row.dataset.key === dragInfo.key) return;
+      e.preventDefault();
+      row.style.background = '';
+      const g = model.find((x) => x.id === dragInfo.group);
+      if (!g) return;
+      const fromIdx = g.items.findIndex((x) => x.key === dragInfo.key);
+      const toIdx = g.items.findIndex((x) => x.key === row.dataset.key);
+      if (fromIdx === -1 || toIdx === -1) return;
+      const [moved] = g.items.splice(fromIdx, 1);
+      g.items.splice(toIdx, 0, moved);
+      render();
+      scheduleSave(`drag-reordered ${moved.label} in ${g.label}`);
+    });
+    groupsEl.addEventListener('dragend', () => { dragInfo = null; render(); });
+    window.addEventListener('duet-menu-order-changed', (e) => {
+      if (e.detail && e.detail.order) { applySavedOrder(e.detail.order); render(); }
+    });
 
     readPages(window.DUET_CRITIC_PAGES);
     window.addEventListener('duet-critic-ready', (e) => readPages(e.detail && e.detail.pages));

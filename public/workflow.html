@@ -109,35 +109,21 @@
 
     <div id="uml-activity" class="card">
       <h2 style="margin-top:0">1. UML Activity Diagram · End-to-End Video Creation</h2>
-      <p class="stat">From OKRs and script writing through automated previs generation (DeepInfra + Kokoro TTS), review loop, and final shoot.</p>
+      <p class="stat">From Research &amp; Reverse Response through Plan/Script, Storyboard, Previs, Shoot, Review/Critic, Publish &amp; Ads, and Retro.</p>
       <div class="mermaid-wrap">
         <pre class="mermaid">
 flowchart TD
-    Start([Start: Video Goal]) --> OKR[Define OKRs &amp; Master Spec<br/>/okr · /spec]
-    OKR --> Comp[Analyse Competitor Reference<br/>/competitor]
-    Comp --> Script[Write &amp; Version Script<br/>/script → script-ours.json]
-    Script --> Format[Lock 16:9 Format &amp; Storyboard<br/>/format · /storyboard]
-    Format --> Manifest[Run previs.py<br/>Build public/previs/manifest.json]
-
-    Manifest --> Fork1{Scene Visual Source?}
-    Fork1 -->|Existing Footage| Footage[Use footage/S8, S10, S11.jpg]
-    Fork1 -->|Presenter Cam| Cam[Mark S2, S7 as Camera Needed]
-    Fork1 -->|Needs Mood Board| DeepInfra[Call DeepInfra FLUX-1-schnell<br/>Generate generated/S*.png]
-
-    Manifest --> Kokoro[Run generate-previs.mjs<br/>Kokoro Docker :8880 → audio/S*.mp3]
-
-    Footage --> Join1(( ))
-    Cam --> Join1
-    DeepInfra --> Join1
-    Kokoro --> Join1
-
-    Join1 --> Previs[Review Interactive Previs<br/>/previs with Auto-Play Kokoro VO]
-    Previs --> Decision{Script &amp; Pacing<br/>Approved?}
-    Decision -->|No · Collect Notes| Script
-    Decision -->|Yes| Shoot[Record Face-Cam &amp; Screen Takes<br/>Using /script Teleprompter]
-    Shoot --> Edit[Edit 1920x1080 30fps<br/>Path A &amp; Path B Cuts]
-    Edit --> Deploy[Publish to Skool &amp; Deploy Workspace<br/>fly deploy -a forward-deployed-engineer]
-    Deploy --> End([Done])
+    Start([Start: Video Goal]) --> Research[1. Research &amp; Topic<br/>Reverse Response · /research · /competitor · /framework · /questions]
+    Research --> Plan[2. Plan &amp; Script<br/>/why · /okr · /strategy · /script · Gate G0]
+    Plan --> Storyboard[3. Storyboard &amp; Format<br/>/storyboard · /shotlist · /broll · /format · /emojis]
+    Storyboard --> Previs[4. Previs &amp; Animatic<br/>Kokoro VO · /previs · /render · /generations · /frames]
+    Previs --> Shoot[5. Shoot &amp; Studio<br/>Gate G1 · /studio · /prompter · /production · Gate G2]
+    Shoot --> Review[6. Review &amp; Critic<br/>/frames · /review · /critic · /dependencies · /sanity]
+    Review --> Decision{All P0/P1 Gaps<br/>&amp; Dependencies Green?}
+    Decision -->|No · Iterate| Plan
+    Decision -->|Yes| Publish[7. Publish &amp; Ads<br/>Gate G3 · Review PDF Sign-off · /videos · /short · /pinned-comment · /ads]
+    Publish --> Retro[8. Retro &amp; Learnings<br/>/retro · /why actual · /cost actual · /lessons · /ux-audit · spec:snapshot]
+    Retro --> End([Done])
         </pre>
       </div>
     </div>
@@ -226,39 +212,76 @@ flowchart LR
     <h2>Stage-by-Stage Breakdown</h2>
     <div class="grid cols-2">
       <div class="card">
-        <h3><span class="step-num">1</span> Strategy, OKRs &amp; Script</h3>
-        <p class="stat">Align the message with measurable goals before touching a camera.</p>
+        <h3><span class="step-num">1</span> Research &amp; Topic</h3>
+        <p class="stat">Validate what to shoot and ground every claim before drafting.</p>
         <ul>
-          <li><a href="/okr">🎯 OKRs</a> &amp; <a href="/spec">📐 Master spec</a> define the 2-path structure (Path A: Business owners, Path B: Forward Deployed Engineers).</li>
-          <li><a href="/competitor">🆚 Competitor</a> captures pacing benchmarks.</li>
-          <li><a href="/script">✍️ Script</a> edits and versions <code>script-ours.json</code> with a teleprompter mode.</li>
+          <li><a href="https://reverse-response-marketing.fly.dev/" target="_blank" rel="noopener">🎯 Reverse Response ↗</a> picks the high-pull topic.</li>
+          <li><a href="/research">🔎 Research</a> collects sources; <a href="/competitor">🆚 Competitor</a> maps audience attention thieves &amp; distractions.</li>
+          <li><a href="/framework">💎 Value Proposition</a>, <a href="/inspiration">💡 Inspiration</a>, and <a href="/questions">❔ Questions</a> shape the angle.</li>
         </ul>
       </div>
 
       <div class="card">
-        <h3><span class="step-num">2</span> Storyboard &amp; 16:9 Format</h3>
-        <p class="stat">Lock the screen layout so every scene fits a consistent template.</p>
+        <h3><span class="step-num">2</span> Plan &amp; Script</h3>
+        <p class="stat">Align the business case and lock an honest, voiced script.</p>
         <ul>
-          <li><a href="/storyboard">🎞️ Storyboard</a> maps reference frames from existing footage.</li>
-          <li><a href="/format">🖼️ Format</a> locks the 16:9 zones: stage bar, title, main visual, caption, and bottom-left presenter window.</li>
+          <li>Pass Gate G0 on <a href="/checkpoints">🚦 Checkpoints</a> and score 80+ on <a href="/why">❓ Why</a>.</li>
+          <li>Approve <a href="/strategy">✳️ Strategy</a> &amp; <a href="/okr">🎯 OKRs</a>, then write and version <a href="/script">✍️ Script</a> until 0 <code>[CONFIRM]</code>/<code>[PROOF]</code> gaps remain.</li>
+          <li>Listen in <a href="/kokoro">🔊 Kokoro</a> and read once in <a href="/script?view=play">🎞️ Screenplay</a>.</li>
         </ul>
       </div>
 
       <div class="card">
-        <h3><span class="step-num">3</span> Automated Previs Assets</h3>
-        <p class="stat">Generate missing visuals and synthetic voiceover to test pacing before filming.</p>
+        <h3><span class="step-num">3</span> Storyboard &amp; Format</h3>
+        <p class="stat">Lock the 16:9 layout, visual motifs, and shot requirements.</p>
         <ul>
-          <li><code>spec/skills/claude-duet-video/src/previs.py</code> calls <b>DeepInfra FLUX-1-schnell</b> for scenes without footage or face-cam.</li>
-          <li><code>tools/kokoro/generate-previs.mjs</code> calls local <b>Kokoro TTS</b> in Docker (<code>:8880</code>, voice <code>bm_daniel</code>) to build <code>public/previs/audio/S1..S11.mp3</code>.</li>
+          <li><a href="/storyboard">🎞️ Storyboard</a>, <a href="/shotlist">🎥 Shotlist</a>, and <a href="/broll">🎞️ B-roll</a> assign framing &amp; screen captures per scene.</li>
+          <li><a href="/format">🖼️ Format</a> locks the 16:9 animation patterns; <a href="/emojis">😀 Emojis</a> enforces one concept = one emoji; <a href="/canva">📄 Canva</a> syncs stage decks.</li>
         </ul>
       </div>
 
       <div class="card">
-        <h3><span class="step-num">4</span> Previs Review, Shoot &amp; Ship</h3>
-        <p class="stat">Hear and see the full cut in the browser, then record and deploy.</p>
+        <h3><span class="step-num">4</span> Previs &amp; Animatic</h3>
+        <p class="stat">Generate timing-accurate voiceovers, plates, and animatic renders before filming.</p>
         <ul>
-          <li><a href="/previs">🎬 Previs</a> auto-plays Kokoro VO per frame, collects feedback notes, and exports PDFs.</li>
-          <li>Record real face-cam for <code>S2</code>, <code>S7</code> and overlays, edit 1080p30, upload to Skool, and deploy via <code>fly deploy</code>.</li>
+          <li>Run Kokoro VO (<code>:8880</code>), generate assets logged on <a href="/generations">✨ Generations</a>, and render drafts on <a href="/render">🎬 Render</a>.</li>
+          <li>Inspect frames first on <a href="/frames">🖼️ Frames</a> and test pacing on <a href="/previs">🎬 Previs</a>.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3><span class="step-num">5</span> Shoot &amp; Studio</h3>
+        <p class="stat">Capture clean green-screen A-roll, screen recordings, and B-roll.</p>
+        <ul>
+          <li>Pass Gate G1 on <a href="/checkpoints">🚦 Checkpoints</a> and calibrate room/key/FOV on <a href="/studio">🟩 Studio</a>.</li>
+          <li>Shoot with <a href="/prompter">🎙️ Prompter</a>, track takes on <a href="/production">🎬 Production</a>, then pass Gate G2 before editing.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3><span class="step-num">6</span> Review &amp; Critic</h3>
+        <p class="stat">Close every visual, timing, and dependency gap across iterations.</p>
+        <ul>
+          <li>Inspect <a href="/frames">🖼️ Frames</a> first, log timecoded fixes on <a href="/review">📝 Review</a>, and resolve scene verdicts on <a href="/critic">🎭 Critic &amp; EDL</a>.</li>
+          <li>Confirm <a href="/dependencies">🕸️ Script dependencies</a> and <a href="/sanity">🩺 Sanity</a> are all green.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3><span class="step-num">7</span> Publish &amp; Ads</h3>
+        <p class="stat">Pass online gates, archive release assets, and launch distribution.</p>
+        <ul>
+          <li>Pass Gate G3 &amp; confirm the Review PDF on <a href="/checkpoints">🚦 Checkpoints</a>, then back up to Azure Storage.</li>
+          <li>Package curiosity metadata on <a href="/videos">📺 YouTube Publish</a>, cut the <a href="/short">📱 Short</a>, pin the <a href="/pinned-comment">📌 Pinned comment</a>, and run the capped <a href="/ads">📣 YouTube Ads</a> test.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3><span class="step-num">8</span> Retro &amp; Learnings</h3>
+        <p class="stat">Close the business loop and upgrade the kit for the next video.</p>
+        <ul>
+          <li>Score outcomes on <a href="/retro">🔁 Retro</a> and <a href="/why">❓ Why</a> (actual column), and lock real bills on <a href="/cost">💸 Cost</a>.</li>
+          <li>Promote inbox items on <a href="/lessons">🧠 Lessons</a>, pick next improvements on <a href="/ux-audit">🧭 UX &amp; Business Audit</a>, and run <code>npm run spec:snapshot -- --label final</code>.</li>
         </ul>
       </div>
     </div>

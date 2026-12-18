@@ -52,7 +52,6 @@
         { href: '/frames', label: '🖼️ Frames', key: 'frames' },
         { href: '/generations', label: '✨ Generations', key: 'generations' },
         { href: '/review', label: '📝 Review', key: 'review' },
-        { href: '/generations', label: '✨ Generations', key: 'generations' },
         { href: '/render', label: '🎬 Render', key: 'render' },
         { href: '/player', label: '▶️ Player', key: 'player' },
         { href: '/critic', label: '🎭 Critic & EDL', key: 'critic' },
@@ -84,6 +83,7 @@
         { href: '/tools', label: '🧰 Tools', key: 'tools' },
         { href: '/prerequisites', label: '✅ Prerequisites', key: 'prerequisites' },
         { href: '/workflow', label: '🔄 Workflow', key: 'workflow' },
+        { href: '/ux-audit', label: '🧭 UX & Business Audit', key: 'ux-audit' },
         { href: '/feedback', label: '🗨️ Feedback hub', key: 'feedback' },
         { href: '/changes', label: '🔀 Changes', key: 'changes' },
         { href: '/kanban', label: '🗂️ Kanban', key: 'kanban' },
@@ -167,6 +167,7 @@
       ['frames', 'render'], ['frames', 'feedback'], ['review', 'render'], ['review', 'feedback'], ['review', 'critic'], ['review', 'recommendations'],
       ['videos', 'pinned-comment'], ['videos', 'ads'], ['ads', 'ads-runbook'], ['ads', 'retro'], ['retro', 'cost'],
       ['lessons', 'spec-updates'], ['spec-updates', 'spec'], ['spec-updates', 'changes'], ['spec', 'workflow'],
+      ['ux-audit', 'workflow'], ['ux-audit', 'menu'], ['ux-audit', 'cost'],
       ['review', 'generations'], ['frames', 'generations'],
       ['tools', 'prerequisites'], ['prerequisites', 'kokoro'], ['feedback', 'changes'],
     ];
@@ -251,10 +252,10 @@
           <div class="side-items">${g.items.map((l) => {
             const st = menuStates[l.key] || '';
             const hideBtn = l.key === 'menu' ? '' : `<button type="button" class="side-hide" data-hide-key="${l.key}" aria-label="Hide ${l.label}" title="Hide from menu (unhide anytime at bottom or on /menu)">👁️</button>`;
-            return `<div class="side-item-row" data-key="${l.key}"><button type="button" class="side-state${st === 'done' ? ' done' : ''}" data-state-key="${l.key}" aria-label="Toggle status for ${l.label}" title="State: 😴 untouched → ⏳ in progress → ✅ done (click to cycle)">${stateIcon(st)}</button><a href="${l.href}" data-key="${l.key}" class="${l.key === page ? 'active' : ''}"${l.external ? ' target="_blank" rel="noopener"' : ''}>${l.label}</a>${hideBtn}</div>`;
+            return `<div class="side-item-row" data-key="${l.key}" draggable="true"><span class="side-drag" title="Drag to reorder in menu" aria-hidden="true">⠿</span><button type="button" class="side-state${st === 'done' ? ' done' : ''}" data-state-key="${l.key}" aria-label="Toggle status for ${l.label}" title="State: 😴 untouched → ⏳ in progress → ✅ done (click to cycle)">${stateIcon(st)}</button><a href="${l.href}" data-key="${l.key}" class="${l.key === page ? 'active' : ''}"${l.external ? ' target="_blank" rel="noopener"' : ''}>${l.label}</a>${hideBtn}</div>`;
           }).join('')}</div>
         </div>`;
-      }).join('')}<div class="side-footer" id="sideFooter"><button type="button" class="side-unhide" id="sideUnhideAll">👁️ Show hidden items (<span id="sideHiddenCount">0</span>)</button></div></nav>`;
+      }).join('')}<div class="side-save-msg" id="sideSaveMsg" aria-live="polite"></div><div class="side-footer" id="sideFooter"><button type="button" class="side-unhide" id="sideUnhideAll">👁️ Show hidden items (<span id="sideHiddenCount">0</span>)</button></div></nav>`;
     document.body.prepend(aside);
 
     function paintMenuProgress() {
@@ -352,6 +353,85 @@
       paintMenuProgress();
       persistStates(`toggle ${k} -> ${nxt || 'untouched'}`);
     });
+    let dragRow = null;
+    const clearDragMarks = () => {
+      aside.querySelectorAll('.side-item-row').forEach((r) => r.classList.remove('drag-over-top', 'drag-over-bottom'));
+    };
+    const sideSaveMsg = document.getElementById('sideSaveMsg');
+    let sideMsgTimer = null;
+    function flashSideMsg(txt, persist = false) {
+      if (!sideSaveMsg) return;
+      clearTimeout(sideMsgTimer);
+      sideSaveMsg.textContent = txt;
+      sideSaveMsg.classList.toggle('show', Boolean(txt));
+      if (!persist && txt) {
+        sideMsgTimer = setTimeout(() => { sideSaveMsg.classList.remove('show'); }, 2200);
+      }
+    }
+    function readSideOrder() {
+      const order = {};
+      aside.querySelectorAll('.side-group[data-sgroup]').forEach((gEl) => {
+        const gid = gEl.dataset.sgroup;
+        order[gid] = [...gEl.querySelectorAll('.side-item-row[data-key]')].map((r) => r.dataset.key).filter(Boolean);
+      });
+      return order;
+    }
+
+    aside.addEventListener('dragstart', (e) => {
+      const row = e.target.closest('.side-item-row');
+      if (!row || e.target.closest('button')) { e.preventDefault(); return; }
+      dragRow = row;
+      row.classList.add('dragging');
+      if (e.dataTransfer) {
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', row.dataset.key || '');
+      }
+    });
+    aside.addEventListener('dragover', (e) => {
+      if (!dragRow) return;
+      const row = e.target.closest('.side-item-row');
+      if (!row || row === dragRow || row.parentElement !== dragRow.parentElement) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+      clearDragMarks();
+      const rect = row.getBoundingClientRect();
+      const before = e.clientY < rect.top + rect.height / 2;
+      row.classList.add(before ? 'drag-over-top' : 'drag-over-bottom');
+    });
+    aside.addEventListener('dragleave', (e) => {
+      const row = e.target.closest('.side-item-row');
+      if (row && !row.contains(e.relatedTarget)) row.classList.remove('drag-over-top', 'drag-over-bottom');
+    });
+    aside.addEventListener('drop', (e) => {
+      if (!dragRow) return;
+      const row = e.target.closest('.side-item-row');
+      if (!row || row === dragRow || row.parentElement !== dragRow.parentElement) return;
+      e.preventDefault();
+      const rect = row.getBoundingClientRect();
+      const before = e.clientY < rect.top + rect.height / 2;
+      row.parentElement.insertBefore(dragRow, before ? row : row.nextSibling);
+      clearDragMarks();
+      const order = readSideOrder();
+      if (window.applyDuetMenuOrder) window.applyDuetMenuOrder(order);
+      window.dispatchEvent(new CustomEvent('duet-menu-order-changed', { detail: { order } }));
+      const gid = dragRow.closest('.side-group')?.dataset.sgroup || '';
+      const lbl = dragRow.querySelector('a')?.textContent?.trim() || dragRow.dataset.key;
+      flashSideMsg('Saving order…', true);
+      fetch('/api/menu', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ order, note: `drag-reordered ${lbl} in ${gid}` }),
+      })
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+        .then(() => flashSideMsg('✓ Order saved'))
+        .catch(() => flashSideMsg('⚠️ Could not save order'));
+    });
+    aside.addEventListener('dragend', () => {
+      if (dragRow) dragRow.classList.remove('dragging');
+      dragRow = null;
+      clearDragMarks();
+    });
+
     const setOpen = (v) => {
       document.body.classList.toggle('side-open', v);
       document.body.classList.toggle('side-closed', !v);
@@ -494,7 +574,7 @@
     } catch {}
   });
 
-  // Apply a saved menu order (set on /menu). Unknown items keep their place at the end.
+  // Apply a saved menu order (set on /menu or via left-menu drag & drop). Unknown items keep their place at the end.
   function applyMenuOrder(order) {
     if (!order || typeof order !== 'object') return;
     groups.forEach((g) => {
@@ -504,7 +584,8 @@
       document.querySelectorAll(`.nav-group[data-group="${g.id}"] .nav-menu, #sideNav [data-sgroup="${g.id}"] .side-items`).forEach((container) => [...container.children]
         .map((node, idx) => {
           const a = node.matches('a') ? node : node.querySelector('a');
-          const i = a ? saved.indexOf(hrefToKey[a.getAttribute('href')] || '') : -1;
+          const k = (node.dataset && node.dataset.key) || (a && a.dataset && a.dataset.key) || (a ? hrefToKey[a.getAttribute('href')] : '') || '';
+          const i = k ? saved.indexOf(k) : -1;
           return { node, r: i === -1 ? saved.length + idx : i };
         })
         .sort((x, y) => x.r - y.r)

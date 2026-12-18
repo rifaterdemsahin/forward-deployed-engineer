@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🧭 UX &amp; Business Audit · {{VIDEO_TITLE}}</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .pulse-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin: 12px 0 18px; }
+    .pulse-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; text-decoration: none; color: inherit; display: block; transition: border-color .15s; }
+    .pulse-card:hover { border-color: var(--accent); }
+    .pulse-card .k { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+    .pulse-card .v { font-size: 20px; font-weight: 800; margin: 3px 0; font-variant-numeric: tabular-nums; }
+    .pulse-card .s { font-size: 12px; color: var(--muted); }
+    .pulse-card.warn { border-left: 4px solid var(--brand); }
+    .pulse-card.bad { border-left: 4px solid var(--bad); }
+    .pulse-card.ok { border-left: 4px solid var(--ok); }
+
+    .stepper-pills { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0 14px; }
+    .sp-pill { border: 1px solid var(--line); background: #0d1426; color: var(--muted); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+    .sp-pill:hover { border-color: var(--accent); color: var(--text); }
+    .sp-pill.active { border-color: var(--brand); box-shadow: 0 0 0 2px rgba(245,158,11,.25); color: var(--text); }
+    .sp-pill.selected { border-color: var(--ok); background: rgba(52,211,153,.14); color: var(--ok); }
+    .sp-pill.skipped { opacity: .6; }
+    .sp-pill.done { border-color: var(--accent); background: rgba(56,189,248,.14); color: var(--accent); }
+
+    .focus-card { border: 2px solid var(--line); border-radius: 16px; background: var(--panel); padding: 18px; }
+    .focus-card.is-selected { border-color: var(--ok); }
+    .focus-card.is-done { border-color: var(--accent); }
+    .focus-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+    .pr { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 800; border: 1px solid; }
+    .pr.P0 { color: var(--bad); border-color: rgba(248,113,113,.5); background: rgba(248,113,113,.14); }
+    .pr.P1 { color: var(--brand); border-color: rgba(245,158,11,.5); background: rgba(245,158,11,.12); }
+    .pr.P2 { color: var(--accent); border-color: rgba(56,189,248,.5); background: rgba(56,189,248,.1); }
+
+    .layers { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 14px 0; }
+    .layer-box { background: #0d1426; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+    .layer-box h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+    .layer-box p { margin: 0; font-size: 13.5px; line-height: 1.5; }
+    .fix-box { background: rgba(52,211,153,.08); border: 1px solid rgba(52,211,153,.35); border-radius: 12px; padding: 12px; margin: 10px 0 14px; font-size: 14px; line-height: 1.5; }
+    .evidence-bar { background: rgba(56,189,248,.08); border: 1px solid rgba(56,189,248,.3); border-radius: 10px; padding: 8px 12px; font-size: 13px; margin-bottom: 12px; }
+
+    .decision-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+    .btn.sel-yes { background: var(--ok); color: #052e16; border-color: var(--ok); }
+    .btn.sel-done { background: var(--accent); color: #082f49; border-color: var(--accent); }
+
+    .prog-wrap { height: 9px; background: #0d1426; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; margin: 8px 0 12px; }
+    .prog-fill { height: 100%; background: linear-gradient(90deg, var(--brand), var(--ok)); width: 0%; transition: width .25s ease; }
+
+    .queue-item { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: start; }
+    .queue-item.selected { border-left: 4px solid var(--ok); }
+    .queue-item.skipped { opacity: .62; }
+    .queue-item.done { border-left: 4px solid var(--accent); opacity: .78; }
+    .queue-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    @media (max-width: 720px) { .queue-item { grid-template-columns: 1fr; } .queue-actions { justify-content: flex-start; } }
+    textarea.prompt-out { width: 100%; min-height: 180px; font: 12.5px/1.5 ui-monospace, Menlo, monospace; }
+  </style>
+</head>
+<body data-page="ux-audit">
+  <div id="nav"></div>
+  <main>
+    <h1>🧭 UX &amp; Business Audit</h1>
+    <p class="lead">Full scan of the workspace and the <b>📐 Spec &amp; Ops</b> menu — connecting UI ergonomics, business-layer unit economics, and live backend state. Walk through the recommendations <b>one by one</b>, select the ones you want to build, and export or push them to Kanban.</p>
+
+    <h2>1. Live Business Layer &amp; Backend State</h2>
+    <div class="pulse-grid" id="pulseGrid"><div class="pulse-card"><div class="k">Loading</div><div class="v">…</div></div></div>
+
+    <h2>2. One-by-One Recommendation Selector</h2>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
+        <span class="stat" id="reviewSummary">Loading…</span>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span id="saveStatus"></span>
+          <label class="stat" style="font-size:12.5px;display:inline-flex;gap:5px;align-items:center"><input type="checkbox" id="autoAdvance" checked> Auto-advance after choice</label>
+        </div>
+      </div>
+      <div class="prog-wrap"><div class="prog-fill" id="reviewProg"></div></div>
+      <div class="stepper-pills" id="stepperPills"></div>
+
+      <div id="focusWrap"></div>
+
+      <div class="toolbar" style="justify-content:space-between;margin-top:14px;margin-bottom:0">
+        <button class="btn" type="button" id="prevBtn">◀ Previous</button>
+        <span class="stat" id="stepCounter">1 / 12 · Use ← / → arrow keys to step</span>
+        <button class="btn" type="button" id="nextBtn">Next ▶</button>
+      </div>
+    </div>
+
+    <h2>3. Selected Actions &amp; Iteration Prompt</h2>
+    <div class="card">
+      <p class="stat" style="margin-top:0">Only the recommendations you marked <b>✅ Select — I want to do this</b> appear in this prompt, along with your producer notes and live backend telemetry.</p>
+      <div class="toolbar" style="margin-top:0">
+        <button class="btn primary" type="button" id="copySelected">📋 Copy selected as prompt (<span id="selBadge">0</span>)</button>
+        <button class="btn" type="button" id="pushKanban">🗂️ Push selected to Kanban</button>
+        <span class="status" id="handoffMsg"></span>
+      </div>
+      <textarea class="prompt-out" id="promptOut" readonly></textarea>
+    </div>
+
+    <h2>4. All Scanned Recommendations</h2>
+    <div class="toolbar">
+      <select id="filterArea" style="width:auto">
+        <option value="">All areas</option>
+        <option value="Spec Menu UI">Spec Menu UI</option>
+        <option value="Business Layer">Business Layer</option>
+        <option value="Backend State">Backend State</option>
+        <option value="Workflow &amp; Iteration">Workflow &amp; Iteration</option>
+        <option value="Legacy Drift">Legacy Drift</option>
+      </select>
+      <select id="filterStatus" style="width:auto">
+        <option value="">All decisions</option>
+        <option value="open">Unreviewed</option>
+        <option value="selected">✅ Selected (Want to do)</option>
+        <option value="skipped">⏭️ Skipped</option>
+        <option value="done">🏁 Done</option>
+      </select>
+      <span class="stat" id="queueCount"></span>
+    </div>
+    <div id="queueList"></div>
+  </main>
+  <footer>Backed by <code>public/data/ux-audit.json</code> and live state in <code>/api/ux-audit</code> (persisted in <code>DATA_DIR/scripts.json</code> + Azure sync).</footer>
+
+  <script src="/assets/save-status.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    (async function () {
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const pill = SaveStatus.pill($('saveStatus'));
+
+      let items = [];
+      let state = { selections: {}, activeIndex: 0 };
+      let telemetry = {};
+      let saveTimer = null;
+
+      const selOf = (id) => state.selections[id] || { status: 'open', note: '' };
+      const statusBadge = (st) => st === 'selected' ? '✅ Selected' : st === 'skipped' ? '⏭️ Skipped' : st === 'done' ? '🏁 Done' : '⚪ Unreviewed';
+
+      function telemetryFor(item) {
+        const t = telemetry || {};
+        const b = t.business || {};
+        const sc = t.script || {};
+        const wf = t.workflow || {};
+        const kb = t.kanban || {};
+        const fb = t.feedback || {};
+        const m = t.menu || {};
+        const g = t.generations || {};
+        const rec = t.recommendations || {};
+        switch (item.telemetryKey) {
+          case 'business':
+            return `Live backend: Why Planned ${b.whyPlanned ?? '—'}/100 · Cost $${(b.totalCostUsd ?? 0).toFixed(2)} (${b.costConfirmLines ?? 0} [CONFIRM] lines) · Ads ${b.adsReadyPassed ?? 0}/${b.adsReadyTotal ?? 0} ready (cap ${b.adsCap ?? '—'} ${b.adsCurrency || ''}) · Retro verdict: ${b.retroVerdict || 'pending'}.`;
+          case 'script':
+            return `Live backend: Script ${sc.latestLabel || 'none'} (${sc.versions ?? 0} versions, ${sc.scenes ?? 0} scenes, ${sc.gaps ?? 0} [CONFIRM]/[PROOF] gaps).`;
+          case 'feedback':
+            return `Live backend: ${fb.open ?? 0} open page-feedback items (${fb.total ?? 0} total) in server store vs browser-only localStorage notes.`;
+          case 'menu':
+            return `Live backend: ${m.orderGroups ?? 0} groups with saved order · ${m.favorites ?? 0} favorites · ${m.hidden ?? 0} hidden · ${m.states ?? 0} page states in store.menu.`;
+          case 'recommendations':
+            return `Live backend: recommendations.json has ${rec.versions ?? 0} version(s) · ${fb.open ?? 0} open items on /feedback.`;
+          case 'kanban':
+            return `Live backend: public/data/kanban.json ${kb.hasRepoFile ? 'present' : 'MISSING'} · ${kb.todo ?? 0} todo, ${kb.doing ?? 0} doing, ${kb.done ?? 0} done (${kb.erdemOpen ?? 0} you / ${kb.claudeOpen ?? 0} Claude).`;
+          case 'cost':
+            return `Live backend: Total cost $${(b.totalCostUsd ?? 0).toFixed(2)} · ${b.costConfirmLines ?? 0} [CONFIRM] lines · generations.json logged $${(g.costUsd ?? 0).toFixed(2)} across ${g.count ?? 0} assets.`;
+          case 'workflow':
+            return `Live backend: Workflow at ${wf.currentName || wf.current || '—'} (${wf.progress || '0/0'} tasks across ${wf.stageCount || 0} stages).`;
+          default:
+            return `Live backend: Stage ${wf.currentName || '—'} · ${fb.open ?? 0} open feedback · ${kb.todo ?? 0} todo cards.`;
+        }
+      }
+
+      function renderPulse() {
+        const b = telemetry.business || {};
+        const sc = telemetry.script || {};
+        const wf = telemetry.workflow || {};
+        const fb = telemetry.feedback || {};
+        const kb = telemetry.kanban || {};
+        const sig = telemetry.signoff || {};
+        const cards = [
+          { href: '/why', k: '❓ Why Go/No-Go', v: `${b.whyPlanned ?? '—'}/100`, s: `Actual: ${b.whyActual ?? 'pending'}`, cls: (b.whyPlanned || 0) >= 80 ? 'ok' : 'warn' },
+          { href: '/cost', k: '💸 Total Cost', v: `$${(b.totalCostUsd ?? 0).toFixed(2)}`, s: `${b.costConfirmLines ?? 0} [CONFIRM] lines`, cls: (b.costConfirmLines || 0) > 0 ? 'warn' : 'ok' },
+          { href: '/ads', k: '📣 Ads Readiness', v: `${b.adsReadyPassed ?? 0}/${b.adsReadyTotal ?? 0}`, s: `Cap ${b.adsCap ?? '—'} ${b.adsCurrency || ''} · ${b.adsReadyOk ? 'Ready' : 'Blocked'}`, cls: b.adsReadyOk ? 'ok' : 'warn' },
+          { href: '/script', k: '✍️ Script State', v: sc.latestLabel || 'none', s: `${sc.scenes ?? 0} scenes · ${sc.gaps ?? 0} gaps`, cls: (sc.gaps || 0) > 0 ? 'warn' : 'ok' },
+          { href: '/workflow', k: '🔄 Workflow Stage', v: wf.currentName || '—', s: `${wf.progress || '0/0'} tasks · ${wf.stageCount || 0} stages`, cls: 'ok' },
+          { href: '/feedback', k: '🗨️ Open Feedback', v: `${fb.open ?? 0}`, s: `${fb.total ?? 0} total annotations`, cls: (fb.open || 0) > 0 ? 'warn' : 'ok' },
+          { href: '/kanban', k: '🗂️ Kanban Left', v: `${(kb.todo || 0) + (kb.doing || 0)} open`, s: `${kb.erdemOpen ?? 0} you · ${kb.claudeOpen ?? 0} Claude`, cls: kb.hasRepoFile ? 'ok' : 'bad' },
+          { href: '/checkpoints', k: '🖨️ Review Sign-off', v: sig.confirmedCount ? `${sig.confirmedCount} signed` : 'Pending', s: 'Online gate G3', cls: sig.confirmedCount ? 'ok' : 'warn' },
+        ];
+        $('pulseGrid').innerHTML = cards.map((c) => `
+          <a class="pulse-card ${c.cls}" href="${c.href}">
+            <div class="k">${esc(c.k)}</div>
+            <div class="v">${esc(c.v)}</div>
+            <div class="s">${esc(c.s)}</div>
+          </a>`).join('');
+      }
+
+      function saveNow(note) {
+        clearTimeout(saveTimer);
+        pill.saving();
+        saveTimer = setTimeout(async () => {
+          const saved = await SaveStatus.run({
+            save: () => fetch('/api/ux-audit', {
+              method: 'POST',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({ selections: state.selections, activeIndex: state.activeIndex, note }),
+            }),
+            verify: async (d) => !!d && !!d.ok,
+          });
+          if (saved) pill.saved('UX audit saved');
+          else pill.failed('Save failed');
+        }, 250);
+      }
+
+      function setDecision(id, status, noteText) {
+        const prev = selOf(id);
+        state.selections[id] = {
+          status: status !== undefined ? status : prev.status,
+          note: noteText !== undefined ? noteText : prev.note,
+          updatedAt: new Date().toISOString(),
+        };
+        if (state.selections[id].status === 'open' && !state.selections[id].note.trim()) {
+          delete state.selections[id];
+        }
+        renderAll();
+        saveNow(`${id} -> ${status || prev.status}`);
+      }
+
+      function renderFocus() {
+        if (!items.length) {
+          $('focusWrap').innerHTML = '<p class="stat">No recommendations loaded.</p>';
+          return;
+        }
+        state.activeIndex = Math.max(0, Math.min(items.length - 1, state.activeIndex || 0));
+        const it = items[state.activeIndex];
+        const sel = selOf(it.id);
+
+        $('stepperPills').innerHTML = items.map((x, idx) => {
+          const st = selOf(x.id).status;
+          const ic = st === 'selected' ? '✅' : st === 'skipped' ? '⏭️' : st === 'done' ? '🏁' : '○';
+          return `<button type="button" class="sp-pill ${st} ${idx === state.activeIndex ? 'active' : ''}" data-idx="${idx}" title="${esc(x.title)}">${ic} ${esc(x.id)}</button>`;
+        }).join('');
+
+        const reviewed = items.filter((x) => selOf(x.id).status !== 'open').length;
+        const selectedCount = items.filter((x) => selOf(x.id).status === 'selected').length;
+        const skippedCount = items.filter((x) => selOf(x.id).status === 'skipped').length;
+        const doneCount = items.filter((x) => selOf(x.id).status === 'done').length;
+        $('reviewSummary').innerHTML = `Reviewed <b>${reviewed}/${items.length}</b> · <b style="color:var(--ok)">${selectedCount} selected</b> · ${doneCount} done · ${skippedCount} skipped`;
+        $('reviewProg').style.width = `${Math.round((reviewed / items.length) * 100)}%`;
+        $('stepCounter').textContent = `${state.activeIndex + 1} / ${items.length} · Use ← / → arrow keys to step`;
+        $('prevBtn').disabled = state.activeIndex === 0;
+        $('nextBtn').disabled = state.activeIndex === items.length - 1;
+
+        $('focusWrap').innerHTML = `
+          <div class="focus-card is-${esc(sel.status)}">
+            <div class="focus-meta">
+              <span class="pill gold">${esc(it.id)}</span>
+              <span class="pr ${esc(it.priority)}">${esc(it.priority)}</span>
+              <span class="pill blue">${esc(it.area)}</span>
+              <span class="pill">${esc(it.effort)} effort</span>
+              <a class="pill" href="${esc(it.page)}" style="text-decoration:none;color:var(--accent)">🔗 ${esc(it.page)} ↗</a>
+              <span style="margin-left:auto;font-weight:800;font-size:13px">${statusBadge(sel.status)}</span>
+            </div>
+            <h3 style="margin:0 0 8px;font-size:20px">${esc(it.title)}</h3>
+            <div class="evidence-bar">📡 <b>Backend telemetry:</b> ${esc(telemetryFor(it))}</div>
+            <div class="layers">
+              <div class="layer-box"><h4>🎨 UI / Producer UX Issue</h4><p>${esc(it.uiIssue)}</p></div>
+              <div class="layer-box"><h4>💼 Business Layer Impact</h4><p>${esc(it.businessImpact)}</p></div>
+              <div class="layer-box"><h4>🗄️ Backend State Gap</h4><p>${esc(it.backendGap)}</p></div>
+            </div>
+            <div class="fix-box"><b>🛠️ Recommended Fix:</b> ${esc(it.fix)}</div>
+            <label class="stat" style="display:block;margin-bottom:4px"><b>📝 Your producer note / preference for ${esc(it.id)}</b></label>
+            <textarea id="focusNote" placeholder="e.g. Do this first, keep the existing layout, or combine with /cost…">${esc(sel.note)}</textarea>
+            <div class="decision-bar">
+              <button type="button" class="btn ${sel.status === 'selected' ? 'sel-yes' : 'primary'}" id="btnSelect">✅ Select — I want to do this</button>
+              <button type="button" class="btn" id="btnSkip">⏭️ Skip for now</button>
+              <button type="button" class="btn ${sel.status === 'done' ? 'sel-done' : ''}" id="btnDone">🏁 Mark Done</button>
+              <button type="button" class="btn" id="btnReset">↺ Reset</button>
+            </div>
+          </div>`;
+
+        const advanceIfEnabled = () => {
+          if ($('autoAdvance').checked && state.activeIndex < items.length - 1) {
+            state.activeIndex += 1;
+            renderFocus();
+          }
+        };
+        $('btnSelect').onclick = () => { setDecision(it.id, sel.status === 'selected' ? 'open' : 'selected', $('focusNote').value); if (selOf(it.id).status === 'selected') advanceIfEnabled(); };
+        $('btnSkip').onclick = () => { setDecision(it.id, 'skipped', $('focusNote').value); advanceIfEnabled(); };
+        $('btnDone').onclick = () => { setDecision(it.id, 'done', $('focusNote').value); advanceIfEnabled(); };
+        $('btnReset').onclick = () => { $('focusNote').value = ''; setDecision(it.id, 'open', ''); };
+        $('focusNote').addEventListener('input', () => {
+          const prev = selOf(it.id);
+          state.selections[it.id] = { status: prev.status, note: $('focusNote').value, updatedAt: new Date().toISOString() };
+          buildPrompt();
+          saveNow(`note on ${it.id}`);
+        });
+      }
+
+      function renderQueue() {
+        const fa = $('filterArea').value;
+        const fs = $('filterStatus').value;
+        const filtered = items.filter((it) => (!fa || it.area === fa) && (!fs || selOf(it.id).status === fs));
+        $('queueCount').textContent = `Showing ${filtered.length} of ${items.length}`;
+        $('queueList').innerHTML = filtered.map((it) => {
+          const idx = items.indexOf(it);
+          const sel = selOf(it.id);
+          return `<div class="queue-item ${esc(sel.status)}">
+            <div>
+              <div class="focus-meta" style="margin-bottom:4px">
+                <b>${esc(it.id)}</b>
+                <span class="pr ${esc(it.priority)}">${esc(it.priority)}</span>
+                <span class="pill blue">${esc(it.area)}</span>
+                <a href="${esc(it.page)}" class="stat" style="font-size:12px">${esc(it.page)}</a>
+                <span class="stat" style="font-size:12px">· ${statusBadge(sel.status)}</span>
+              </div>
+              <div style="font-weight:800;font-size:15px;margin-bottom:4px">${esc(it.title)}</div>
+              <div class="stat" style="font-size:13px">${esc(it.fix)}</div>
+              ${sel.note ? `<div class="stat" style="font-size:12.5px;margin-top:4px;color:var(--brand)">📝 ${esc(sel.note)}</div>` : ''}
+            </div>
+            <div class="queue-actions">
+              <button class="btn" type="button" data-q-focus="${idx}">👁️ Review</button>
+              <button class="btn ${sel.status === 'selected' ? 'sel-yes' : ''}" type="button" data-q-sel="${esc(it.id)}">${sel.status === 'selected' ? '✅ Selected' : 'Select'}</button>
+              <button class="btn" type="button" data-q-skip="${esc(it.id)}">⏭️ Skip</button>
+            </div>
+          </div>`;
+        }).join('') || '<p class="stat">No recommendations match these filters.</p>';
+      }
+
+      function buildPrompt() {
+        const picked = items.filter((it) => selOf(it.id).status === 'selected');
+        $('selBadge').textContent = String(picked.length);
+        const b = telemetry.business || {};
+        const wf = telemetry.workflow || {};
+        if (!picked.length) {
+          $('promptOut').value = 'No recommendations selected yet. Walk through section 2 above and click "✅ Select — I want to do this" on the fixes you want to apply.';
+          return;
+        }
+        $('promptOut').value = [
+          `Implement these ${picked.length} selected UX & Business-Layer fixes in the {{VIDEO_TITLE}} workspace:`,
+          `Current live context: Stage ${wf.currentName || wf.current || '—'} · Why ${b.whyPlanned ?? '—'}/100 · Cost $${(b.totalCostUsd ?? 0).toFixed(2)} · Open feedback ${(telemetry.feedback || {}).open ?? 0}`,
+          '',
+          ...picked.map((it, i) => {
+            const note = selOf(it.id).note.trim();
+            return [
+              `${i + 1}. [${it.priority}] ${it.id} (${it.area} · ${it.page}) — ${it.title}`,
+              `   UI issue: ${it.uiIssue}`,
+              `   Business impact: ${it.businessImpact}`,
+              `   Backend gap: ${it.backendGap}`,
+              `   Fix: ${it.fix}`,
+              note ? `   Producer note: ${note}` : '',
+            ].filter(Boolean).join('\n');
+          }),
+          '',
+          'After applying: update spec/MASTER_SPEC.md, spec/CHANGELOG.md, public/data/spec-updates.json, public/data/kanban.json, run npm run templates:update && npm run check, commit, push, and deploy.',
+        ].join('\n');
+      }
+
+      function renderAll() {
+        renderPulse();
+        renderFocus();
+        renderQueue();
+        buildPrompt();
+      }
+
+      $('stepperPills').addEventListener('click', (e) => {
+        const b = e.target.closest('[data-idx]');
+        if (!b) return;
+        state.activeIndex = Number(b.dataset.idx);
+        renderFocus();
+        saveNow();
+      });
+      $('prevBtn').onclick = () => { if (state.activeIndex > 0) { state.activeIndex--; renderFocus(); } };
+      $('nextBtn').onclick = () => { if (state.activeIndex < items.length - 1) { state.activeIndex++; renderFocus(); } };
+      document.addEventListener('keydown', (e) => {
+        if (/input|textarea|select/i.test(e.target.tagName) || e.target.isContentEditable) return;
+        if (e.key === 'ArrowLeft' && state.activeIndex > 0) { state.activeIndex--; renderFocus(); }
+        if (e.key === 'ArrowRight' && state.activeIndex < items.length - 1) { state.activeIndex++; renderFocus(); }
+      });
+
+      $('filterArea').onchange = renderQueue;
+      $('filterStatus').onchange = renderQueue;
+      $('queueList').addEventListener('click', (e) => {
+        const f = e.target.closest('[data-q-focus]');
+        if (f) { state.activeIndex = Number(f.dataset.qFocus); renderFocus(); $('focusWrap').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+        const s = e.target.closest('[data-q-sel]');
+        if (s) {
+          const id = s.dataset.qSel;
+          setDecision(id, selOf(id).status === 'selected' ? 'open' : 'selected');
+          return;
+        }
+        const sk = e.target.closest('[data-q-skip]');
+        if (sk) { setDecision(sk.dataset.qSkip, 'skipped'); }
+      });
+
+      $('copySelected').onclick = async () => {
+        try { await navigator.clipboard.writeText($('promptOut').value); $('handoffMsg').textContent = '✅ Prompt copied!'; }
+        catch { $('promptOut').select(); $('handoffMsg').textContent = 'Press ⌘C to copy'; }
+        setTimeout(() => { $('handoffMsg').textContent = ''; }, 2500);
+      };
+
+      $('pushKanban').onclick = async () => {
+        const picked = items.filter((it) => selOf(it.id).status === 'selected');
+        if (!picked.length) { $('handoffMsg').textContent = 'Select at least one recommendation first.'; return; }
+        $('handoffMsg').textContent = 'Pushing to Kanban…';
+        try {
+          const cur = await fetch('/api/kanban', { cache: 'no-store' }).then((r) => r.json());
+          const cards = Array.isArray(cur.cards) ? cur.cards.slice() : [];
+          let added = 0;
+          picked.forEach((it) => {
+            const kid = `UX_${it.id.replace(/[^\w]/g, '')}`;
+            if (cards.some((c) => c.id === kid)) return;
+            const note = selOf(it.id).note.trim();
+            cards.push({
+              id: kid,
+              title: `${it.id}: ${it.title}`,
+              status: 'todo',
+              owner: 'claude',
+              note: note ? `${note} (${it.page})` : `${it.fix.slice(0, 140)} (${it.page})`,
+              order: cards.length,
+            });
+            added++;
+          });
+          if (!added) { $('handoffMsg').textContent = 'All selected items are already on /kanban.'; return; }
+          const r = await fetch('/api/kanban', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ cards, deleted: [] }) });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          $('handoffMsg').innerHTML = `✅ Added ${added} card(s) to <a href="/kanban">/kanban</a>.`;
+        } catch (err) {
+          $('handoffMsg').textContent = `Could not push: ${err.message}`;
+        }
+      };
+
+      try {
+        const data = await fetch('/api/ux-audit', { cache: 'no-store' }).then((r) => r.json());
+        items = data.items || [];
+        state = data.state || { selections: {}, activeIndex: 0 };
+        state.selections = state.selections || {};
+        telemetry = data.telemetry || {};
+        renderAll();
+      } catch (err) {
+        $('focusWrap').innerHTML = `<p class="flag">Failed to load /api/ux-audit: ${esc(err.message)}</p>`;
+      }
+    })();
+  </script>
+</body>
+</html>

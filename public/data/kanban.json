@@ -1,0 +1,62 @@
+{
+  "_about": "MASTER_SPEC §27: repo-synced kanban cards merged forward-only on GET /api/kanban. Owner: erdem | claude | both.",
+  "updatedAt": "2026-12-18T18:30:00Z",
+  "cards": [
+    {
+      "id": "FDE1",
+      "title": "Add Research, Review & Retro stages to /workflow",
+      "status": "done",
+      "owner": "claude",
+      "note": "Added research, review, and retro stages to spec/workflow.json and updated /workflow diagrams + breakdown.",
+      "prs": []
+    },
+    {
+      "id": "FDE2",
+      "title": "Left-menu drag-and-drop sort order",
+      "status": "done",
+      "owner": "claude",
+      "note": "Added drag-and-drop reordering in #sideNav (nav.js) and /menu, synced via POST /api/menu.",
+      "prs": []
+    },
+    {
+      "id": "FDE3",
+      "title": "Create /ux-audit Producer UX & Business Layer Audit page",
+      "status": "done",
+      "owner": "claude",
+      "note": "One-by-one selectable UX recommendations backed by /api/ux-audit and live business/backend telemetry.",
+      "prs": []
+    },
+    {
+      "id": "FDE4",
+      "title": "Review & select UX fixes on /ux-audit (UX-01 .. UX-12)",
+      "status": "todo",
+      "owner": "erdem",
+      "note": "Walk through /ux-audit one by one, pick the fixes you want, and copy or push them to implement.",
+      "prs": []
+    },
+    {
+      "id": "FDE5",
+      "title": "Verify all [CONFIRM] claims & script v4 on /script",
+      "status": "doing",
+      "owner": "both",
+      "note": "Check scene claims against /research and run Kokoro TTS + frames review.",
+      "prs": []
+    },
+    {
+      "id": "FDE6",
+      "title": "Record A-roll & screen captures on /production",
+      "status": "todo",
+      "owner": "erdem",
+      "note": "Pass G1 on /checkpoints, calibrate /studio, record takes with /prompter.",
+      "prs": []
+    },
+    {
+      "id": "FDE7",
+      "title": "Confirm Review PDF & publish video + Short + pinned comment",
+      "status": "todo",
+      "owner": "erdem",
+      "note": "Online gate G3 on /checkpoints before YouTube upload, Short, and £3.90 ad test.",
+      "prs": []
+    }
+  ]
+}

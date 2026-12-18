@@ -2,6 +2,12 @@
 
 All notable changes to the Forward Deployed Engineer workspace. The app version is in `package.json` and reported by `/healthz`.
 
+## 0.7.50 · Producer UX & Business Audit (/ux-audit), Left-Menu Drag & Drop, and 8-Stage Workflow (§5, §12, §16.9)
+
+- 🧭 Added `/ux-audit` (`public/ux-audit.html`, `public/data/ux-audit.json`, `GET/POST /api/ux-audit`) with live Business Layer + Backend State telemetry (`Why` score, `/cost` total, `/ads` readiness, script gaps, workflow stage, feedback, kanban, Review PDF sign-off) and a **one-by-one selectable recommendation flow** (`UX-01`–`UX-12`) with **Copy selected as prompt** and **Push selected to Kanban**.
+- ⠿ Added **drag-and-drop sorting** directly on the left menu (`#sideNav` in `public/assets/nav.js` + `public/assets/site.css`) and `/menu` (`public/menu.html`), persisting to `POST /api/menu` and syncing the top menu immediately; also removed the duplicate `/generations` item in `nav.js`.
+- 🔄 Added the missing workflow stages (**`research` Research & Topic**, **`review` Review & Critic**, **`retro` Retro & Learnings**) to `spec/workflow.json`, `spec/templates/starter/spec/workflow.json`, and `public/workflow.html` (UML Activity diagram + 8-stage breakdown), plus live `review-signoff` check in `server.mjs` and `public/data/kanban.json` sync.
+
 ## 0.7.49 · Reframe /competitor around Audience Attention & Competitor Distractions (§16.8)
 
 - 🎯 Reframed `public/competitor.html` (`/competitor`) away from head-to-head video-vs-video competition toward **audience attention**: why viewers might click Prompt Engineering tutorials, No-Code AI hype, Career/Salary roadmaps, or 20+ minute tool walkthroughs instead of this video, plus all 7 specific competitor distraction points (`D1`–`D7`) and how our script (`S1`–`S6`) counters them.
