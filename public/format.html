@@ -28,6 +28,24 @@
     .frame.layout-c .visual { left: 3%; width: 94%; top: 21%; height: 64%; }
     .frame.layout-c .presenter { display: none; }
     .frame.layout-c .caption { left: 3%; width: 94%; }
+    .vis-mock { position: relative; aspect-ratio: 16 / 9; background: radial-gradient(400px 180px at 50% 15%, #0f1b33, #070d19); border: 1px solid #1e293b; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; justify-content: center; gap: 8px; overflow: hidden; margin-bottom: 10px; }
+    .vm-head { text-align: center; font-weight: 800; font-size: 13px; color: #e2e8f0; }
+    .vm-head span { color: #38bdf8; }
+    .vm-head span.mint { color: #6ee7b7; }
+    .vm-row { display: flex; gap: 8px; justify-content: center; align-items: stretch; }
+    .vm-card { flex: 1; background: rgba(15,23,42,.9); border: 1px solid rgba(56,189,248,.28); border-radius: 8px; padding: 8px 6px; text-align: center; font-size: 11px; color: #cbd5e1; }
+    .vm-card b { display: block; color: #e2e8f0; margin-top: 2px; font-size: 11.5px; }
+    .vm-pill { align-self: center; display: inline-flex; align-items: center; gap: 6px; background: rgba(15,23,42,.94); border: 1px solid rgba(56,189,248,.4); border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 700; color: #e2e8f0; }
+    .vm-pill.amber { border-color: rgba(251,191,36,.55); color: #fbbf24; }
+    .vm-pill.mint { border-color: rgba(110,231,183,.55); color: #6ee7b7; }
+    .vm-bars { display: flex; align-items: flex-end; justify-content: center; gap: 8px; height: 74px; padding-top: 6px; }
+    .vm-bar { width: 28px; height: 100%; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); border-radius: 5px 5px 0 0; display: flex; align-items: flex-end; }
+    .vm-bar i { display: block; width: 100%; border-radius: 4px 4px 0 0; background: linear-gradient(180deg, #38bdf8, #0284c7); }
+    .use-bar { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+    .use-badge { cursor: pointer; border: 1px solid var(--line); background: var(--bg); color: var(--muted); border-radius: 999px; padding: 3px 10px; font: inherit; font-size: 12px; font-weight: 700; }
+    .use-badge.used { background: rgba(52,211,153,.14); border-color: var(--ok); color: var(--ok); }
+    .use-step { cursor: pointer; border: 1px solid var(--line); background: var(--bg); color: var(--text); border-radius: 6px; width: 24px; height: 24px; font-weight: 800; line-height: 1; }
+    .use-step:hover { border-color: var(--brand); }
   </style>
 </head>
 <body data-page="format">
@@ -131,56 +149,156 @@
 
     <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:24px 0 10px">
       <h2 style="margin:0">🪄 3. Generatable Section Prompts (Whole-Video Breakdown)</h2>
+      <span class="pill" id="formatUsageCounter" title="Formats marked as used in this video">📊 0 / 6 formats used · 0× total</span>
       <button class="btn primary" type="button" id="copyAllPrompts" style="margin-left:auto" title="Copy every prompt to the clipboard">📋 Copy all prompts</button>
     </div>
-    <p class="stat" style="margin-top:0">Extracted by scanning the full 13:55 runtime of <code>ypvVi0oITFw</code> and adapted to our <b>FDE Midnight</b> palette (<code>#070d19</code>, <code>#38bdf8</code>, <code>#6ee7b7</code>, <code>#fbbf24</code>) and <code>S1</code>–<code>S6</code> script.</p>
+    <p class="stat" style="margin-top:0">Extracted by scanning the full 13:55 runtime of <code>ypvVi0oITFw</code> and adapted to our <b>FDE Midnight</b> palette (<code>#070d19</code>, <code>#38bdf8</code>, <code>#6ee7b7</code>, <code>#fbbf24</code>) and <code>S1</code>–<code>S6</code> script. Each format starts as <b>⬜ Not used</b> — click to mark used and track usage count.</p>
     <div class="grid cols-2" id="promptCards">
-      <div class="card">
+      <div class="card" data-fmt="S1">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
           <span class="pill gold">S1 · 0:00–0:55</span><b>3-Card Role Split + Reality Cost Hook</b>
           <button class="btn" type="button" data-copy-prompt style="margin-left:auto;padding:3px 9px;font-size:12px">📋 Copy prompt</button>
         </div>
-        <div class="stat" style="margin-bottom:6px">Ref pattern: <code>s_05.jpg</code> ("Read literally, they want all three") + <code>ypv_02.jpg</code></div>
+        <div class="use-bar">
+          <button type="button" class="use-badge" data-use-toggle="S1">⬜ Not used</button>
+          <button type="button" class="use-step" data-use-delta="-1" data-use-id="S1" title="Decrease count">−</button>
+          <button type="button" class="use-step" data-use-delta="1" data-use-id="S1" title="Increase count">+</button>
+          <span class="stat">Ref: <code>s_05.jpg</code> + <code>ypv_02.jpg</code></span>
+        </div>
+        <div class="vis-mock" aria-label="S1 visual mockup">
+          <div class="vm-head">Software fails in <span>messy reality</span></div>
+          <div class="vm-row">
+            <div class="vm-card">🧑‍💻<b>Engineer</b>builds fixes</div>
+            <div class="vm-card">💼<b>Consultant</b>navigates orgs</div>
+            <div class="vm-card">🔥<b>Firefighter</b>live prod</div>
+          </div>
+          <div class="vm-pill amber">💰 Sales pitch — or out of reach?</div>
+        </div>
+        <div class="stat" style="margin-bottom:6px"><b>Motion:</b> 0.2s stagger per card (left→right), lower-third amber pill slides up at 0:38.</div>
         <pre class="prompt-txt" style="white-space:pre-wrap;font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin:0">1920x1080 30fps dark radial motion graphic (#070d19 to #0f1b33). Two-tone headline at top: "Software fails in" (white #e2e8f0) + "messy reality" (cyan #38bdf8). Below, 3 equal rounded glass cards (#0f172a, 1px #1e293b border) stagger in left-to-right: 1) "Part Engineer" (&lt;/&gt; icon), 2) "Part Consultant" (briefcase icon), 3) "Part Firefighter" (flame/alert icon). End with an amber (#fbbf24) lower-third pill: "Sales pitch — or out of reach?"</pre>
       </div>
-      <div class="card">
+
+      <div class="card" data-fmt="S2">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
           <span class="pill gold">S2 · 0:55–2:00</span><b>Lower-Third PLTR + Kitchen Contractor Contrast</b>
           <button class="btn" type="button" data-copy-prompt style="margin-left:auto;padding:3px 9px;font-size:12px">📋 Copy prompt</button>
         </div>
-        <div class="stat" style="margin-bottom:6px">Ref pattern: <code>ypv_07.jpg</code> (floating pill) + <code>s_10.jpg</code> (2-card contrast)</div>
+        <div class="use-bar">
+          <button type="button" class="use-badge" data-use-toggle="S2">⬜ Not used</button>
+          <button type="button" class="use-step" data-use-delta="-1" data-use-id="S2" title="Decrease count">−</button>
+          <button type="button" class="use-step" data-use-delta="1" data-use-id="S2" title="Increase count">+</button>
+          <span class="stat">Ref: <code>ypv_07.jpg</code> + <code>s_10.jpg</code></span>
+        </div>
+        <div class="vis-mock" aria-label="S2 visual mockup">
+          <div class="vm-row">
+            <div class="vm-card" style="border-color:rgba(251,191,36,.45)">⚡<b>Fast FDE Rollout</b>Spends too fast without prep</div>
+            <div class="vm-card" style="border-color:rgba(110,231,183,.45)">🧪<b>Delivery Pilot First</b>Test in small increments</div>
+          </div>
+          <div class="vm-pill">🛰️ Palantir Technologies (NASDAQ: PLTR) · AIP</div>
+        </div>
+        <div class="stat" style="margin-bottom:6px"><b>Motion:</b> Lower-third frosted pill enters at y=82% over A-roll, then cross-fades to 2-card contrast.</div>
         <pre class="prompt-txt" style="white-space:pre-wrap;font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin:0">1920x1080 30fps overlay + contrast slide on #070d19 radial background. Lower-third frosted glass pill (y=82%) slides up with cyan (#38bdf8) badge: "Palantir Technologies (NASDAQ: PLTR) · AIP". Transition to 2-card comparison: left card "Fast FDE Rollout" (amber #fbbf24 warning: "Spends too fast without prep"), right card "Delivery Pilot First" (mint #6ee7b7 badge: "Test in small increments").</pre>
       </div>
-      <div class="card">
+
+      <div class="card" data-fmt="S3">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
           <span class="pill gold">S3 · 2:00–3:30</span><b>GitHub vs. Company Repo + 4-Pillar Build</b>
           <button class="btn" type="button" data-copy-prompt style="margin-left:auto;padding:3px 9px;font-size:12px">📋 Copy prompt</button>
         </div>
-        <div class="stat" style="margin-bottom:6px">Ref pattern: <code>s_10.jpg</code> (2-card contrast) + <code>ypv_03.jpg</code> (blurred UI + PiP)</div>
+        <div class="use-bar">
+          <button type="button" class="use-badge" data-use-toggle="S3">⬜ Not used</button>
+          <button type="button" class="use-step" data-use-delta="-1" data-use-id="S3" title="Decrease count">−</button>
+          <button type="button" class="use-step" data-use-delta="1" data-use-id="S3" title="Increase count">+</button>
+          <span class="stat">Ref: <code>s_10.jpg</code> + <code>ypv_03.jpg</code></span>
+        </div>
+        <div class="vis-mock" aria-label="S3 visual mockup">
+          <div class="vm-row">
+            <div class="vm-card">🐙<b>GitHub Repo</b>Clean &amp; isolated</div>
+            <div class="vm-card" style="border-color:rgba(110,231,183,.45)">🏢<b>Company Repo</b>Constant integration + AI</div>
+          </div>
+          <div class="vm-row" style="gap:4px">
+            <span class="vm-pill">🔗 Connect</span>
+            <span class="vm-pill">⚡ Test fast</span>
+            <span class="vm-pill">🛠️ Fix live</span>
+            <span class="vm-pill mint">📡 Share</span>
+          </div>
+        </div>
+        <div class="stat" style="margin-bottom:6px"><b>Motion:</b> Split comparison holds 15s, then 4 action pills pop in sequentially; bottom-right reserved for PiP.</div>
         <pre class="prompt-txt" style="white-space:pre-wrap;font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin:0">1920x1080 30fps split-card animation on #070d19. Left card "GitHub Repo" (clean, isolated) vs Right card "Company Repo" (constant integration, AI speeds it up, check-ins slow it down). Then 4 frosted glass pills pop in sequentially: "Connect the dots", "Test ideas fast", "Fix on the spot with AI", "Share across teams". Keep bottom-right clear for rounded-rect presenter PiP.</pre>
       </div>
-      <div class="card">
+
+      <div class="card" data-fmt="S4">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
           <span class="pill gold">S4 · 3:30–5:00</span><b>Human Backpropagation Flow-Node Diagram</b>
           <button class="btn" type="button" data-copy-prompt style="margin-left:auto;padding:3px 9px;font-size:12px">📋 Copy prompt</button>
         </div>
-        <div class="stat" style="margin-bottom:6px">Ref pattern: <code>ypv_01.jpg</code> (flow-node diagram + moving pill)</div>
+        <div class="use-bar">
+          <button type="button" class="use-badge" data-use-toggle="S4">⬜ Not used</button>
+          <button type="button" class="use-step" data-use-delta="-1" data-use-id="S4" title="Decrease count">−</button>
+          <button type="button" class="use-step" data-use-delta="1" data-use-id="S4" title="Increase count">+</button>
+          <span class="stat">Ref: <code>ypv_01.jpg</code> (flow-node diagram)</span>
+        </div>
+        <div class="vis-mock" aria-label="S4 visual mockup">
+          <div class="vm-row" style="align-items:center">
+            <div class="vm-card">🧠<b>Core Product</b>Platform weights</div>
+            <div style="display:flex;flex-direction:column;gap:4px;align-items:center;font-size:10px;color:#6ee7b7">
+              <span>── 🚀 Deploy ──▶</span>
+              <span>◀── 📡 Error Signal ──</span>
+            </div>
+            <div class="vm-card" style="border-color:rgba(251,191,36,.45)">🧪<b>Delivery Pilot</b>Live workflow</div>
+          </div>
+          <div class="vm-pill mint">👂 Listen → 🔨 Build → 🚀 Deploy → 👀 Observe → 📡 Feed back</div>
+        </div>
+        <div class="stat" style="margin-bottom:6px"><b>Motion:</b> Moving pill travels along top dashed path (Deploy), then reverse mint pill (Backpropagation).</div>
         <pre class="prompt-txt" style="white-space:pre-wrap;font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin:0">1920x1080 30fps animated node diagram on #070d19 radial canvas. Left glass card: "Core Product" (cyan #38bdf8). Right glass card: "Delivery Pilot (Live Workflow)" (amber #fbbf24). Top dashed arrow sends glowing pill "Deploy" left-to-right; bottom dashed arrow sends mint (#6ee7b7) pill "Error Signal (Backpropagation)" right-to-left. Below, 5-step loop pills highlight in sequence: Listen → Build → Deploy → Observe → Feed back.</pre>
       </div>
-      <div class="card">
+
+      <div class="card" data-fmt="S5">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
           <span class="pill gold">S5 · 5:00–6:05</span><b>Before / After Incremental Spend + Discovery Window</b>
           <button class="btn" type="button" data-copy-prompt style="margin-left:auto;padding:3px 9px;font-size:12px">📋 Copy prompt</button>
         </div>
-        <div class="stat" style="margin-bottom:6px">Ref pattern: <code>s_12.jpg</code> (Before/After card) + <code>s_11.jpg</code> (AI prompt window)</div>
+        <div class="use-bar">
+          <button type="button" class="use-badge" data-use-toggle="S5">⬜ Not used</button>
+          <button type="button" class="use-step" data-use-delta="-1" data-use-id="S5" title="Decrease count">−</button>
+          <button type="button" class="use-step" data-use-delta="1" data-use-id="S5" title="Increase count">+</button>
+          <span class="stat">Ref: <code>s_12.jpg</code> + <code>s_11.jpg</code></span>
+        </div>
+        <div class="vis-mock" aria-label="S5 visual mockup">
+          <div class="vm-card" style="text-align:left;padding:10px 12px">
+            <div style="font-weight:800;color:#6ee7b7;margin-bottom:6px">🏆 Delivery Pilot → FDE Case Study</div>
+            <div style="margin-bottom:4px"><b style="display:inline;color:#38bdf8">Before:</b> <span style="background:rgba(251,191,36,.18);color:#fbbf24;padding:1px 6px;border-radius:4px">Big upfront FDE bet</span></div>
+            <div><b style="display:inline;color:#38bdf8">After:</b> <span style="background:rgba(110,231,183,.18);color:#6ee7b7;padding:1px 6px;border-radius:4px">Small increments · Proven ROI</span></div>
+          </div>
+          <div class="vm-pill">💻 Prompt: "Test bounded workflow before prod deploy" ↗</div>
+        </div>
+        <div class="stat" style="margin-bottom:6px"><b>Motion:</b> Highlighted Before/After pills reveal on beat, followed by macOS typing prompt window.</div>
         <pre class="prompt-txt" style="white-space:pre-wrap;font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin:0">1920x1080 30fps centered dark glass case-study card (#0f172a) on #070d19. Top mint circular icon + title "Delivery Pilot → FDE". Two highlighted rows animate in: "Before:" + amber pill "Big upfront FDE bet", "After:" + mint pill "Small increments · Proven ROI". Follow with a macOS-style prompt window typing: "Test bounded workflow before full production deploy" with a glowing cyan submit button.</pre>
       </div>
-      <div class="card">
+
+      <div class="card" data-fmt="S6">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
           <span class="pill gold">S6 · 6:05–6:55</span><b>Staggered AI-Skills Bar Chart + CTA Pill</b>
           <button class="btn" type="button" data-copy-prompt style="margin-left:auto;padding:3px 9px;font-size:12px">📋 Copy prompt</button>
         </div>
-        <div class="stat" style="margin-bottom:6px">Ref pattern: <code>ypv_06.jpg</code> (staggered bars) + <code>ypv_07.jpg</code> (end pill)</div>
+        <div class="use-bar">
+          <button type="button" class="use-badge" data-use-toggle="S6">⬜ Not used</button>
+          <button type="button" class="use-step" data-use-delta="-1" data-use-id="S6" title="Decrease count">−</button>
+          <button type="button" class="use-step" data-use-delta="1" data-use-id="S6" title="Increase count">+</button>
+          <span class="stat">Ref: <code>ypv_06.jpg</code> + <code>ypv_07.jpg</code></span>
+        </div>
+        <div class="vis-mock" aria-label="S6 visual mockup">
+          <div class="vm-head">Bridge AI to <span class="mint">real-world execution</span></div>
+          <div class="vm-bars">
+            <div class="vm-bar"><i style="height:82%"></i></div>
+            <div class="vm-bar"><i style="height:74%"></i></div>
+            <div class="vm-bar"><i style="height:68%"></i></div>
+            <div class="vm-bar"><i style="height:90%;background:linear-gradient(180deg,#6ee7b7,#059669)"></i></div>
+            <div class="vm-bar"><i style="height:78%"></i></div>
+          </div>
+          <div class="vm-pill mint">💬 Start with a Delivery Pilot or jump to FDE?</div>
+        </div>
+        <div class="stat" style="margin-bottom:6px"><b>Motion:</b> 5 bars rise sequentially (0.15s stagger) inside faint tracks; CTA pill holds for end-screen.</div>
         <pre class="prompt-txt" style="white-space:pre-wrap;font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin:0">1920x1080 30fps staggered bar chart on #070d19 radial canvas. Two-tone headline: "Bridge AI to" (white) + "real-world execution" (mint #6ee7b7). Five rounded-top bars rise sequentially inside faint track outlines: "Workflow Redesign", "56% AI Premium", "Delivery Pilot", "FDE Loop", "Archetype A3". End with a lower-third floating pill: "Start with a Delivery Pilot or jump to FDE?"</pre>
       </div>
     </div>
@@ -246,56 +364,156 @@
 
     <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:24px 0 10px">
       <h2 style="margin:0">🪄 3. Generatable Section Prompts (Whole-Video Breakdown)</h2>
+      <span class="pill" id="formatUsageCounter" title="Formats marked as used in this video">📊 0 / 6 formats used · 0× total</span>
       <button class="btn primary" type="button" id="copyAllPrompts" style="margin-left:auto" title="Copy every prompt to the clipboard">📋 Copy all prompts</button>
     </div>
-    <p class="stat" style="margin-top:0">Extracted by scanning the full 13:55 runtime of <code>ypvVi0oITFw</code> and adapted to our <b>FDE Midnight</b> palette (<code>#070d19</code>, <code>#38bdf8</code>, <code>#6ee7b7</code>, <code>#fbbf24</code>) and <code>S1</code>–<code>S6</code> script.</p>
+    <p class="stat" style="margin-top:0">Extracted by scanning the full 13:55 runtime of <code>ypvVi0oITFw</code> and adapted to our <b>FDE Midnight</b> palette (<code>#070d19</code>, <code>#38bdf8</code>, <code>#6ee7b7</code>, <code>#fbbf24</code>) and <code>S1</code>–<code>S6</code> script. Each format starts as <b>⬜ Not used</b> — click to mark used and track usage count.</p>
     <div class="grid cols-2" id="promptCards">
-      <div class="card">
+      <div class="card" data-fmt="S1">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
           <span class="pill gold">S1 · 0:00–0:55</span><b>3-Card Role Split + Reality Cost Hook</b>
           <button class="btn" type="button" data-copy-prompt style="margin-left:auto;padding:3px 9px;font-size:12px">📋 Copy prompt</button>
         </div>
-        <div class="stat" style="margin-bottom:6px">Ref pattern: <code>s_05.jpg</code> ("Read literally, they want all three") + <code>ypv_02.jpg</code></div>
+        <div class="use-bar">
+          <button type="button" class="use-badge" data-use-toggle="S1">⬜ Not used</button>
+          <button type="button" class="use-step" data-use-delta="-1" data-use-id="S1" title="Decrease count">−</button>
+          <button type="button" class="use-step" data-use-delta="1" data-use-id="S1" title="Increase count">+</button>
+          <span class="stat">Ref: <code>s_05.jpg</code> + <code>ypv_02.jpg</code></span>
+        </div>
+        <div class="vis-mock" aria-label="S1 visual mockup">
+          <div class="vm-head">Software fails in <span>messy reality</span></div>
+          <div class="vm-row">
+            <div class="vm-card">🧑‍💻<b>Engineer</b>builds fixes</div>
+            <div class="vm-card">💼<b>Consultant</b>navigates orgs</div>
+            <div class="vm-card">🔥<b>Firefighter</b>live prod</div>
+          </div>
+          <div class="vm-pill amber">💰 Sales pitch — or out of reach?</div>
+        </div>
+        <div class="stat" style="margin-bottom:6px"><b>Motion:</b> 0.2s stagger per card (left→right), lower-third amber pill slides up at 0:38.</div>
         <pre class="prompt-txt" style="white-space:pre-wrap;font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin:0">1920x1080 30fps dark radial motion graphic (#070d19 to #0f1b33). Two-tone headline at top: "Software fails in" (white #e2e8f0) + "messy reality" (cyan #38bdf8). Below, 3 equal rounded glass cards (#0f172a, 1px #1e293b border) stagger in left-to-right: 1) "Part Engineer" (&lt;/&gt; icon), 2) "Part Consultant" (briefcase icon), 3) "Part Firefighter" (flame/alert icon). End with an amber (#fbbf24) lower-third pill: "Sales pitch — or out of reach?"</pre>
       </div>
-      <div class="card">
+
+      <div class="card" data-fmt="S2">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
           <span class="pill gold">S2 · 0:55–2:00</span><b>Lower-Third PLTR + Kitchen Contractor Contrast</b>
           <button class="btn" type="button" data-copy-prompt style="margin-left:auto;padding:3px 9px;font-size:12px">📋 Copy prompt</button>
         </div>
-        <div class="stat" style="margin-bottom:6px">Ref pattern: <code>ypv_07.jpg</code> (floating pill) + <code>s_10.jpg</code> (2-card contrast)</div>
+        <div class="use-bar">
+          <button type="button" class="use-badge" data-use-toggle="S2">⬜ Not used</button>
+          <button type="button" class="use-step" data-use-delta="-1" data-use-id="S2" title="Decrease count">−</button>
+          <button type="button" class="use-step" data-use-delta="1" data-use-id="S2" title="Increase count">+</button>
+          <span class="stat">Ref: <code>ypv_07.jpg</code> + <code>s_10.jpg</code></span>
+        </div>
+        <div class="vis-mock" aria-label="S2 visual mockup">
+          <div class="vm-row">
+            <div class="vm-card" style="border-color:rgba(251,191,36,.45)">⚡<b>Fast FDE Rollout</b>Spends too fast without prep</div>
+            <div class="vm-card" style="border-color:rgba(110,231,183,.45)">🧪<b>Delivery Pilot First</b>Test in small increments</div>
+          </div>
+          <div class="vm-pill">🛰️ Palantir Technologies (NASDAQ: PLTR) · AIP</div>
+        </div>
+        <div class="stat" style="margin-bottom:6px"><b>Motion:</b> Lower-third frosted pill enters at y=82% over A-roll, then cross-fades to 2-card contrast.</div>
         <pre class="prompt-txt" style="white-space:pre-wrap;font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin:0">1920x1080 30fps overlay + contrast slide on #070d19 radial background. Lower-third frosted glass pill (y=82%) slides up with cyan (#38bdf8) badge: "Palantir Technologies (NASDAQ: PLTR) · AIP". Transition to 2-card comparison: left card "Fast FDE Rollout" (amber #fbbf24 warning: "Spends too fast without prep"), right card "Delivery Pilot First" (mint #6ee7b7 badge: "Test in small increments").</pre>
       </div>
-      <div class="card">
+
+      <div class="card" data-fmt="S3">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
           <span class="pill gold">S3 · 2:00–3:30</span><b>GitHub vs. Company Repo + 4-Pillar Build</b>
           <button class="btn" type="button" data-copy-prompt style="margin-left:auto;padding:3px 9px;font-size:12px">📋 Copy prompt</button>
         </div>
-        <div class="stat" style="margin-bottom:6px">Ref pattern: <code>s_10.jpg</code> (2-card contrast) + <code>ypv_03.jpg</code> (blurred UI + PiP)</div>
+        <div class="use-bar">
+          <button type="button" class="use-badge" data-use-toggle="S3">⬜ Not used</button>
+          <button type="button" class="use-step" data-use-delta="-1" data-use-id="S3" title="Decrease count">−</button>
+          <button type="button" class="use-step" data-use-delta="1" data-use-id="S3" title="Increase count">+</button>
+          <span class="stat">Ref: <code>s_10.jpg</code> + <code>ypv_03.jpg</code></span>
+        </div>
+        <div class="vis-mock" aria-label="S3 visual mockup">
+          <div class="vm-row">
+            <div class="vm-card">🐙<b>GitHub Repo</b>Clean &amp; isolated</div>
+            <div class="vm-card" style="border-color:rgba(110,231,183,.45)">🏢<b>Company Repo</b>Constant integration + AI</div>
+          </div>
+          <div class="vm-row" style="gap:4px">
+            <span class="vm-pill">🔗 Connect</span>
+            <span class="vm-pill">⚡ Test fast</span>
+            <span class="vm-pill">🛠️ Fix live</span>
+            <span class="vm-pill mint">📡 Share</span>
+          </div>
+        </div>
+        <div class="stat" style="margin-bottom:6px"><b>Motion:</b> Split comparison holds 15s, then 4 action pills pop in sequentially; bottom-right reserved for PiP.</div>
         <pre class="prompt-txt" style="white-space:pre-wrap;font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin:0">1920x1080 30fps split-card animation on #070d19. Left card "GitHub Repo" (clean, isolated) vs Right card "Company Repo" (constant integration, AI speeds it up, check-ins slow it down). Then 4 frosted glass pills pop in sequentially: "Connect the dots", "Test ideas fast", "Fix on the spot with AI", "Share across teams". Keep bottom-right clear for rounded-rect presenter PiP.</pre>
       </div>
-      <div class="card">
+
+      <div class="card" data-fmt="S4">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
           <span class="pill gold">S4 · 3:30–5:00</span><b>Human Backpropagation Flow-Node Diagram</b>
           <button class="btn" type="button" data-copy-prompt style="margin-left:auto;padding:3px 9px;font-size:12px">📋 Copy prompt</button>
         </div>
-        <div class="stat" style="margin-bottom:6px">Ref pattern: <code>ypv_01.jpg</code> (flow-node diagram + moving pill)</div>
+        <div class="use-bar">
+          <button type="button" class="use-badge" data-use-toggle="S4">⬜ Not used</button>
+          <button type="button" class="use-step" data-use-delta="-1" data-use-id="S4" title="Decrease count">−</button>
+          <button type="button" class="use-step" data-use-delta="1" data-use-id="S4" title="Increase count">+</button>
+          <span class="stat">Ref: <code>ypv_01.jpg</code> (flow-node diagram)</span>
+        </div>
+        <div class="vis-mock" aria-label="S4 visual mockup">
+          <div class="vm-row" style="align-items:center">
+            <div class="vm-card">🧠<b>Core Product</b>Platform weights</div>
+            <div style="display:flex;flex-direction:column;gap:4px;align-items:center;font-size:10px;color:#6ee7b7">
+              <span>── 🚀 Deploy ──▶</span>
+              <span>◀── 📡 Error Signal ──</span>
+            </div>
+            <div class="vm-card" style="border-color:rgba(251,191,36,.45)">🧪<b>Delivery Pilot</b>Live workflow</div>
+          </div>
+          <div class="vm-pill mint">👂 Listen → 🔨 Build → 🚀 Deploy → 👀 Observe → 📡 Feed back</div>
+        </div>
+        <div class="stat" style="margin-bottom:6px"><b>Motion:</b> Moving pill travels along top dashed path (Deploy), then reverse mint pill (Backpropagation).</div>
         <pre class="prompt-txt" style="white-space:pre-wrap;font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin:0">1920x1080 30fps animated node diagram on #070d19 radial canvas. Left glass card: "Core Product" (cyan #38bdf8). Right glass card: "Delivery Pilot (Live Workflow)" (amber #fbbf24). Top dashed arrow sends glowing pill "Deploy" left-to-right; bottom dashed arrow sends mint (#6ee7b7) pill "Error Signal (Backpropagation)" right-to-left. Below, 5-step loop pills highlight in sequence: Listen → Build → Deploy → Observe → Feed back.</pre>
       </div>
-      <div class="card">
+
+      <div class="card" data-fmt="S5">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
           <span class="pill gold">S5 · 5:00–6:05</span><b>Before / After Incremental Spend + Discovery Window</b>
           <button class="btn" type="button" data-copy-prompt style="margin-left:auto;padding:3px 9px;font-size:12px">📋 Copy prompt</button>
         </div>
-        <div class="stat" style="margin-bottom:6px">Ref pattern: <code>s_12.jpg</code> (Before/After card) + <code>s_11.jpg</code> (AI prompt window)</div>
+        <div class="use-bar">
+          <button type="button" class="use-badge" data-use-toggle="S5">⬜ Not used</button>
+          <button type="button" class="use-step" data-use-delta="-1" data-use-id="S5" title="Decrease count">−</button>
+          <button type="button" class="use-step" data-use-delta="1" data-use-id="S5" title="Increase count">+</button>
+          <span class="stat">Ref: <code>s_12.jpg</code> + <code>s_11.jpg</code></span>
+        </div>
+        <div class="vis-mock" aria-label="S5 visual mockup">
+          <div class="vm-card" style="text-align:left;padding:10px 12px">
+            <div style="font-weight:800;color:#6ee7b7;margin-bottom:6px">🏆 Delivery Pilot → FDE Case Study</div>
+            <div style="margin-bottom:4px"><b style="display:inline;color:#38bdf8">Before:</b> <span style="background:rgba(251,191,36,.18);color:#fbbf24;padding:1px 6px;border-radius:4px">Big upfront FDE bet</span></div>
+            <div><b style="display:inline;color:#38bdf8">After:</b> <span style="background:rgba(110,231,183,.18);color:#6ee7b7;padding:1px 6px;border-radius:4px">Small increments · Proven ROI</span></div>
+          </div>
+          <div class="vm-pill">💻 Prompt: "Test bounded workflow before prod deploy" ↗</div>
+        </div>
+        <div class="stat" style="margin-bottom:6px"><b>Motion:</b> Highlighted Before/After pills reveal on beat, followed by macOS typing prompt window.</div>
         <pre class="prompt-txt" style="white-space:pre-wrap;font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin:0">1920x1080 30fps centered dark glass case-study card (#0f172a) on #070d19. Top mint circular icon + title "Delivery Pilot → FDE". Two highlighted rows animate in: "Before:" + amber pill "Big upfront FDE bet", "After:" + mint pill "Small increments · Proven ROI". Follow with a macOS-style prompt window typing: "Test bounded workflow before full production deploy" with a glowing cyan submit button.</pre>
       </div>
-      <div class="card">
+
+      <div class="card" data-fmt="S6">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
           <span class="pill gold">S6 · 6:05–6:55</span><b>Staggered AI-Skills Bar Chart + CTA Pill</b>
           <button class="btn" type="button" data-copy-prompt style="margin-left:auto;padding:3px 9px;font-size:12px">📋 Copy prompt</button>
         </div>
-        <div class="stat" style="margin-bottom:6px">Ref pattern: <code>ypv_06.jpg</code> (staggered bars) + <code>ypv_07.jpg</code> (end pill)</div>
+        <div class="use-bar">
+          <button type="button" class="use-badge" data-use-toggle="S6">⬜ Not used</button>
+          <button type="button" class="use-step" data-use-delta="-1" data-use-id="S6" title="Decrease count">−</button>
+          <button type="button" class="use-step" data-use-delta="1" data-use-id="S6" title="Increase count">+</button>
+          <span class="stat">Ref: <code>ypv_06.jpg</code> + <code>ypv_07.jpg</code></span>
+        </div>
+        <div class="vis-mock" aria-label="S6 visual mockup">
+          <div class="vm-head">Bridge AI to <span class="mint">real-world execution</span></div>
+          <div class="vm-bars">
+            <div class="vm-bar"><i style="height:82%"></i></div>
+            <div class="vm-bar"><i style="height:74%"></i></div>
+            <div class="vm-bar"><i style="height:68%"></i></div>
+            <div class="vm-bar"><i style="height:90%;background:linear-gradient(180deg,#6ee7b7,#059669)"></i></div>
+            <div class="vm-bar"><i style="height:78%"></i></div>
+          </div>
+          <div class="vm-pill mint">💬 Start with a Delivery Pilot or jump to FDE?</div>
+        </div>
+        <div class="stat" style="margin-bottom:6px"><b>Motion:</b> 5 bars rise sequentially (0.15s stagger) inside faint tracks; CTA pill holds for end-screen.</div>
         <pre class="prompt-txt" style="white-space:pre-wrap;font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin:0">1920x1080 30fps staggered bar chart on #070d19 radial canvas. Two-tone headline: "Bridge AI to" (white) + "real-world execution" (mint #6ee7b7). Five rounded-top bars rise sequentially inside faint track outlines: "Workflow Redesign", "56% AI Premium", "Delivery Pilot", "FDE Loop", "Archetype A3". End with a lower-third floating pill: "Start with a Delivery Pilot or jump to FDE?"</pre>
       </div>
     </div>
@@ -317,56 +535,156 @@
 
     <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:24px 0 10px">
       <h2 style="margin:0">🪄 3. Generatable Section Prompts (Whole-Video Breakdown)</h2>
+      <span class="pill" id="formatUsageCounter" title="Formats marked as used in this video">📊 0 / 6 formats used · 0× total</span>
       <button class="btn primary" type="button" id="copyAllPrompts" style="margin-left:auto" title="Copy every prompt to the clipboard">📋 Copy all prompts</button>
     </div>
-    <p class="stat" style="margin-top:0">Extracted by scanning the full 13:55 runtime of <code>ypvVi0oITFw</code> and adapted to our <b>FDE Midnight</b> palette (<code>#070d19</code>, <code>#38bdf8</code>, <code>#6ee7b7</code>, <code>#fbbf24</code>) and <code>S1</code>–<code>S6</code> script.</p>
+    <p class="stat" style="margin-top:0">Extracted by scanning the full 13:55 runtime of <code>ypvVi0oITFw</code> and adapted to our <b>FDE Midnight</b> palette (<code>#070d19</code>, <code>#38bdf8</code>, <code>#6ee7b7</code>, <code>#fbbf24</code>) and <code>S1</code>–<code>S6</code> script. Each format starts as <b>⬜ Not used</b> — click to mark used and track usage count.</p>
     <div class="grid cols-2" id="promptCards">
-      <div class="card">
+      <div class="card" data-fmt="S1">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
           <span class="pill gold">S1 · 0:00–0:55</span><b>3-Card Role Split + Reality Cost Hook</b>
           <button class="btn" type="button" data-copy-prompt style="margin-left:auto;padding:3px 9px;font-size:12px">📋 Copy prompt</button>
         </div>
-        <div class="stat" style="margin-bottom:6px">Ref pattern: <code>s_05.jpg</code> ("Read literally, they want all three") + <code>ypv_02.jpg</code></div>
+        <div class="use-bar">
+          <button type="button" class="use-badge" data-use-toggle="S1">⬜ Not used</button>
+          <button type="button" class="use-step" data-use-delta="-1" data-use-id="S1" title="Decrease count">−</button>
+          <button type="button" class="use-step" data-use-delta="1" data-use-id="S1" title="Increase count">+</button>
+          <span class="stat">Ref: <code>s_05.jpg</code> + <code>ypv_02.jpg</code></span>
+        </div>
+        <div class="vis-mock" aria-label="S1 visual mockup">
+          <div class="vm-head">Software fails in <span>messy reality</span></div>
+          <div class="vm-row">
+            <div class="vm-card">🧑‍💻<b>Engineer</b>builds fixes</div>
+            <div class="vm-card">💼<b>Consultant</b>navigates orgs</div>
+            <div class="vm-card">🔥<b>Firefighter</b>live prod</div>
+          </div>
+          <div class="vm-pill amber">💰 Sales pitch — or out of reach?</div>
+        </div>
+        <div class="stat" style="margin-bottom:6px"><b>Motion:</b> 0.2s stagger per card (left→right), lower-third amber pill slides up at 0:38.</div>
         <pre class="prompt-txt" style="white-space:pre-wrap;font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin:0">1920x1080 30fps dark radial motion graphic (#070d19 to #0f1b33). Two-tone headline at top: "Software fails in" (white #e2e8f0) + "messy reality" (cyan #38bdf8). Below, 3 equal rounded glass cards (#0f172a, 1px #1e293b border) stagger in left-to-right: 1) "Part Engineer" (&lt;/&gt; icon), 2) "Part Consultant" (briefcase icon), 3) "Part Firefighter" (flame/alert icon). End with an amber (#fbbf24) lower-third pill: "Sales pitch — or out of reach?"</pre>
       </div>
-      <div class="card">
+
+      <div class="card" data-fmt="S2">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
           <span class="pill gold">S2 · 0:55–2:00</span><b>Lower-Third PLTR + Kitchen Contractor Contrast</b>
           <button class="btn" type="button" data-copy-prompt style="margin-left:auto;padding:3px 9px;font-size:12px">📋 Copy prompt</button>
         </div>
-        <div class="stat" style="margin-bottom:6px">Ref pattern: <code>ypv_07.jpg</code> (floating pill) + <code>s_10.jpg</code> (2-card contrast)</div>
+        <div class="use-bar">
+          <button type="button" class="use-badge" data-use-toggle="S2">⬜ Not used</button>
+          <button type="button" class="use-step" data-use-delta="-1" data-use-id="S2" title="Decrease count">−</button>
+          <button type="button" class="use-step" data-use-delta="1" data-use-id="S2" title="Increase count">+</button>
+          <span class="stat">Ref: <code>ypv_07.jpg</code> + <code>s_10.jpg</code></span>
+        </div>
+        <div class="vis-mock" aria-label="S2 visual mockup">
+          <div class="vm-row">
+            <div class="vm-card" style="border-color:rgba(251,191,36,.45)">⚡<b>Fast FDE Rollout</b>Spends too fast without prep</div>
+            <div class="vm-card" style="border-color:rgba(110,231,183,.45)">🧪<b>Delivery Pilot First</b>Test in small increments</div>
+          </div>
+          <div class="vm-pill">🛰️ Palantir Technologies (NASDAQ: PLTR) · AIP</div>
+        </div>
+        <div class="stat" style="margin-bottom:6px"><b>Motion:</b> Lower-third frosted pill enters at y=82% over A-roll, then cross-fades to 2-card contrast.</div>
         <pre class="prompt-txt" style="white-space:pre-wrap;font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin:0">1920x1080 30fps overlay + contrast slide on #070d19 radial background. Lower-third frosted glass pill (y=82%) slides up with cyan (#38bdf8) badge: "Palantir Technologies (NASDAQ: PLTR) · AIP". Transition to 2-card comparison: left card "Fast FDE Rollout" (amber #fbbf24 warning: "Spends too fast without prep"), right card "Delivery Pilot First" (mint #6ee7b7 badge: "Test in small increments").</pre>
       </div>
-      <div class="card">
+
+      <div class="card" data-fmt="S3">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
           <span class="pill gold">S3 · 2:00–3:30</span><b>GitHub vs. Company Repo + 4-Pillar Build</b>
           <button class="btn" type="button" data-copy-prompt style="margin-left:auto;padding:3px 9px;font-size:12px">📋 Copy prompt</button>
         </div>
-        <div class="stat" style="margin-bottom:6px">Ref pattern: <code>s_10.jpg</code> (2-card contrast) + <code>ypv_03.jpg</code> (blurred UI + PiP)</div>
+        <div class="use-bar">
+          <button type="button" class="use-badge" data-use-toggle="S3">⬜ Not used</button>
+          <button type="button" class="use-step" data-use-delta="-1" data-use-id="S3" title="Decrease count">−</button>
+          <button type="button" class="use-step" data-use-delta="1" data-use-id="S3" title="Increase count">+</button>
+          <span class="stat">Ref: <code>s_10.jpg</code> + <code>ypv_03.jpg</code></span>
+        </div>
+        <div class="vis-mock" aria-label="S3 visual mockup">
+          <div class="vm-row">
+            <div class="vm-card">🐙<b>GitHub Repo</b>Clean &amp; isolated</div>
+            <div class="vm-card" style="border-color:rgba(110,231,183,.45)">🏢<b>Company Repo</b>Constant integration + AI</div>
+          </div>
+          <div class="vm-row" style="gap:4px">
+            <span class="vm-pill">🔗 Connect</span>
+            <span class="vm-pill">⚡ Test fast</span>
+            <span class="vm-pill">🛠️ Fix live</span>
+            <span class="vm-pill mint">📡 Share</span>
+          </div>
+        </div>
+        <div class="stat" style="margin-bottom:6px"><b>Motion:</b> Split comparison holds 15s, then 4 action pills pop in sequentially; bottom-right reserved for PiP.</div>
         <pre class="prompt-txt" style="white-space:pre-wrap;font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin:0">1920x1080 30fps split-card animation on #070d19. Left card "GitHub Repo" (clean, isolated) vs Right card "Company Repo" (constant integration, AI speeds it up, check-ins slow it down). Then 4 frosted glass pills pop in sequentially: "Connect the dots", "Test ideas fast", "Fix on the spot with AI", "Share across teams". Keep bottom-right clear for rounded-rect presenter PiP.</pre>
       </div>
-      <div class="card">
+
+      <div class="card" data-fmt="S4">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
           <span class="pill gold">S4 · 3:30–5:00</span><b>Human Backpropagation Flow-Node Diagram</b>
           <button class="btn" type="button" data-copy-prompt style="margin-left:auto;padding:3px 9px;font-size:12px">📋 Copy prompt</button>
         </div>
-        <div class="stat" style="margin-bottom:6px">Ref pattern: <code>ypv_01.jpg</code> (flow-node diagram + moving pill)</div>
+        <div class="use-bar">
+          <button type="button" class="use-badge" data-use-toggle="S4">⬜ Not used</button>
+          <button type="button" class="use-step" data-use-delta="-1" data-use-id="S4" title="Decrease count">−</button>
+          <button type="button" class="use-step" data-use-delta="1" data-use-id="S4" title="Increase count">+</button>
+          <span class="stat">Ref: <code>ypv_01.jpg</code> (flow-node diagram)</span>
+        </div>
+        <div class="vis-mock" aria-label="S4 visual mockup">
+          <div class="vm-row" style="align-items:center">
+            <div class="vm-card">🧠<b>Core Product</b>Platform weights</div>
+            <div style="display:flex;flex-direction:column;gap:4px;align-items:center;font-size:10px;color:#6ee7b7">
+              <span>── 🚀 Deploy ──▶</span>
+              <span>◀── 📡 Error Signal ──</span>
+            </div>
+            <div class="vm-card" style="border-color:rgba(251,191,36,.45)">🧪<b>Delivery Pilot</b>Live workflow</div>
+          </div>
+          <div class="vm-pill mint">👂 Listen → 🔨 Build → 🚀 Deploy → 👀 Observe → 📡 Feed back</div>
+        </div>
+        <div class="stat" style="margin-bottom:6px"><b>Motion:</b> Moving pill travels along top dashed path (Deploy), then reverse mint pill (Backpropagation).</div>
         <pre class="prompt-txt" style="white-space:pre-wrap;font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin:0">1920x1080 30fps animated node diagram on #070d19 radial canvas. Left glass card: "Core Product" (cyan #38bdf8). Right glass card: "Delivery Pilot (Live Workflow)" (amber #fbbf24). Top dashed arrow sends glowing pill "Deploy" left-to-right; bottom dashed arrow sends mint (#6ee7b7) pill "Error Signal (Backpropagation)" right-to-left. Below, 5-step loop pills highlight in sequence: Listen → Build → Deploy → Observe → Feed back.</pre>
       </div>
-      <div class="card">
+
+      <div class="card" data-fmt="S5">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
           <span class="pill gold">S5 · 5:00–6:05</span><b>Before / After Incremental Spend + Discovery Window</b>
           <button class="btn" type="button" data-copy-prompt style="margin-left:auto;padding:3px 9px;font-size:12px">📋 Copy prompt</button>
         </div>
-        <div class="stat" style="margin-bottom:6px">Ref pattern: <code>s_12.jpg</code> (Before/After card) + <code>s_11.jpg</code> (AI prompt window)</div>
+        <div class="use-bar">
+          <button type="button" class="use-badge" data-use-toggle="S5">⬜ Not used</button>
+          <button type="button" class="use-step" data-use-delta="-1" data-use-id="S5" title="Decrease count">−</button>
+          <button type="button" class="use-step" data-use-delta="1" data-use-id="S5" title="Increase count">+</button>
+          <span class="stat">Ref: <code>s_12.jpg</code> + <code>s_11.jpg</code></span>
+        </div>
+        <div class="vis-mock" aria-label="S5 visual mockup">
+          <div class="vm-card" style="text-align:left;padding:10px 12px">
+            <div style="font-weight:800;color:#6ee7b7;margin-bottom:6px">🏆 Delivery Pilot → FDE Case Study</div>
+            <div style="margin-bottom:4px"><b style="display:inline;color:#38bdf8">Before:</b> <span style="background:rgba(251,191,36,.18);color:#fbbf24;padding:1px 6px;border-radius:4px">Big upfront FDE bet</span></div>
+            <div><b style="display:inline;color:#38bdf8">After:</b> <span style="background:rgba(110,231,183,.18);color:#6ee7b7;padding:1px 6px;border-radius:4px">Small increments · Proven ROI</span></div>
+          </div>
+          <div class="vm-pill">💻 Prompt: "Test bounded workflow before prod deploy" ↗</div>
+        </div>
+        <div class="stat" style="margin-bottom:6px"><b>Motion:</b> Highlighted Before/After pills reveal on beat, followed by macOS typing prompt window.</div>
         <pre class="prompt-txt" style="white-space:pre-wrap;font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin:0">1920x1080 30fps centered dark glass case-study card (#0f172a) on #070d19. Top mint circular icon + title "Delivery Pilot → FDE". Two highlighted rows animate in: "Before:" + amber pill "Big upfront FDE bet", "After:" + mint pill "Small increments · Proven ROI". Follow with a macOS-style prompt window typing: "Test bounded workflow before full production deploy" with a glowing cyan submit button.</pre>
       </div>
-      <div class="card">
+
+      <div class="card" data-fmt="S6">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
           <span class="pill gold">S6 · 6:05–6:55</span><b>Staggered AI-Skills Bar Chart + CTA Pill</b>
           <button class="btn" type="button" data-copy-prompt style="margin-left:auto;padding:3px 9px;font-size:12px">📋 Copy prompt</button>
         </div>
-        <div class="stat" style="margin-bottom:6px">Ref pattern: <code>ypv_06.jpg</code> (staggered bars) + <code>ypv_07.jpg</code> (end pill)</div>
+        <div class="use-bar">
+          <button type="button" class="use-badge" data-use-toggle="S6">⬜ Not used</button>
+          <button type="button" class="use-step" data-use-delta="-1" data-use-id="S6" title="Decrease count">−</button>
+          <button type="button" class="use-step" data-use-delta="1" data-use-id="S6" title="Increase count">+</button>
+          <span class="stat">Ref: <code>ypv_06.jpg</code> + <code>ypv_07.jpg</code></span>
+        </div>
+        <div class="vis-mock" aria-label="S6 visual mockup">
+          <div class="vm-head">Bridge AI to <span class="mint">real-world execution</span></div>
+          <div class="vm-bars">
+            <div class="vm-bar"><i style="height:82%"></i></div>
+            <div class="vm-bar"><i style="height:74%"></i></div>
+            <div class="vm-bar"><i style="height:68%"></i></div>
+            <div class="vm-bar"><i style="height:90%;background:linear-gradient(180deg,#6ee7b7,#059669)"></i></div>
+            <div class="vm-bar"><i style="height:78%"></i></div>
+          </div>
+          <div class="vm-pill mint">💬 Start with a Delivery Pilot or jump to FDE?</div>
+        </div>
+        <div class="stat" style="margin-bottom:6px"><b>Motion:</b> 5 bars rise sequentially (0.15s stagger) inside faint tracks; CTA pill holds for end-screen.</div>
         <pre class="prompt-txt" style="white-space:pre-wrap;font-size:12.5px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin:0">1920x1080 30fps staggered bar chart on #070d19 radial canvas. Two-tone headline: "Bridge AI to" (white) + "real-world execution" (mint #6ee7b7). Five rounded-top bars rise sequentially inside faint track outlines: "Workflow Redesign", "56% AI Premium", "Delivery Pilot", "FDE Loop", "Archetype A3". End with a lower-third floating pill: "Start with a Delivery Pilot or jump to FDE?"</pre>
       </div>
     </div>
@@ -404,6 +722,52 @@
           setTimeout(() => { allBtn.textContent = label; }, 1500);
         };
       }
+
+      // Format usage tracker (starts at 0 = Not used, with live counter)
+      const USE_KEY = 'fde-format-usage';
+      let usage = {};
+      try { usage = JSON.parse(localStorage.getItem(USE_KEY) || '{}'); } catch { usage = {}; }
+      function paintUsage() {
+        const cards = [...document.querySelectorAll('#promptCards .card[data-fmt]')];
+        let usedFormats = 0, totalUses = 0;
+        cards.forEach((c) => {
+          const id = c.dataset.fmt;
+          const n = Math.max(0, Number(usage[id]) || 0);
+          if (n > 0) usedFormats++;
+          totalUses += n;
+          const b = c.querySelector('[data-use-toggle]');
+          if (b) {
+            b.textContent = n > 0 ? `✅ Used · ${n}×` : '⬜ Not used';
+            b.classList.toggle('used', n > 0);
+          }
+        });
+        const counter = document.getElementById('formatUsageCounter');
+        if (counter) {
+          counter.textContent = `📊 ${usedFormats} / ${cards.length} formats used · ${totalUses}× total`;
+          counter.className = usedFormats > 0 ? 'pill green' : 'pill';
+        }
+      }
+      if (box) {
+        box.addEventListener('click', (e) => {
+          const tog = e.target.closest('[data-use-toggle]');
+          if (tog) {
+            const id = tog.dataset.useToggle;
+            usage[id] = (Number(usage[id]) || 0) > 0 ? 0 : 1;
+            localStorage.setItem(USE_KEY, JSON.stringify(usage));
+            paintUsage();
+            return;
+          }
+          const step = e.target.closest('[data-use-delta]');
+          if (step) {
+            const id = step.dataset.useId;
+            const d = Number(step.dataset.useDelta);
+            usage[id] = Math.max(0, (Number(usage[id]) || 0) + d);
+            localStorage.setItem(USE_KEY, JSON.stringify(usage));
+            paintUsage();
+          }
+        });
+      }
+      paintUsage();
     })();
   </script>
   <script>

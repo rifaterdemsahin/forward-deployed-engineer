@@ -334,7 +334,7 @@
     },
     {
       "file": "public/format.html",
-      "line": 37,
+      "line": 55,
       "words": [
         "Delivery Pilot"
       ],
@@ -342,7 +342,7 @@
     },
     {
       "file": "public/format.html",
-      "line": 72,
+      "line": 90,
       "words": [
         "Delivery Pilot"
       ],
@@ -350,7 +350,7 @@
     },
     {
       "file": "public/format.html",
-      "line": 80,
+      "line": 98,
       "words": [
         "Delivery Pilot"
       ],
@@ -358,7 +358,7 @@
     },
     {
       "file": "public/format.html",
-      "line": 86,
+      "line": 104,
       "words": [
         "Delivery Pilot"
       ],
@@ -366,7 +366,7 @@
     },
     {
       "file": "public/format.html",
-      "line": 126,
+      "line": 144,
       "words": [
         "Delivery Pilot"
       ],
@@ -374,7 +374,15 @@
     },
     {
       "file": "public/format.html",
-      "line": 152,
+      "line": 195,
+      "words": [
+        "Delivery Pilot"
+      ],
+      "text": " 🧪 Delivery Pilot First Test in small increments "
+    },
+    {
+      "file": "public/format.html",
+      "line": 200,
       "words": [
         "Delivery Pilot"
       ],
@@ -382,7 +390,15 @@
     },
     {
       "file": "public/format.html",
-      "line": 168,
+      "line": 248,
+      "words": [
+        "Delivery Pilot"
+      ],
+      "text": " 🧪 Delivery Pilot Live workflow "
+    },
+    {
+      "file": "public/format.html",
+      "line": 253,
       "words": [
         "Delivery Pilot"
       ],
@@ -390,39 +406,15 @@
     },
     {
       "file": "public/format.html",
-      "line": 176,
+      "line": 269,
       "words": [
         "Delivery Pilot"
       ],
-      "text": " 1920x1080 30fps centered dark glass case-study card (#0f172a) on #070d19. Top mint circular icon + title \"Delivery Pilot → FDE\". Two highli"
+      "text": " 🏆 Delivery Pilot → FDE Case Study "
     },
     {
       "file": "public/format.html",
-      "line": 184,
-      "words": [
-        "Delivery Pilot"
-      ],
-      "text": " 1920x1080 30fps staggered bar chart on #070d19 radial canvas. Two-tone headline: \"Bridge AI to\" (white) + \"real-world execution\" (mint #6ee"
-    },
-    {
-      "file": "public/format.html",
-      "line": 267,
-      "words": [
-        "Delivery Pilot"
-      ],
-      "text": " 1920x1080 30fps overlay + contrast slide on #070d19 radial background. Lower-third frosted glass pill (y=82%) slides up with cyan (#38bdf8)"
-    },
-    {
-      "file": "public/format.html",
-      "line": 283,
-      "words": [
-        "Delivery Pilot"
-      ],
-      "text": " 1920x1080 30fps animated node diagram on #070d19 radial canvas. Left glass card: \"Core Product\" (cyan #38bdf8). Right glass card: \"Delivery"
-    },
-    {
-      "file": "public/format.html",
-      "line": 291,
+      "line": 276,
       "words": [
         "Delivery Pilot"
       ],
@@ -434,11 +426,27 @@
       "words": [
         "Delivery Pilot"
       ],
+      "text": " 💬 Start with a Delivery Pilot or jump to FDE? "
+    },
+    {
+      "file": "public/format.html",
+      "line": 302,
+      "words": [
+        "Delivery Pilot"
+      ],
       "text": " 1920x1080 30fps staggered bar chart on #070d19 radial canvas. Two-tone headline: \"Bridge AI to\" (white) + \"real-world execution\" (mint #6ee"
     },
     {
       "file": "public/format.html",
-      "line": 338,
+      "line": 410,
+      "words": [
+        "Delivery Pilot"
+      ],
+      "text": " 🧪 Delivery Pilot First Test in small increments "
+    },
+    {
+      "file": "public/format.html",
+      "line": 415,
       "words": [
         "Delivery Pilot"
       ],
@@ -446,7 +454,15 @@
     },
     {
       "file": "public/format.html",
-      "line": 354,
+      "line": 463,
+      "words": [
+        "Delivery Pilot"
+      ],
+      "text": " 🧪 Delivery Pilot Live workflow "
+    },
+    {
+      "file": "public/format.html",
+      "line": 468,
       "words": [
         "Delivery Pilot"
       ],
@@ -454,7 +470,15 @@
     },
     {
       "file": "public/format.html",
-      "line": 362,
+      "line": 484,
+      "words": [
+        "Delivery Pilot"
+      ],
+      "text": " 🏆 Delivery Pilot → FDE Case Study "
+    },
+    {
+      "file": "public/format.html",
+      "line": 491,
       "words": [
         "Delivery Pilot"
       ],
@@ -462,7 +486,79 @@
     },
     {
       "file": "public/format.html",
-      "line": 370,
+      "line": 514,
+      "words": [
+        "Delivery Pilot"
+      ],
+      "text": " 💬 Start with a Delivery Pilot or jump to FDE? "
+    },
+    {
+      "file": "public/format.html",
+      "line": 517,
+      "words": [
+        "Delivery Pilot"
+      ],
+      "text": " 1920x1080 30fps staggered bar chart on #070d19 radial canvas. Two-tone headline: \"Bridge AI to\" (white) + \"real-world execution\" (mint #6ee"
+    },
+    {
+      "file": "public/format.html",
+      "line": 581,
+      "words": [
+        "Delivery Pilot"
+      ],
+      "text": " 🧪 Delivery Pilot First Test in small increments "
+    },
+    {
+      "file": "public/format.html",
+      "line": 586,
+      "words": [
+        "Delivery Pilot"
+      ],
+      "text": " 1920x1080 30fps overlay + contrast slide on #070d19 radial background. Lower-third frosted glass pill (y=82%) slides up with cyan (#38bdf8)"
+    },
+    {
+      "file": "public/format.html",
+      "line": 634,
+      "words": [
+        "Delivery Pilot"
+      ],
+      "text": " 🧪 Delivery Pilot Live workflow "
+    },
+    {
+      "file": "public/format.html",
+      "line": 639,
+      "words": [
+        "Delivery Pilot"
+      ],
+      "text": " 1920x1080 30fps animated node diagram on #070d19 radial canvas. Left glass card: \"Core Product\" (cyan #38bdf8). Right glass card: \"Delivery"
+    },
+    {
+      "file": "public/format.html",
+      "line": 655,
+      "words": [
+        "Delivery Pilot"
+      ],
+      "text": " 🏆 Delivery Pilot → FDE Case Study "
+    },
+    {
+      "file": "public/format.html",
+      "line": 662,
+      "words": [
+        "Delivery Pilot"
+      ],
+      "text": " 1920x1080 30fps centered dark glass case-study card (#0f172a) on #070d19. Top mint circular icon + title \"Delivery Pilot → FDE\". Two highli"
+    },
+    {
+      "file": "public/format.html",
+      "line": 685,
+      "words": [
+        "Delivery Pilot"
+      ],
+      "text": " 💬 Start with a Delivery Pilot or jump to FDE? "
+    },
+    {
+      "file": "public/format.html",
+      "line": 688,
       "words": [
         "Delivery Pilot"
       ],
