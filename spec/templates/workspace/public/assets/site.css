@@ -153,6 +153,13 @@ footer { color: var(--muted); font-size: 13px; text-align: center; padding: 24px
 #sideNav .side-state:hover { opacity: 1; border-color: var(--line); background: rgba(255,255,255,.06); }
 #sideNav .side-state:focus-visible { outline: 2px solid var(--g-color, var(--accent)); outline-offset: 1px; opacity: 1; }
 #sideNav .side-state.done { opacity: 1; }
+.menu-progress { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; font-size: 11px; font-weight: 700; color: var(--muted); flex-shrink: 0; }
+.nav-drop-btn .menu-progress { margin-left: 6px; }
+.menu-battery { position: relative; width: 22px; height: 10px; border: 1.5px solid currentColor; border-radius: 3px; padding: 1px; display: inline-flex; align-items: center; opacity: .9; }
+.menu-battery::after { content: ''; position: absolute; right: -4px; top: 50%; transform: translateY(-50%); width: 2.5px; height: 5px; background: currentColor; border-radius: 0 1px 1px 0; }
+.menu-battery-fill { height: 100%; width: 0%; border-radius: 1px; background: var(--g-color, var(--brand)); transition: width .2s ease, background .2s ease; }
+.menu-progress.full { color: var(--ok); }
+.menu-progress.full .menu-battery-fill { background: var(--ok); }
 body.side-open { padding-left: 232px; }
 body.side-closed { padding-left: 46px; }
 body.side-closed #sideNav { width: 46px; overflow: hidden; }

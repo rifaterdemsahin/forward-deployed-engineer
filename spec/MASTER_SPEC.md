@@ -708,7 +708,7 @@ The page edits only the dictionary; fixes go into the source files. Reuse: copy 
 
 ### 16.6 Left-Menu Group Colors, State Toggles, Themes & Feedback Enter-Save (v0.7.35)
 
-- **Left-menu group colors & state toggles (`public/assets/nav.js`, `public/assets/site.css`):** Each `.side-group[data-sgroup]` has a distinct `--g-color` accent border and slightly lighter top-level `.side-head` label. Every left-menu item has a clickable `.side-state` toggle (`⏳` in progress / `✅` done) persisted in `localStorage` (`duet-menu-done`).
+- **Left-menu group colors & state toggles (`public/assets/nav.js`, `public/assets/site.css`, `server.mjs`):** Each `.side-group[data-sgroup]` has a distinct `--g-color` accent border and slightly lighter top-level `.side-head` label. Every left-menu item has a clickable `.side-state` toggle (`⏳` in progress / `✅` done) persisted both in `localStorage` (`duet-menu-done`) and on the server (`POST /api/menu` `{ done }`). Both top-level `.side-head` and `.nav-drop-btn` headers display live `done/total` completion counts and a `.menu-battery` visual indicator.
 - **Per-video unique theme switcher (`#themePicker`):** Top-right of `.nav-inner` switches between unique themes (`fde-midnight`, `studio-gold`, `palantir-obsidian`, `pilot-amber`, `daylight`) via `data-theme` on `<html>`, persisted per host in `localStorage`.
 - **Feedback popup Enter-to-save (`public/assets/feedback.js`):** Pressing `Enter` (without `Shift`) in `#duetFbNote` saves the annotation immediately; `Shift+Enter` inserts a newline.
 

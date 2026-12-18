@@ -9,6 +9,20 @@
   },
   "updates": [
     {
+      "version": "0.7.37",
+      "date": "2026-12-18",
+      "title": "Top-level menu completion counts, battery visual & server-persisted state",
+      "kind": "pattern",
+      "sections": [
+        "§16.6"
+      ],
+      "change": "Added `done/total` completion counters and a CSS `.menu-battery` fill indicator to all top-level menu headers (`.nav-drop-btn` and `.side-head`), and persisted `store.menu.done` via `GET/POST /api/menu` in `server.mjs`.",
+      "why": "Gives at-a-glance progress per production stage in both menus and keeps completion state synced across reloads and devices.",
+      "trigger": "Erdem: \"also on top level menus show how many completed checked as well and save the state and complete the battery visual\".",
+      "pr": null,
+      "where": "main"
+    },
+    {
       "version": "0.7.36",
       "date": "2026-12-18",
       "title": "Live Fly.io links in README.md",

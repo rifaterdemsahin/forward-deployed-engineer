@@ -632,7 +632,7 @@ function defaultCanva() {
 }
 
 function defaultMenu() {
-  return { order: {}, favorites: ['research', 'script'], hidden: [], updatedAt: null }; // start of a project: research and script
+  return { order: {}, favorites: ['research', 'script'], hidden: [], done: {}, updatedAt: null }; // start of a project: research and script
 }
 
 // Minimal, dependency-free PDF writer for the Canva direction brief (text-only, Helvetica).
@@ -2599,7 +2599,16 @@ const server = createServer(async (req, res) => {
       if (Array.isArray(body && body.hidden)) {
         hidden = [...new Set(body.hidden.map((k) => String(k).replace(/[^\w-]/g, '').slice(0, 40)).filter((k) => k && k !== 'menu'))].slice(0, 120);
       }
-      store.menu = { layout: 2, order: hasOrder ? order : (prev.order || {}), favorites, hidden, updatedAt: new Date().toISOString() };
+      // ✅ left-menu item completion state (⏳ / ✅)
+      let done = (prev.done && typeof prev.done === 'object' && !Array.isArray(prev.done)) ? { ...prev.done } : {};
+      if (body && body.done && typeof body.done === 'object' && !Array.isArray(body.done)) {
+        done = {};
+        for (const [k, v] of Object.entries(body.done)) {
+          const cleanKey = String(k).replace(/[^\w-]/g, '').slice(0, 40);
+          if (cleanKey && v) done[cleanKey] = true;
+        }
+      }
+      store.menu = { layout: 2, order: hasOrder ? order : (prev.order || {}), favorites, hidden, done, updatedAt: new Date().toISOString() };
       const groupsN = Object.keys(store.menu.order).length;
       const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
       const favText = `${favorites.length} favorite${favorites.length === 1 ? '' : 's'}`;

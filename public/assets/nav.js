@@ -224,6 +224,7 @@
     try { groupOpen = JSON.parse(localStorage.getItem('duet-side-groups') || '{}'); } catch { groupOpen = {}; }
     let menuDone = {};
     try { menuDone = JSON.parse(localStorage.getItem('duet-menu-done') || '{}'); } catch { menuDone = {}; }
+    window.__duetMenuDone = menuDone;
     const saved = localStorage.getItem('duet-side');
     const open = saved ? saved === 'open' : window.innerWidth >= 1200;
     const aside = document.createElement('aside');
@@ -234,7 +235,7 @@
         const active = g.items.some((i) => i.key === page);
         const isOpen = g.id in groupOpen ? groupOpen[g.id] : active;
         return `<div class="side-group${isOpen ? ' open' : ''}${active ? ' active' : ''}" data-sgroup="${g.id}">
-          <button type="button" class="side-head">${g.label}<span class="side-caret">▸</span></button>
+          <button type="button" class="side-head"><span class="side-head-lbl">${g.label}</span><span class="menu-progress" data-prog="${g.id}"><span class="menu-count">0/${g.items.length}</span><span class="menu-battery"><span class="menu-battery-fill"></span></span></span><span class="side-caret">▸</span></button>
           <div class="side-items">${g.items.map((l) => {
             const done = !!menuDone[l.key];
             return `<div class="side-item-row" data-key="${l.key}"><button type="button" class="side-state${done ? ' done' : ''}" data-state-key="${l.key}" aria-label="Toggle status for ${l.label}" title="Click to toggle state (⏳ in progress / ✅ done)">${done ? '✅' : '⏳'}</button><a href="${l.href}" data-key="${l.key}" class="${l.key === page ? 'active' : ''}"${l.external ? ' target="_blank" rel="noopener"' : ''}>${l.label}</a></div>`;
@@ -242,16 +243,60 @@
         </div>`;
       }).join('')}</nav>`;
     document.body.prepend(aside);
+
+    function paintMenuProgress() {
+      aside.querySelectorAll('.side-state').forEach((btn) => {
+        const done = !!menuDone[btn.dataset.stateKey];
+        btn.textContent = done ? '✅' : '⏳';
+        btn.classList.toggle('done', done);
+      });
+      groups.forEach((g) => {
+        const total = g.items.length;
+        const doneCount = g.items.filter((i) => !!menuDone[i.key]).length;
+        const pct = total ? Math.round((doneCount / total) * 100) : 0;
+        const full = total > 0 && doneCount === total;
+        aside.querySelectorAll(`.menu-progress[data-prog="${g.id}"]`).forEach((el) => {
+          el.classList.toggle('full', full);
+          el.title = `${doneCount} of ${total} completed (${pct}%)`;
+          const cnt = el.querySelector('.menu-count');
+          if (cnt) cnt.textContent = `${doneCount}/${total}`;
+          const fill = el.querySelector('.menu-battery-fill');
+          if (fill) fill.style.width = `${pct}%`;
+        });
+        const topBtn = nav.querySelector(`.nav-group[data-group="${g.id}"] .nav-drop-btn`);
+        if (topBtn) {
+          let prog = topBtn.querySelector('.menu-progress');
+          if (!prog) {
+            prog = document.createElement('span');
+            prog.className = 'menu-progress';
+            prog.innerHTML = `<span class="menu-count"></span><span class="menu-battery"><span class="menu-battery-fill"></span></span>`;
+            topBtn.appendChild(prog);
+          }
+          prog.classList.toggle('full', full);
+          prog.title = `${doneCount} of ${total} completed (${pct}%)`;
+          prog.querySelector('.menu-count').textContent = `${doneCount}/${total}`;
+          prog.querySelector('.menu-battery-fill').style.width = `${pct}%`;
+        }
+      });
+    }
+    window.paintDuetMenuProgress = paintMenuProgress;
+    paintMenuProgress();
+
     aside.addEventListener('click', (e) => {
       const btn = e.target.closest('.side-state');
       if (!btn) return;
       e.preventDefault();
       e.stopPropagation();
       const k = btn.dataset.stateKey;
-      menuDone[k] = !menuDone[k];
-      btn.textContent = menuDone[k] ? '✅' : '⏳';
-      btn.classList.toggle('done', menuDone[k]);
+      if (menuDone[k]) delete menuDone[k];
+      else menuDone[k] = true;
       localStorage.setItem('duet-menu-done', JSON.stringify(menuDone));
+      paintMenuProgress();
+      fetch('/api/menu', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ done: menuDone, note: `toggle ${k}` }),
+      }).catch(() => {});
     });
     const setOpen = (v) => {
       document.body.classList.toggle('side-open', v);
@@ -427,7 +472,16 @@
     });
   }
   window.applyDuetHidden = applyHidden;
-  fetch('/api/menu').then((r) => r.json()).then((m) => { applyMenuOrder(m && m.order); applyFavorites(m && m.favorites); applyHidden(m && m.hidden); }).catch(() => applyFavorites(['frames']));
+  fetch('/api/menu').then((r) => r.json()).then((m) => {
+    applyMenuOrder(m && m.order);
+    applyFavorites(m && m.favorites);
+    applyHidden(m && m.hidden);
+    if (m && m.done && typeof m.done === 'object' && window.__duetMenuDone) {
+      Object.assign(window.__duetMenuDone, m.done);
+      localStorage.setItem('duet-menu-done', JSON.stringify(window.__duetMenuDone));
+      if (window.paintDuetMenuProgress) window.paintDuetMenuProgress();
+    }
+  }).catch(() => applyFavorites(['frames']));
 
   // Completion percentages (page readiness) from critic.js on the group buttons and items.
   function applyMenuScores(pages) {
