@@ -2,6 +2,10 @@
 
 All notable changes to the Forward Deployed Engineer workspace. The app version is in `package.json` and reported by `/healthz`.
 
+## 0.7.39 · Simplified `/questions` to Script-only + Copy all questions (§16.1)
+
+- ❔ Simplified `public/questions.html` to show only the **✍️ Script** section (removed the Questions and Infographics columns), added an inline quick-ask bar (`Enter` to add, saved to `/api/questions`), and added **📋 Copy all questions** to copy all asked questions to the clipboard.
+
 ## 0.7.38 · Add note feature on `/notes` (`GET/POST /api/notes`, §16.3)
 
 - 🗒️ Added **➕ Add note** form on `/notes` (`public/notes.html`) backed by `GET/POST /api/notes` in `server.mjs`, persisting runtime markdown notes in `DATA_DIR/notes/` and metadata in `store.notes` (merged with `public/data/notes.json`).

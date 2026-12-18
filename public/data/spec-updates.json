@@ -9,6 +9,20 @@
   },
   "updates": [
     {
+      "version": "0.7.39",
+      "date": "2026-12-18",
+      "title": "Simplified /questions to Script-only + Copy all questions",
+      "kind": "pattern",
+      "sections": [
+        "§16.1"
+      ],
+      "change": "Removed the Questions and Infographics columns from `public/questions.html` so only the ✍️ Script section remains, with an inline quick-ask bar and a `📋 Copy all questions` clipboard button.",
+      "why": "Keeps `/questions` focused on reading the live script and quickly collecting/copying asked questions without clutter.",
+      "trigger": "Erdem: \"https://forward-deployed-engineer.fly.dev/questions > only have the scripts section remove the questions and infographis > and give me the ability to copy all the questions that i ask to a clipboard\".",
+      "pr": null,
+      "where": "main"
+    },
+    {
       "version": "0.7.38",
       "date": "2026-12-18",
       "title": "Add note feature on /notes (GET/POST /api/notes)",

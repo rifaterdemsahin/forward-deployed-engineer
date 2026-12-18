@@ -661,17 +661,11 @@ These pages make the workspace self-managing. They all follow the same shape: st
 - **To reuse:** replace the strategy seed items and the OKR arrays for the new video; keep the APIs, the auto-save notes and the activity logging. Add the new story words to `tokens.json` `review`.
 
 
-### 16.1 Questions page: questions · infographics · script (reusable pattern, v0.4.0)
+### 16.1 Questions page: script-only view & copy all questions (reusable pattern, v0.7.39)
 
-`/questions` (🔎 Research menu, `public/questions.html`) helps the owner interrogate the **current script** before recording. Three vertical columns, each scrolling on its own (stacked under 820 px):
+`/questions` (🔎 Research menu, `public/questions.html`) shows **only the ✍️ Script section** (latest `/api/scripts?doc=ours` version, read-only, full-width) with an inline quick-ask bar (`#askScene`, `#askText`, `Enter` to add, saved to `/api/questions`) and a **📋 Copy all questions** button (`#copyAllQuestions`) that copies every asked question to the clipboard. The previous Questions and Infographics columns were removed to keep the page focused on reading and questioning the script.
 
-1. **❔ Questions (left):** pick a scene (or 📚 whole script) and a kind (✍️ own · 🔎 claim · 👀 viewer · 🧵 story · 🏷️ honesty · 🎨 visual), write, ➕ Ask (Ctrl/⌘+Enter). **💡 Question starters** are generated from the script: numbers in the VO → "where does it come from, is it on /research?", `[CONFIRM]`/`[PROOF]` tags, opinion lines, scenes over 110 words or 170 wpm, missing visuals, plus a viewer and a "one sentence to remember" question per scene and five script-wide questions; asked ones drop out. Questions filter by 🟠 open · ✅ answered · 💤 parked; typing an answer marks it answered. **🤖 Copy AI prompt** bundles the open questions + the script with the honesty rules (SOURCED/ESTIMATED/OPINION, no invented numbers, one concrete edit per answer); answers are pasted back by hand. No model is called.
-2. **📊 Infographics (center), computed live:** tiles (words, spoken length at 150 wpm vs planned, scenes, open/answered), **scene timeline** (width = planned seconds), **speaking pace** per scene (bars with a 150 wpm line; red above 170), **words per scene**, **questions-per-scene heat strip** (one hue, darker = more), **honesty tags** still open, and **research numbers behind the script**: the headline cards parsed from `/research` with the scenes their "Rifat's take" links cite. Every bar, cell and chip jumps to its scene.
-3. **✍️ Script (right):** the latest `/api/scripts?doc=ours` version, read-only: scene title, time, word count, open-question badge, ❔ Ask (focuses the left column on that scene), VO with `[CONFIRM]` highlighted, on-screen text, 🎨 visuals toggle, link to 🖤 Focus view. Scenes carry `data-fb-section` so 💬 annotations work.
-
-Saves are quiet autosaves (600 ms debounce, read-back verify) to `/api/questions`; each save logs `script questions: n total · n open`.
-
-**To reuse:** nothing story-specific except the prompt's video title; the starters read whatever script is live.
+Saves go to `/api/questions`; each scene carries `data-fb-section` so 💬 annotations work, plus a `❔ Ask` button to target that scene and a `🎨 visuals` toggle.
 
 ---
 
