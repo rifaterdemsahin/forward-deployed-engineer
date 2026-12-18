@@ -9,6 +9,20 @@
   },
   "updates": [
     {
+      "version": "0.7.46",
+      "date": "2026-12-18",
+      "title": "Reverse-engineered animation format from ypvVi0oITFw on /format",
+      "kind": "pattern",
+      "sections": [
+        "§6"
+      ],
+      "change": "Downloaded `ypvVi0oITFw`, extracted keyframes to `public/format-refs/`, and updated `public/format.html` with the 5 reverse-engineered animation patterns, live FDE-color/text adaptation preview, and HyperFrames/Animatic pipeline explanation.",
+      "why": "Gives a concrete, visually verified animation blueprint adapted to our colors and script.",
+      "trigger": "Erdem: \"for the format https://forward-deployed-engineer.fly.dev/format > use this video > download and reverse engineer the animations ... explain in the format page and how u are making it work\".",
+      "pr": null,
+      "where": "main"
+    },
+    {
       "version": "0.7.45",
       "date": "2026-12-18",
       "title": "Highlight-to-Script (✍️ Add to script) in selection popup & feedback composer",

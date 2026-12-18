@@ -33,43 +33,98 @@
 <body data-page="format">
   <div id="nav"></div>
   <main>
-    <h1>🖼️ Format</h1>
-    <p class="lead">Suggested format for <b>this</b> project: a <b>3:23, 8-scene</b> explainer at 1920×1080 / 30 fps. One idea per scene, face-cam on the left, proof on the right, captions in the lower third. Prices, countries and repo/invite cards are on screen as cards — never read out as a list.</p>
+    <h1>🖼️ Format · Reverse-Engineered Animation Style</h1>
+    <p class="lead">Format &amp; motion grammar reverse-engineered from <a href="https://www.youtube.com/watch?v=ypvVi0oITFw" target="_blank" rel="noopener"><b>Nate Herk — "How I'd Become a Forward Deployed Engineer in 2027 (no code)"</b></a> (<code>ypvVi0oITFw</code>, 1280×720, 30 fps, 13:55) — adapted to our <b>FDE Midnight</b> palette and <b>Forward Deployed Engineer + Delivery Pilot</b> script (<code>S1</code>–<code>S6</code>).</p>
 
-    <h2>▶️ Initial render · 3:04</h2>
+    <h2>🔬 1. Reverse-Engineered Visual &amp; Animation Grammar (<code>ypvVi0oITFw</code>)</h2>
+    <div class="grid cols-3" style="margin-bottom:14px">
+      <div class="card">
+        <img src="/format-refs/ypv_01.jpg" alt="Flow-Node Diagram" style="width:100%;border-radius:8px;border:1px solid var(--line);margin-bottom:8px">
+        <b>1. Flow-Node Diagram</b>
+        <p class="stat" style="margin:6px 0 0">Dark radial canvas, two rounded glass cards, dashed connector, animated moving pill (<code>AI product</code>) + green status badge (<code>$ Paid</code>).</p>
+      </div>
+      <div class="card">
+        <img src="/format-refs/ypv_02.jpg" alt="Floating Glass Credential Card" style="width:100%;border-radius:8px;border:1px solid var(--line);margin-bottom:8px">
+        <b>2. A-Roll + Frosted Glass Card</b>
+        <p class="stat" style="margin:6px 0 0">Centered talking head with a translucent dark glass card (<code>backdrop-filter: blur</code>) anchored left, icon badge header, 2–3 short bullet rows.</p>
+      </div>
+      <div class="card">
+        <img src="/format-refs/ypv_03.jpg" alt="Blurred UI + Bottom-Right PiP" style="width:100%;border-radius:8px;border:1px solid var(--line);margin-bottom:8px">
+        <b>3. Blurred Backdrop + Modal + PiP</b>
+        <p class="stat" style="margin:6px 0 0">Soft-blurred full-screen UI behind a crisp focal modal, with a rounded-rectangle presenter inset in the bottom-right corner.</p>
+      </div>
+      <div class="card">
+        <img src="/format-refs/ypv_06.jpg" alt="Staggered Bar Chart" style="width:100%;border-radius:8px;border:1px solid var(--line);margin-bottom:8px">
+        <b>4. Two-Tone Title + Staggered Bars</b>
+        <p class="stat" style="margin:6px 0 0">White + accent-colored two-tone headline, subtitle, and 5 rounded-top bars rising sequentially inside faint track outlines.</p>
+      </div>
+      <div class="card">
+        <img src="/format-refs/ypv_07.jpg" alt="Bottom-Center Floating Pill" style="width:100%;border-radius:8px;border:1px solid var(--line);margin-bottom:8px">
+        <b>5. Lower-Third Floating Pill</b>
+        <p class="stat" style="margin:6px 0 0">Dark frosted pill centered in the lower third with a glowing circular icon badge on the left and a 6–8 word takeaway.</p>
+      </div>
+      <div class="card" style="border-left:4px solid var(--brand)">
+        <b>🎨 Our Color &amp; Text Adaptation</b>
+        <ul class="stat" style="line-height:1.7;padding-left:18px;margin:8px 0 0">
+          <li><b>Canvas:</b> <code>#070d19</code> radial midnight (instead of charcoal)</li>
+          <li><b>Primary accent:</b> <code>#38bdf8</code> cyan + <code>#6ee7b7</code> mint</li>
+          <li><b>Warning / Pilot accent:</b> <code>#fbbf24</code> amber</li>
+          <li><b>Text:</b> Our <code>S1</code>–<code>S6</code> FDE + Delivery Pilot script</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>🧪 Live Style Adaptation Preview (Our Colors + Our Text)</h2>
+    <div class="card" style="background:radial-gradient(600px 260px at 50% 10%, #0f1b33, #070d19);border:1px solid #1e293b;margin-bottom:16px">
+      <div style="text-align:center;margin-bottom:14px">
+        <div style="font-size:20px;font-weight:800;color:#e2e8f0">Delivery Pilot <span style="color:#6ee7b7">→ Forward Deployed Engineer</span></div>
+        <div class="stat">Test in small increments first, then embed with human backpropagation</div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap">
+        <div style="background:rgba(15,23,42,.88);border:1px solid rgba(56,189,248,.35);border-radius:12px;padding:12px 16px;min-width:170px;text-align:center">
+          <div style="font-size:18px">🧪</div>
+          <div style="font-weight:800;color:#fbbf24">Delivery Pilot</div>
+          <div class="stat">Bounded workflow test</div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+          <span style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(110,231,183,.15);color:#6ee7b7;border:1px solid rgba(110,231,183,.35)">💸 Small Increments</span>
+          <div style="width:90px;border-top:2px dashed #38bdf8"></div>
+        </div>
+        <div style="background:rgba(15,23,42,.88);border:1px solid rgba(110,231,183,.35);border-radius:12px;padding:12px 16px;min-width:170px;text-align:center">
+          <div style="font-size:18px">🚀</div>
+          <div style="font-weight:800;color:#38bdf8">Forward Deployed Eng</div>
+          <div class="stat">Human backpropagation</div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:center;margin-top:16px">
+        <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(15,23,42,.92);border:1px solid rgba(56,189,248,.35);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;color:#e2e8f0">
+          <span style="background:#38bdf8;color:#070d19;border-radius:999px;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;font-size:12px">📡</span>
+          Listen → Build → Deploy → Observe → Feed back
+        </div>
+      </div>
+    </div>
+
+    <h2>⚙️ 2. How We Make It Work (Technical Pipeline)</h2>
     <div class="card" style="margin-bottom:16px">
-      <video controls preload="metadata" playsinline src="/video/renders/initial-format-v1.mp4" style="width:100%;border-radius:12px;border:1px solid var(--line)"></video>
-      <p class="stat" style="margin:8px 0 0">Draft built from <b>v8</b> in the advised format: A for S1/S3/S6, B for S5, C for S2/S4/S7/S8. Kokoro <code>bm_daniel</code>, 1920×1080, 30 fps, 184 s. Clean graphics stand in for face-cam and final UI captures. <a href="/video/renders/initial-format-v1.mp4" download>Download MP4</a> · built by <code>tools/render/initial-format-render.py</code>.</p>
+      <ol style="line-height:1.8;margin:0">
+        <li><b>Scene &amp; Motion Plan (<code>spec/animation/plan.json</code>):</b> Each scene (<code>S1</code>–<code>S6</code>) declares its layout (<code>face-left</code>, <code>full-ui+pip</code>, <code>dark-canvas</code>), <code>builds</code> (staggered cards, flow connectors, bar rises), and <code>fx</code> overlays.</li>
+        <li><b>Shared X-Sheet &amp; Animatic Engine (<code>public/assets/xsheet-plan.mjs</code> + <code>public/assets/animatic.js</code>):</b> Renders 1920×1080 frames with eased tweens, lower-third floating pills, and word-timed captions (keeping <code>y &gt; 0.81</code> clear).</li>
+        <li><b>Theme &amp; Text Decoupling:</b> Colors come from CSS variables (<code>--bg</code>, <code>--brand</code>, <code>--accent</code>, <code>--ok</code>) and text comes live from <code>/api/scripts?doc=ours</code> — so swapping the palette or editing a line on <code>/script</code> updates the render automatically.</li>
+        <li><b>Headless Render &amp; Audio Mix (<code>tools/render/capture-animatic.mjs</code> + <code>tools/render/mix-audio.mjs</code>):</b> Captures the animatic at 30 fps into <code>public/video/renders/&lt;id&gt;-animated.mp4</code> and mixes voice + ducked music (−20 dB) to −14 LUFS.</li>
+      </ol>
     </div>
 
-    <h2>🎬 Suggested format</h2>
-    <div class="grid cols-3">
-      <div class="card">
-        <span class="pill green">A</span> <span class="pill gold">Recommended</span> <b>Face left, proof right</b>
-        <p class="stat" style="margin:6px 0 0">Face-cam column 23% on the left; UI capture, diagram or cards fill 67% on the right. Default for S1, S3, S6.</p>
-      </div>
-      <div class="card">
-        <span class="pill gold">B</span> <b>Full screen + face inset</b>
-        <p class="stat" style="margin:6px 0 0">The screen fills the frame and your face becomes a small circle bottom-left. Use for the phone demo (S5) and any dense UI.</p>
-      </div>
-      <div class="card">
-        <span class="pill">C</span> <b>Slide / card only</b>
-        <p class="stat" style="margin:6px 0 0">No presenter. One diagram, one number or one idea, big type. Use for the thesis (S2), what changed (S4), value (S7) and the CTA (S8).</p>
-      </div>
-    </div>
-
+    <h2>🎬 Scene Mapping (<code>S1</code>–<code>S6</code> in Our Adapted Style)</h2>
     <div class="card" style="overflow-x:auto;margin-top:12px">
       <table class="spec">
-        <thead><tr><th>Scene</th><th>Layout</th><th>Visual motif</th><th>On-screen text</th></tr></thead>
+        <thead><tr><th>Scene</th><th>Reverse-Engineered Pattern</th><th>Our Colors &amp; Visual Motif</th><th>On-screen text</th></tr></thead>
         <tbody>
-          <tr><td>S1 Hook · 0:00–0:19</td><td><b>A</b></td><td>Phone + found-lead card</td><td>CLAUDE DUET · NO WAITLIST?</td></tr>
-          <tr><td>S2 Thesis · 0:19–0:44</td><td><b>C</b></td><td>Expectations ↑ → build/fix/adapt loop</td><td>BUILD → FIX → ADAPT</td></tr>
-          <tr><td>S3 What it is · 0:44–1:10</td><td><b>A</b></td><td>Inversion panels + data-source chips</td><td>IT MESSAGES YOU FIRST</td></tr>
-          <tr><td>S4 What changed · 1:10–1:20</td><td><b>C</b></td><td>150+ map · waitlist card · billing check</td><td>150+ COUNTRIES · WAITLIST POSSIBLE</td></tr>
-          <tr><td>S5 Demo · 1:20–1:47</td><td><b>B</b></td><td>Phone UI full screen, face circle</td><td>HISTORY · CHANNELS · TASKS · MAKE</td></tr>
-          <tr><td>S6 Jobs · 1:47–2:13</td><td><b>A</b></td><td>Repo → invites → triage cards</td><td>REPO AS DATA · INVITES · TRIAGE</td></tr>
-          <tr><td>S7 Value · 2:13–2:36</td><td><b>C</b></td><td>Price/value bars, “value not just cost”</td><td>$20 / $20 · $30+ · VALUE</td></tr>
-          <tr><td>S8 CTA · 2:36–3:23</td><td><b>C</b> + face inset</td><td>Limit meter + Delivery Pilot end card</td><td>DELIVERY PILOT · FREE FOR STUDENTS</td></tr>
+          <tr><td>S1 Hook · 0:00–0:55</td><td><b>#2 Frosted Glass Card + A-roll</b></td><td>Midnight <code>#070d19</code> + cyan card</td><td>SOFTWARE FAILS IN REALITY · WORTH THE COST?</td></tr>
+          <tr><td>S2 Palantir &amp; Speed · 0:55–2:00</td><td><b>#5 Lower-Third Pill + #1 Flow</b></td><td>Lower-third <code>PLTR</code> + amber warning</td><td>LOWER THIRD: Palantir Technologies (NASDAQ: PLTR)</td></tr>
+          <tr><td>S3 What &amp; Why · 2:00–3:30</td><td><b>#4 Staggered Cards / Bars</b></td><td>Cyan/mint 4-pillar build</td><td>CONNECT · TEST FAST · FIX ON THE SPOT · SHARE</td></tr>
+          <tr><td>S4 Backpropagation · 3:30–5:00</td><td><b>#1 Flow-Node Diagram</b></td><td>Dashed connectors + moving pill</td><td>LISTEN → BUILD → DEPLOY → OBSERVE → FEED BACK</td></tr>
+          <tr><td>S5 Delivery Pilots · 5:00–6:05</td><td><b>#3 Blurred UI + PiP + Table</b></td><td>Amber pilot badge → cyan FDE</td><td>DELIVERY PILOT FIRST · SPEND IN SMALL INCREMENTS</td></tr>
+          <tr><td>S6 AI-Age CTA · 6:05–6:55</td><td><b>#4 Staggered Bars + End Pill</b></td><td>Mint <code>56%</code> highlight + CTA pill</td><td>BRIDGE AI TO REAL-WORLD EXECUTION</td></tr>
         </tbody>
       </table>
     </div>

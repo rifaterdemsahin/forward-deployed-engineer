@@ -334,11 +334,43 @@
     },
     {
       "file": "public/format.html",
+      "line": 37,
+      "words": [
+        "Delivery Pilot"
+      ],
+      "text": " Format &amp; motion grammar reverse-engineered from Nate Herk — \"How I'd Become a {{VIDEO_TITLE}} in 2027 (no code)\" ( ypvVi0oITFw , 1280×7"
+    },
+    {
+      "file": "public/format.html",
       "line": 72,
       "words": [
         "Delivery Pilot"
       ],
-      "text": " S8 CTA · 2:36–3:23 C + face inset Limit meter + Delivery Pilot end card DELIVERY PILOT · FREE FOR STUDENTS "
+      "text": " Text: Our S1 – S6 FDE + Delivery Pilot script "
+    },
+    {
+      "file": "public/format.html",
+      "line": 80,
+      "words": [
+        "Delivery Pilot"
+      ],
+      "text": " Delivery Pilot → {{VIDEO_TITLE}} "
+    },
+    {
+      "file": "public/format.html",
+      "line": 86,
+      "words": [
+        "Delivery Pilot"
+      ],
+      "text": " Delivery Pilot "
+    },
+    {
+      "file": "public/format.html",
+      "line": 126,
+      "words": [
+        "Delivery Pilot"
+      ],
+      "text": " S5 Delivery Pilots · 5:00–6:05 #3 Blurred UI + PiP + Table Amber pilot badge → cyan FDE DELIVERY PILOT FIRST · SPEND IN SMALL INCREMENTS "
     },
     {
       "file": "public/framework.html",

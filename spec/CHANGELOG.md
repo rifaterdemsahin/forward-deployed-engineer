@@ -2,6 +2,11 @@
 
 All notable changes to the Forward Deployed Engineer workspace. The app version is in `package.json` and reported by `/healthz`.
 
+## 0.7.46 · Reverse-engineered animation format from `ypvVi0oITFw` on `/format`
+
+- 🖼️ Downloaded `https://www.youtube.com/watch?v=ypvVi0oITFw` (`1280×720`, `30 fps`, `13:55`), extracted keyframes to `public/format-refs/`, and documented the 5 motion/layout patterns (Flow-Node Diagram, Frosted Glass Card, Blurred UI + PiP, Two-Tone Title + Staggered Bars, Lower-Third Floating Pill) on `public/format.html`.
+- 🎨 Added a live adapted preview in our `FDE Midnight` colors (`#070d19`, `#38bdf8`, `#6ee7b7`, `#fbbf24`) and FDE + Delivery Pilot text, plus the 4-step HyperFrames/Animatic implementation breakdown and `S1`–`S6` scene mapping.
+
 ## 0.7.45 · Highlight-to-Script (`✍️ Add to script`) in selection popup & feedback composer (§16.6)
 
 - ✍️ Added **`✍️ Add to script`** directly in the text-highlight popup (`#duetFbPop`) and inside the feedback composer (`#duetFbToScript`) in `public/assets/feedback.js`, opening a modal to append highlighted text to any scene (`vo`, `onscreen`, `visual`, or a new scene) via `POST /api/scripts?doc=ours`.
