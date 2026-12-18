@@ -1654,6 +1654,32 @@ async function uxAuditTelemetry(store) {
   };
 }
 
+async function scanProjectPages() {
+  const PAGE_GROUP = {
+    research: 'Research & topic', questions: 'Research & topic', inspiration: 'Research & topic', competitor: 'Research & topic', framework: 'Research & topic',
+    script: 'Plan & Script', why: 'Plan & Script', shotlist: 'Plan & Script', strategy: 'Plan & Script', okr: 'Plan & Script', design: 'Plan & Script', emojis: 'Plan & Script', canva: 'Plan & Script', index: 'Plan & Script',
+    prompter: 'Shoot & Previs', production: 'Shoot & Previs', studio: 'Shoot & Previs', storyboard: 'Shoot & Previs', broll: 'Shoot & Previs', previs: 'Shoot & Previs', format: 'Shoot & Previs', avatar: 'Shoot & Previs',
+    frames: 'Video & Review', generations: 'Video & Review', review: 'Video & Review', render: 'Video & Review', player: 'Video & Review', critic: 'Video & Review', recommendations: 'Video & Review', 'ai-studio-feedback': 'Video & Review', 'animatic-render': 'Video & Review',
+    videos: 'Publish', short: 'Publish', 'pinned-comment': 'Publish', ads: 'Publish', 'ads-runbook': 'Publish', retro: 'Publish',
+    checkpoints: 'Spec & Ops', lessons: 'Spec & Ops', dependencies: 'Spec & Ops', 'spec-updates': 'Spec & Ops', spec: 'Spec & Ops', tools: 'Spec & Ops', prerequisites: 'Spec & Ops', workflow: 'Spec & Ops', 'ux-audit': 'Spec & Ops', feedback: 'Spec & Ops', changes: 'Spec & Ops', kanban: 'Spec & Ops', menu: 'Spec & Ops', sanity: 'Spec & Ops', cost: 'Spec & Ops', kokoro: 'Spec & Ops', skills: 'Spec & Ops', notes: 'Dock / Utility',
+  };
+  const LEGACY_RE = /claude-architect-exam|{{SKILL_DIR}}|claude-duet\.fly|local-ai-vs-api|skool-intro|Trafiksiz|3-minute|11 scenes|7chPHR49EA0|tdOr_fLd_84|\bApo\b/gi;
+  const entries = (await readdir(PUBLIC)).filter((f) => f.endsWith('.html')).sort().map((f) => ({ key: f.slice(0, -5), file: join(PUBLIC, f), href: f === 'index.html' ? '/' : `/${f.slice(0, -5)}` }));
+  if (existsSync(join(PUBLIC, 'video', 'player.html'))) entries.push({ key: 'player', file: join(PUBLIC, 'video', 'player.html'), href: '/player' });
+  const pages = [];
+  for (const e of entries) {
+    const src = await readFile(e.file, 'utf8').catch(() => '');
+    const apis = [...new Set([...src.matchAll(/["'`](\/api\/[^"'`?$ ]+)/g)].map((m) => m[1]))];
+    const lsKeys = [...new Set([...src.matchAll(/localStorage\.(?:getItem|setItem)\(([^,)]+)/g)].map((m) => m[1].replace(/['"]/g, '').trim()))];
+    const legacyHits = [...new Set([...src.matchAll(LEGACY_RE)].map((m) => m[0]))];
+    const hasSaveStatus = src.includes('save-status.js');
+    const hasCdn = /https:\/\/cdn\./.test(src);
+    const persistence = apis.length && lsKeys.length ? 'Mixed (API + localStorage)' : apis.length ? 'Server API' : lsKeys.length ? 'localStorage-only' : 'Static';
+    pages.push({ key: e.key, href: e.href, group: PAGE_GROUP[e.key] || 'Other', persistence, apis, lsKeys, legacyHits, hasSaveStatus, hasCdn });
+  }
+  return pages;
+}
+
 async function workflowView(store) {
   const seed = JSON.parse(await readFile(WORKFLOW_FILE, 'utf8'));
   const wf = store.workflow;
@@ -2694,8 +2720,8 @@ const server = createServer(async (req, res) => {
     if (path === '/api/ux-audit' && req.method === 'GET') {
       const store = await readStore();
       const seed = await readFile(join(PUBLIC, 'data', 'ux-audit.json'), 'utf8').then((s) => JSON.parse(s)).catch(() => ({ items: [] }));
-      const telemetry = await uxAuditTelemetry(store);
-      return send(res, 200, { items: seed.items || [], state: store.uxAudit || defaultUxAudit(), telemetry });
+      const [telemetry, pages] = await Promise.all([uxAuditTelemetry(store), scanProjectPages()]);
+      return send(res, 200, { items: seed.items || [], state: store.uxAudit || defaultUxAudit(), telemetry, pages });
     }
 
     if (path === '/api/ux-audit' && req.method === 'POST') {

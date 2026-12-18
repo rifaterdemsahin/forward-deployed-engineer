@@ -28,10 +28,10 @@
     },
     {
       "id": "FDE4",
-      "title": "Review & select UX fixes on /ux-audit (UX-01 .. UX-12)",
+      "title": "Review & select UX fixes on /ux-audit (UX-01 .. UX-20)",
       "status": "todo",
       "owner": "erdem",
-      "note": "Walk through /ux-audit one by one, pick the fixes you want, and copy or push them to implement.",
+      "note": "Walk through all 6 menu groups & 54 scanned pages on /ux-audit one by one and copy selected feedback at the bottom.",
       "prs": []
     },
     {

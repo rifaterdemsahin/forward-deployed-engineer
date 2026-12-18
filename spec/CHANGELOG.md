@@ -2,6 +2,12 @@
 
 All notable changes to the Forward Deployed Engineer workspace. The app version is in `package.json` and reported by `/healthz`.
 
+## 0.7.51 · Full-Project 54-Page UX Scan & Bottom Copy Feedback Bar on `/ux-audit` (§16.9)
+
+- 🔍 Expanded `public/data/ux-audit.json` to **20 recommendations (`UX-01`–`UX-20`)** covering **all 6 menu groups** (`🔎 Research & topic`, `✍️ Plan & Script`, `🎥 Shoot & Previs`, `▶️ Video & Review`, `🚀 Publish`, `📐 Spec & Ops`) rather than only the Spec menu.
+- 🖥️ Added `scanProjectPages()` in `server.mjs` (`GET /api/ux-audit` → `pages[]`) and a filterable **Full Project Page Scan (54 Pages Live)** matrix on `public/ux-audit.html` reporting each page's persistence mode (`Server API`, `localStorage-only`, `Mixed`, `Static`), API calls, `localStorage` keys, and legacy drift hits.
+- 📋 Placed the **Copy Feedback to Paste Here** bar (`#feedbackBottom`) at the bottom of `/ux-audit` with **Copy selected feedback**, **Copy ALL reviewed feedback**, and **Push selected to Kanban**.
+
 ## 0.7.50 · Producer UX & Business Audit (/ux-audit), Left-Menu Drag & Drop, and 8-Stage Workflow (§5, §12, §16.9)
 
 - 🧭 Added `/ux-audit` (`public/ux-audit.html`, `public/data/ux-audit.json`, `GET/POST /api/ux-audit`) with live Business Layer + Backend State telemetry (`Why` score, `/cost` total, `/ads` readiness, script gaps, workflow stage, feedback, kanban, Review PDF sign-off) and a **one-by-one selectable recommendation flow** (`UX-01`–`UX-12`) with **Copy selected as prompt** and **Push selected to Kanban**.

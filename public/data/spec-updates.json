@@ -9,6 +9,20 @@
   },
   "updates": [
     {
+      "version": "0.7.51",
+      "date": "2026-12-18",
+      "title": "Full-project 54-page UX scan across all menu groups & bottom Copy Feedback bar",
+      "kind": "pattern",
+      "sections": [
+        "§16.9"
+      ],
+      "change": "Expanded `public/data/ux-audit.json` to 20 recommendations (`UX-01`–`UX-20`) spanning all 6 menu groups, added live `scanProjectPages()` in `server.mjs` + a 54-page live scan table on `public/ux-audit.html`, and added the bottom Copy Feedback section (`#feedbackBottom`) to paste selections back into chat.",
+      "why": "Producer UX, business-layer alignment, and legacy drift span every stage from Research to Publish, not just Spec & Ops; a live full-project scan plus a bottom copy bar makes feedback selection fast and verifiable.",
+      "trigger": "Erdem: \"not just the spec menu scan all the pages in all of the project, and have copy button at the bottom to give feedback here.\"",
+      "pr": null,
+      "where": "main"
+    },
+    {
       "version": "0.7.50",
       "date": "2026-12-18",
       "title": "Producer UX & Business Audit (/ux-audit), Left-Menu Drag & Drop, and 8-Stage Workflow",
