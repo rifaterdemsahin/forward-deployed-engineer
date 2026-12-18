@@ -663,7 +663,7 @@ These pages make the workspace self-managing. They all follow the same shape: st
 
 ### 16.1 Questions page: script-only view, versions & copy all questions (reusable pattern, v0.7.41)
 
-`/questions` (🔎 Research menu, `public/questions.html`) shows **only the ✍️ Script section** with a `#verSelect` version switcher (loading all saved `/api/scripts?doc=ours` versions), an inline quick-ask bar (`#askScene`, `#askText`, `Enter` to add, saved to `/api/questions` via `SaveStatus.pill` + `SaveStatus.quiet`), per-scene asked-question lists (`.scene-qs`), and a **📋 Copy all questions** button (`#copyAllQuestions`) that copies every asked question to the clipboard.
+`/questions` (🔎 Research menu, `public/questions.html`) shows **only the ✍️ Script section** with a `#verSelect` version switcher (loading all saved `/api/scripts?doc=ours` versions), an inline quick-ask bar (`#askScene`, `#askText`, `Enter` to add, saved to `/api/questions` via `SaveStatus.pill` + `SaveStatus.quiet`), per-scene asked-question lists (`.scene-qs`), a **📋 Copy all questions** button (`#copyAllQuestions`), and an **💡 Answers to Asked Questions** section at the bottom (`#answersSection`) where answers can be viewed and edited inline.
 
 Saves go to `/api/questions`; each scene carries `data-fb-section` so 💬 annotations work, plus a `❔ Ask` button to target that scene and a `🎨 visuals` toggle.
 

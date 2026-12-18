@@ -31,6 +31,11 @@
     .sq-item span { flex: 1; }
     .sq-del { background: transparent; border: 0; color: var(--muted); cursor: pointer; font-size: 12px; padding: 2px 4px; }
     .sq-del:hover { color: var(--bad); }
+    .ans-card { margin-top: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+    .ans-item { border-bottom: 1px solid var(--line); padding: 10px 0; }
+    .ans-item:last-child { border-bottom: 0; }
+    .ans-q { font-weight: 700; font-size: 14px; margin-bottom: 6px; display: flex; gap: 8px; align-items: center; }
+    .ans-a { width: 100%; min-height: 58px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px; font: inherit; font-size: 13px; line-height: 1.5; resize: vertical; }
   </style>
 </head>
 <body data-page="questions">
@@ -58,6 +63,14 @@
       </div>
       <div id="wholeQs" style="padding:0 14px"></div>
       <div class="body hidevis" id="script" data-feedback="Questions · script"><span class="stat">Loading…</span></div>
+    </section>
+
+    <section class="ans-card" id="answersSection">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+        <h2 style="margin:0;font-size:17px">💡 Answers to Asked Questions</h2>
+        <span class="stat" id="ansCount"></span>
+      </div>
+      <div id="answersList"><p class="stat">No questions asked yet.</p></div>
     </section>
   </main>
   <footer>Script from <code>/api/scripts?doc=ours</code> (all saved versions); asked questions saved to <code>/api/questions</code>. Spec §16.1.</footer>
@@ -103,6 +116,16 @@
         const list = Q.items.filter((q) => q.scene === box.dataset.sqs);
         box.innerHTML = list.map((q) => `<div class="sq-item"><span>❔ ${esc(q.text)}</span><button type="button" class="sq-del" data-del="${esc(q.id)}" title="Delete">✕</button></div>`).join('');
       });
+
+      const answered = Q.items.filter((q) => (q.answer || '').trim()).length;
+      $('ansCount').textContent = `${answered} of ${total} answered`;
+      $('answersList').innerHTML = Q.items.length
+        ? Q.items.map((q, i) => `
+          <div class="ans-item">
+            <div class="ans-q"><span class="pill gold">${esc(q.scene)}</span><span>${i + 1}. ${esc(q.text)}</span><button type="button" class="sq-del" data-del="${esc(q.id)}" title="Delete" style="margin-left:auto">✕</button></div>
+            <textarea class="ans-a" data-ans="${esc(q.id)}" placeholder="Write or paste answer…">${esc(q.answer || '')}</textarea>
+          </div>`).join('')
+        : '<p class="stat">No questions asked yet.</p>';
     }
 
     function goScene(id) {
@@ -137,6 +160,19 @@
     });
     $('askScene').onchange = () => goScene($('askScene').value);
     $('showVis').onchange = () => $('script').classList.toggle('hidevis', !$('showVis').checked);
+
+    let ansTimer = null;
+    $('answersList').addEventListener('input', (e) => {
+      const ta = e.target.closest('[data-ans]');
+      if (!ta) return;
+      const q = Q.items.find((x) => x.id === ta.dataset.ans);
+      if (!q) return;
+      q.answer = ta.value;
+      q.status = ta.value.trim() ? 'answered' : 'open';
+      $('ansCount').textContent = `${Q.items.filter((x) => (x.answer || '').trim()).length} of ${Q.items.length} answered`;
+      clearTimeout(ansTimer);
+      ansTimer = setTimeout(save, 600);
+    });
 
     document.addEventListener('click', (e) => {
       const del = e.target.closest('[data-del]');

@@ -1,8 +1,8 @@
 {
   "doc": "ours",
-  "title": "Forward Deployed Engineer · v2 (with 16 research annotations)",
+  "title": "Forward Deployed Engineer · v3 (script feedback + friendly S3 + lower-third PLTR)",
   "format": "1920x1080, 30 fps. A-roll face cam + animated diagrams, Palantir/Delivery Pilot callouts, role comparison table, and 5-step loop. ~6–7 min.",
-  "source": "Compiled from project docs (README.md, index.html), public/notes/, https://youtu.be/GBkT19uH2RQ, /research, and 16 page-feedback annotations.",
+  "source": "Compiled from project docs (README.md, index.html), public/notes/, https://youtu.be/GBkT19uH2RQ, /research, and page-feedback rounds.",
   "scenes": [
     {
       "id": "S1",
@@ -10,9 +10,9 @@
       "name": "The hook: Software fails in messy reality",
       "path": "ACT I · THE PROBLEM & PALANTIR'S SPEED",
       "framing": "A-roll: studio desk, crisp light, direct to camera",
-      "vo": "Software doesn't fail in the demo. It fails in the customer's messy, specific reality. Complex organizations — hospitals, banks, governments, industrial operators — have data scattered across silos and decades-old systems. In the new world of AI, we can fix the data, redeploy, lower the cost of change, and cut through red tape. That is why the Forward Deployed Engineer exists: part engineer, part consultant, part firefighter, living inside the customer's world to turn a product into their solution.",
-      "onscreen": "SOFTWARE FAILS IN REALITY · LOWER COST OF CHANGE",
-      "visual": "aroll, quote-card, messy-systems-diagram, red-tape-cut",
+      "vo": "Software doesn't fail in the demo. It fails in the customer's messy, specific reality. Complex organizations — hospitals, banks, governments, industrial operators — have data scattered across silos and decades-old systems. In the new world of AI, the sales pitch says we can fix the data, redeploy, lower the cost of change, and cut through red tape with a Forward Deployed Engineer: part engineer, part consultant, part firefighter living inside the customer's world. That's the sales point — but is it really the case, or is the cost of Forward Deployed Engineers simply out of reach for most organizations?",
+      "onscreen": "SOFTWARE FAILS IN REALITY · WORTH THE COST?",
+      "visual": "aroll, quote-card, messy-systems-diagram, cost-question",
       "researchRefs": [
         { "anchor": "foundation", "label": "📄 Project Foundation" },
         { "anchor": "why", "label": "💡 Why FDEs Exist" }
@@ -23,10 +23,10 @@
       "time": "0:55-2:00",
       "name": "Palantir is moving too fast with FDEs",
       "path": "ACT I · THE PROBLEM & PALANTIR'S SPEED",
-      "framing": "A-roll + Palantir platform cards (Gotham, Foundry, AIP)",
-      "vo": "Look at Palantir Technologies — NASDAQ: PLTR. They became a major player in enterprise AI with Gotham for defence and intelligence, Foundry for enterprise data integration, and AIP to move beyond chatbots into real operational decisions. But Palantir is moving too fast with Forward Deployed Engineers. We have contractor syndrome: when you pay money and infrastructure changes, you want to watch and get involved in the process. FDEs spend money way too fast unless the prep work is done. Before full FDE deployment, we need Delivery Pilots — testing in real workflows first and spending money in small increments.",
-      "onscreen": "GOTHAM · FOUNDRY · AIP — TEST BEFORE DEPLOY",
-      "visual": "aroll, palantir-platforms, contractor-syndrome, speed-warning",
+      "framing": "A-roll + lower third (Palantir Technologies · NASDAQ: PLTR) + AIP callout",
+      "vo": "Look at Palantir Technologies. They became a major player in enterprise AI with AIP, helping organizations move beyond chatbots into real operational decisions. But Palantir is moving too fast with Forward Deployed Engineers. We have contractor syndrome: even in your own kitchen, when you pay a contractor and things start changing, you want to watch them doing the work and stay involved. FDEs spend money way too fast unless the prep work is done. Before full FDE deployment, we need Delivery Pilots — testing in real workflows first and spending money in small increments.",
+      "onscreen": "LOWER THIRD: Palantir Technologies (NASDAQ: PLTR) · AIP — TEST BEFORE DEPLOY",
+      "visual": "aroll, lower-third-pltr, kitchen-contractor-analogy, speed-warning",
       "researchRefs": [
         { "anchor": "palantir", "label": "🛰️ What is Palantir?" },
         { "anchor": "delivery-pilots", "label": "🧪 Delivery Pilots vs Speed" }
@@ -38,8 +38,8 @@
       "name": "What FDEs do & Why the role exists",
       "path": "ACT II · WHAT, WHY & HOW FDEs WORK",
       "framing": "A-roll + 4-pillar grid + Why cards",
-      "vo": "So what does a Forward Deployed Engineer actually do? First, Integrate: working in GitHub repos versus working in company repos is completely different — company repos require constant integration where AI shines, though integration also slows down the action. Second, Prototype fast: this is where things change in the real world, not bounded by the existing workforce's knowledge, but by willingness and courage. Third, Diagnose: fixing the gear on the go with AI, not just fixing it in the factory. Fourth, Relay signal: moving into less siloed, more action-oriented workflows with companies. Why does this matter? Because while speed increases, the number of apps and expectations from individuals increase. The live system and the pilot are the key differences between Delivery Pilots and FDEs. A new world of high tech and high touch is coming where everyone contributes instead of sitting in silos — and from pilots to deployments, the gap gets filled as both coordinate at the same time.",
-      "onscreen": "INTEGRATE · PROTOTYPE · DIAGNOSE · RELAY",
+      "vo": "So what does a Forward Deployed Engineer actually do, in plain terms? First, they connect the dots: working in your own clean GitHub repo is easy, but inside a real company you have to plug into existing systems every single day — AI makes that much faster, even if all the check-ins slow you down. Second, they try ideas fast: this is where real change happens, not limited by what a team already knows, but driven by the courage to test something new. Third, they fix problems on the spot with AI instead of waiting to ship a fix back from the factory. Fourth, they share what they learn so teams stop working in separate silos. Why does this matter? Because as tools get faster, people are expected to build more apps than ever. The difference is simple: Delivery Pilots test safely first, while FDEs work in the live system — and together, high tech meets high touch so everyone contributes.",
+      "onscreen": "CONNECT · TEST FAST · FIX ON THE SPOT · SHARE",
       "visual": "aroll, four-pillars, github-vs-company-repo, high-tech-high-touch",
       "researchRefs": [
         { "anchor": "what", "label": "🛠️ What FDEs Do" },

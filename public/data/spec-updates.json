@@ -9,6 +9,20 @@
   },
   "updates": [
     {
+      "version": "0.7.44",
+      "date": "2026-12-18",
+      "title": "Answers section at bottom of /questions & script v3",
+      "kind": "pattern",
+      "sections": [
+        "§16.1"
+      ],
+      "change": "Added `#answersSection` at the bottom of `public/questions.html` for inline Q&A answers persisted to `/api/questions`, updated `script-ours.json` to `v3` from 5 feedback annotations, and marked all 5 items done.",
+      "why": "Keeps every asked script question paired with its verified answer right below the script.",
+      "trigger": "Erdem: \"have the answers at the bottom https://forward-deployed-engineer.fly.dev/questions\" + 5 open annotations + 4 script questions.",
+      "pr": null,
+      "where": "main"
+    },
+    {
       "version": "0.7.43",
       "date": "2026-12-18",
       "title": "Move Notes out of left menu to dock next to Feedback",

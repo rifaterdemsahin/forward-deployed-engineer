@@ -2,6 +2,11 @@
 
 All notable changes to the Forward Deployed Engineer workspace. The app version is in `package.json` and reported by `/healthz`.
 
+## 0.7.44 · Answers section at bottom of `/questions` & script `v3` (§16.1)
+
+- 💡 Added **💡 Answers to Asked Questions** (`#answersSection`) at the bottom of `public/questions.html` with inline answer editing saved to `/api/questions`.
+- ✍️ Updated `spec/skills/claude-duet-video/example/script-ours.json` (`v3`) from the 5 `/questions` feedback annotations (S1 cost/sales-point challenge, S2 `NASDAQ: PLTR` moved to lower-third, removed Gotham/Foundry line, added kitchen contractor analogy, made S3 friendlier and less technical) and marked all 5 feedback items `done`.
+
 ## 0.7.43 · Move Notes out of left menu to `#duetFbDock` (`🗒️ Note` next to `💬 Feedback`, §16.3)
 
 - 🗒️ Removed `/notes` from the left sidebar (`public/assets/nav.js`) and placed a **`🗒️ Note`** button (`#duetNoteBtn`) directly next to **`💬 Feedback`** in `#duetFbDock` (`public/assets/feedback.js`), opening a quick-note modal (Enter to save to `POST /api/notes`, plus an `Open /notes →` link).
