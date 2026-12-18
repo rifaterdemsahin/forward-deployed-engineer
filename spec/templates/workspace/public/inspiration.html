@@ -197,7 +197,7 @@
     document.getElementById('showTx').addEventListener('change', render);
 
     function buildPrompt() {
-      const lines = [`Iterate on my "{{VIDEO_TITLE}}" script (${latest ? latest.label : 'current'}) using these inspiration notes from /inspiration:`, ''];
+      const lines = [`Add these to our script and create a new version — iterate on my "{{VIDEO_TITLE}}" script (${latest ? latest.label : 'current'}) using these inspiration notes from /inspiration:`, ''];
       let any = false;
       for (const r of refs) {
         const picked = [];

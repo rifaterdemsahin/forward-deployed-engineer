@@ -2,6 +2,11 @@
 
 All notable changes to the Forward Deployed Engineer workspace. The app version is in `package.json` and reported by `/healthz`.
 
+## 0.7.48 · Script v4 from Nate Herk & Tech With Tim inspiration notes + prompt prefix (§16.6)
+
+- ✍️ Created script **v4** in `spec/skills/claude-duet-video/example/script-ours.json` (and saved to `/api/scripts?doc=ours`), integrating all 10 inspiration notes from Nate Herk (`ypvVi0oITFw`) and Tech With Tim (`vLlIBT0HSSc`): low enterprise penetration, buying AI vs continuously paying for AI, closed-map planning, J-curve, value recognition specialist, multi-hat DevOps analogy, Delivery Pilot sign-off, AI handling integration/admin, OpEx vs CapEx value focus, and "Delivery Pilots open the map".
+- 📋 Updated `buildPrompt()` on `public/inspiration.html` so **📋 Copy notes as prompt** starts with `"Add these to our script and create a new version"`.
+
 ## 0.7.47 · Inspiration-left / My-Notes-right layout, Copy prompt & Azure script sync (§16.6)
 
 - ☁️ Generalized `syncMenuStateToAzure` into `syncJsonToAzure(blobName, payload)` in `server.mjs` and wired `POST /api/scripts` to sync `script-<doc>.json` to Azure Blob Storage (returning `azure` status in the response).

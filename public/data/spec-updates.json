@@ -9,6 +9,20 @@
   },
   "updates": [
     {
+      "version": "0.7.48",
+      "date": "2026-12-18",
+      "title": "Script v4 from Nate Herk & Tech With Tim inspiration notes + prompt prefix",
+      "kind": "content",
+      "sections": [
+        "§16.6"
+      ],
+      "change": "Updated `spec/skills/claude-duet-video/example/script-ours.json` (`v4`) with all 10 inspiration notes from `ypvVi0oITFw` and `vLlIBT0HSSc`, and updated `buildPrompt()` on `public/inspiration.html` to start with `\"Add these to our script and create a new version\"`.",
+      "why": "Folds the creator's picked inspiration insights (OpEx vs CapEx, J-curve, value recognition specialist, Delivery Pilots opening the map) into a new script version while streamlining the prompt handoff.",
+      "trigger": "Erdem: \"Add these to our script ... Copy notes as prompt should start with 'Add these to our script and create a new version'\".",
+      "pr": null,
+      "where": "main"
+    },
+    {
       "version": "0.7.47",
       "date": "2026-12-18",
       "title": "Inspiration-left / My-Notes-right layout, Copy prompt & Azure script sync",
