@@ -59,9 +59,10 @@
     <div class="toolbar">
       <button class="btn primary" id="saveBtn" title="Save (⌘S)">💾 Save my side as a new version</button>
       <input type="text" id="verNotes" placeholder="What changed? (optional)" style="flex:1;min-width:220px">
-      <label class="stat" title="Saves 3 s after you stop typing into one rolling (autosave) version; 💾 Save turns it into a named version"><input type="checkbox" id="autoSave" checked> ⚡ Autosave</label>
+      <label class="stat" title="Saves 1.2 s after you stop typing into one rolling (autosave) version + Azure; 💾 Save turns it into a named version"><input type="checkbox" id="autoSave" checked> ⚡ Autosave</label>
       <label class="stat"><input type="checkbox" id="showTx" checked> show the original transcript</label>
       <span class="status" id="status"></span>
+      <span class="ss-pill" id="azurePill" title="Azure Blob Storage sync status for your script">☁️ Azure: ready</span>
     </div>
 
     <div class="cols-head">
@@ -221,28 +222,49 @@
       return !!got && got.scenes.length === want.length && got.scenes.every((sc, i) => sc.vo === want[i].vo && sc.name === want[i].name);
     };
 
+    function showAzure(azure, busy) {
+      const el = document.getElementById('azurePill');
+      if (!el) return;
+      if (busy) {
+        el.className = 'ss-pill busy';
+        el.textContent = '⏳ Saving to Azure…';
+        return;
+      }
+      if (azure && azure.ok) {
+        el.className = 'ss-pill ok';
+        el.textContent = `☁️ Saved to Azure (${azure.blob || 'script-ours.json'})`;
+        el.title = `Synced at ${new Date().toLocaleTimeString()}`;
+      } else {
+        el.className = 'ss-pill';
+        el.textContent = '💾 Saved to server · Azure SAS not set';
+        el.title = (azure && azure.reason) || 'Set AZURE_SAS_URL on the server to enable Azure Blob sync';
+      }
+    }
+
     // ---- manual save: full animated panel; promotes the rolling autosave into a real version ----
     async function saveNow() {
       const btn = document.getElementById('saveBtn');
       if (btn.disabled) return;
       clearTimeout(autoTimer);
       btn.disabled = true;
+      showAzure(null, true);
       const snapshot = JSON.stringify(scenes);
       const saved = await SaveStatus.run({
         save: () => post({ notes: document.getElementById('verNotes').value || 'Edited on /inspiration', replaceId: autosaveId }),
         verify: verifyFor(snapshot),
       });
       btn.disabled = false;
-      if (!saved) return pill.failed();
+      if (!saved) { showAzure({ ok: false, reason: 'Save failed' }); return pill.failed(); }
       latest = saved; autosaveId = null;
       lastSaved = snapshot;
+      showAzure(saved.azure);
       if (JSON.stringify(scenes) === snapshot) pill.saved(saved.label, saved.sync); else { pill.dirty(); scheduleAutosave(); }
       stats();
     }
     document.getElementById('saveBtn').addEventListener('click', saveNow);
     document.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); saveNow(); } });
 
-    // ---- autosave: 3 s after you stop typing, into ONE rolling "(autosave)" version, verified by read-back ----
+    // ---- autosave: 1.2 s after you stop typing, into ONE rolling "(autosave)" version + Azure, verified by read-back ----
     const AUTO_KEY = 'dp-inspiration-autosave';
     const autoBox = document.getElementById('autoSave');
     autoBox.checked = localStorage.getItem(AUTO_KEY) !== 'off';
@@ -251,20 +273,22 @@
       if (autoBox.checked && pill.isDirty) scheduleAutosave();
     });
     let autoTimer = null, autoBusy = false, lastSaved = null;
-    function scheduleAutosave(ms = 3000) {
+    function scheduleAutosave(ms = 1200) {
       clearTimeout(autoTimer);
       if (autoBox.checked) autoTimer = setTimeout(autosave, ms);
     }
     async function autosave() {
       const snapshot = JSON.stringify(scenes);
       if (snapshot === lastSaved) return;
-      if (autoBusy || document.getElementById('saveBtn').disabled) return scheduleAutosave(1500);
+      if (autoBusy || document.getElementById('saveBtn').disabled) return scheduleAutosave(1000);
       autoBusy = true;
       pill.saving();
+      showAzure(null, true);
       const saved = await SaveStatus.quiet({ save: () => post({ autosave: true, replaceId: autosaveId }), verify: verifyFor(snapshot) });
       autoBusy = false;
-      if (!saved) { pill.failed('⚠️ Autosave failed · retrying in 10 s'); return scheduleAutosave(10000); }
+      if (!saved) { showAzure({ ok: false, reason: 'Autosave failed' }); pill.failed('⚠️ Autosave failed · retrying in 10 s'); return scheduleAutosave(10000); }
       latest = saved; autosaveId = saved.id; lastSaved = snapshot;
+      showAzure(saved.azure);
       if (JSON.stringify(scenes) === snapshot) pill.autosaved(saved.label, saved.sync); else { pill.dirty(); scheduleAutosave(); }
       stats();
     }

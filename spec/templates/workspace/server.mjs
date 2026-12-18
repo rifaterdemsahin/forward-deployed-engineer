@@ -635,11 +635,11 @@ function defaultMenu() {
   return { order: {}, favorites: ['research', 'script'], hidden: [], done: {}, states: {}, updatedAt: null }; // start of a project: research and script
 }
 
-async function syncMenuStateToAzure(menu) {
+async function syncJsonToAzure(blobName, payload) {
   const sas = process.env.AZURE_MENU_SAS_URL || process.env.AZURE_SAS_URL || '';
   if (!sas || !sas.includes('?')) return { ok: false, reason: 'AZURE_SAS_URL not configured' };
   const [base, query] = sas.split('?');
-  const blobUrl = `${base.replace(/\/+$/, '')}/menu-state.json?${query}`;
+  const blobUrl = `${base.replace(/\/+$/, '')}/${blobName}?${query}`;
   try {
     const res = await fetch(blobUrl, {
       method: 'PUT',
@@ -647,14 +647,15 @@ async function syncMenuStateToAzure(menu) {
         'content-type': 'application/json',
         'x-ms-blob-type': 'BlockBlob',
       },
-      body: JSON.stringify(menu, null, 2),
+      body: JSON.stringify(payload, null, 2),
       signal: AbortSignal.timeout(4000),
     });
-    return { ok: res.ok, status: res.status, blob: 'menu-state.json' };
+    return { ok: res.ok, status: res.status, blob: blobName };
   } catch (err) {
     return { ok: false, reason: err.message };
   }
 }
+const syncMenuStateToAzure = (menu) => syncJsonToAzure('menu-state.json', menu);
 
 // Minimal, dependency-free PDF writer for the Canva direction brief (text-only, Helvetica).
 const PDF_ASCII = { '“': '"', '”': '"', '‘': "'", '’': "'", '—': '-', '–': '-', '→': '->', '←': '<-', '↑': '^', '↓': 'v', '…': '...', '·': '-', '⚠': '!', '×': 'x', ' ': ' ' };
@@ -3056,7 +3057,8 @@ const server = createServer(async (req, res) => {
       await writeStore(store);
       const bytes = (await stat(DATA_FILE)).size;
       const sync = await syncDoc(doc, { force: true }); // push to the shared copy right away
-      return send(res, 201, { ...version, storage: storageInfo(bytes), total: store[doc].versions.length, sync });
+      const azure = await syncJsonToAzure(`script-${doc}.json`, store[doc]);
+      return send(res, 201, { ...version, storage: storageInfo(bytes), total: store[doc].versions.length, sync, azure });
     }
 
     if (path === '/api/notes' && req.method === 'GET') {
