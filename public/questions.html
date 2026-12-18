@@ -69,6 +69,7 @@
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
         <h2 style="margin:0;font-size:17px">💡 Answers to Asked Questions</h2>
         <span class="stat" id="ansCount"></span>
+        <button class="btn primary" type="button" id="copyAllAnswers" style="margin-left:auto" title="Copy all questions and answers to the clipboard">📋 Copy all Q&amp;A</button>
       </div>
       <div id="answersList"><p class="stat">No questions asked yet.</p></div>
     </section>
@@ -122,7 +123,7 @@
       $('answersList').innerHTML = Q.items.length
         ? Q.items.map((q, i) => `
           <div class="ans-item">
-            <div class="ans-q"><span class="pill gold">${esc(q.scene)}</span><span>${i + 1}. ${esc(q.text)}</span><button type="button" class="sq-del" data-del="${esc(q.id)}" title="Delete" style="margin-left:auto">✕</button></div>
+            <div class="ans-q"><span class="pill gold">${esc(q.scene)}</span><span>${i + 1}. ${esc(q.text)}</span><button type="button" class="btn" data-copy-qa="${esc(q.id)}" style="margin-left:auto;padding:2px 8px;font-size:12px" title="Copy this question and answer">📋 Copy</button><button type="button" class="sq-del" data-del="${esc(q.id)}" title="Delete">✕</button></div>
             <textarea class="ans-a" data-ans="${esc(q.id)}" placeholder="Write or paste answer…">${esc(q.answer || '')}</textarea>
           </div>`).join('')
         : '<p class="stat">No questions asked yet.</p>';
@@ -174,7 +175,38 @@
       ansTimer = setTimeout(save, 600);
     });
 
-    document.addEventListener('click', (e) => {
+    $('copyAllAnswers').onclick = async () => {
+      const btn = $('copyAllAnswers');
+      const label = btn.textContent;
+      const lines = Q.items.map((q, i) => `${i + 1}. [${q.scene}] ${q.text}\n   Answer: ${(q.answer || '').trim() || '(no answer yet)'}`);
+      const text = lines.length
+        ? `# Script Q&A (${version?.label || 'latest'})\n\n${lines.join('\n\n')}`
+        : 'No questions asked yet.';
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = '✅ Copied';
+      } catch {
+        btn.textContent = '⚠️ Clipboard blocked';
+      }
+      setTimeout(() => { btn.textContent = label; }, 1500);
+    };
+
+    document.addEventListener('click', async (e) => {
+      const copyBtn = e.target.closest('[data-copy-qa]');
+      if (copyBtn) {
+        const q = Q.items.find((x) => x.id === copyBtn.dataset.copyQa);
+        if (!q) return;
+        const label = copyBtn.textContent;
+        const text = `[${q.scene}] ${q.text}\nAnswer: ${(q.answer || '').trim() || '(no answer yet)'}`;
+        try {
+          await navigator.clipboard.writeText(text);
+          copyBtn.textContent = '✅ Copied';
+        } catch {
+          copyBtn.textContent = '⚠️ Blocked';
+        }
+        setTimeout(() => { copyBtn.textContent = label; }, 1500);
+        return;
+      }
       const del = e.target.closest('[data-del]');
       if (!del) return;
       Q.items = Q.items.filter((q) => q.id !== del.dataset.del);
