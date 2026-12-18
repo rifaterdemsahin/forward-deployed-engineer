@@ -693,7 +693,7 @@ The page edits only the dictionary; fixes go into the source files. Reuse: copy 
 - **List:** `public/data/notes.json` → `{ docs: [{ file, title, added: YYYY-MM-DD, bytes, tags: [], note, usedIn }] }`. `note` says what the doc is for; `usedIn` names the scenes or pages it feeds. Data, not code: no API, no store key.
 - **Page:** a card per doc (icon by type, size, date, tags, note, used-in), a filter, ⬇ download, and 👁️ preview: PDF/HTML in a frame, images and video inline, Markdown/text/JSON/CSV as text with selection feedback on (`data-feedback`, `data-fb-section="notes:<file>"`, §16). Other types download.
 - **Linked from** `/research` (header line) and the 🔎 Research menu.
-- **Adding docs:** copy into `public/notes/`, add the entry (with `bytes` from `stat`), commit → push → deploy. Personal or private docs stay out: the site has no login.
+- **Adding docs:** copy into `public/notes/`, add the entry (with `bytes` from `stat`), commit → push → deploy — or use **➕ Add note** directly on `/notes` (`GET/POST /api/notes`, writing markdown to `DATA_DIR/notes/` and metadata to `store.notes` so runtime notes survive redeploys on Fly.io). Personal or private docs stay out: the site has no login.
 - **To reuse:** copy `public/notes.html`, register `notes` (CLEAN_PAGES, nav, critic), start `notes.json` with `{ "docs": [] }`.
 
 ### 16.4 Reverse response: deciding what to shoot (v0.7.14)

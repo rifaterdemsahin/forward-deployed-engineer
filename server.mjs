@@ -3029,6 +3029,55 @@ const server = createServer(async (req, res) => {
       return send(res, 201, { ...version, storage: storageInfo(bytes), total: store[doc].versions.length, sync });
     }
 
+    if (path === '/api/notes' && req.method === 'GET') {
+      let baseDocs = [];
+      try {
+        const raw = await readFile(join(PUBLIC, 'data', 'notes.json'), 'utf8');
+        baseDocs = JSON.parse(raw).docs || [];
+      } catch {}
+      const store = await readStore();
+      const custom = Array.isArray(store.notes) ? store.notes : [];
+      return send(res, 200, { docs: [...custom, ...baseDocs] });
+    }
+
+    if (path === '/api/notes' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 256 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
+      const title = String(body?.title ?? '').trim().slice(0, 160);
+      const summary = String(body?.note ?? '').trim().slice(0, 1000);
+      const contentRaw = String(body?.content ?? '').trim().slice(0, 50000);
+      if (!title) return send(res, 400, { error: 'title is required' });
+      const bodyText = contentRaw || summary;
+      if (!bodyText) return send(res, 400, { error: 'note or content is required' });
+      const tags = (Array.isArray(body?.tags) ? body.tags : String(body?.tags ?? '').split(','))
+        .map((t) => String(t).trim().toLowerCase().replace(/[^\w-]/g, '').slice(0, 32))
+        .filter(Boolean)
+        .slice(0, 12);
+      const usedIn = String(body?.usedIn ?? '').trim().slice(0, 200);
+      const slug = title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48) || 'note';
+      const file = `${slug}-${randomUUID().slice(0, 6)}.md`;
+      const notesDir = join(DATA_DIR, 'notes');
+      await mkdir(notesDir, { recursive: true });
+      const md = `# ${title}\n\n**Added:** ${new Date().toISOString().slice(0, 10)}${tags.length ? `  \n**Tags:** ${tags.join(', ')}` : ''}${usedIn ? `  \n**Used in:** ${usedIn}` : ''}\n\n${bodyText}\n`;
+      await writeFile(join(notesDir, file), md, 'utf8');
+      const doc = {
+        file,
+        title,
+        added: new Date().toISOString().slice(0, 10),
+        bytes: Buffer.byteLength(md, 'utf8'),
+        tags,
+        note: summary || bodyText.slice(0, 220),
+        usedIn,
+        custom: true,
+      };
+      const store = await readStore();
+      store.notes = [doc, ...(Array.isArray(store.notes) ? store.notes : [])].slice(0, 200);
+      store.activity.push({ id: randomUUID(), at: new Date().toISOString(), action: 'note added', detail: title });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 201, { ok: true, doc });
+    }
+
     if (path === '/' || path === '') return serveFile(res, PUBLIC, 'index.html') || send(res, 404, 'not found', 'text/plain');
     if (path === '/about') return (await serveFile(res, PUBLIC, 'index.html')) || send(res, 404, 'not found', 'text/plain');
     if (path.startsWith('/spec/')) {
@@ -3054,6 +3103,7 @@ const server = createServer(async (req, res) => {
     }
 
     if (await serveFile(res, PUBLIC, clean)) return;
+    if (path.startsWith('/notes/') && await serveFile(res, join(DATA_DIR, 'notes'), path.slice('/notes/'.length))) return;
     return send(res, 404, '<h1>404</h1><p><a href="/">Home</a></p>', 'text/html; charset=utf-8');
   } catch (err) {
     console.error(err);

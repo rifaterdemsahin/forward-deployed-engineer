@@ -2,6 +2,10 @@
 
 All notable changes to the Forward Deployed Engineer workspace. The app version is in `package.json` and reported by `/healthz`.
 
+## 0.7.38 · Add note feature on `/notes` (`GET/POST /api/notes`, §16.3)
+
+- 🗒️ Added **➕ Add note** form on `/notes` (`public/notes.html`) backed by `GET/POST /api/notes` in `server.mjs`, persisting runtime markdown notes in `DATA_DIR/notes/` and metadata in `store.notes` (merged with `public/data/notes.json`).
+
 ## 0.7.37 · Top-level menu completion counts, battery visual & server-persisted state (§16.6)
 
 - 🔋 Added live `done/total` completion counters and a CSS **battery visual** (`.menu-battery` + `.menu-battery-fill`) to every top-level menu header in both the top bar (`.nav-drop-btn`) and the left sidebar (`.side-head`).

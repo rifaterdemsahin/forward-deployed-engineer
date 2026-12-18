@@ -9,6 +9,20 @@
   },
   "updates": [
     {
+      "version": "0.7.38",
+      "date": "2026-12-18",
+      "title": "Add note feature on /notes (GET/POST /api/notes)",
+      "kind": "pattern",
+      "sections": [
+        "§16.3"
+      ],
+      "change": "Added `GET/POST /api/notes` and `DATA_DIR/notes/` fallback serving in `server.mjs`, plus the `➕ Add note` form on `/notes` (`public/notes.html`).",
+      "why": "Allows adding new field notes directly in the browser on Fly.io without editing JSON or committing files for every quick note.",
+      "trigger": "Erdem: \"have an add note feature here > https://forward-deployed-engineer.fly.dev/notes\".",
+      "pr": null,
+      "where": "main"
+    },
+    {
       "version": "0.7.37",
       "date": "2026-12-18",
       "title": "Top-level menu completion counts, battery visual & server-persisted state",

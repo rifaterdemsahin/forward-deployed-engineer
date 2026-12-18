@@ -22,7 +22,41 @@
   <main>
     <h1>🗒️ Notes · working docs</h1>
     <p class="lead">Erdem’s own working documents for this video: drafts, study notes and exports that the script and the <a href="/research">🔎 research</a> draw on. The files live in <code>public/notes/</code>, and the list comes from <code>public/data/notes.json</code>. Click 👁️ to read one here or ⬇ to download it.</p>
-    <div class="toolbar"><input class="filter" id="q" placeholder="🔎 Filter by name, tag or note"><span class="stat" id="count"></span></div>
+    <div class="toolbar">
+      <input class="filter" id="q" placeholder="🔎 Filter by name, tag or note">
+      <button type="button" class="btn primary" id="toggleAdd">➕ Add note</button>
+      <span class="stat" id="count"></span>
+    </div>
+    <section class="card" id="addCard" style="display:none;margin-bottom:16px;border-left:4px solid var(--brand)">
+      <h2 style="margin-top:0">➕ Add a new field note</h2>
+      <div class="grid cols-2">
+        <div>
+          <label class="stat">Title *</label>
+          <input type="text" id="nTitle" placeholder="e.g. Palantir FDE onboarding lessons">
+        </div>
+        <div>
+          <label class="stat">Tags (comma-separated)</label>
+          <input type="text" id="nTags" placeholder="e.g. fde, delivery-pilot, palantir">
+        </div>
+      </div>
+      <div style="margin-top:10px">
+        <label class="stat">Summary / Why (shown on card)</label>
+        <input type="text" id="nSummary" placeholder="One-line takeaway…">
+      </div>
+      <div style="margin-top:10px">
+        <label class="stat">Used in (optional)</label>
+        <input type="text" id="nUsedIn" placeholder="e.g. /research#delivery-pilots, /script#scene-S5">
+      </div>
+      <div style="margin-top:10px">
+        <label class="stat">Note content (Markdown) *</label>
+        <textarea id="nContent" placeholder="Write the full note here…" style="min-height:110px"></textarea>
+      </div>
+      <div class="toolbar" style="margin-top:12px">
+        <button type="button" class="btn primary" id="nSave">💾 Save note</button>
+        <button type="button" class="btn" id="nCancel">Cancel</button>
+        <span class="status" id="nMsg"></span>
+      </div>
+    </section>
     <div class="grid cols-2" id="list"></div>
     <div class="viewer" id="viewer"></div>
   </main>
@@ -58,7 +92,54 @@
     }
     document.getElementById('q').oninput = render;
     document.getElementById('list').onclick = (e) => { const b = e.target.closest('[data-view]'); if (b) view(docs[+b.dataset.view]); };
-    fetch('/data/notes.json?v=' + Date.now()).then((r) => r.ok ? r.json() : { docs: [] }).then((j) => { docs = j.docs || []; render(); }).catch(() => render());
+
+    const addCard = document.getElementById('addCard');
+    const nMsg = document.getElementById('nMsg');
+    document.getElementById('toggleAdd').onclick = () => {
+      const open = addCard.style.display === 'none';
+      addCard.style.display = open ? 'block' : 'none';
+      if (open) document.getElementById('nTitle').focus();
+    };
+    document.getElementById('nCancel').onclick = () => { addCard.style.display = 'none'; nMsg.textContent = ''; };
+    document.getElementById('nSave').onclick = async () => {
+      const title = document.getElementById('nTitle').value.trim();
+      const note = document.getElementById('nSummary').value.trim();
+      const content = document.getElementById('nContent').value.trim();
+      const tags = document.getElementById('nTags').value.trim();
+      const usedIn = document.getElementById('nUsedIn').value.trim();
+      if (!title) { nMsg.textContent = 'Title is required.'; return; }
+      if (!content && !note) { nMsg.textContent = 'Write a summary or note content.'; return; }
+      nMsg.textContent = 'Saving…';
+      try {
+        const res = await fetch('/api/notes', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ title, note, content, tags, usedIn }),
+        });
+        const j = await res.json();
+        if (!res.ok) throw new Error(j.error || `HTTP ${res.status}`);
+        docs.unshift(j.doc);
+        render();
+        document.getElementById('nTitle').value = '';
+        document.getElementById('nSummary').value = '';
+        document.getElementById('nContent').value = '';
+        document.getElementById('nTags').value = '';
+        document.getElementById('nUsedIn').value = '';
+        addCard.style.display = 'none';
+        nMsg.textContent = '';
+      } catch (err) {
+        nMsg.textContent = `Could not save: ${err.message}`;
+      }
+    };
+
+    async function loadNotes() {
+      try {
+        const r = await fetch('/api/notes?v=' + Date.now());
+        if (r.ok) { const j = await r.json(); docs = j.docs || []; render(); return; }
+      } catch {}
+      fetch('/data/notes.json?v=' + Date.now()).then((r) => r.ok ? r.json() : { docs: [] }).then((j) => { docs = j.docs || []; render(); }).catch(() => render());
+    }
+    loadNotes();
   </script>
 </body>
 </html>
