@@ -9,6 +9,20 @@
   },
   "updates": [
     {
+      "version": "0.7.47",
+      "date": "2026-12-18",
+      "title": "Inspiration-left / My-Notes-right layout, Copy prompt & Azure script sync",
+      "kind": "pattern",
+      "sections": [
+        "§16.6"
+      ],
+      "change": "Generalized `syncJsonToAzure(blobName, payload)` in `server.mjs` for `POST /api/scripts` (`script-<doc>.json`), and refactored `public/inspiration.html` so Inspiration beats appear on the left, per-beat **My Notes** appear on the right (`localStorage`), bottom script scenes are removed, and **📋 Copy notes as prompt** compiles all notes to iterate on the script.",
+      "why": "Keeps inspiration research focused on picking structural beats to steal/adapt and iterating via one copied prompt, while backing script saves to Azure Blob Storage.",
+      "trigger": "Erdem: \"show me the inspiration on the left > on the right my notes > and remove my version from the bottom / previous was great. i waana write which parts i wanna get > than have copy button and re iterate on my script\".",
+      "pr": null,
+      "where": "main"
+    },
+    {
       "version": "0.7.46",
       "date": "2026-12-18",
       "title": "Reverse-engineered animation format from ypvVi0oITFw on /format",

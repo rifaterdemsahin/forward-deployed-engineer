@@ -2,6 +2,11 @@
 
 All notable changes to the Forward Deployed Engineer workspace. The app version is in `package.json` and reported by `/healthz`.
 
+## 0.7.47 · Inspiration-left / My-Notes-right layout, Copy prompt & Azure script sync (§16.6)
+
+- ☁️ Generalized `syncMenuStateToAzure` into `syncJsonToAzure(blobName, payload)` in `server.mjs` and wired `POST /api/scripts` to sync `script-<doc>.json` to Azure Blob Storage (returning `azure` status in the response).
+- 💡 Refactored `public/inspiration.html` (`/inspiration`) to show **Inspiration on the left** and **My Notes on the right** (`.note-ed` per beat, auto-saved to `localStorage`), removed the bottom script scenes dump, and added **📋 Copy notes as prompt** (`#copyTopBtn` & `#copyBtn`) to copy all picked inspiration notes into a single iteration prompt.
+
 ## 0.7.46 · Reverse-engineered animation format from `ypvVi0oITFw` on `/format`
 
 - 🖼️ Downloaded `https://www.youtube.com/watch?v=ypvVi0oITFw` (`1280×720`, `30 fps`, `13:55`), extracted keyframes to `public/format-refs/`, and documented the 5 motion/layout patterns (Flow-Node Diagram, Frosted Glass Card, Blurred UI + PiP, Two-Tone Title + Staggered Bars, Lower-Third Floating Pill) on `public/format.html`.
