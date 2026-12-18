@@ -9,6 +9,20 @@
   },
   "updates": [
     {
+      "version": "0.7.43",
+      "date": "2026-12-18",
+      "title": "Move Notes out of left menu to dock next to Feedback",
+      "kind": "pattern",
+      "sections": [
+        "§16.3"
+      ],
+      "change": "Removed `/notes` from the `research` group in `nav.js` and added `#duetNoteBtn` (`🗒️ Note`) next to `#duetFbToggle` (`💬 Feedback`) in `feedback.js` with a quick-note modal (`POST /api/notes`, Enter to save) and a link to `/notes`.",
+      "why": "Taking a note or giving feedback are both cross-page capture actions, so they belong together in the bottom-left dock instead of cluttering the left menu.",
+      "trigger": "Erdem: \"http://localhost:30091/notes > move this out from the left menu and place it next to the feedback button. I should be take note or give a feedback\".",
+      "pr": null,
+      "where": "main"
+    },
+    {
       "version": "0.7.42",
       "date": "2026-12-18",
       "title": "Matching top/left menu colors, 😴 untouched state & Azure Blob state sync",

@@ -21,9 +21,9 @@
   const pageItems = () => items.filter((i) => i.page === path);
 
   const FB_CSS = `
-  #duetFbDock{position:fixed;left:18px;bottom:18px;z-index:8500;font:13px/1.45 system-ui,-apple-system,sans-serif;color:#e5e7eb}
-  #duetFbToggle{display:inline-flex;align-items:center;gap:7px;background:#0f1830;border:1px solid #24345e;color:#e5e7eb;border-radius:999px;padding:8px 13px;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.4)}
-  #duetFbToggle:hover{border-color:#f59e0b;color:#fff}
+  #duetFbDock{position:fixed;left:18px;bottom:18px;z-index:8500;font:13px/1.45 system-ui,-apple-system,sans-serif;color:#e5e7eb;display:flex;align-items:center;gap:8px}
+  #duetFbToggle,#duetNoteBtn{display:inline-flex;align-items:center;gap:7px;background:#0f1830;border:1px solid #24345e;color:#e5e7eb;border-radius:999px;padding:8px 13px;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.4);text-decoration:none}
+  #duetFbToggle:hover,#duetNoteBtn:hover{border-color:#f59e0b;color:#fff}
   #duetFbToggle .n{background:#f59e0b;color:#111;border-radius:999px;padding:0 7px;font-size:11px}
   #duetFbPanel{position:fixed;left:18px;bottom:68px;width:min(390px,calc(100vw - 36px));max-height:72vh;display:none;flex-direction:column;background:#0f1830;border:1px solid #24345e;border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.6);overflow:hidden;z-index:8501}
   #duetFbPanel.show{display:flex}
@@ -235,12 +235,67 @@
     document.addEventListener('keydown', escHandler);
   }
 
+  function openQuickNoteModal() {
+    closeOverlay();
+    const ov = document.createElement('div');
+    ov.id = 'duetFbOverlay';
+    ov.innerHTML = `<div class="duet-fb-card" role="dialog" aria-label="Take a quick note">
+      <h3>🗒️ Take a note <a href="/notes" style="float:right;font-size:12px;font-weight:600;color:#38bdf8;text-decoration:none">Open /notes →</a></h3>
+      <label for="duetNoteTitle">Title</label>
+      <input id="duetNoteTitle" type="text" placeholder="Short title…" style="width:100%;background:#0b1427;border:1px solid #24345e;border-radius:8px;color:#e5e7eb;padding:8px;font:inherit;font-size:13px">
+      <label for="duetNoteBody">Note (Enter to save, Shift+Enter for newline)</label>
+      <textarea id="duetNoteBody" placeholder="Write your note here…"></textarea>
+      <div class="row">
+        <button class="primary" id="duetNoteSave">💾 Save note</button>
+        <button id="duetNoteCancel">Cancel</button>
+        <span class="status" id="duetNoteMsg"></span>
+      </div>
+    </div>`;
+    document.body.appendChild(ov);
+    const titleEl = ov.querySelector('#duetNoteTitle');
+    const bodyEl = ov.querySelector('#duetNoteBody');
+    const msgEl = ov.querySelector('#duetNoteMsg');
+    titleEl.focus();
+    ov.addEventListener('click', (e) => { if (e.target === ov) closeOverlay(); });
+    ov.querySelector('#duetNoteCancel').onclick = closeOverlay;
+    async function saveNote() {
+      const title = titleEl.value.trim();
+      const content = bodyEl.value.trim();
+      if (!title) { msgEl.textContent = 'Write a title first.'; titleEl.focus(); return; }
+      if (!content) { msgEl.textContent = 'Write the note first.'; bodyEl.focus(); return; }
+      const btn = ov.querySelector('#duetNoteSave');
+      btn.disabled = true;
+      msgEl.textContent = 'Saving…';
+      try {
+        const res = await fetch('/api/notes', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ title, content, usedIn: path }),
+        });
+        const j = await res.json();
+        if (!res.ok) throw new Error(j.error || `HTTP ${res.status}`);
+        closeOverlay();
+        toast('Note saved to /notes.');
+      } catch (err) {
+        msgEl.textContent = `Could not save: ${err.message}`;
+        btn.disabled = false;
+      }
+    }
+    ov.querySelector('#duetNoteSave').onclick = saveNote;
+    bodyEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveNote(); }
+    });
+    escHandler = (e) => { if (e.key === 'Escape') closeOverlay(); };
+    document.addEventListener('keydown', escHandler);
+  }
+
   // ---- dock ----
   function mountDock() {
     if (document.getElementById('duetFbDock')) return;
     const dock = document.createElement('div');
     dock.id = 'duetFbDock';
     dock.innerHTML = `<button id="duetFbToggle" type="button" title="Page feedback">💬 Feedback <span class="n" id="duetFbN">0</span></button>
+      <button id="duetNoteBtn" type="button" title="Take a quick note (saved to /notes)">🗒️ Note</button>
       <div id="duetFbPanel" role="dialog" aria-label="Page feedback">
         <div class="duet-fb-hd">💬 Page feedback <button id="duetFbClose" type="button" title="Close">✕</button></div>
         <div class="duet-fb-sub" id="duetFbSub"></div>
@@ -253,6 +308,7 @@
       </div>`;
     document.body.appendChild(dock);
     dock.querySelector('#duetFbToggle').onclick = () => dock.querySelector('#duetFbPanel').classList.toggle('show');
+    dock.querySelector('#duetNoteBtn').onclick = openQuickNoteModal;
     dock.querySelector('#duetFbClose').onclick = () => dock.querySelector('#duetFbPanel').classList.remove('show');
     dock.querySelector('#duetFbPrompt').onclick = async () => {
       try {

@@ -8,7 +8,6 @@
       label: '🔎 Research & topic',
       items: [
         { href: '/research', label: '🔎 Research', key: 'research' },
-        { href: '/notes', label: '🗒️ Notes', key: 'notes' },
         { href: '/questions', label: '❔ Questions', key: 'questions' },
         { href: '/inspiration', label: '💡 Script inspiration', key: 'inspiration' },
         { href: '/competitor', label: '🆚 Competitor', key: 'competitor' },
@@ -157,7 +156,7 @@
   (function mountFlowBar() {
     const FLOW = ['research', 'why', 'script', 'dependencies', 'prompter', 'shotlist', 'checkpoints', 'studio', 'production', 'frames', 'review', 'videos', 'short', 'pinned-comment', 'retro', 'lessons'];
     const RELATED = [
-      ['research', 'notes'], ['research', 'inspiration'], ['research', 'questions'], ['research', 'competitor'],
+      ['research', 'inspiration'], ['research', 'questions'], ['research', 'competitor'],
       ['why', 'strategy'], ['why', 'checkpoints'], ['why', 'okr'],
       ['script', 'screenplay'], ['script', 'inspiration'], ['script', 'emojis'],
       ['dependencies', 'frames'], ['dependencies', 'spec'],

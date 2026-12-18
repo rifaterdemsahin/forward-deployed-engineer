@@ -2,6 +2,10 @@
 
 All notable changes to the Forward Deployed Engineer workspace. The app version is in `package.json` and reported by `/healthz`.
 
+## 0.7.43 · Move Notes out of left menu to `#duetFbDock` (`🗒️ Note` next to `💬 Feedback`, §16.3)
+
+- 🗒️ Removed `/notes` from the left sidebar (`public/assets/nav.js`) and placed a **`🗒️ Note`** button (`#duetNoteBtn`) directly next to **`💬 Feedback`** in `#duetFbDock` (`public/assets/feedback.js`), opening a quick-note modal (Enter to save to `POST /api/notes`, plus an `Open /notes →` link).
+
 ## 0.7.42 · Matching top/left menu colors, `😴` untouched state & Azure Blob state sync (§16.6)
 
 - 🎨 Applied the shared `--g-color` group color palette to both the **top menu** (`.nav-group[data-group] .nav-drop-btn`) and **left sidebar** (`.side-group[data-sgroup]`).
