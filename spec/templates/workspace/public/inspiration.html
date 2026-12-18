@@ -42,14 +42,14 @@
   <div id="nav"></div>
   <main>
     <h1>💡 Script inspiration</h1>
-    <p class="lead">Compare multiple inspiration videos side by side with your own script, beat by beat. Borrow the <b>structure</b>, never the lines. Edit your side here and save it as a new version; it is the same script the <a href="/script">Script workshop</a> and the <a href="/storyboard">Storyboard</a> use.</p>
+    <p class="lead">Compare multiple inspiration videos on the left with your notes on the right. Write which parts you want to take from each beat, then click <b>📋 Copy notes as prompt</b> to iterate on your script in <a href="/script">Script workshop</a>.</p>
 
     <div class="ref-picker" id="refPicker"></div>
 
     <div class="grid cols-3" style="margin-bottom:14px">
-      <div class="card"><div class="stat">ORIGINAL</div><div style="font-size:18px;font-weight:800;margin-top:4px" id="refTitle">…</div><div class="stat" id="refMeta"></div></div>
-      <div class="card"><div class="stat">YOURS</div><div style="font-size:18px;font-weight:800;margin-top:4px" id="oursTitle">…</div><div class="stat" id="oursMeta"></div></div>
-      <div class="card"><div class="stat">OPEN GAPS</div><div style="font-size:26px;font-weight:800;margin-top:4px;color:var(--bad)" id="gapCount">…</div><div class="stat">[CONFIRM] / [PROOF] markers still to resolve</div></div>
+      <div class="card"><div class="stat">INSPIRATION</div><div style="font-size:18px;font-weight:800;margin-top:4px" id="refTitle">…</div><div class="stat" id="refMeta"></div></div>
+      <div class="card"><div class="stat">MY SCRIPT</div><div style="font-size:18px;font-weight:800;margin-top:4px" id="oursTitle">…</div><div class="stat" id="oursMeta"></div></div>
+      <div class="card"><div class="stat">MY NOTES</div><div style="font-size:26px;font-weight:800;margin-top:4px;color:var(--brand)" id="notesCount">0</div><div class="stat">beats noted to steal/adapt</div></div>
     </div>
 
     <details class="card" style="margin-bottom:14px">
@@ -58,26 +58,22 @@
     </details>
 
     <div class="toolbar">
-      <button class="btn primary" id="saveBtn" title="Save (⌘S)">💾 Save my side as a new version</button>
-      <input type="text" id="verLabel" placeholder="Version (e.g. v3)" style="width:160px" title="Version name or number to save under">
-      <input type="text" id="verNotes" placeholder="What changed? (optional)" style="flex:1;min-width:180px">
-      <label class="stat" title="Saves 1.2 s after you stop typing into one rolling (autosave) version + Azure; 💾 Save turns it into a named version"><input type="checkbox" id="autoSave" checked> ⚡ Autosave</label>
+      <button class="btn primary" id="copyTopBtn" title="Copy all beat notes as a prompt to iterate on your script">📋 Copy notes as prompt</button>
       <label class="stat"><input type="checkbox" id="showTx" checked> show the original transcript</label>
-      <span class="status" id="status"></span>
-      <span class="ss-pill" id="azurePill" title="Azure Blob Storage sync status for your script">☁️ Azure: ready</span>
+      <span class="ss-pill ok" id="notesStatus" style="margin-left:auto">💾 Notes auto-saved</span>
     </div>
 
     <div class="cols-head">
-      <h3>🎬 Original · <span class="stat" id="refHead"></span></h3>
-      <h3>😂 Mine · {{VIDEO_TITLE}} <span class="stat" id="oursHead"></span></h3>
+      <h3>🎬 Inspiration · <span class="stat" id="refHead"></span></h3>
+      <h3>📝 My Notes · <span class="stat" id="oursHead">Parts to take &amp; iterate</span></h3>
     </div>
     <div id="rows">Loading…</div>
 
-    <h2>💬 Feedback for the next stage</h2>
+    <h2>💬 General notes &amp; iterate</h2>
     <div class="card">
-      <p class="stat" style="margin-top:0">Write notes per scene (or general). <b>Copy as prompt</b> gives you one block to paste back into the chat.</p>
-      <textarea id="feedback" style="width:100%;min-height:120px" placeholder="S2: make the King's College line punchier…&#10;S8: I want Apo to answer the rocket analogy…"></textarea>
-      <div class="toolbar"><button class="btn" id="copyBtn">📋 Copy as prompt</button></div>
+      <p class="stat" style="margin-top:0">Optional overall notes. <b>Copy notes as prompt</b> combines all your per-beat notes above with anything here so you can paste it into chat and iterate on your script.</p>
+      <textarea id="feedback" style="width:100%;min-height:100px" placeholder="Overall direction, pacing, or extra ideas to combine with your beat notes…"></textarea>
+      <div class="toolbar"><button class="btn primary" id="copyBtn">📋 Copy notes as prompt</button></div>
     </div>
   </main>
   <footer>Original: YouTube auto-captions of the reference, split by beat (<code>/data/reference-script.json</code>), for research only. Yours: the latest version from <code>/api/scripts?doc=ours</code>, seeded from <code>spec/skills/{{SKILL_DIR}}/example/script-ours.json</code>.</footer>
@@ -117,6 +113,13 @@
       };
     }
 
+    const NOTES_KEY = 'dp-inspiration-notes-v1';
+    const FEEDBACK_KEY = 'dp-inspiration-general-v1';
+    let beatNotes = {};
+    try { beatNotes = JSON.parse(localStorage.getItem(NOTES_KEY) || '{}') || {}; } catch { beatNotes = {}; }
+    const refKey = (r) => (r && (r.url || r.title)) || 'default';
+    const noteKey = (r, beatId) => `${refKey(r)}::${beatId}`;
+
     async function load() {
       const [r, multi, o, d] = await Promise.all([
         fetch('/data/reference-script.json?v={{APP_VERSION}}').then((x) => x.json()),
@@ -126,65 +129,30 @@
       ]);
       refs = [...(multi.scripts || []), r].filter((x) => x && Array.isArray(x.beats));
       latest = o.versions[o.versions.length - 1];
-      autosaveId = latest.autosave ? latest.id : null; // keep rolling the same autosave version
       scenes = JSON.parse(JSON.stringify(latest.scenes));
-      lastSaved = JSON.stringify(scenes);
       document.getElementById('draft').textContent = d.replace(/^# .*\n+/, '');
+      const savedFb = localStorage.getItem(FEEDBACK_KEY);
+      if (savedFb !== null) document.getElementById('feedback').value = savedFb;
       paintRefPicker();
       selectRef(0);
-      showSync(o.sync);
     }
-
-    // Sync state on load, and a nudge when a newer version lands from the other copy (local ↔ Fly.io).
-    function showSync(sync) {
-      const el = document.getElementById('status');
-      const sy = SaveStatus.syncText(sync);
-      el.className = 'ss-pill ' + (sy.ok ? 'ok' : 'bad');
-      el.textContent = `${sy.ok ? '☁️' : '⚠️'} ${latest.label} · ${sy.ok ? (sync && sync.mode === 'off' ? sy.text : 'in sync with the shared copy') : 'local only, sync pending'}`;
-      el.title = sy.text;
-    }
-    const stampOf = (v) => v.updatedAt || v.createdAt;
-    setInterval(async () => {
-      if (pill.isDirty || autoBusy || document.hidden) return;
-      try {
-        const o = await fetch('/api/scripts?doc=ours', { cache: 'no-store' }).then((x) => x.json());
-        const top = o.versions[o.versions.length - 1];
-        if (top.id === latest.id && stampOf(top) === stampOf(latest)) return;
-        const el = document.getElementById('status');
-        el.className = 'ss-pill busy'; el.style.cursor = 'pointer';
-        el.textContent = `🔄 Newer version ${top.label} available · click to load`;
-        el.onclick = () => location.reload();
-      } catch {}
-    }, 30000);
 
     function stats() {
       const w = scenes.reduce((a, s) => a + words(s.vo), 0);
-      const gaps = scenes.reduce((a, s) => a + ((`${s.vo} ${s.onscreen} ${s.visual}`).match(/\[(CONFIRM|PROOF)[^\]]*\]/g) || []).length, 0);
-      document.getElementById('oursTitle').textContent = `{{VIDEO_TITLE}} · ${latest.label}`;
+      document.getElementById('oursTitle').textContent = `{{VIDEO_TITLE}} · ${latest ? latest.label : 'v1'}`;
       document.getElementById('oursMeta').textContent = `${scenes.length} scenes · ${w} words · ~${mmss((w / WPM) * 60)} at ${WPM} wpm`;
-      document.getElementById('oursHead').textContent = `${scenes.length} scenes · ~${mmss((w / WPM) * 60)}`;
-      document.getElementById('gapCount').textContent = gaps;
-    }
-
-    function oursCard(s, i) {
-      const w = words(s.vo);
-      return `<div class="side ours" data-i="${i}">
-        <h4><span class="pill gold">${esc(s.id)}</span>${esc(s.name)}<span class="stat counter" style="margin-left:auto" data-wc="${i}">${w} words · ~${Math.round((w / WPM) * 60)} s</span></h4>
-        <div class="kv"><b>Framing</b> ${esc(s.framing)} · <b>inspired by</b> ${esc(s.inspired || '—')}</div>
-        <textarea class="ed" data-f="vo" data-i="${i}">${esc(s.vo)}</textarea>
-        <div class="kv"><b>On screen</b></div><input class="ed" data-f="onscreen" data-i="${i}" value="${esc(s.onscreen)}">
-        <div class="kv"><b>Visual / gag</b></div><input class="ed" data-f="visual" data-i="${i}" value="${esc(s.visual)}">
-        <div class="kv" data-gaps="${i}">${gapHi(`${s.onscreen} ${s.visual}`).match(/class="gap"/) ? '🔴 ' + (gapHi(s.onscreen + ' ' + s.visual).match(/<span class="gap">[^<]*<\/span>/g) || []).join(' ') : ''}</div>
-      </div>`;
+      const notedCount = ref ? ref.beats.filter((b) => (beatNotes[noteKey(ref, b.id)] || '').trim()).length : 0;
+      const totalNoted = Object.values(beatNotes).filter((v) => String(v || '').trim()).length;
+      document.getElementById('notesCount').textContent = totalNoted;
+      document.getElementById('oursHead').textContent = `${notedCount}/${ref ? ref.beats.length : 0} beats noted`;
     }
 
     function render() {
       const showTx = document.getElementById('showTx').checked;
-      const byBeat = {};
-      scenes.forEach((s, i) => { (byBeat[s.inspired || '_'] = byBeat[s.inspired || '_'] || []).push(i); });
       let html = '';
       for (const b of ref.beats) {
-        const mine = byBeat[b.id] || [];
+        const key = noteKey(ref, b.id);
+        const val = beatNotes[key] || '';
         const orig = `<div class="side orig">
           <h4><span class="pill">${esc(b.id)}</span>${esc(b.name)}<span class="stat" style="margin-left:auto">${esc(b.time)} · ${esc(b.framing)}</span></h4>
           <div class="vo">${esc(b.vo)}</div>
@@ -192,149 +160,78 @@
           <div class="kv"><b>Visual</b> ${esc(b.visual)}</div>
           ${showTx && b.transcript ? `<details><summary>Original transcript (${words(b.transcript)} words)</summary><div class="tx">${esc(b.transcript)}</div></details>` : ''}
         </div>`;
-        if (!mine.length) html += `<div class="side empty" data-empty-beat="${esc(b.id)}">
-          <h4><span class="pill">${esc(b.id)}</span><span>Not used in your version</span><span class="stat counter" style="margin-left:auto" data-empty-wc="${esc(b.id)}">0 words · ~0 s</span></h4>
-          <div class="kv">Skipped on purpose, or a beat worth stealing the structure of? Type below to add it to your script:</div>
-          <textarea class="ed empty-ed" data-f="vo" data-beat="${esc(b.id)}" data-beat-name="${esc(b.name)}" data-beat-framing="${esc(b.framing || 'A-roll')}" placeholder="Write your ${esc(b.id)} (${esc(b.name)}) beat here…"></textarea>
+        const noteCard = `<div class="side ours" data-note-card="${esc(key)}">
+          <h4><span class="pill gold">${esc(b.id)}</span>My notes · ${esc(b.name)}<span class="stat" style="margin-left:auto" data-note-badge="${esc(key)}">${val.trim() ? '✓ Noted' : '—'}</span></h4>
+          <div class="kv">Which parts from <b>${esc(b.id)}</b> do you want to steal / adapt for your script?</div>
+          <textarea class="ed note-ed" data-note-key="${esc(key)}" placeholder="Write what you want to take from ${esc(b.id)} (${esc(b.name)})…">${esc(val)}</textarea>
         </div>`;
-        mine.forEach((i, k) => { html += `<div class="beat-row">${k === 0 ? orig : '<div></div>'}${oursCard(scenes[i], i)}</div>`; });
+        html += `<div class="beat-row">${orig}${noteCard}</div>`;
       }
-      (byBeat._ || []).forEach((i) => { html += `<div class="beat-row"><div class="side empty">Your own beat: no match in the original.</div>${oursCard(scenes[i], i)}</div>`; });
       document.getElementById('rows').innerHTML = html;
       stats();
     }
 
-    document.getElementById('rows').addEventListener('input', (e) => {
-      const el = e.target.closest('.ed');
-      if (!el) return;
-      if (el.dataset.i === undefined || el.dataset.i === '') {
-        const beatId = el.dataset.beat;
-        const idx = scenes.length;
-        scenes.push({
-          id: `S${idx + 1}`,
-          name: el.dataset.beatName || beatId,
-          framing: el.dataset.beatFraming || 'A-roll',
-          inspired: beatId,
-          vo: el.value,
-          onscreen: '',
-          visual: '',
-        });
-        el.dataset.i = String(idx);
-        const card = el.closest('.side.empty');
-        if (card) card.classList.add('ours');
+    function saveNotesLocal() {
+      try { localStorage.setItem(NOTES_KEY, JSON.stringify(beatNotes)); } catch {}
+      const st = document.getElementById('notesStatus');
+      if (st) {
+        st.className = 'ss-pill ok';
+        st.textContent = `💾 Notes saved (${new Date().toLocaleTimeString()})`;
       }
-      const i = Number(el.dataset.i);
-      scenes[i][el.dataset.f] = el.value;
-      const w = words(scenes[i].vo);
-      const wcEl = document.querySelector(`[data-wc="${i}"]`) || (el.dataset.beat && document.querySelector(`[data-empty-wc="${el.dataset.beat}"]`));
-      if (wcEl) wcEl.textContent = `${w} words · ~${Math.round((w / WPM) * 60)} s`;
+    }
+
+    document.getElementById('rows').addEventListener('input', (e) => {
+      const el = e.target.closest('.note-ed');
+      if (!el) return;
+      const key = el.dataset.noteKey;
+      beatNotes[key] = el.value;
+      const badge = document.querySelector(`[data-note-badge="${CSS.escape(key)}"]`);
+      if (badge) badge.textContent = el.value.trim() ? '✓ Noted' : '—';
+      saveNotesLocal();
       stats();
-      pill.dirty();
-      scheduleAutosave();
+    });
+    document.getElementById('feedback').addEventListener('input', (e) => {
+      try { localStorage.setItem(FEEDBACK_KEY, e.target.value); } catch {}
+      saveNotesLocal();
     });
     document.getElementById('showTx').addEventListener('change', render);
 
-    const pill = SaveStatus.pill(document.getElementById('status'));
-    const API = '/api/scripts?doc=ours';
-    const post = (extra, opts = {}) => fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ scenes, ...extra }), ...opts });
-    // Read the store back and confirm this exact version and its text are there.
-    const verifyFor = (snapshot) => async (v) => {
-      const d = await fetch(API, { cache: 'no-store' }).then((r) => r.json());
-      const got = d.versions.find((x) => x.id === v.id);
-      const want = JSON.parse(snapshot);
-      return !!got && got.scenes.length === want.length && got.scenes.every((sc, i) => sc.vo === want[i].vo && sc.name === want[i].name);
-    };
-
-    function showAzure(azure, busy) {
-      const el = document.getElementById('azurePill');
-      if (!el) return;
-      if (busy) {
-        el.className = 'ss-pill busy';
-        el.textContent = '⏳ Saving to Azure…';
-        return;
+    function buildPrompt() {
+      const lines = [`Iterate on my "{{VIDEO_TITLE}}" script (${latest ? latest.label : 'current'}) using these inspiration notes from /inspiration:`, ''];
+      let any = false;
+      for (const r of refs) {
+        const picked = [];
+        for (const b of r.beats) {
+          const note = (beatNotes[noteKey(r, b.id)] || '').trim();
+          if (note) picked.push(`- [${b.id} · ${b.name}] (${b.time}): ${note}`);
+        }
+        if (picked.length) {
+          any = true;
+          lines.push(`## From: ${r.title} (${r.channel} · ${r.url || ''})`);
+          lines.push(...picked, '');
+        }
       }
-      if (azure && azure.ok) {
-        el.className = 'ss-pill ok';
-        el.textContent = `☁️ Saved to Azure (${azure.blob || 'script-ours.json'})`;
-        el.title = `Synced at ${new Date().toLocaleTimeString()}`;
-      } else {
-        el.className = 'ss-pill';
-        el.textContent = '💾 Saved to server · Azure SAS not set';
-        el.title = (azure && azure.reason) || 'Set AZURE_SAS_URL on the server to enable Azure Blob sync';
+      const general = document.getElementById('feedback').value.trim();
+      if (general) {
+        any = true;
+        lines.push('## General direction', general, '');
       }
+      if (!any) lines.push('(No beat notes written yet — add notes on the right side first.)', '');
+      lines.push('Keep my {{VIDEO_TITLE}} topic and voice, steal only the structure/ideas noted above, and keep or resolve any [CONFIRM]/[PROOF] markers.');
+      return lines.join('\n');
     }
 
-    // ---- manual save: full animated panel; promotes the rolling autosave into a real version ----
-    async function saveNow() {
-      const btn = document.getElementById('saveBtn');
-      if (btn.disabled) return;
-      clearTimeout(autoTimer);
-      btn.disabled = true;
-      showAzure(null, true);
-      const snapshot = JSON.stringify(scenes);
-      const customLabel = document.getElementById('verLabel').value.trim();
-      const saved = await SaveStatus.run({
-        save: () => post({ ...(customLabel ? { label: customLabel } : {}), notes: document.getElementById('verNotes').value || 'Edited on /inspiration', replaceId: autosaveId }),
-        verify: verifyFor(snapshot),
-      });
-      btn.disabled = false;
-      if (!saved) { showAzure({ ok: false, reason: 'Save failed' }); return pill.failed(); }
-      latest = saved; autosaveId = null;
-      lastSaved = snapshot;
-      showAzure(saved.azure);
-      if (JSON.stringify(scenes) === snapshot) pill.saved(saved.label, saved.sync); else { pill.dirty(); scheduleAutosave(); }
-      stats();
+    async function copyPrompt(btn) {
+      const txt = buildPrompt();
+      try {
+        await navigator.clipboard.writeText(txt);
+        const orig = btn.textContent;
+        btn.textContent = '✓ Copied prompt';
+        setTimeout(() => { btn.textContent = orig; }, 1500);
+      } catch {}
     }
-    document.getElementById('saveBtn').addEventListener('click', saveNow);
-    document.addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); saveNow(); } });
-
-    // ---- autosave: 1.2 s after you stop typing, into ONE rolling "(autosave)" version + Azure, verified by read-back ----
-    const AUTO_KEY = 'dp-inspiration-autosave';
-    const autoBox = document.getElementById('autoSave');
-    autoBox.checked = localStorage.getItem(AUTO_KEY) !== 'off';
-    autoBox.addEventListener('change', () => {
-      localStorage.setItem(AUTO_KEY, autoBox.checked ? 'on' : 'off');
-      if (autoBox.checked && pill.isDirty) scheduleAutosave();
-    });
-    let autoTimer = null, autoBusy = false, lastSaved = null;
-    function scheduleAutosave(ms = 1200) {
-      clearTimeout(autoTimer);
-      if (autoBox.checked) autoTimer = setTimeout(autosave, ms);
-    }
-    async function autosave() {
-      const snapshot = JSON.stringify(scenes);
-      if (snapshot === lastSaved) return;
-      if (autoBusy || document.getElementById('saveBtn').disabled) return scheduleAutosave(1000);
-      autoBusy = true;
-      pill.saving();
-      showAzure(null, true);
-      const customLabel = document.getElementById('verLabel').value.trim();
-      const saved = await SaveStatus.quiet({ save: () => post({ autosave: true, ...(customLabel ? { label: `${customLabel} (autosave)` } : {}), replaceId: autosaveId }), verify: verifyFor(snapshot) });
-      autoBusy = false;
-      if (!saved) { showAzure({ ok: false, reason: 'Autosave failed' }); pill.failed('⚠️ Autosave failed · retrying in 10 s'); return scheduleAutosave(10000); }
-      latest = saved; autosaveId = saved.id; lastSaved = snapshot;
-      showAzure(saved.azure);
-      if (JSON.stringify(scenes) === snapshot) pill.autosaved(saved.label, saved.sync); else { pill.dirty(); scheduleAutosave(); }
-      stats();
-    }
-    // Leaving or hiding the tab: flush pending edits right away (keepalive survives page close).
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden' && autoBox.checked && JSON.stringify(scenes) !== lastSaved && !autoBusy) {
-        clearTimeout(autoTimer);
-        const snap = JSON.stringify(scenes);
-        post({ autosave: true, replaceId: autosaveId }, { keepalive: true })
-          .then((r) => r.ok && r.json()).then((v) => { if (v) { latest = v; autosaveId = v.id; lastSaved = snap; pill.autosaved(v.label, v.sync); } }).catch(() => {});
-      }
-    });
-
-    document.getElementById('copyBtn').addEventListener('click', async (e) => {
-      const txt = [
-        `Script feedback for "{{VIDEO_TITLE}}" (${latest.label}), from /inspiration:`,
-        '', document.getElementById('feedback').value.trim() || '(no notes)', '',
-        'Keep the comedy tone, keep the reference structure as inspiration only, and resolve or keep every [CONFIRM]/[PROOF] marker.',
-      ].join('\n');
-      try { await navigator.clipboard.writeText(txt); e.target.textContent = '✓ Copied'; setTimeout(() => { e.target.textContent = '📋 Copy as prompt'; }, 1500); } catch {}
-    });
+    document.getElementById('copyTopBtn').addEventListener('click', (e) => copyPrompt(e.currentTarget));
+    document.getElementById('copyBtn').addEventListener('click', (e) => copyPrompt(e.currentTarget));
 
     load().catch((err) => { document.getElementById('rows').textContent = 'Could not load: ' + err.message; });
   </script>
