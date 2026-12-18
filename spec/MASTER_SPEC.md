@@ -661,11 +661,15 @@ These pages make the workspace self-managing. They all follow the same shape: st
 - **To reuse:** replace the strategy seed items and the OKR arrays for the new video; keep the APIs, the auto-save notes and the activity logging. Add the new story words to `tokens.json` `review`.
 
 
-### 16.1 Questions page: script-only view & copy all questions (reusable pattern, v0.7.39)
+### 16.1 Questions page: script-only view, versions & copy all questions (reusable pattern, v0.7.41)
 
-`/questions` (🔎 Research menu, `public/questions.html`) shows **only the ✍️ Script section** (latest `/api/scripts?doc=ours` version, read-only, full-width) with an inline quick-ask bar (`#askScene`, `#askText`, `Enter` to add, saved to `/api/questions`) and a **📋 Copy all questions** button (`#copyAllQuestions`) that copies every asked question to the clipboard. The previous Questions and Infographics columns were removed to keep the page focused on reading and questioning the script.
+`/questions` (🔎 Research menu, `public/questions.html`) shows **only the ✍️ Script section** with a `#verSelect` version switcher (loading all saved `/api/scripts?doc=ours` versions), an inline quick-ask bar (`#askScene`, `#askText`, `Enter` to add, saved to `/api/questions` via `SaveStatus.pill` + `SaveStatus.quiet`), per-scene asked-question lists (`.scene-qs`), and a **📋 Copy all questions** button (`#copyAllQuestions`) that copies every asked question to the clipboard.
 
 Saves go to `/api/questions`; each scene carries `data-fb-section` so 💬 annotations work, plus a `❔ Ask` button to target that scene and a `🎨 visuals` toggle.
+
+### 16.1b Value Proposition page (`/framework`, v0.7.41)
+
+`/framework` (renamed **💎 Value Proposition** in `nav.js`) defines the core promise to the video's audience, segmented by viewer role (Software Engineers, Delivery Pilots, Tech Leads/Budget Owners, Career Changers), a Before vs. After viewer transformation table, and direct links to the script scenes where each value point lands.
 
 ---
 

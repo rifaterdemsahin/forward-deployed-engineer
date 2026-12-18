@@ -12,7 +12,7 @@
         { href: '/questions', label: '❔ Questions', key: 'questions' },
         { href: '/inspiration', label: '💡 Script inspiration', key: 'inspiration' },
         { href: '/competitor', label: '🆚 Competitor', key: 'competitor' },
-        { href: '/framework', label: '🧭 Framework', key: 'framework' },
+        { href: '/framework', label: '💎 Value Proposition', key: 'framework' },
       ],
     },
     {

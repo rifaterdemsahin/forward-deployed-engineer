@@ -342,19 +342,67 @@
     },
     {
       "file": "public/framework.html",
-      "line": 80,
+      "line": 25,
       "words": [
-        "build → fix → adapt"
+        "Delivery Pilot"
       ],
-      "text": "['resilience', 'When a role or project breaks, I fix it and keep going', 'resilience (build → fix → adapt)'],"
+      "text": " Understand what a {{VIDEO_TITLE}} actually does, why Palantir's speed creates real risk without prep work, and how Delivery Pilots + small-"
     },
     {
       "file": "public/framework.html",
-      "line": 119,
+      "line": 36,
       "words": [
-        "build → fix → adapt"
+        "Delivery Pilot"
       ],
-      "text": "traits: 'Your traits layer is thin. Curiosity, resilience and agency are trainable: run one small build → fix → adapt cycle this month.',"
+      "text": " 🧪 Delivery Pilots &amp; Operators "
+    },
+    {
+      "file": "public/framework.html",
+      "line": 37,
+      "words": [
+        "Delivery Pilot"
+      ],
+      "text": " TEST BEFORE DEPLOY Get a clear role in the loop: Delivery Pilots are the operators who test AI and integration use cases in bounded scope, "
+    },
+    {
+      "file": "public/framework.html",
+      "line": 54,
+      "words": [
+        "Delivery Pilot"
+      ],
+      "text": " Deployment strategy Jump straight into expensive, fast FDE/AI rollouts and hope it fits. Starts with a Delivery Pilot , tests in live workf"
+    },
+    {
+      "file": "public/framework.html",
+      "line": 56,
+      "words": [
+        "Delivery Pilot"
+      ],
+      "text": " Next step Passive watching with no clear action. Decides whether to start as a Delivery Pilot or step into the Forward-Deployed Builder arc"
+    },
+    {
+      "file": "public/framework.html",
+      "line": 64,
+      "words": [
+        "Delivery Pilot"
+      ],
+      "text": " S2 · Palantir &amp; Speed: Gotham, Foundry, AIP, contractor syndrome, and why we need Delivery Pilots before fast FDE spend. "
+    },
+    {
+      "file": "public/framework.html",
+      "line": 66,
+      "words": [
+        "Delivery Pilot"
+      ],
+      "text": " S4 · How (Backpropagation): The 5-step loop where Delivery Pilots are the operators. "
+    },
+    {
+      "file": "public/framework.html",
+      "line": 67,
+      "words": [
+        "Delivery Pilot"
+      ],
+      "text": " S5 · Delivery Pilots vs FDEs: Small-increment spending and role comparison table. "
     },
     {
       "file": "public/inspiration.html",

@@ -2,6 +2,11 @@
 
 All notable changes to the Forward Deployed Engineer workspace. The app version is in `package.json` and reported by `/healthz`.
 
+## 0.7.41 · Value Proposition page (`/framework`) & `/questions` version switcher + inline questions (§16.1, §16.1b)
+
+- 💎 Renamed `/framework` to **💎 Value Proposition** (`nav.js`, `public/framework.html`) and updated it with the audience value proposition for the Forward Deployed Engineer video (audience segments, Before vs. After viewer transformation, and script links).
+- ❔ Fixed `/questions` (`public/questions.html`) loading bug (`SaveStatus.pill` instead of non-existent `SaveStatus.mount`), added `#verSelect` to switch between saved script versions, and rendered asked questions directly under each scene (`.scene-qs`).
+
 ## 0.7.40 · Left-menu hide feature & multiple inspiration scripts on `/inspiration` (§16.6)
 
 - 👁️ Added `.side-hide` (`👁️`) on left-menu items (except `/menu`) in `public/assets/nav.js` & `public/assets/site.css`, persisted via `POST /api/menu { hidden }`, with an `#sideUnhideAll` footer button to restore hidden items in one click.

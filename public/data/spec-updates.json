@@ -9,6 +9,21 @@
   },
   "updates": [
     {
+      "version": "0.7.41",
+      "date": "2026-12-18",
+      "title": "Value Proposition page (/framework) & /questions version switcher + inline questions",
+      "kind": "pattern",
+      "sections": [
+        "§16.1",
+        "§16.1b"
+      ],
+      "change": "Renamed `/framework` to `💎 Value Proposition` with audience-specific value segments and Before/After table (`public/framework.html`, `nav.js`), fixed the `SaveStatus.mount` loading bug on `/questions`, added `#verSelect` version switching, and rendered asked questions inline under each scene.",
+      "why": "Gives the video a clear audience value proposition and ensures `/questions` loads reliably with version history and visible per-scene questions.",
+      "trigger": "Erdem: \"rename this page to value proposition and update what is the value for the audience\" + \"it says it is loading i need to have the script to have questions and have the versions on it as well\".",
+      "pr": null,
+      "where": "main"
+    },
+    {
       "version": "0.7.40",
       "date": "2026-12-18",
       "title": "Left-menu hide feature & multiple inspiration scripts on /inspiration",

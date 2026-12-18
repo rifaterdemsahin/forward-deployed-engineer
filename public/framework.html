@@ -4,183 +4,73 @@
   <meta charset="utf-8">
   <meta name="app-version" content="{{APP_VERSION}}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Framework · Forward Deployed Engineer</title>
+  <title>Value Proposition · Forward Deployed Engineer</title>
   <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
   <style>
-    .layer{margin-bottom:14px}
-    .layer h3{margin:0 0 6px}
-    .q{display:grid;grid-template-columns:1fr 150px 28px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
-    .q label{font-size:14px}.q small{display:block;color:var(--muted);font-size:12px}
-    .q output{font-weight:700;color:var(--brand);text-align:right}
-    input[type=range]{width:100%;accent-color:var(--brand)}
-    .dial{font-size:64px;font-weight:900;line-height:1;color:var(--brand)}
-    .band{font-size:18px;font-weight:700;margin:6px 0 12px}
-    .bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:4px 0 10px}
-    .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--ok))}
-    .chip{display:inline-block;padding:6px 10px;margin:4px 6px 4px 0;border-radius:999px;background:#1d2a4a;border:1px solid var(--line);font-weight:600}
-    .chip b{color:var(--brand)}
-    .truth{border-left:4px solid var(--bad);padding:10px 12px;background:rgba(248,113,113,.08);border-radius:8px;margin:12px 0}
-    textarea{width:100%;min-height:220px;background:#0e1630;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;font:13px/1.5 ui-monospace,monospace}
-    .sticky{position:sticky;top:12px}
-    button.btn{background:var(--brand);color:#111;border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;margin-right:8px}
-    button.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
-    @media (max-width:900px){.q{grid-template-columns:1fr 110px 24px}}
+    .vp-hero { border-left: 4px solid var(--brand); margin-bottom: 18px; }
+    .vp-quote { font-size: 18px; font-weight: 700; line-height: 1.5; margin: 6px 0 10px; color: var(--text); }
+    table.vp { width: 100%; border-collapse: collapse; font-size: 14px; }
+    table.vp th, table.vp td { border-bottom: 1px solid var(--line); padding: 10px 8px; text-align: left; vertical-align: top; }
+    .pill-tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(56,189,248,.12); color: var(--accent); margin-right: 6px; }
   </style>
 </head>
 <body data-page="framework">
   <div id="nav"></div>
   <main>
-    <h1>🧭 Framework · What will <i>you</i> do in the future with AI?</h1>
-    <p class="stat" style="margin-top:-8px">Framework <b>v1.0</b> · app <b data-app-version>…</b> · spec: <code>spec/FRAMEWORK.md</code> · evidence: <a href="/research">/research</a></p>
-    <p class="lead">Answer 20 questions about your <b>skills</b>, <b>traits</b>, <b>capital</b>, <b>context</b> and <b>direction</b>. You get an odds score, your top three work archetypes, your weakest layer, and a ready prompt to continue the interview with your own AI. A self-assessment, not a prediction. Answers stay in this browser (<code>localStorage</code>).</p>
+    <h1>💎 Value Proposition · What the Audience Gets</h1>
+    <p class="stat" style="margin-top:-8px">Value Proposition <b>v2.0</b> · app <b data-app-version>…</b> · <a href="/research">🔎 research</a> · <a href="/script">✍️ script</a> · <a href="/notes">🗒️ notes</a> · <a href="/competitor">🆚 competitor</a></p>
 
-    <div class="grid cols-2" style="align-items:start">
-      <section id="form"></section>
-      <section class="sticky">
-        <div class="card">
-          <div class="stat">YOUR ODDS SCORE <span class="stat">(self-reported)</span></div>
-          <div class="dial" id="score">–</div>
-          <div class="band" id="band"></div>
-          <div id="layers"></div>
-          <h3 style="margin:14px 0 4px">🏆 Top 3 archetypes</h3>
-          <div id="arch"></div>
-          <div class="truth" id="truth"></div>
-          <button class="btn" id="copy">📋 Copy the AI interview prompt</button>
-          <button class="btn ghost" id="reset">↺ Reset</button>
-          <span class="stat" id="copied"></span>
-        </div>
-        <div class="card" style="margin-top:12px">
-          <h3 style="margin-top:0">🤖 Prompt for your AI</h3>
-          <textarea id="prompt" readonly></textarea>
-        </div>
+    <section class="card vp-hero">
+      <div class="stat">CORE PROMISE TO THE VIEWER</div>
+      <div class="vp-quote">Understand what a Forward Deployed Engineer actually does, why Palantir's speed creates real risk without prep work, and how <b>Delivery Pilots + small-increment spending</b> let you test AI workflows in reality before committing to full deployment.</div>
+      <p class="stat" style="margin:0">While other videos explain the FDE job title on paper, this video gives builders and decision-makers the operational playbook: <b>test in small increments first, then deploy with human backpropagation.</b></p>
+    </section>
+
+    <h2>🎯 Value by Audience Segment</h2>
+    <div class="grid cols-2">
+      <section class="card">
+        <h3>🛠️ Software Engineers &amp; AI Builders</h3>
+        <p><span class="pill-tag">ARCHETYPE A3</span>See the real difference between clean GitHub repos and messy company repos that require constant integration. Learn why fixing gear on the go with AI, cutting red tape, and high-tech + high-touch collaboration make FDEs irreplaceable.</p>
+      </section>
+      <section class="card">
+        <h3>🧪 Delivery Pilots &amp; Operators</h3>
+        <p><span class="pill-tag">TEST BEFORE DEPLOY</span>Get a clear role in the loop: Delivery Pilots are the operators who test AI and integration use cases in bounded scope, prove ROI and safety in small increments, and point where new roles like FDEs are heading.</p>
+      </section>
+      <section class="card">
+        <h3>🏛️ Tech Leads &amp; Budget Owners</h3>
+        <p><span class="pill-tag">AVOID OVERSPEND</span>Recognize <b>contractor syndrome</b> early — when you pay money and infrastructure changes, you want visibility. Avoid spending money way too fast on futuristic FDE rollouts by doing transformation prep work first.</p>
+      </section>
+      <section class="card">
+        <h3>🚀 Career Changers &amp; Learners</h3>
+        <p><span class="pill-tag">56% AI PREMIUM</span>Connect labour-market evidence (McKinsey workflow redesign, PwC 56% AI-skills wage premium) to concrete daily habits: <i>Listen → Build → Deploy → Observe → Feed back</i>.</p>
       </section>
     </div>
 
-    <h2>🔁 The 90-day loop: Build → Fix → Adapt</h2>
-    <div class="grid cols-2">
-      <div class="card"><b>Days 1–30 · Build.</b> Pick your #1 archetype. Ship one real thing with AI in public (a tool, a case study, an automation for someone).</div>
-      <div class="card"><b>Days 31–60 · Fix.</b> Find where it broke: the skill gap, the missing buyer, the weak layer. Fix the weakest layer first.</div>
-      <div class="card"><b>Days 61–90 · Adapt.</b> Re-take this test. Keep the archetype if the score rose; switch if the Skeptic's objection proved right.</div>
-      <div class="card"><b>Why 90 days?</b> 39–70% of job skills shift by 2030 (WEF, LinkedIn). A quarterly loop keeps you moving faster than the market.</div>
+    <h2 style="margin-top:24px">⚖️ Viewer Transformation: Before vs. After Watching</h2>
+    <div class="card">
+      <table class="vp">
+        <tr><th>Dimension</th><th>Before this video</th><th>After this video</th></tr>
+        <tr><td><b>Role clarity</b></td><td>"FDE is just a fancy consultant or Palantir title."</td><td>Understands FDE as <b>human backpropagation</b> — embedded in messy reality, feeding field error signals back to core product.</td></tr>
+        <tr><td><b>Deployment strategy</b></td><td>Jump straight into expensive, fast FDE/AI rollouts and hope it fits.</td><td>Starts with a <b>Delivery Pilot</b>, tests in live workflows, and unlocks budget in <b>small increments</b>.</td></tr>
+        <tr><td><b>Engineering reality</b></td><td>Assumes GitHub-style greenfield codebases.</td><td>Knows company repos require constant integration, red-tape navigation, and fixing gear on the go with AI.</td></tr>
+        <tr><td><b>Next step</b></td><td>Passive watching with no clear action.</td><td>Decides whether to start as a Delivery Pilot or step into the Forward-Deployed Builder archetype.</td></tr>
+      </table>
+    </div>
+
+    <h2 style="margin-top:24px">🔗 Where This Value Lands in the Script</h2>
+    <div class="card">
+      <ul style="line-height:1.8;margin:0">
+        <li><a href="/script#scene-S1"><b>S1 · Hook:</b></a> Software fails in messy reality — AI lowers the cost of change and cuts red tape.</li>
+        <li><a href="/script#scene-S2"><b>S2 · Palantir &amp; Speed:</b></a> Gotham, Foundry, AIP, contractor syndrome, and why we need Delivery Pilots before fast FDE spend.</li>
+        <li><a href="/script#scene-S3"><b>S3 · What &amp; Why:</b></a> GitHub vs company repos, courage to prototype, fixing on the go, high-tech + high-touch.</li>
+        <li><a href="/script#scene-S4"><b>S4 · How (Backpropagation):</b></a> The 5-step loop where Delivery Pilots are the operators.</li>
+        <li><a href="/script#scene-S5"><b>S5 · Delivery Pilots vs FDEs:</b></a> Small-increment spending and role comparison table.</li>
+        <li><a href="/script#scene-S6"><b>S6 · AI-Age Context &amp; CTA:</b></a> McKinsey workflow redesign, PwC 56% premium, and bridging AI to real-world execution.</li>
+      </ul>
     </div>
   </main>
-  <footer>The odds score is a transparent self-assessment (weights in this page's source and <code>spec/FRAMEWORK.md</code>). It is not a forecast and promises no job or income.</footer>
+  <footer>Value Proposition for the Forward Deployed Engineer video. Linked with <a href="/research">/research</a> and <a href="/script">/script</a>.</footer>
 
-  <script>
-  (function () {
-    const LAYERS = [
-      { id: 'skills', name: '🛠️ Skills', weight: 25, qs: [
-        ['fluency', 'I use AI tools for real work every day', 'AI fluency'],
-        ['augment', 'Most of my tasks are ones AI helps me do, not ones it does without me', 'augment vs automate'],
-        ['build', 'I can build or automate things (code, no-code, agents)', 'builder skill'],
-        ['agents', 'I have delegated a multi-step task to an AI agent and reviewed its output', 'agent boss'],
-      ] },
-      { id: 'traits', name: '🧠 Traits', weight: 25, qs: [
-        ['curiosity', 'I learn new tools quickly and enjoy it', 'curiosity & learning speed'],
-        ['resilience', 'When a role or project breaks, I fix it and keep going', 'resilience (build → fix → adapt)'],
-        ['judgement', 'People trust my judgement on what is good or correct', 'taste & judgement'],
-        ['agency', 'I start things without being asked', 'agency'],
-      ] },
-      { id: 'capital', name: '💰 Capital', weight: 20, qs: [
-        ['proof', 'I have public proof of work (portfolio, posts, repos, case studies)', 'proof of work'],
-        ['network', 'I could get three paid conversations this month through people I know', 'network'],
-        ['runway', 'I have 6+ months of financial runway', 'runway'],
-        ['health', 'My health and energy let me learn on top of my current work', 'energy'],
-      ] },
-      { id: 'context', name: '🌍 Context', weight: 15, qs: [
-        ['domain', 'I have deep knowledge of one domain (5+ years)', 'domain depth'],
-        ['presence', 'Part of my value depends on being physically or personally present', 'human presence'],
-        ['trust', 'I work in a regulated or trust-heavy field (health, finance, law, safety)', 'trust & verification'],
-        ['buyers', 'I know the people who would pay for my work', 'buyer access'],
-      ] },
-      { id: 'direction', name: '🧭 Direction', weight: 15, qs: [
-        ['joy', 'I know what work I would do even on a bad day', 'motivation'],
-        ['paid', 'People already pay me for something specific', 'market proof'],
-        ['known', 'I know what I want to be known for in 2030', 'positioning'],
-        ['adapted', 'I have successfully changed roles or careers before', 'adaptation history'],
-      ] },
-    ];
-    const ARCHETYPES = [
-      { id: 'A1', name: '🤖 Agent Boss', w: { fluency: 3, agents: 3, build: 2, agency: 2, judgement: 1 }, objection: 'Every manager will be expected to do this; it is a skill, not a job.' },
-      { id: 'A2', name: '🎓 AI-Augmented Domain Expert', w: { domain: 3, judgement: 2, fluency: 2, augment: 2, trust: 1 }, objection: 'Juniors in exposed fields get squeezed: be past the bottom rung or climb fast.' },
-      { id: 'A3', name: '🔧 AI Implementer for SMBs', w: { build: 3, resilience: 2, network: 2, buyers: 2, fluency: 1 }, objection: 'Low barrier to entry: you win on trust and results, not tools.' },
-      { id: 'A4', name: '🛡️ Trust & Verification', w: { judgement: 3, trust: 3, domain: 2, curiosity: 1 }, objection: 'Some verification gets automated too: pick regulated domains.' },
-      { id: 'A5', name: '🤝 Human-Presence Work', w: { presence: 3, network: 2, joy: 2, health: 1, trust: 1 }, objection: 'Pay varies widely; AI still changes the admin around the work.' },
-      { id: 'A6', name: '🚀 One-Person Company', w: { agency: 3, build: 2, proof: 2, runway: 2, paid: 2, adapted: 1 }, objection: 'Everyone can build now: distribution and runway decide, not building.' },
-    ];
-    const BANDS = [
-      [80, '🟢 Thrive', 'You are already adapting: pick one archetype and go deep.'],
-      [60, '🟡 Adapt', 'Fix your weakest layer first, then specialise.'],
-      [40, '🟠 Exposed', 'Start the 90-day loop now: daily AI use plus one public proof of work.'],
-      [0, '🔴 Rebuild', 'Protect runway, learn AI daily, ship one small proof of work.'],
-    ];
-    const TRUTH = {
-      skills: 'Your skills layer is the one AI attacks first. Use AI daily and move your tasks from "AI does it" to "AI helps me do it".',
-      traits: 'Your traits layer is thin. Curiosity, resilience and agency are trainable: run one small build → fix → adapt cycle this month.',
-      capital: 'Your capital layer is the risk: without proof of work, network and runway you will not have time to adapt.',
-      context: 'Your context layer is weak: AI is general, so get specific. Pick one domain and one group of buyers.',
-      direction: 'Your direction layer is unclear: reskilling takes years and you only finish it in a direction you care about.',
-    };
-    const KEY = 'framework-answers-v1';
-    let ans = {};
-    try { ans = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { ans = {}; }
-    const el = (t, a = {}, h = '') => { const e = document.createElement(t); Object.assign(e, a); if (h) e.innerHTML = h; return e; };
-    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-
-    const form = document.getElementById('form');
-    for (const L of LAYERS) {
-      const card = el('div', { className: 'card layer' }, `<h3>${L.name} <span class="stat">· weight ${L.weight}</span></h3>`);
-      for (const [id, text, hint] of L.qs) {
-        if (ans[id] === undefined) ans[id] = 2;
-        const row = el('div', { className: 'q' }, `<label for="q-${id}">${esc(text)}<small>${esc(hint)} · 0 = not at all, 5 = completely</small></label>`);
-        const r = el('input', { type: 'range', min: 0, max: 5, step: 1, value: ans[id], id: 'q-' + id });
-        const o = el('output', { textContent: ans[id] });
-        r.addEventListener('input', () => { ans[id] = Number(r.value); o.textContent = r.value; save(); render(); });
-        row.append(r, o); card.append(row);
-      }
-      form.append(card);
-    }
-    function save() { try { localStorage.setItem(KEY, JSON.stringify(ans)); } catch (e) {} }
-    function layerScores() { return LAYERS.map((L) => ({ L, pct: L.qs.reduce((a, [id]) => a + ans[id], 0) / (L.qs.length * 5) })); }
-    function render() {
-      const ls = layerScores();
-      const score = Math.round(ls.reduce((a, x) => a + x.pct * x.L.weight, 0));
-      const band = BANDS.find((b) => score >= b[0]);
-      document.getElementById('score').textContent = score;
-      document.getElementById('band').innerHTML = `${band[1]} <span class="stat">${band[2]}</span>`;
-      document.getElementById('layers').innerHTML = ls.map((x) => `<div class="stat">${x.L.name} · ${Math.round(x.pct * 100)}%</div><div class="bar"><i style="width:${Math.round(x.pct * 100)}%"></i></div>`).join('');
-      const ranked = ARCHETYPES.map((a) => { const tw = Object.values(a.w).reduce((s, v) => s + v, 0); return { a, fit: Math.round(Object.entries(a.w).reduce((s, [k, v]) => s + v * ans[k], 0) / (tw * 5) * 100) }; }).sort((x, y) => y.fit - x.fit);
-      document.getElementById('arch').innerHTML = ranked.slice(0, 3).map((r, i) => `<div><span class="chip">#${i + 1} ${r.a.name} · <b>${r.fit}%</b></span><div class="stat" style="margin:0 0 6px 6px">📍 Status quo: ${esc(r.a.objection)}</div></div>`).join('');
-      const weakest = ls.slice().sort((a, b) => a.pct - b.pct)[0];
-      document.getElementById('truth').innerHTML = `<b>😬 Uncomfortable truth · ${weakest.L.name}</b><br>${TRUTH[weakest.L.id]}`;
-      const lines = LAYERS.map((L) => `${L.name.replace(/^\S+\s/, '')}:\n` + L.qs.map(([id, text]) => `  - ${text}: ${ans[id]}/5`).join('\n')).join('\n');
-      document.getElementById('prompt').value =
-`You are my career council for the AI age: four agents that talk to each other in rounds.
-- Past agent: learns my history (roles, what broke, what I fixed).
-- Status-quo agent: assesses where I stand today and pushes back on anything too optimistic.
-- Future agent: uses current, cited labour-market evidence (e.g. WEF Future of Jobs, ILO GenAI exposure, Anthropic Economic Index, PwC AI Jobs Barometer) to say where work is going and which of my tasks AI will automate vs augment.
-- Strategy agent: chairs the debate and writes the plan.
-
-My self-assessment (0-5) from the Survive & Thrive framework:
-${lines}
-
-Framework result: odds score ${score}/100 (${band[1].replace(/^\S+\s/, '')}). Top archetypes: ${ranked.slice(0, 3).map((r) => `${r.a.name.replace(/^\S+\s/, '')} (${r.fit}%)`).join(', ')}. Weakest layer: ${weakest.L.name.replace(/^\S+\s/, '')}.
-
-Round 0: the Past agent asks me up to 10 questions about my roles so far, traits, money runway, network and what I enjoy. Wait for my answers.
-Round 1: each agent states its view, labelled by agent.
-Round 2: the Status-quo agent challenges the Future agent; the Past agent tests both against what actually happened in my career.
-Round 3: the Strategy agent proposes 3 kinds of work I can do as an individual, with a concrete first offer for each; any agent may object once.
-Finish: the Strategy agent ranks what survives and gives me a 90-day Build -> Fix -> Adapt plan with one weekly action. Label every number as sourced, estimated or my own self-report. Do not promise outcomes.`;
-    }
-    document.getElementById('copy').addEventListener('click', async () => {
-      const t = document.getElementById('prompt'); let ok = false;
-      try { await navigator.clipboard.writeText(t.value); ok = true; } catch (e) { t.select(); ok = document.execCommand && document.execCommand('copy'); }
-      document.getElementById('copied').textContent = ok ? '✅ copied' : 'select the text below and copy it';
-    });
-    document.getElementById('reset').addEventListener('click', () => { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); });
-    render();
-  })();
-  </script>
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
 </body>
 </html>
