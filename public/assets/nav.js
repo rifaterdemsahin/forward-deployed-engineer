@@ -237,7 +237,7 @@
           <button type="button" class="side-head">${g.label}<span class="side-caret">▸</span></button>
           <div class="side-items">${g.items.map((l) => {
             const done = !!menuDone[l.key];
-            return `<div class="side-item-row"><a href="${l.href}" data-key="${l.key}" class="${l.key === page ? 'active' : ''}"${l.external ? ' target="_blank" rel="noopener"' : ''}>${l.label}</a><button type="button" class="side-state${done ? ' done' : ''}" data-state-key="${l.key}" title="Click to toggle state (⏳ in progress / ✅ done)">${done ? '✅' : '⏳'}</button></div>`;
+            return `<div class="side-item-row" data-key="${l.key}"><button type="button" class="side-state${done ? ' done' : ''}" data-state-key="${l.key}" aria-label="Toggle status for ${l.label}" title="Click to toggle state (⏳ in progress / ✅ done)">${done ? '✅' : '⏳'}</button><a href="${l.href}" data-key="${l.key}" class="${l.key === page ? 'active' : ''}"${l.external ? ' target="_blank" rel="noopener"' : ''}>${l.label}</a></div>`;
           }).join('')}</div>
         </div>`;
       }).join('')}</nav>`;
@@ -245,6 +245,8 @@
     aside.addEventListener('click', (e) => {
       const btn = e.target.closest('.side-state');
       if (!btn) return;
+      e.preventDefault();
+      e.stopPropagation();
       const k = btn.dataset.stateKey;
       menuDone[k] = !menuDone[k];
       btn.textContent = menuDone[k] ? '✅' : '⏳';
@@ -400,13 +402,14 @@
       const hrefToKey = Object.fromEntries(g.items.map((i) => [i.href, i.key]));
       const saved = Array.isArray(order[g.id]) ? order[g.id] : [];
       // Top menu and the left side menu share one order.
-      document.querySelectorAll(`.nav-group[data-group="${g.id}"] .nav-menu, #sideNav [data-sgroup="${g.id}"] .side-items`).forEach((container) => [...container.querySelectorAll('a')]
-        .map((a, idx) => {
-          const i = saved.indexOf(hrefToKey[a.getAttribute('href')] || '');
-          return { a, r: i === -1 ? saved.length + idx : i };
+      document.querySelectorAll(`.nav-group[data-group="${g.id}"] .nav-menu, #sideNav [data-sgroup="${g.id}"] .side-items`).forEach((container) => [...container.children]
+        .map((node, idx) => {
+          const a = node.matches('a') ? node : node.querySelector('a');
+          const i = a ? saved.indexOf(hrefToKey[a.getAttribute('href')] || '') : -1;
+          return { node, r: i === -1 ? saved.length + idx : i };
         })
         .sort((x, y) => x.r - y.r)
-        .forEach(({ a }) => container.appendChild(a)));
+        .forEach(({ node }) => container.appendChild(node)));
     });
   }
   window.applyDuetMenuOrder = applyMenuOrder;
@@ -414,7 +417,10 @@
   // A group whose items are all hidden disappears too. The menu manager itself is never hidden.
   function applyHidden(keys) {
     const hide = new Set((Array.isArray(keys) ? keys : []).filter((k) => k !== 'menu'));
-    document.querySelectorAll('#nav a[data-key], #sideNav a[data-key]').forEach((a) => { a.style.display = hide.has(a.dataset.key) ? 'none' : ''; });
+    document.querySelectorAll('#nav a[data-key], #sideNav a[data-key]').forEach((a) => {
+      const target = a.closest('.side-item-row') || a;
+      target.style.display = hide.has(a.dataset.key) ? 'none' : '';
+    });
     groups.forEach((g) => {
       const allHidden = g.items.length > 0 && g.items.every((i) => hide.has(i.key));
       document.querySelectorAll(`.nav-group[data-group="${g.id}"], #sideNav [data-sgroup="${g.id}"]`).forEach((el) => { el.style.display = allHidden ? 'none' : ''; });
