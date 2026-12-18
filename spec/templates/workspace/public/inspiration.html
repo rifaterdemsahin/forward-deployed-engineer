@@ -15,7 +15,8 @@
     .side { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
     .side.orig { border-left: 4px solid #6b7280; }
     .side.ours { border-left: 4px solid var(--brand); }
-    .side.empty { border-style: dashed; color: var(--muted); display: flex; align-items: center; justify-content: center; text-align: center; font-size: 14px; }
+    .side.empty { border-style: dashed; color: var(--muted); display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; text-align: left; gap: 8px; font-size: 14px; }
+    .side.empty.ours { border-style: solid; border-left: 4px solid var(--brand); color: var(--text); }
     .side h4 { margin: 0 0 6px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .kv { font-size: 13px; color: var(--muted); margin: 6px 0; }
     .kv b { color: var(--text); font-weight: 700; }
@@ -58,7 +59,8 @@
 
     <div class="toolbar">
       <button class="btn primary" id="saveBtn" title="Save (⌘S)">💾 Save my side as a new version</button>
-      <input type="text" id="verNotes" placeholder="What changed? (optional)" style="flex:1;min-width:220px">
+      <input type="text" id="verLabel" placeholder="Version (e.g. v3)" style="width:160px" title="Version name or number to save under">
+      <input type="text" id="verNotes" placeholder="What changed? (optional)" style="flex:1;min-width:180px">
       <label class="stat" title="Saves 1.2 s after you stop typing into one rolling (autosave) version + Azure; 💾 Save turns it into a named version"><input type="checkbox" id="autoSave" checked> ⚡ Autosave</label>
       <label class="stat"><input type="checkbox" id="showTx" checked> show the original transcript</label>
       <span class="status" id="status"></span>
@@ -190,7 +192,11 @@
           <div class="kv"><b>Visual</b> ${esc(b.visual)}</div>
           ${showTx && b.transcript ? `<details><summary>Original transcript (${words(b.transcript)} words)</summary><div class="tx">${esc(b.transcript)}</div></details>` : ''}
         </div>`;
-        if (!mine.length) html += `<div class="beat-row">${orig}<div class="side empty">Not used in your version.<br>Skipped on purpose, or a beat worth stealing the structure of?</div></div>`;
+        if (!mine.length) html += `<div class="side empty" data-empty-beat="${esc(b.id)}">
+          <h4><span class="pill">${esc(b.id)}</span><span>Not used in your version</span><span class="stat counter" style="margin-left:auto" data-empty-wc="${esc(b.id)}">0 words · ~0 s</span></h4>
+          <div class="kv">Skipped on purpose, or a beat worth stealing the structure of? Type below to add it to your script:</div>
+          <textarea class="ed empty-ed" data-f="vo" data-beat="${esc(b.id)}" data-beat-name="${esc(b.name)}" data-beat-framing="${esc(b.framing || 'A-roll')}" placeholder="Write your ${esc(b.id)} (${esc(b.name)}) beat here…"></textarea>
+        </div>`;
         mine.forEach((i, k) => { html += `<div class="beat-row">${k === 0 ? orig : '<div></div>'}${oursCard(scenes[i], i)}</div>`; });
       }
       (byBeat._ || []).forEach((i) => { html += `<div class="beat-row"><div class="side empty">Your own beat: no match in the original.</div>${oursCard(scenes[i], i)}</div>`; });
@@ -201,10 +207,27 @@
     document.getElementById('rows').addEventListener('input', (e) => {
       const el = e.target.closest('.ed');
       if (!el) return;
+      if (el.dataset.i === undefined || el.dataset.i === '') {
+        const beatId = el.dataset.beat;
+        const idx = scenes.length;
+        scenes.push({
+          id: `S${idx + 1}`,
+          name: el.dataset.beatName || beatId,
+          framing: el.dataset.beatFraming || 'A-roll',
+          inspired: beatId,
+          vo: el.value,
+          onscreen: '',
+          visual: '',
+        });
+        el.dataset.i = String(idx);
+        const card = el.closest('.side.empty');
+        if (card) card.classList.add('ours');
+      }
       const i = Number(el.dataset.i);
       scenes[i][el.dataset.f] = el.value;
       const w = words(scenes[i].vo);
-      document.querySelector(`[data-wc="${i}"]`).textContent = `${w} words · ~${Math.round((w / WPM) * 60)} s`;
+      const wcEl = document.querySelector(`[data-wc="${i}"]`) || (el.dataset.beat && document.querySelector(`[data-empty-wc="${el.dataset.beat}"]`));
+      if (wcEl) wcEl.textContent = `${w} words · ~${Math.round((w / WPM) * 60)} s`;
       stats();
       pill.dirty();
       scheduleAutosave();
@@ -249,8 +272,9 @@
       btn.disabled = true;
       showAzure(null, true);
       const snapshot = JSON.stringify(scenes);
+      const customLabel = document.getElementById('verLabel').value.trim();
       const saved = await SaveStatus.run({
-        save: () => post({ notes: document.getElementById('verNotes').value || 'Edited on /inspiration', replaceId: autosaveId }),
+        save: () => post({ ...(customLabel ? { label: customLabel } : {}), notes: document.getElementById('verNotes').value || 'Edited on /inspiration', replaceId: autosaveId }),
         verify: verifyFor(snapshot),
       });
       btn.disabled = false;
@@ -284,7 +308,8 @@
       autoBusy = true;
       pill.saving();
       showAzure(null, true);
-      const saved = await SaveStatus.quiet({ save: () => post({ autosave: true, replaceId: autosaveId }), verify: verifyFor(snapshot) });
+      const customLabel = document.getElementById('verLabel').value.trim();
+      const saved = await SaveStatus.quiet({ save: () => post({ autosave: true, ...(customLabel ? { label: `${customLabel} (autosave)` } : {}), replaceId: autosaveId }), verify: verifyFor(snapshot) });
       autoBusy = false;
       if (!saved) { showAzure({ ok: false, reason: 'Autosave failed' }); pill.failed('⚠️ Autosave failed · retrying in 10 s'); return scheduleAutosave(10000); }
       latest = saved; autosaveId = saved.id; lastSaved = snapshot;
