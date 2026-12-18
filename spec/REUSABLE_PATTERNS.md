@@ -195,4 +195,5 @@ Reuse: copy `public/notes.html`, register `notes` in CLEAN_PAGES/nav/critic, sta
 |---|---|---|
 | Spec updates page | `public/spec-updates.html`, `public/data/spec-updates.json` | `updates[] {version, date, title, kind, sections, change, why, trigger, pr, where}`; one per CHANGELOG version, checked by `tools/spec/coverage.mjs`. Keep the kit's history in a new video. |
 | Bidirectional research ↔ script | `public/research.html`, `public/assets/script.js`, `public/script.html`, `server.mjs` | `researchRefs` on scenes link to `/research#<anchor>`; `.script-links` on `/research` link back to `/script#scene-<id>`. |
+| Multi-reference script inspiration | `public/inspiration.html`, `public/data/inspiration-scripts.json`, `public/data/reference-script.json` | `#refPicker` switches between multiple YouTube inspiration scripts side-by-side against `doc=ours`. |
 | GitHub Pages static workflows | `.github/workflows/pages.yml`, `.github/workflows/static.yml` | Static GitHub Pages deployment for the root `index.html` field guide. |

@@ -1,0 +1,126 @@
+{
+  "scripts": [
+    {
+      "id": "nate-herk-2027",
+      "title": "How I'd Become a Forward Deployed Engineer in 2027 (no code)",
+      "channel": "Nate Herk | AI Automation",
+      "url": "https://www.youtube.com/watch?v=ypvVi0oITFw",
+      "thumbnail": "https://i.ytimg.com/vi/ypvVi0oITFw/hqdefault.jpg",
+      "duration": "Structure reference",
+      "note": "No-code / AI-automation angle on Forward Deployed Engineering: how AI agents & workflow builders step into customer environments without traditional boilerplate coding.",
+      "beats": [
+        {
+          "id": "R1",
+          "time": "0:00-0:45",
+          "name": "Hook: Why FDE is exploding (and why no-code changes it)",
+          "framing": "Direct to camera + role demand proof",
+          "vo": "Why Forward Deployed Engineering is one of the fastest-growing AI roles, and why you no longer need a traditional CS path to step into it.",
+          "onscreen": "FDE IN 2027 (NO CODE)",
+          "visual": "Role demand chart + title card",
+          "transcript": ""
+        },
+        {
+          "id": "R2",
+          "time": "0:45-2:15",
+          "name": "The Problem: Enterprises have AI tools, not workflows",
+          "framing": "Screen + diagram",
+          "vo": "Companies buy AI licenses but still drown in manual ops and disconnected tools. Someone has to bridge the gap between AI capability and messy business processes.",
+          "onscreen": "AI TOOLS ≠ WORKING WORKFLOWS",
+          "visual": "Disconnected SaaS silos diagram",
+          "transcript": ""
+        },
+        {
+          "id": "R3",
+          "time": "2:15-4:30",
+          "name": "What an FDE actually builds (no-code / low-code)",
+          "framing": "Workflow builder screen + talking head",
+          "vo": "Mapping customer bottlenecks, wiring APIs/webhooks/AI agents, and shipping a working pilot in days instead of waiting on a 6-month IT backlog.",
+          "onscreen": "LISTEN → WIRE → SHIP IN DAYS",
+          "visual": "Agent workflow canvas + API integrations",
+          "transcript": ""
+        },
+        {
+          "id": "R4",
+          "time": "4:30-6:30",
+          "name": "How to break in: Proof of work & Delivery Pilots",
+          "framing": "Portfolio walkthrough",
+          "vo": "Build real workflow demos for specific niches, run small bounded pilots to prove ROI, and turn field feedback into repeatable templates.",
+          "onscreen": "PROOF OF WORK > RESUME",
+          "visual": "Live pilot demo + before/after metrics",
+          "transcript": ""
+        },
+        {
+          "id": "R5",
+          "time": "6:30-7:30",
+          "name": "Next steps & CTA",
+          "framing": "Face full + end card",
+          "vo": "Pick one workflow bottleneck, build the solution, and ship it to a real operator.",
+          "onscreen": "BUILD YOUR FIRST PILOT",
+          "visual": "End screen + resource links",
+          "transcript": ""
+        }
+      ]
+    },
+    {
+      "id": "tech-with-tim-2026",
+      "title": "How to Become a Forward Deployed Engineer in 2026",
+      "channel": "Tech With Tim",
+      "url": "https://youtu.be/vLlIBT0HSSc",
+      "thumbnail": "https://i.ytimg.com/vi/vLlIBT0HSSc/hqdefault.jpg",
+      "duration": "Structure reference",
+      "note": "Software-engineering & Palantir-origin breakdown of the FDE role: technical stack, customer communication, and career roadmap.",
+      "beats": [
+        {
+          "id": "R1",
+          "time": "0:00-0:50",
+          "name": "Hook: What is a Forward Deployed Engineer?",
+          "framing": "Face cam + Palantir / enterprise context",
+          "vo": "Popularized by Palantir, the Forward Deployed Engineer sits between core engineering and the customer — part SWE, part architect, part problem-solver.",
+          "onscreen": "WHAT IS AN FDE?",
+          "visual": "Role Venn diagram (Eng + Customer + Product)",
+          "transcript": ""
+        },
+        {
+          "id": "R2",
+          "time": "0:50-2:30",
+          "name": "Why companies pay a premium for FDEs",
+          "framing": "A-roll + comparison",
+          "vo": "Generic SaaS fails on complex enterprise data. FDEs embed on-site, debug production systems, and make the product actually work in the customer's environment.",
+          "onscreen": "LAST-MILE EXECUTION",
+          "visual": "Traditional SWE vs FDE split screen",
+          "transcript": ""
+        },
+        {
+          "id": "R3",
+          "time": "2:30-5:00",
+          "name": "Core technical & human skills required",
+          "framing": "A-roll + skill cards",
+          "vo": "Full-stack integration, data pipelines, debugging under pressure, plus talking to non-technical stakeholders to uncover the real requirement.",
+          "onscreen": "SYSTEMS + COMMUNICATION",
+          "visual": "Skill checklist overlay",
+          "transcript": ""
+        },
+        {
+          "id": "R4",
+          "time": "5:00-7:00",
+          "name": "Day-to-day reality & career trajectory",
+          "framing": "A-roll + timeline",
+          "vo": "Rapid prototyping, production troubleshooting, feeding product gaps back to core teams, and high-growth paths into founding engineer or technical lead roles.",
+          "onscreen": "THE FDE LOOP",
+          "visual": "Feedback loop + career ladder",
+          "transcript": ""
+        },
+        {
+          "id": "R5",
+          "time": "7:00-8:00",
+          "name": "How to prepare & closing question",
+          "framing": "Face full",
+          "vo": "Build end-to-end integrations, document real deployments, and practice explaining trade-offs clearly.",
+          "onscreen": "WOULD YOU BE AN FDE?",
+          "visual": "End screen",
+          "transcript": ""
+        }
+      ]
+    }
+  ]
+}

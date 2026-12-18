@@ -9,6 +9,20 @@
   },
   "updates": [
     {
+      "version": "0.7.40",
+      "date": "2026-12-18",
+      "title": "Left-menu hide feature & multiple inspiration scripts on /inspiration",
+      "kind": "pattern",
+      "sections": [
+        "§16.6"
+      ],
+      "change": "Added per-item `👁️` hide buttons and `#sideUnhideAll` in the left sidebar (`nav.js`/`site.css`) backed by `POST /api/menu { hidden }`, and added `public/data/inspiration-scripts.json` + `#refPicker` on `/inspiration` to switch between multiple reference scripts.",
+      "why": "Lets the creator declutter the sidebar directly from any page and compare multiple FDE YouTube inspiration scripts side-by-side.",
+      "trigger": "Erdem: \"also give me a hide feature on the left menu as well / these are the videos ... show multiple scripts so i can get inspired\".",
+      "pr": null,
+      "where": "main"
+    },
+    {
       "version": "0.7.39",
       "date": "2026-12-18",
       "title": "Simplified /questions to Script-only + Copy all questions",

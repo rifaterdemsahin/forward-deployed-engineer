@@ -2,6 +2,11 @@
 
 All notable changes to the Forward Deployed Engineer workspace. The app version is in `package.json` and reported by `/healthz`.
 
+## 0.7.40 · Left-menu hide feature & multiple inspiration scripts on `/inspiration` (§16.6)
+
+- 👁️ Added `.side-hide` (`👁️`) on left-menu items (except `/menu`) in `public/assets/nav.js` & `public/assets/site.css`, persisted via `POST /api/menu { hidden }`, with an `#sideUnhideAll` footer button to restore hidden items in one click.
+- 💡 Added `public/data/inspiration-scripts.json` (Nate Herk `ypvVi0oITFw` + Tech With Tim `vLlIBT0HSSc`) and `#refPicker` on `public/inspiration.html` to switch between multiple inspiration scripts side-by-side.
+
 ## 0.7.39 · Simplified `/questions` to Script-only + Copy all questions (§16.1)
 
 - ❔ Simplified `public/questions.html` to show only the **✍️ Script** section (removed the Questions and Infographics columns), added an inline quick-ask bar (`Enter` to add, saved to `/api/questions`), and added **📋 Copy all questions** to copy all asked questions to the clipboard.

@@ -238,10 +238,11 @@
           <button type="button" class="side-head"><span class="side-head-lbl">${g.label}</span><span class="menu-progress" data-prog="${g.id}"><span class="menu-count">0/${g.items.length}</span><span class="menu-battery"><span class="menu-battery-fill"></span></span></span><span class="side-caret">▸</span></button>
           <div class="side-items">${g.items.map((l) => {
             const done = !!menuDone[l.key];
-            return `<div class="side-item-row" data-key="${l.key}"><button type="button" class="side-state${done ? ' done' : ''}" data-state-key="${l.key}" aria-label="Toggle status for ${l.label}" title="Click to toggle state (⏳ in progress / ✅ done)">${done ? '✅' : '⏳'}</button><a href="${l.href}" data-key="${l.key}" class="${l.key === page ? 'active' : ''}"${l.external ? ' target="_blank" rel="noopener"' : ''}>${l.label}</a></div>`;
+            const hideBtn = l.key === 'menu' ? '' : `<button type="button" class="side-hide" data-hide-key="${l.key}" aria-label="Hide ${l.label}" title="Hide from menu (unhide anytime at bottom or on /menu)">👁️</button>`;
+            return `<div class="side-item-row" data-key="${l.key}"><button type="button" class="side-state${done ? ' done' : ''}" data-state-key="${l.key}" aria-label="Toggle status for ${l.label}" title="Click to toggle state (⏳ in progress / ✅ done)">${done ? '✅' : '⏳'}</button><a href="${l.href}" data-key="${l.key}" class="${l.key === page ? 'active' : ''}"${l.external ? ' target="_blank" rel="noopener"' : ''}>${l.label}</a>${hideBtn}</div>`;
           }).join('')}</div>
         </div>`;
-      }).join('')}</nav>`;
+      }).join('')}<div class="side-footer" id="sideFooter"><button type="button" class="side-unhide" id="sideUnhideAll">👁️ Show hidden items (<span id="sideHiddenCount">0</span>)</button></div></nav>`;
     document.body.prepend(aside);
 
     function paintMenuProgress() {
@@ -282,7 +283,39 @@
     window.paintDuetMenuProgress = paintMenuProgress;
     paintMenuProgress();
 
+    let hiddenSet = new Set();
+    window.__duetHiddenSet = hiddenSet;
+
     aside.addEventListener('click', (e) => {
+      const hideBtn = e.target.closest('.side-hide');
+      if (hideBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const k = hideBtn.dataset.hideKey;
+        if (k && k !== 'menu') {
+          hiddenSet.add(k);
+          const arr = [...hiddenSet];
+          applyHidden(arr);
+          fetch('/api/menu', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ hidden: arr, note: `hide ${k}` }),
+          }).catch(() => {});
+        }
+        return;
+      }
+      const unhideAll = e.target.closest('#sideUnhideAll');
+      if (unhideAll) {
+        e.preventDefault();
+        hiddenSet.clear();
+        applyHidden([]);
+        fetch('/api/menu', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ hidden: [], note: 'unhide all from sidebar' }),
+        }).catch(() => {});
+        return;
+      }
       const btn = e.target.closest('.side-state');
       if (!btn) return;
       e.preventDefault();
@@ -461,7 +494,18 @@
   // 👁 Page visibility (set on /menu): hidden pages leave both menus and the favorites; their URLs still work.
   // A group whose items are all hidden disappears too. The menu manager itself is never hidden.
   function applyHidden(keys) {
-    const hide = new Set((Array.isArray(keys) ? keys : []).filter((k) => k !== 'menu'));
+    const clean = (Array.isArray(keys) ? keys : []).filter((k) => k && k !== 'menu');
+    const hide = new Set(clean);
+    if (window.__duetHiddenSet) {
+      window.__duetHiddenSet.clear();
+      clean.forEach((k) => window.__duetHiddenSet.add(k));
+    }
+    const sideFooter = document.getElementById('sideFooter');
+    const sideHiddenCount = document.getElementById('sideHiddenCount');
+    if (sideFooter && sideHiddenCount) {
+      sideHiddenCount.textContent = String(hide.size);
+      sideFooter.classList.toggle('show', hide.size > 0);
+    }
     document.querySelectorAll('#nav a[data-key], #sideNav a[data-key]').forEach((a) => {
       const target = a.closest('.side-item-row') || a;
       target.style.display = hide.has(a.dataset.key) ? 'none' : '';
