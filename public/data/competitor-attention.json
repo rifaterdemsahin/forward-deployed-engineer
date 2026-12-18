@@ -1,0 +1,100 @@
+{
+  "title": "Audience Attention & Competitor Distractions",
+  "premise": "This is not a head-to-head competition between Forward Deployed Engineer videos. It is a map of audience attention: why a viewer might click a Prompt Engineering tutorial, a no-code AI agent hype video, or a career roadmap instead of this video — and every point in those competing videos that distracts the audience from the real operational problem.",
+  "attentionThieves": [
+    {
+      "id": "prompt-engineering",
+      "category": "Prompt Engineering Tutorials",
+      "example": "e.g. \"5 Prompts to 10x Your Output Today\" · \"Prompt Engineering Masterclass\"",
+      "temptation": "High",
+      "whyViewersClick": "Promises instant, copy-pasteable control in 30 seconds with zero organizational friction. A viewer can try a prompt alone at their desk and feel immediately productive.",
+      "whatItDistractsFrom": "Convinces viewers that better prompt wording solves production failures — hiding the messy last mile where software actually breaks: legacy company repos, permissions, red tape, and real operator workflows.",
+      "howWeWinAttentionBack": "Open S1 with the reality check: software fails in the customer's messy reality, not in the prompt box. Show that AI lowers the cost of change only when paired with bounded Delivery Pilots."
+    },
+    {
+      "id": "nocode-ai-hype",
+      "category": "No-Code & AI Agent Hype",
+      "example": "e.g. Nate Herk (\"FDE in 2027, no code\") · \"Build an AI Agent in 10 Minutes\"",
+      "temptation": "High",
+      "whyViewersClick": "Promises fast solo builds on clean drag-and-drop canvases and freelance/agency upside without ever touching messy legacy codebases or enterprise stakeholders.",
+      "whatItDistractsFrom": "Clean toy-data demos hide integration debt, the difference between buying AI once vs. continuously paying for AI (OpEx), and the J-curve dip before real ROI appears.",
+      "howWeWinAttentionBack": "Contrast clean GitHub/canvas demos against messy company repos (S3) and give viewers Delivery Pilots + small-increment spending (S2, S5) so they avoid expensive blind rollouts."
+    },
+    {
+      "id": "career-salary",
+      "category": "FDE Career & Salary Roadmaps",
+      "example": "e.g. Caleb Curry (\"What is an FDE?\") · Tech With Tim (\"How to Become an FDE in 2026\")",
+      "temptation": "Medium",
+      "whyViewersClick": "Promises personal career upside ($200k+ compensation, Palantir prestige, interview prep) instead of operational execution.",
+      "whatItDistractsFrom": "Turns an operational discipline into job-title chasing — distracting engineers, operators, and tech leads from contractor syndrome and how value is actually recognized in small increments.",
+      "howWeWinAttentionBack": "Reframe the FDE title into a repeatable 5-step loop (human backpropagation in S4) and show how Delivery Pilots open the map for both builders and budget owners (S5)."
+    },
+    {
+      "id": "tool-walkthroughs",
+      "category": "20+ Min Tool Tours & Vibe Coding",
+      "example": "e.g. \"Master 97% in 23 Minutes\" · full-surface feature walkthroughs",
+      "temptation": "Medium",
+      "whyViewersClick": "Promises completeness — watch one long video and feel like you mastered every button, surface, and AI coding trick.",
+      "whatItDistractsFrom": "Surface-level button clicking exhausts viewer attention and reinforces closed-map planning ('learn the tool, ship the project'), missing that real deployments only succeed through live field feedback.",
+      "howWeWinAttentionBack": "Compress the operational truth into 6 tight scenes (~3 minutes) focused on the human + AI execution loop rather than UI trivia."
+    }
+  ],
+  "distractionPoints": [
+    {
+      "id": "D1",
+      "source": "Prompt Engineering",
+      "severity": "High",
+      "point": "Prompt-only illusion (\"just write a better prompt\")",
+      "whyItDistracts": "Makes viewers believe wording alone fixes broken business workflows, pulling attention away from integration, data access, and real-world edge cases.",
+      "ourCounter": "S1 & S3: Software fails in the customer's messy reality — fixing gear on the go requires embedded context, not just clever prompts."
+    },
+    {
+      "id": "D2",
+      "source": "No-Code / Vibe Coding",
+      "severity": "High",
+      "point": "Toy-data & clean-repo demos",
+      "whyItDistracts": "Greenfield GitHub repos and blank workflow canvases always work in a 10-minute demo, hiding the constant integration work messy company repos demand.",
+      "ourCounter": "S3: Explicitly contrast clean GitHub repos vs. messy company repos and high-tech + high-touch collaboration."
+    },
+    {
+      "id": "D3",
+      "source": "AI Automation Hype",
+      "severity": "High",
+      "point": "Buying AI vs. continuously paying for AI",
+      "whyItDistracts": "Frames AI as a one-time tool purchase or free prompt trick, hiding ongoing token/API OpEx, maintenance, and the J-curve before value shows up.",
+      "ourCounter": "S2 & S5: Call out continuous AI cost and the J-curve; test in small increments with Delivery Pilots first."
+    },
+    {
+      "id": "D4",
+      "source": "Palantir / Agent Hype",
+      "severity": "High",
+      "point": "Speed without prep work (\"ship in days\")",
+      "whyItDistracts": "Pushes fast, expensive FDE or agent rollouts before transformation prep work, triggering contractor syndrome (money spent, infra changed, zero visibility).",
+      "ourCounter": "S2: Warn against moving too fast and introduce Delivery Pilots as the bounded proving ground before full FDE spend."
+    },
+    {
+      "id": "D5",
+      "source": "Career Roadmaps",
+      "severity": "Medium",
+      "point": "Title, resume & salary mystique",
+      "whyItDistracts": "Fixates on Palantir prestige and job-board hype instead of how an embedded builder actually proves ROI and gets sign-off from operators.",
+      "ourCounter": "S4 & S5: Define FDE as human backpropagation (Listen → Build → Deploy → Observe → Feed back) with Delivery Pilot sign-off."
+    },
+    {
+      "id": "D6",
+      "source": "Tool Walkthroughs",
+      "severity": "Medium",
+      "point": "Closed-map planning & button-click bloat",
+      "whyItDistracts": "Assumes you can spec the whole rollout upfront or master it by watching 23 minutes of UI clicks, exhausting attention before the real stakes land.",
+      "ourCounter": "S4 & S5: Delivery Pilots open the map through bounded real-world experiments in a tight ~3-minute arc."
+    },
+    {
+      "id": "D7",
+      "source": "Creator Funnels",
+      "severity": "Medium",
+      "point": "Sponsor detours, agency pitches & insider jargon",
+      "whyItDistracts": "Interrupts the viewer's problem with self-promotion, lead-gen funnels, or unexplained acronyms before the human and business stakes are clear.",
+      "ourCounter": "S1 & S2: Zero sponsor detours, plain language, and all claims grounded in /research and /notes."
+    }
+  ]
+}

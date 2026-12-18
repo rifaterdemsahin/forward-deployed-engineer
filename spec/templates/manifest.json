@@ -270,27 +270,11 @@
     },
     {
       "file": "public/competitor.html",
-      "line": 14,
+      "line": 48,
       "words": [
         "Delivery Pilot"
       ],
-      "text": " Competitor breakdowns of {{VIDEO_TITLE}}ing — including Caleb Curry's \"What is a {{VIDEO_TITLE}} (FDE)?\" ( YbeJxi0Ju1A ), Nate Herk, and Te"
-    },
-    {
-      "file": "public/competitor.html",
-      "line": 19,
-      "words": [
-        "3-minute"
-      ],
-      "text": " 🎯 Our angle: simple 3-minute explainer "
-    },
-    {
-      "file": "public/competitor.html",
-      "line": 43,
-      "words": [
-        "3-minute"
-      ],
-      "text": " 🎥 Competitor 2 · the 23-minute walkthrough "
+      "text": " Replaces closed-map planning and contractor syndrome with bounded Delivery Pilots and small-increment spend. "
     },
     {
       "file": "public/design.html",

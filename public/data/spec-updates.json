@@ -9,6 +9,20 @@
   },
   "updates": [
     {
+      "version": "0.7.49",
+      "date": "2026-12-18",
+      "title": "Reframe /competitor around Audience Attention & Competitor Distractions",
+      "kind": "pattern",
+      "sections": [
+        "§16.8"
+      ],
+      "change": "Added `public/data/competitor-attention.json` and updated `public/competitor.html` (`/competitor`) to map why viewers click competing formats (Prompt Engineering, No-Code AI hype, Career/Salary roadmaps, 20+ min tool tours) and all 7 competitor distraction points (`D1`–`D7`) with our `S1`–`S6` counters; documented in `spec/MASTER_SPEC.md` §16.8 and `spec/REUSABLE_PATTERNS.md`.",
+      "why": "Competitor analysis is about winning and protecting audience attention against tempting alternatives (like Prompt Engineering videos), not fighting other FDE videos head-to-head.",
+      "trigger": "Erdem: \"https://forward-deployed-engineer.fly.dev/competitor > update this page and the spec this not a against the competition between the vidoes this is for the audience attention such as they might be inclided to watch a prompt engineering video why other videos are better than this. Find all the points from competitors that distracts the audience\".",
+      "pr": null,
+      "where": "main"
+    },
+    {
       "version": "0.7.48",
       "date": "2026-12-18",
       "title": "Script v4 from Nate Herk & Tech With Tim inspiration notes + prompt prefix",

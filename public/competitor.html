@@ -4,53 +4,140 @@
   <meta charset="utf-8">
   <meta name="app-version" content="{{APP_VERSION}}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Competitor · Forward Deployed Engineer</title>
+  <title>Competitor Attention &amp; Distractions · Forward Deployed Engineer</title>
   <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
 </head>
 <body data-page="competitor">
   <div id="nav"></div>
   <main>
-    <h1>🆚 Competitor: the reference videos</h1>
-    <p class="lead">Competitor breakdowns of Forward Deployed Engineering — including Caleb Curry's <b>"What is a Forward Deployed Engineer (FDE)?"</b> (<a href="https://www.youtube.com/watch?v=YbeJxi0Ju1A" target="_blank" rel="noopener">YbeJxi0Ju1A</a>), Nate Herk, and Tech With Tim. We borrow structure and spot gaps; our angle adds <b>Delivery Pilots</b>, small-increment spend, and human backpropagation.</p>
+    <h1>🎯 Competitor: Audience Attention &amp; Distractions</h1>
+    <p class="lead" id="premise">This is <b>not</b> a head-to-head competition between FDE videos. It is a map of <b>audience attention</b>: why viewers might click a <b>Prompt Engineering</b> tutorial, no-code AI hype, or career roadmap instead of this video — and all the points in those videos that distract the audience from the real operational problem.</p>
 
-    <h2>🔗 Their link</h2>
-    <div class="grid cols-2" id="links"></div>
+    <h2>⚡ Why Other Videos Win the Click (Attention Thieves)</h2>
+    <div class="grid cols-2" id="thieves"><div class="card"><span class="stat">Loading…</span></div></div>
 
-    <h2>🎯 Our angle: simple 3-minute explainer</h2>
+    <h2>🧲 Competitor Points That Distract the Audience</h2>
+    <div class="toolbar">
+      <button class="btn primary" id="filterAll" type="button">All</button>
+      <button class="btn" id="filterHigh" type="button">High distraction</button>
+      <button class="btn" id="filterMed" type="button">Medium distraction</button>
+      <button class="btn" id="copyDistractions" type="button">📋 Copy distraction map</button>
+      <span class="status" id="distStatus"></span>
+    </div>
+    <div class="grid cols-2" id="distractions"><div class="card"><span class="stat">Loading…</span></div></div>
+
+    <h2>🛡️ Our Angle &amp; Attention Defense</h2>
     <div class="card" id="angle"><span class="stat">Loading…</span></div>
 
-    <h2>🎙️ Their beats, as notes</h2>
+    <h2>🔗 Competing Reference Videos</h2>
+    <div class="grid cols-2" id="links"></div>
+
+    <h2>🎙️ Reference Beats &amp; Our Counter-Answers</h2>
     <div class="toolbar">
-      <button class="btn primary" id="copyScript">📋 Copy beats</button>
+      <button class="btn primary" id="copyScript" type="button">📋 Copy beats</button>
       <span class="status" id="status"></span>
     </div>
     <div id="scenes"></div>
 
-    <h2>🧭 Where we differ</h2>
+    <h2>🧭 Where We Hold Attention Differently</h2>
     <div class="card">
       <ul>
-        <li>8 scenes in about 3 minutes at ~150 wpm, not 15 beats over 6–7 minutes.</li>
-        <li>Every price, plan and country count is on screen and re-verified on publish day.</li>
-        <li>One short phone demo instead of a full app walkthrough.</li>
-        <li>No personal sponsor, client or lead data: all proof is <code>[PROOF]</code> or blurred.</li>
-        <li>One verdict by subscription and one warning about shared usage, not a 14-part ranking.</li>
-        <li>We will not copy their wording, prices, results or guarantees.</li>
+        <li>6 tight scenes (~3 minutes at ~150 wpm) focused on the operational loop, not 20+ minutes of button-click bloat.</li>
+        <li>Calls out the prompt-only illusion early: software fails in messy company reality, not in the prompt box.</li>
+        <li>Separates buying AI once from continuously paying for AI (OpEx) and the J-curve.</li>
+        <li>Replaces closed-map planning and contractor syndrome with bounded <b>Delivery Pilots</b> and small-increment spend.</li>
+        <li>Zero sponsor detours, zero personal lead data, and every claim grounded in <a href="/research">/research</a> and <a href="/notes">/notes</a>.</li>
       </ul>
     </div>
 
     <h2>ℹ️ About this page</h2>
     <p class="stat" id="meta"></p>
-    <h2 id="competitor2">🎥 Competitor 2 · the 23-minute walkthrough</h2>
-    <p class="lead">"Master 97% of Forward Deployed Engineer in Under 23 Minutes" is the long reference: eight chapters that tour every surface, test real work, and end on limits. We keep it as a coverage checklist and compress it to our 3 minutes. Screenshots are cropped to the content pane and saved with the <a href="/shotlist#competitor2">shot list</a>.</p>
-    <div id="comp2"><p class="stat">Loading…</p></div>
+    <div id="comp2"></div>
 
   </main>
-  <footer>Checked on 2026-12-11. Their offer, prices and country list can change; check Anthropic's docs before using any number.</footer>
+  <footer>Audience attention &amp; competitor distraction map (spec §16.8). Their offer, prices and claims can change; verify before referencing.</footer>
 
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
   <script>
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     let data = null;
+    let attention = null;
+    let activeFilter = 'All';
+
+    function renderDistractions() {
+      if (!attention) return;
+      const list = (attention.distractionPoints || []).filter(p => activeFilter === 'All' || p.severity === activeFilter);
+      document.getElementById('distractions').innerHTML = list.map(p => `
+        <div class="card">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
+            <span class="pill">${esc(p.id)}</span>
+            <span class="pill ${p.severity === 'High' ? 'gold' : ''}">${esc(p.severity)} distraction</span>
+            <span class="stat">${esc(p.source)}</span>
+          </div>
+          <b style="font-size:17px">${esc(p.point)}</b>
+          <p style="font-size:14px;line-height:1.5;margin:8px 0">${esc(p.whyItDistracts)}</p>
+          <div style="padding:8px 10px;border-radius:10px;background:#0d1426;border:1px solid var(--line);font-size:13px">
+            <span class="pill green">Our counter</span> ${esc(p.ourCounter)}
+          </div>
+        </div>`).join('') || '<div class="card"><span class="stat">No points match this filter.</span></div>';
+    }
+
+    function setFilter(next) {
+      activeFilter = next;
+      document.getElementById('filterAll').classList.toggle('primary', next === 'All');
+      document.getElementById('filterHigh').classList.toggle('primary', next === 'High');
+      document.getElementById('filterMed').classList.toggle('primary', next === 'Medium');
+      renderDistractions();
+    }
+
+    document.getElementById('filterAll').onclick = () => setFilter('All');
+    document.getElementById('filterHigh').onclick = () => setFilter('High');
+    document.getElementById('filterMed').onclick = () => setFilter('Medium');
+
+    fetch('/data/competitor-attention.json')
+      .then(r => r.json())
+      .then(a => {
+        attention = a;
+        if (a.premise) document.getElementById('premise').textContent = a.premise;
+        document.getElementById('thieves').innerHTML = (a.attentionThieves || []).map(t => `
+          <div class="card">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
+              <span class="pill ${t.temptation === 'High' ? 'gold' : ''}">${esc(t.temptation)} pull</span>
+              <b style="font-size:17px">${esc(t.category)}</b>
+            </div>
+            <div class="stat" style="font-size:12px;margin-bottom:10px">${esc(t.example)}</div>
+            <p style="font-size:14px;line-height:1.5;margin:0 0 8px"><b>Why viewers click it:</b> ${esc(t.whyViewersClick)}</p>
+            <p style="font-size:14px;line-height:1.5;margin:0 0 10px"><b>What it distracts from:</b> ${esc(t.whatItDistractsFrom)}</p>
+            <div style="padding:8px 10px;border-radius:10px;background:#0d1426;border:1px solid var(--line);font-size:13px">
+              <span class="pill green">Win attention back</span> ${esc(t.howWeWinAttentionBack)}
+            </div>
+          </div>`).join('');
+        renderDistractions();
+      })
+      .catch(err => {
+        document.getElementById('thieves').innerHTML = `<p class="flag">Could not load attention map: ${esc(err.message)}</p>`;
+      });
+
+    document.getElementById('copyDistractions').onclick = async () => {
+      if (!attention) return;
+      const lines = [
+        `# ${attention.title}`,
+        attention.premise,
+        '',
+        '## Why Other Videos Win the Click',
+        ...(attention.attentionThieves || []).map(t => `- **${t.category}** (${t.temptation} pull): Clicks for: ${t.whyViewersClick} Distracts from: ${t.whatItDistractsFrom} Counter: ${t.howWeWinAttentionBack}`),
+        '',
+        '## Competitor Distraction Points',
+        ...(attention.distractionPoints || []).map(p => `- [${p.id} · ${p.severity} · ${p.source}] **${p.point}** — ${p.whyItDistracts} (${p.ourCounter})`)
+      ].join('\n');
+      try {
+        await navigator.clipboard.writeText(lines);
+        document.getElementById('distStatus').textContent = 'Copied.';
+      } catch {
+        document.getElementById('distStatus').textContent = 'Clipboard blocked.';
+      }
+    };
+
     fetch('/skills/claude-duet-video/example/script-competitor.json')
       .then(r => r.json())
       .then(d => {
@@ -96,7 +183,7 @@
       }
     };
 
-    // ---- competitor 2: long walkthrough + reverse-engineered screenshots ----
+    // ---- competitor 2: only render if populated beyond placeholder ----
     (async () => {
       const box = document.getElementById('comp2');
       try {
@@ -104,7 +191,14 @@
           fetch('/skills/claude-duet-video/example/script-competitor2.json').then(r => r.json()),
           fetch('/data/competitor2-shots.json').then(r => r.json()).catch(() => ({ shots: [] })),
         ]);
+        const hasShots = (shots.shots || []).length > 0;
+        const isPlaceholder = String(d.title || '').includes('[CONFIRM');
+        if (!hasShots && isPlaceholder) {
+          box.innerHTML = '';
+          return;
+        }
         box.innerHTML = `
+          <h2 id="competitor2">🎥 Competitor 2 · long walkthrough reference</h2>
           <div class="card" style="margin-bottom:14px">
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
               <span class="pill green">Reference</span><b>${esc(d.title)}</b>
@@ -116,26 +210,16 @@
             </div>
             <div class="stat" style="margin-top:8px">${esc(d.source)}</div>
           </div>
-          <div class="grid cols-2">
-            ${(d.scenes || []).map(s => `
-              <div class="card">
-                <div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap">
-                  <span class="pill">${esc(s.id)}</span><b>${esc(s.name)}</b><span class="stat">${esc(s.time)}</span>
-                </div>
-                <p style="font-size:15px;line-height:1.5;margin:8px 0">${esc(s.vo)}</p>
-                <div class="stat" style="font-size:12px">ON-SCREEN: ${esc(s.onscreen)}</div>
-              </div>`).join('')}
-          </div>
-          <h3 style="margin-top:18px">🖼️ Reverse-engineered screenshots <span class="stat">${(shots.shots || []).length} frames · ${esc((shots.azure && shots.azure.status) || 'local')}</span></h3>
+          ${hasShots ? `
+          <h3 style="margin-top:18px">🖼️ Reverse-engineered screenshots <span class="stat">${shots.shots.length} frames · ${esc((shots.azure && shots.azure.status) || 'local')}</span></h3>
           <div class="grid cols-3">
-            ${(shots.shots || []).map(s => `
+            ${shots.shots.map(s => `
               <figure class="card" style="margin:0">
                 <a href="${esc(s.azureUrl || s.file)}" target="_blank" rel="noopener"><img src="${esc(s.file)}" alt="${esc(s.caption)}" loading="lazy" style="width:100%;border-radius:8px;border:1px solid var(--line)"></a>
                 <figcaption style="margin-top:8px"><span class="pill">${esc(s.time)}</span> <b>${esc(s.caption)}</b><div class="stat" style="font-size:12px">${esc(s.chapter)}</div></figcaption>
               </figure>`).join('')}
-          </div>
-          <p class="stat" style="margin-top:10px">Azure: ${esc((shots.azure && shots.azure.status) || 'local only')} · full set on <a href="/shotlist#competitor2">/shotlist</a>.</p>`;
-      } catch (err) { box.innerHTML = `<p class="flag">Could not load competitor 2: ${esc(err.message)}</p>`; }
+          </div>` : ''}`;
+      } catch { box.innerHTML = ''; }
     })();
   </script>
 </body>

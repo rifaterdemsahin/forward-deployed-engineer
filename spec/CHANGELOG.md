@@ -2,6 +2,12 @@
 
 All notable changes to the Forward Deployed Engineer workspace. The app version is in `package.json` and reported by `/healthz`.
 
+## 0.7.49 · Reframe /competitor around Audience Attention & Competitor Distractions (§16.8)
+
+- 🎯 Reframed `public/competitor.html` (`/competitor`) away from head-to-head video-vs-video competition toward **audience attention**: why viewers might click Prompt Engineering tutorials, No-Code AI hype, Career/Salary roadmaps, or 20+ minute tool walkthroughs instead of this video, plus all 7 specific competitor distraction points (`D1`–`D7`) and how our script (`S1`–`S6`) counters them.
+- 📊 Added `public/data/competitor-attention.json` (`attentionThieves` + `distractionPoints`) with severity filters (`All`, `High`, `Medium`) and **📋 Copy distraction map**, and hid stale `[CONFIRM]` placeholder copy for `competitor2` when no shots exist.
+- 📐 Documented **§16.8 Audience Attention & Competitor Distractions** in `spec/MASTER_SPEC.md` and `spec/REUSABLE_PATTERNS.md`.
+
 ## 0.7.48 · Script v4 from Nate Herk & Tech With Tim inspiration notes + prompt prefix (§16.6)
 
 - ✍️ Created script **v4** in `spec/skills/claude-duet-video/example/script-ours.json` (and saved to `/api/scripts?doc=ours`), integrating all 10 inspiration notes from Nate Herk (`ypvVi0oITFw`) and Tech With Tim (`vLlIBT0HSSc`): low enterprise penetration, buying AI vs continuously paying for AI, closed-map planning, J-curve, value recognition specialist, multi-hat DevOps analogy, Delivery Pilot sign-off, AI handling integration/admin, OpEx vs CapEx value focus, and "Delivery Pilots open the map".
