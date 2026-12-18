@@ -7,7 +7,6 @@
       id: 'research',
       label: '🔎 Research & topic',
       items: [
-        { href: 'https://reverse-response-marketing.fly.dev/', label: '🎯 Reverse response: what to shoot ↗', key: 'reverse-response', external: true },
         { href: '/research', label: '🔎 Research', key: 'research' },
         { href: '/notes', label: '🗒️ Notes', key: 'notes' },
         { href: '/questions', label: '❔ Questions', key: 'questions' },
@@ -20,6 +19,7 @@
       id: 'plan',
       label: '✍️ Plan & Script',
       items: [
+        { href: 'https://reverse-response-marketing.fly.dev/', label: '🎯 Reverse response: what to shoot ↗', key: 'reverse-response', external: true },
         { href: '/script', label: '✍️ Script', key: 'script' },
         { href: '/script?view=play', label: '🎞️ Screenplay', key: 'screenplay' },
         { href: '/why', label: '❓ Why', key: 'why' },
@@ -127,7 +127,28 @@
       <button type="button" class="nav-drop-btn" id="markHereBtn" title="Mark this page as your current workflow step" style="border-color:var(--line);font-size:12px">📌 Mark current</button>
       <button type="button" class="nav-drop-btn" id="pdfExportBtn" title="Export this page as a PDF (print dialog → Save as PDF)" style="border-color:var(--line);font-size:12px">📄 Export PDF</button>
       <a class="link" href="{{SOURCE_URL}}" target="_blank" rel="noopener">Source video ↗</a>
+      <select id="themePicker" title="Switch workspace theme" aria-label="Workspace theme" style="width:auto;padding:4px 8px;font-size:12px;border-radius:8px;background:var(--panel);color:var(--text);border:1px solid var(--line);margin-left:auto">
+        <option value="fde-midnight">🚀 FDE Midnight</option>
+        <option value="studio-gold">🎬 Studio Gold</option>
+        <option value="palantir-obsidian">🛰️ Palantir Obsidian</option>
+        <option value="pilot-amber">🧪 Pilot Amber</option>
+        <option value="daylight">🌅 Daylight</option>
+      </select>
     </div></header>`;
+
+  // ---------- 🎨 Per-video unique theme switcher (top-right) ----------
+  (function mountThemePicker() {
+    const KEY = 'duet-theme:' + (location.host || 'local');
+    const saved = localStorage.getItem(KEY) || 'fde-midnight';
+    document.documentElement.dataset.theme = saved;
+    const sel = document.getElementById('themePicker');
+    if (!sel) return;
+    sel.value = saved;
+    sel.addEventListener('change', () => {
+      document.documentElement.dataset.theme = sel.value;
+      localStorage.setItem(KEY, sel.value);
+    });
+  })();
 
   // ---------- 🧭 Production flow bar (spec §5.7, v0.7.23) ----------
   // Every page on the production path shows ← previous step · next step → and its related pages.
@@ -201,6 +222,8 @@
     if (document.getElementById('sideNav')) return;
     let groupOpen = {};
     try { groupOpen = JSON.parse(localStorage.getItem('duet-side-groups') || '{}'); } catch { groupOpen = {}; }
+    let menuDone = {};
+    try { menuDone = JSON.parse(localStorage.getItem('duet-menu-done') || '{}'); } catch { menuDone = {}; }
     const saved = localStorage.getItem('duet-side');
     const open = saved ? saved === 'open' : window.innerWidth >= 1200;
     const aside = document.createElement('aside');
@@ -212,10 +235,22 @@
         const isOpen = g.id in groupOpen ? groupOpen[g.id] : active;
         return `<div class="side-group${isOpen ? ' open' : ''}${active ? ' active' : ''}" data-sgroup="${g.id}">
           <button type="button" class="side-head">${g.label}<span class="side-caret">▸</span></button>
-          <div class="side-items">${g.items.map((l) => `<a href="${l.href}" data-key="${l.key}" class="${l.key === page ? 'active' : ''}"${l.external ? ' target="_blank" rel="noopener"' : ''}>${l.label}</a>`).join('')}</div>
+          <div class="side-items">${g.items.map((l) => {
+            const done = !!menuDone[l.key];
+            return `<div class="side-item-row"><a href="${l.href}" data-key="${l.key}" class="${l.key === page ? 'active' : ''}"${l.external ? ' target="_blank" rel="noopener"' : ''}>${l.label}</a><button type="button" class="side-state${done ? ' done' : ''}" data-state-key="${l.key}" title="Click to toggle state (⏳ in progress / ✅ done)">${done ? '✅' : '⏳'}</button></div>`;
+          }).join('')}</div>
         </div>`;
       }).join('')}</nav>`;
     document.body.prepend(aside);
+    aside.addEventListener('click', (e) => {
+      const btn = e.target.closest('.side-state');
+      if (!btn) return;
+      const k = btn.dataset.stateKey;
+      menuDone[k] = !menuDone[k];
+      btn.textContent = menuDone[k] ? '✅' : '⏳';
+      btn.classList.toggle('done', menuDone[k]);
+      localStorage.setItem('duet-menu-done', JSON.stringify(menuDone));
+    });
     const setOpen = (v) => {
       document.body.classList.toggle('side-open', v);
       document.body.classList.toggle('side-closed', !v);

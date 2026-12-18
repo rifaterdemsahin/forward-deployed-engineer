@@ -208,6 +208,12 @@
     const note = ov.querySelector('#duetFbNote');
     const msg = ov.querySelector('#duetFbMsg');
     note.focus();
+    note.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        ov.querySelector('#duetFbSave').click();
+      }
+    });
     ov.addEventListener('click', (e) => { if (e.target === ov) closeOverlay(); });
     ov.querySelector('#duetFbCancel').onclick = closeOverlay;
     ov.querySelector('#duetFbSave').onclick = async () => {

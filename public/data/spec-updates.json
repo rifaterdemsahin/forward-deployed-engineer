@@ -9,6 +9,20 @@
   },
   "updates": [
     {
+      "version": "0.7.35",
+      "date": "2026-12-18",
+      "title": "Feedback Enter-save, colored left menu + ⏳/✅ toggles, themes & batch feedback",
+      "kind": "pattern",
+      "sections": [
+        "§16.6"
+      ],
+      "change": "Added Enter-to-save in `feedback.js`, distinct per-group colors + lighter top-level headers + clickable `⏳`/`✅` state toggles in the left menu (`nav.js`/`site.css`), top-right `#themePicker` for unique per-video themes, moved `reverse-response` to Plan & Script, and applied all 20 page-feedback annotations across `/notes` and `/script`.",
+      "why": "Speeds up annotation capture (Enter to save), makes production stages scannable by color and completion state (`⏳`/`✅`), gives each video workspace a distinct visual identity, and closes all open page feedback.",
+      "trigger": "Erdem: 20 open annotations across /menu, /notes, and /research + Enter-save, colored left menu, state emojis, and top-right theme switcher.",
+      "pr": null,
+      "where": "main"
+    },
+    {
       "version": "0.7.34",
       "date": "2026-12-18",
       "title": "Universal Export PDF across all pages & generic spec/README.md",

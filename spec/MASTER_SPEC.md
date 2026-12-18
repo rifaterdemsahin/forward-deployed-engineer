@@ -706,6 +706,12 @@ The page edits only the dictionary; fixes go into the source files. Reuse: copy 
 - **Reverse (`/script` → `/research`):** Each scene in `spec/skills/claude-duet-video/example/script-ours.json` may include `researchRefs: [{ anchor, label }]` (preserved by `sanitizeScenes` in `server.mjs`). Both the main script editor (`public/assets/script.js`) and screenplay view (`public/script.html`) give every scene an `id="scene-<id>"` anchor and render clickable `/research#<anchor>` pills.
 - **To reuse:** Add `researchRefs` to your seed script scenes and `.script-links` to your `/research` sections; `server.mjs` and `script.js` preserve and render them automatically across saved versions.
 
+### 16.6 Left-Menu Group Colors, State Toggles, Themes & Feedback Enter-Save (v0.7.35)
+
+- **Left-menu group colors & state toggles (`public/assets/nav.js`, `public/assets/site.css`):** Each `.side-group[data-sgroup]` has a distinct `--g-color` accent border and slightly lighter top-level `.side-head` label. Every left-menu item has a clickable `.side-state` toggle (`⏳` in progress / `✅` done) persisted in `localStorage` (`duet-menu-done`).
+- **Per-video unique theme switcher (`#themePicker`):** Top-right of `.nav-inner` switches between unique themes (`fde-midnight`, `studio-gold`, `palantir-obsidian`, `pilot-amber`, `daylight`) via `data-theme` on `<html>`, persisted per host in `localStorage`.
+- **Feedback popup Enter-to-save (`public/assets/feedback.js`):** Pressing `Enter` (without `Shift`) in `#duetFbNote` saves the annotation immediately; `Shift+Enter` inserts a newline.
+
 ## 17. Kokoro listening, diagnostics and the Mac tunnel (reusable pattern)
 
 - **`public/assets/kokoro.js`** (loaded by `nav.js`): wraps `/api/kokoro/speak` with a blob cache (40 entries), stop, queueing by await and a `kokoro-state` event (`synth|playing|idle|error`). Exposes `KokoroCtl.speak(text,{voice,speed,label})`, `.stop()`, `.status()`, `.isSpeaking(label)`.

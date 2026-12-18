@@ -1,18 +1,18 @@
 {
   "doc": "ours",
-  "title": "Forward Deployed Engineer · v1 (initial script)",
-  "format": "1920x1080, 30 fps. A-roll face cam + animated diagrams, Palantir/Delivery Pilot callouts, and line-art overlays. ~5–6 min.",
-  "source": "Compiled from project docs (README.md, index.html), public/notes/palantir-delivery-pilots.md, https://youtu.be/GBkT19uH2RQ, and /research.",
+  "title": "Forward Deployed Engineer · v2 (with 16 research annotations)",
+  "format": "1920x1080, 30 fps. A-roll face cam + animated diagrams, Palantir/Delivery Pilot callouts, role comparison table, and 5-step loop. ~6–7 min.",
+  "source": "Compiled from project docs (README.md, index.html), public/notes/, https://youtu.be/GBkT19uH2RQ, /research, and 16 page-feedback annotations.",
   "scenes": [
     {
       "id": "S1",
-      "time": "0:00-0:45",
+      "time": "0:00-0:55",
       "name": "The hook: Software fails in messy reality",
       "path": "ACT I · THE PROBLEM & PALANTIR'S SPEED",
       "framing": "A-roll: studio desk, crisp light, direct to camera",
-      "vo": "Software doesn't fail in the demo. It fails in the customer's messy, specific reality. That gap — between a polished product and a hospital, bank, or factory running on decades-old systems — is why the Forward Deployed Engineer exists. Part engineer, part consultant, part firefighter, living inside the customer's world to turn a product into their solution.",
-      "onscreen": "SOFTWARE FAILS IN REALITY",
-      "visual": "aroll, quote-card, messy-systems-diagram",
+      "vo": "Software doesn't fail in the demo. It fails in the customer's messy, specific reality. Complex organizations — hospitals, banks, governments, industrial operators — have data scattered across silos and decades-old systems. In the new world of AI, we can fix the data, redeploy, lower the cost of change, and cut through red tape. That is why the Forward Deployed Engineer exists: part engineer, part consultant, part firefighter, living inside the customer's world to turn a product into their solution.",
+      "onscreen": "SOFTWARE FAILS IN REALITY · LOWER COST OF CHANGE",
+      "visual": "aroll, quote-card, messy-systems-diagram, red-tape-cut",
       "researchRefs": [
         { "anchor": "foundation", "label": "📄 Project Foundation" },
         { "anchor": "why", "label": "💡 Why FDEs Exist" }
@@ -20,13 +20,13 @@
     },
     {
       "id": "S2",
-      "time": "0:45-1:45",
+      "time": "0:55-2:00",
       "name": "Palantir is moving too fast with FDEs",
       "path": "ACT I · THE PROBLEM & PALANTIR'S SPEED",
       "framing": "A-roll + Palantir platform cards (Gotham, Foundry, AIP)",
-      "vo": "Look at Palantir Technologies — NASDAQ: PLTR. They became a major player in enterprise AI across defence, intelligence, and industry with three core platforms: Gotham for intelligence and defence, Foundry for enterprise data integration, and AIP to connect AI directly to operational systems, moving beyond simple chatbots into real operational decisions. But here is the catch: Palantir is moving too fast with Forward Deployed Engineers. Before you embed a full FDE team and commit huge budgets, we need Delivery Pilots — bounded tests where the system gets proven in real workflows before it gets deployed.",
+      "vo": "Look at Palantir Technologies — NASDAQ: PLTR. They became a major player in enterprise AI with Gotham for defence and intelligence, Foundry for enterprise data integration, and AIP to move beyond chatbots into real operational decisions. But Palantir is moving too fast with Forward Deployed Engineers. We have contractor syndrome: when you pay money and infrastructure changes, you want to watch and get involved in the process. FDEs spend money way too fast unless the prep work is done. Before full FDE deployment, we need Delivery Pilots — testing in real workflows first and spending money in small increments.",
       "onscreen": "GOTHAM · FOUNDRY · AIP — TEST BEFORE DEPLOY",
-      "visual": "aroll, palantir-platforms, speed-warning",
+      "visual": "aroll, palantir-platforms, contractor-syndrome, speed-warning",
       "researchRefs": [
         { "anchor": "palantir", "label": "🛰️ What is Palantir?" },
         { "anchor": "delivery-pilots", "label": "🧪 Delivery Pilots vs Speed" }
@@ -34,13 +34,13 @@
     },
     {
       "id": "S3",
-      "time": "1:45-2:45",
+      "time": "2:00-3:30",
       "name": "What FDEs do & Why the role exists",
       "path": "ACT II · WHAT, WHY & HOW FDEs WORK",
-      "framing": "A-roll + 4-pillar grid",
-      "vo": "So what does a Forward Deployed Engineer actually do? Four things: Integrate with messy legacy APIs and pipelines; Prototype fast in days instead of quarters; Diagnose live production failures across stacks they didn't write; and Relay signal back to core engineering. Why? Because customers need speed to value, truth from the field, trust built in the room, and a foundation for scale where today's bespoke fix becomes tomorrow's product feature.",
+      "framing": "A-roll + 4-pillar grid + Why cards",
+      "vo": "So what does a Forward Deployed Engineer actually do? First, Integrate: working in GitHub repos versus working in company repos is completely different — company repos require constant integration where AI shines, though integration also slows down the action. Second, Prototype fast: this is where things change in the real world, not bounded by the existing workforce's knowledge, but by willingness and courage. Third, Diagnose: fixing the gear on the go with AI, not just fixing it in the factory. Fourth, Relay signal: moving into less siloed, more action-oriented workflows with companies. Why does this matter? Because while speed increases, the number of apps and expectations from individuals increase. The live system and the pilot are the key differences between Delivery Pilots and FDEs. A new world of high tech and high touch is coming where everyone contributes instead of sitting in silos — and from pilots to deployments, the gap gets filled as both coordinate at the same time.",
       "onscreen": "INTEGRATE · PROTOTYPE · DIAGNOSE · RELAY",
-      "visual": "aroll, four-pillars, why-cards",
+      "visual": "aroll, four-pillars, github-vs-company-repo, high-tech-high-touch",
       "researchRefs": [
         { "anchor": "what", "label": "🛠️ What FDEs Do" },
         { "anchor": "why", "label": "💡 Why FDEs Exist" }
@@ -48,42 +48,43 @@
     },
     {
       "id": "S4",
-      "time": "2:45-3:55",
-      "name": "How they work: Human Backpropagation",
+      "time": "3:30-5:00",
+      "name": "How they work: Human Backpropagation & 5-Step Loop",
       "path": "ACT II · WHAT, WHY & HOW FDEs WORK",
-      "framing": "A-roll + Traditional vs FDE flow SVG + 5-step loop",
-      "vo": "How do they operate? They flip the traditional build-ship-support waterfall. Think of Forward Deployed Engineering as the human equivalent of backpropagation. In a neural network, the forward pass ships a prediction and backpropagation sends the error gradient back to update the weights. An FDE runs a tight five-step loop: Listen to operators, Build the integration, Deploy this week, Observe real edge cases, and Feed back the insight straight into the core product.",
-      "onscreen": "HUMAN BACKPROPAGATION: LISTEN → BUILD → DEPLOY → OBSERVE → FEED BACK",
-      "visual": "aroll, flow-svg, loop-diagram",
+      "framing": "A-roll + flow SVG + 5-step loop + Traits checklist",
+      "vo": "How do they operate? Forward Deployed Engineering is the human equivalent of backpropagation: collapsing the feedback loop and keeping secure, adapt, and train at the core. The operators are the Delivery Pilots. Every engagement runs a tight five-step loop: Listen to operators to uncover the real bottleneck; Build integrations directly against their environment; Deploy this week, not next quarter; Observe live edge cases and trust gaps; and Feed back patterns to core engineering. Who does this well? Builders comfortable with ambiguity, who talk to humans not just terminals, have a bias to ship, full-stack curiosity, and close the loop.",
+      "onscreen": "LISTEN → BUILD → DEPLOY → OBSERVE → FEED BACK",
+      "visual": "aroll, flow-svg, loop-diagram, traits-list",
       "researchRefs": [
         { "anchor": "foundation", "label": "📄 Backpropagation Thesis" },
         { "anchor": "how", "label": "⚙️ How FDEs Work" },
-        { "anchor": "loop", "label": "🔁 Day-to-Day Loop" }
+        { "anchor": "loop", "label": "🔁 Day-to-Day Loop" },
+        { "anchor": "traits", "label": "🧬 Who Does This Well" }
       ]
     },
     {
       "id": "S5",
-      "time": "3:55-4:55",
-      "name": "Delivery Pilots & Small-Increment Spending",
+      "time": "5:00-6:05",
+      "name": "Delivery Pilots vs FDEs & Small-Increment Spending",
       "path": "ACT III · DELIVERY PILOTS & THE FUTURE",
       "framing": "A-roll + comparison table + incremental spend bar",
-      "vo": "This is where Delivery Pilots bridge the gap. Instead of signing a massive upfront contract and dropping FDEs straight into production, a Delivery Pilot tests the workflow first in a bounded scope. Money starts getting spent in small increments. Every increment has to prove operational value and safety before the next budget unlocks. Pilots sort out the delivery and prove the fit; Forward Deployed Engineers then deploy and evolve those proven systems on an ongoing basis.",
+      "vo": "Look at how FDEs differ from adjacent roles: Core Product Engineers build generalizable features on a sprint roadmap, Solutions Architects design pre-sales fit, Delivery Pilots test AI and integration use cases in small, bounded increments to prove ROI and safety before scaling spend, and Forward Deployed Engineers ship live production code embedded with the customer. Delivery Pilots point where the new roles are heading — sorting out the prep work and proving the fit so FDEs can deploy and evolve systems on an ongoing basis.",
       "onscreen": "DELIVERY PILOT FIRST · SPEND IN SMALL INCREMENTS",
-      "visual": "aroll, pilot-vs-fde-table, incremental-spend",
+      "visual": "aroll, role-comparison-table, incremental-spend",
       "researchRefs": [
         { "anchor": "delivery-pilots", "label": "🧪 Delivery Pilots" },
-        { "anchor": "compare", "label": "⚖️ FDE vs Delivery Pilot" }
+        { "anchor": "compare", "label": "⚖️ FDE vs Adjacent Roles" }
       ]
     },
     {
       "id": "S6",
-      "time": "4:55-5:35",
+      "time": "6:05-6:55",
       "name": "AI-Age context & Call to action",
       "path": "ACT III · DELIVERY PILOTS & THE FUTURE",
       "framing": "A-roll + end card",
-      "vo": "McKinsey's research shows AI's real value comes from redesigning whole workflows around people and agents, while PwC reports a 56 percent wage premium for AI-fluent roles. Whether you are a Delivery Pilot proving the first increment or a Forward Deployed Engineer closing the loop in production, the winners are the builders who test in reality. Would you trust a full FDE rollout on day one, or start with a Delivery Pilot? Tell me in the comments.",
-      "onscreen": "START WITH A DELIVERY PILOT?",
-      "visual": "endscreen",
+      "vo": "McKinsey's research shows AI's real value comes from redesigning whole workflows around people and agents — the exact job of an FDE. And PwC reports a 56 percent average wage premium for AI-fluent roles, rewarding engineers who bridge AI capability to real-world execution. Do you want to learn the new roles coming up with AI — like the AI Implementer / Forward-Deployed Builder, one of the six resilient archetypes? Tell me in the comments whether you'd start with a Delivery Pilot or jump straight to an FDE.",
+      "onscreen": "BRIDGE AI TO REAL-WORLD EXECUTION",
+      "visual": "endscreen, mckinsey-callout, archetype-a3",
       "researchRefs": [
         { "anchor": "evidence", "label": "📊 AI-Age Context" }
       ]

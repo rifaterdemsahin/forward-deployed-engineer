@@ -8,6 +8,15 @@
       "tags": ["palantir", "delivery-pilot", "fde", "research"],
       "note": "Palantir is moving too fast with Forward Deployed Engineers — we need Delivery Pilots where systems get tested before deployment and money is spent in small increments (https://youtu.be/GBkT19uH2RQ).",
       "usedIn": "/research#palantir, /research#delivery-pilots, /script#scene-S2, /script#scene-S5"
+    },
+    {
+      "file": "contractor-syndrome-delivery-pilots.md",
+      "title": "Contractor Syndrome & Delivery Pilots Pointing to New Roles",
+      "added": "2026-12-18",
+      "bytes": 760,
+      "tags": ["delivery-pilot", "contractor-syndrome", "fde", "transformation"],
+      "note": "We need Delivery Pilots to point where the new roles (like FDEs) are heading. Contractor syndrome: when you pay money and infrastructure changes, you want to watch and get involved — FDEs spend money too fast unless the transformation prep work is done.",
+      "usedIn": "/research#delivery-pilots, /script#scene-S5"
     }
   ]
 }

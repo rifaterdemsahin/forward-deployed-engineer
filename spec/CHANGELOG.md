@@ -2,6 +2,13 @@
 
 All notable changes to the Forward Deployed Engineer workspace. The app version is in `package.json` and reported by `/healthz`.
 
+## 0.7.35 · Feedback Enter-save, colored left menu + ⏳/✅ toggles, themes & batch feedback
+
+- ⌨️ **Feedback popup Enter-to-save:** Pressing `Enter` (without `Shift`) in `#duetFbNote` (`public/assets/feedback.js`) now saves immediately.
+- 🎨 **Colored left menu + ⏳/✅ state toggles + top-right theme switcher:** Each left-menu group in `public/assets/nav.js` & `public/assets/site.css` has a distinct `--g-color` and lighter top-level header, every item has a clickable `⏳`/`✅` toggle, and `#themePicker` in the top-right switches between per-video themes (`fde-midnight`, `studio-gold`, `palantir-obsidian`, `pilot-amber`, `daylight`).
+- 🧭 **Menu:** Moved `Reverse response: what to shoot` into **✍️ Plan & Script** (`nav.js`).
+- 🗒️ **Notes & Script:** Added `public/notes/contractor-syndrome-delivery-pilots.md` (`public/data/notes.json`) and updated `spec/skills/claude-duet-video/example/script-ours.json` (`v2`) with all 16 research annotations.
+
 ## 0.7.34 · Universal Export PDF across all pages (§5.1) & generic spec/README.md
 
 - 📄 Added `📄 Export PDF` + `@media print` light-theme rules to standalone pages without `nav.js` (`index.html`, `public/video/player.html`) and updated `/script?view=focus` button label to `📄 Export PDF` so every user-facing page supports PDF export.
