@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Short render · Forward Deployed Engineer video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .short-wrap { display: grid; grid-template-columns: minmax(260px, 380px) 1fr; gap: 22px; align-items: start; }
+    @media (max-width: 860px) { .short-wrap { grid-template-columns: 1fr; } }
+    .short-video { width: 100%; aspect-ratio: 9 / 16; border-radius: 16px; border: 2px solid var(--brand); background: #000; display: block; }
+    .seg { width: 100%; border-collapse: collapse; }
+    .seg th, .seg td { padding: 7px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; font-size: 14px; }
+    .seg th { color: var(--muted); font-weight: 600; }
+    .seg tr { cursor: pointer; }
+    .seg tr:hover td { background: rgba(56, 189, 248, .06); }
+    .copy-field { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: inherit; }
+    textarea.copy-field { min-height: 120px; font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
+  </style>
+</head>
+<body data-page="short">
+  <div id="nav"></div>
+  <main>
+    <h1>📱 Short render</h1>
+    <p class="lead">A vertical Short (1080×1920, ≤60 s) cut from the final render. v2+ uses simple cards that show only what the voice-over says, hook first, with the call to action on the end card (older versions in the picker). The segments come from <code>spec/shorts/&lt;id&gt;.json</code> and are built by <code>tools/render/make-short.mjs</code> (spec §6.1).</p>
+
+    <div class="toolbar">
+      <select id="pick" class="btn"></select>
+      <a class="btn primary" id="dl" download>⬇ Download MP4</a>
+      <a class="btn" href="/videos">📺 YouTube Publish</a>
+      <a class="btn" href="/pinned-comment">📌 Pinned comment</a>
+      <span class="stat" id="meta">Loading…</span>
+    </div>
+
+    <div class="short-wrap">
+      <div>
+        <video id="vid" class="short-video" controls playsinline preload="metadata"></video>
+        <div class="card" id="thumbCard" style="margin-top:16px;display:none">
+          <b>🖼️ Shorts thumbnail (1080×1920)</b>
+          <a id="thumbLink" target="_blank"><img id="thumb" alt="Shorts thumbnail" style="width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:12px;border:2px solid var(--brand);margin-top:8px;display:block"></a>
+          <div class="toolbar"><a class="btn primary" id="thumbDl" download>⬇ Download PNG</a></div>
+          <p class="stat">Upload it as the Short's cover. Built from <code>thumbnail</code> in the plan: the hook's words, no face, text inside the centre 1080×1350.</p>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <b>🏷️ Shorts title</b>
+          <input id="title" class="copy-field" readonly>
+          <b style="display:block;margin-top:12px">📝 Description</b>
+          <textarea id="desc" class="copy-field" readonly></textarea>
+          <div class="toolbar"><button class="btn" data-copy="title">📋 Copy title</button><button class="btn" data-copy="desc">📋 Copy description</button></div>
+          <p class="stat">Links to the full video: <a id="full" target="_blank" rel="noopener"></a> <span id="shortLiveWrap" style="display:none">· Uploaded Short: <a id="shortLive" target="_blank" rel="noopener"></a> · <a id="shortComments" target="_blank" rel="noopener">💬 Studio Comments ↗</a></span></p>
+        </div>
+        <h2>✂️ Segments <span class="stat">(click a row to jump)</span></h2>
+        <div class="card">
+          <table class="seg"><thead><tr><th>#</th><th>Short</th><th>Source</th><th>Line</th><th>Why</th></tr></thead><tbody id="rows"></tbody></table>
+        </div>
+        <h2>🔁 Rebuild</h2>
+        <div class="card"><pre id="cmd" style="white-space:pre-wrap;margin:0"></pre><button class="btn" data-copy="cmd" style="margin-top:8px">📋 Copy</button></div>
+      </div>
+    </div>
+  </main>
+  <footer>Reads <code>/video/shorts/index.json</code> and <code>/video/shorts/&lt;id&gt;.json</code>, written by <code>tools/render/make-short.mjs</code>. Spec §6.1.</footer>
+
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const mmss = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+
+    async function show(entry) {
+      const m = await (await fetch(entry.json, { cache: 'no-store' })).json();
+      const v = `${m.video}?v=${encodeURIComponent(m.builtAt)}`;
+      $('vid').src = v; $('vid').poster = m.poster; $('dl').href = v; $('dl').download = `${m.id}.mp4`;
+      $('meta').textContent = `${m.width}×${m.height} · ${m.fps} fps · ${m.duration} s · ${(m.bytes / 1e6).toFixed(1)} MB · from ${m.render} · built ${new Date(m.builtAt).toLocaleString()}`;
+      if (m.thumbnail) {
+        const t = `${m.thumbnail}?v=${encodeURIComponent(m.builtAt)}-${Date.now() % 1e6}`;
+        $('thumb').src = t; $('thumbLink').href = t; $('thumbDl').href = t; $('thumbDl').download = `${m.id}-thumb.png`; $('thumbCard').style.display = '';
+      } else $('thumbCard').style.display = 'none';
+      $('title').value = m.title || ''; $('desc').value = m.description || '';
+      $('full').href = m.fullVideo || '#'; $('full').textContent = m.fullVideo || '–';
+      if (m.youtubeUrl) {
+        $('shortLive').href = m.youtubeUrl; $('shortLive').textContent = m.youtubeUrl;
+        $('shortComments').href = m.youtubeId ? `https://studio.youtube.com/video/${m.youtubeId}/comments` : '#';
+        $('shortLiveWrap').style.display = '';
+      } else { $('shortLiveWrap').style.display = 'none'; }
+      let at = 0;
+      $('rows').innerHTML = m.segments.map((s, i) => { const r = `<tr data-t="${at}"><td>${i + 1}</td><td>${mmss(at)}</td><td>${mmss(s.from)}–${mmss(s.to)}</td><td>${esc(s.text || '')}</td><td class="stat">${esc(s.why || '')}</td></tr>`; at += s.dur; return r; }).join('');
+      $('rows').querySelectorAll('tr').forEach((tr) => { tr.onclick = () => { $('vid').currentTime = +tr.dataset.t + 0.05; $('vid').play(); }; });
+      $('cmd').textContent = `node tools/render/make-short.mjs ${m.plan}`;
+    }
+
+    document.querySelectorAll('[data-copy]').forEach((b) => {
+      b.onclick = async () => {
+        const el = $(b.dataset.copy);
+        try { await navigator.clipboard.writeText(el.value ?? el.textContent); b.textContent = '✅ Copied'; } catch { b.textContent = '⚠️ Blocked'; }
+        setTimeout(() => { b.textContent = b.dataset.copy === 'title' ? '📋 Copy title' : b.dataset.copy === 'desc' ? '📋 Copy description' : '📋 Copy'; }, 1500);
+      };
+    });
+
+    (async () => {
+      try {
+        const idx = await (await fetch('/video/shorts/index.json', { cache: 'no-store' })).json();
+        const list = idx.shorts || [];
+        if (!list.length) throw new Error('none');
+        $('pick').innerHTML = list.map((s, i) => `<option value="${i}">📱 ${esc(s.id)} · ${s.duration} s</option>`).join('');
+        $('pick').onchange = () => show(list[+$('pick').value]);
+        await show(list[0]);
+      } catch { $('meta').textContent = 'No Short yet: run node tools/render/make-short.mjs spec/shorts/<id>.json'; }
+    })();
+  </script>
+
+  <script>
+  // Online gate (MASTER_SPEC §6): nothing goes online until the Review PDF of the render is confirmed on /frames.
+  fetch('/api/review-signoff').then((r) => r.json()).then((d) => {
+    const s = d.latest, el = document.createElement('div');
+    el.style.cssText = 'margin:0 0 16px;padding:12px 16px;border-radius:12px;font-weight:700;border:1px solid ' + (s ? '#34d399' : '#f87171') + ';background:' + (s ? 'rgba(52,211,153,.1)' : 'rgba(248,113,113,.1)');
+    el.innerHTML = s ? `✅ Review PDF confirmed for <code>${s.render}</code> (${new Date(s.at).toLocaleString()}). Only that render may go online.` : '🔒 Not cleared to go online: confirm the 🖨️ Review PDF of the final render on <a href="/frames">/frames</a> first.';
+    const h = document.querySelector('main h1'); h && h.after(el);
+  }).catch(() => {});
+  </script>
+</body>
+</html>

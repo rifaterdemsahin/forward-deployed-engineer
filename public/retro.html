@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Retro · Forward Deployed Engineer video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .form { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px 16px; }
+    .form label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+    input, select, textarea { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; font: inherit; }
+    textarea { width: 100%; min-height: 70px; resize: vertical; }
+    .big { font-size: 30px; font-weight: 800; line-height: 1.1; }
+    .q { margin: 14px 0; }
+    .q b { display: block; margin-bottom: 6px; }
+    .learn { display: grid; grid-template-columns: 1fr 130px 90px 36px; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+    .learn:last-child { border-bottom: 0; }
+    .verdict label { display: inline-flex; gap: 6px; align-items: center; margin-right: 18px; cursor: pointer; }
+    .good { color: var(--ok); } .weak { color: var(--bad); }
+  </style>
+</head>
+<body data-page="retro">
+  <div id="nav"></div>
+  <main>
+    <h1>🔁 Retro</h1>
+    <p class="lead">When the ad test is over, go over the video: <b>how it performed</b> (organic + paid, typed in from YouTube Studio) and <b>what I learned</b> making it (3D, AI, story, career, community). Every number is yours; nothing is guessed. The ad results come from <a href="/ads">/ads</a>, the goals from <a href="/why">/why</a>. Spec §6.3.</p>
+
+    <div class="toolbar">
+      <button class="btn primary" type="button" id="saveBtn">💾 Save</button>
+      <button class="btn" type="button" id="copyMd">📋 Copy retro as markdown</button>
+      <button class="btn" type="button" id="copyPrompt">🤖 Copy analysis prompt</button>
+      <a class="btn" href="/ads-runbook">📘 Ad runbook</a>
+      <span id="status"></span>
+    </div>
+
+    <div class="grid cols-3">
+      <div class="card"><b>📺 Total views</b><div class="big" id="kViews">–</div><div class="stat" id="kViewsSub"></div></div>
+      <div class="card"><b>🚀 vs usual (goal 50×)</b><div class="big" id="kMult">–</div><div class="stat" id="kMultSub">Set the baseline: views of a typical video.</div></div>
+      <div class="card"><b>📣 Ad test</b><div class="big" id="kAd">–</div><div class="stat" id="kAdSub"></div></div>
+      <div class="card"><b>⏱️ Retention: paid vs organic</b><div class="big" id="kRet">–</div><div class="stat" id="kRetSub"></div></div>
+      <div class="card"><b>👥 Community</b><div class="big" id="kComm">–</div><div class="stat" id="kCommSub">Joins and posts that came from the video.</div></div>
+      <div class="card"><b>❓ Why score</b><div class="big" id="kWhy">–</div><div class="stat" id="kWhySub">Score the actual column on <a href="/why">/why</a>.</div></div>
+    </div>
+
+    <h2>📅 The video and the test</h2>
+    <div class="card form">
+      <label style="grid-column:1/-1">▶️ Video link<input id="video" placeholder="https://www.youtube.com/watch?v=…"></label>
+      <label>📤 Published<input type="date" id="publishedAt"></label>
+      <label>📣 Ad start<input type="date" id="adStart"></label>
+      <label>🏁 Ad end<input type="date" id="adEnd"></label>
+      <label>🔁 Retro done<input type="date" id="reviewedAt"></label>
+    </div>
+
+    <h2>📊 Performance (all traffic, YouTube Studio → Analytics)</h2>
+    <div class="card form" id="metrics"></div>
+    <p class="stat">📣 Paid numbers (spend, paid views, avg % viewed by ad viewers…) are entered once on <a href="/ads">/ads → Results</a> and shown here: <span id="adLine">–</span></p>
+
+    <h2>🧠 Questions</h2>
+    <div class="card" id="questions" data-feedback="Retro answers"></div>
+
+    <h2>💡 Learnings <span class="stat">⭐ keep = carry into the next video's spec</span></h2>
+    <div class="card">
+      <div id="learnings"></div>
+      <div class="toolbar" style="margin-top:10px">
+        <input id="newText" placeholder="One learning, one sentence" style="flex:1;min-width:260px">
+        <select id="newTag"></select>
+        <button class="btn" type="button" id="addLearn">➕ Add</button>
+      </div>
+    </div>
+
+    <h2>🚦 Verdict</h2>
+    <div class="card verdict">
+      <label><input type="radio" name="verdict" value="scale"> 🚀 Scale: strangers stayed, spend another capped test</label>
+      <label><input type="radio" name="verdict" value="iterate"> 🔁 Iterate: fix the hook, thumbnail or copy, then re-test</label>
+      <label><input type="radio" name="verdict" value="stop"> 🛑 Stop: keep the learnings, move to the next video</label>
+      <p class="stat" id="verdictHint"></p>
+    </div>
+  </main>
+  <footer>Reads and writes <code>/api/retro</code> (store key <code>retro</code>); ad results from <code>/api/ads</code>, scores from <code>/api/why</code>. Nothing here calls YouTube or Google. Spec §6.3.</footer>
+
+  <script src="/assets/save-status.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const METRICS = [
+      ['views', '👀 Views'], ['watchHours', '⏳ Watch hours'], ['avgViewPct', '⏱️ Avg % viewed'], ['avgViewSec', '⏱️ Avg view duration (s)'],
+      ['impressions', '🖼️ Impressions'], ['ctrPct', '🎯 Impressions CTR %'], ['subscribers', '➕ Subscribers gained'], ['likes', '👍 Likes'],
+      ['comments', '💬 Comments'], ['shares', '🔗 Shares'], ['communityJoins', '👥 Community joins'], ['communityPosts', '📝 Community posts about it'],
+      ['baselineViews', '📏 Baseline: views of a typical video'],
+    ];
+    const TAGS = { '3d': '🧊 3D', ai: '🤖 AI', story: '✍️ Story', ads: '📣 Ads', career: '🧭 Career', community: '👥 Community', process: '⚙️ Process' };
+    let doc = {};
+    const fmt = (n, d = 0) => (n == null || !isFinite(n) ? '–' : Number(n).toLocaleString(undefined, { maximumFractionDigits: d }));
+
+    $('metrics').innerHTML = METRICS.map(([k, l]) => `<label>${l}<input type="number" min="0" step="any" id="m_${k}"></label>`).join('');
+    $('newTag').innerHTML = Object.entries(TAGS).map(([k, l]) => `<option value="${k}">${l}</option>`).join('');
+
+    function read() {
+      for (const f of ['video', 'publishedAt', 'adStart', 'adEnd', 'reviewedAt']) doc[f] = $(f).value.trim();
+      doc.metrics = Object.fromEntries(METRICS.map(([k]) => [k, $(`m_${k}`).value === '' ? null : +$(`m_${k}`).value]));
+      doc.answers = Object.fromEntries((doc.questions || []).map((q) => [q.id, $(`a_${q.id}`).value]));
+      doc.verdict = document.querySelector('input[name=verdict]:checked')?.value || '';
+    }
+    function fill() {
+      for (const f of ['video', 'publishedAt', 'adStart', 'adEnd', 'reviewedAt']) $(f).value = doc[f] || '';
+      for (const [k] of METRICS) $(`m_${k}`).value = doc.metrics?.[k] ?? '';
+      $('questions').innerHTML = (doc.questions || []).map((q) => `<div class="q" data-fb-section="🔁 Retro · ${esc(q.q)}"><b>${esc(q.q)}</b><textarea id="a_${q.id}">${esc(doc.answers?.[q.id] || '')}</textarea></div>`).join('');
+      document.querySelectorAll('input[name=verdict]').forEach((r) => { r.checked = r.value === doc.verdict; });
+      paintLearnings();
+    }
+    function paintLearnings() {
+      const L = doc.learnings || [];
+      $('learnings').innerHTML = L.length ? L.map((l, i) => `<div class="learn">
+        <input value="${esc(l.text)}" data-i="${i}" data-f="text">
+        <select data-i="${i}" data-f="tag">${Object.entries(TAGS).map(([k, t]) => `<option value="${k}" ${k === l.tag ? 'selected' : ''}>${t}</option>`).join('')}</select>
+        <label class="stat"><input type="checkbox" data-i="${i}" data-f="keep" ${l.keep ? 'checked' : ''}> ⭐ keep</label>
+        <button class="btn" type="button" data-del="${i}" title="Delete">🗑️</button></div>`).join('')
+        : '<span class="stat">No learnings yet. One sentence each; tag it so the next video can find it.</span>';
+    }
+    $('learnings').addEventListener('input', (e) => {
+      const i = e.target.dataset.i, f = e.target.dataset.f;
+      if (i == null) return;
+      doc.learnings[i][f] = f === 'keep' ? e.target.checked : e.target.value;
+    });
+    $('learnings').addEventListener('click', (e) => {
+      if (e.target.dataset.del == null) return;
+      doc.learnings.splice(+e.target.dataset.del, 1); paintLearnings();
+    });
+    $('addLearn').onclick = () => {
+      const text = $('newText').value.trim();
+      if (!text) return;
+      (doc.learnings = doc.learnings || []).push({ id: Math.random().toString(36).slice(2, 10), text, tag: $('newTag').value, keep: false });
+      $('newText').value = ''; paintLearnings();
+    };
+
+    function kpis() {
+      read();
+      const m = doc.metrics || {}, a = doc.ads || {}, r = a.results || {}, e = a.estimate || {};
+      const cur = a.currency || '';
+      $('kViews').textContent = fmt(m.views);
+      $('kViewsSub').textContent = `${fmt(m.watchHours, 1)} watch hours · ${fmt(m.subscribers)} subscribers · CTR ${fmt(m.ctrPct, 1)}%`;
+      const mult = m.views && m.baselineViews ? m.views / m.baselineViews : null;
+      $('kMult').innerHTML = mult == null ? '–' : `<span class="${mult >= 50 ? 'good' : mult < 5 ? 'weak' : ''}">${fmt(mult, 1)}×</span>`;
+      if (mult != null) $('kMultSub').textContent = mult >= 50 ? '🎉 Hit the 50× goal from /why.' : `Goal 50× (${fmt(m.baselineViews * 50)} views); ${fmt(Math.max(0, m.baselineViews * 50 - m.views))} to go.`;
+      $('kAd').textContent = r.spend != null ? `${fmt(r.spend, 2)} ${cur}` : '–';
+      $('kAdSub').textContent = r.spend != null
+        ? `${fmt(r.views)} paid views · ${e.costPerView != null ? `${e.costPerView} ${cur}/view` : '–/view'} · ${fmt(r.subscribers)} subs · cap ${fmt(a.totalCap, 2)} ${cur}`
+        : `Not entered yet: /ads → Results after ${doc.adEnd || 'the end date'}.`;
+      $('adLine').textContent = r.spend != null ? `spend ${fmt(r.spend, 2)} ${cur}, ${fmt(r.views)} paid views, avg ${fmt(r.avgViewPct, 1)}% viewed, ${fmt(r.likes)} likes, ${fmt(r.subscribers)} subscribers, ${fmt(r.clicks)} clicks.` : 'no results on /ads yet.';
+      const gap = r.avgViewPct != null && m.avgViewPct != null ? r.avgViewPct - m.avgViewPct : null;
+      $('kRet').innerHTML = gap == null ? '–' : `<span class="${gap >= -5 ? 'good' : 'weak'}">${gap >= 0 ? '+' : ''}${fmt(gap, 1)} pts</span>`;
+      $('kRetSub').textContent = gap == null ? 'Needs avg % viewed on both pages.'
+        : `paid ${fmt(r.avgViewPct, 1)}% vs all ${fmt(m.avgViewPct, 1)}%: ${gap >= -5 ? 'strangers stay about as long as everyone: the video travels.' : 'strangers leave earlier: fix the opening 15 s first.'}`;
+      $('kComm').textContent = m.communityJoins != null ? `${fmt(m.communityJoins)} joins` : '–';
+      if (m.communityPosts != null) $('kCommSub').textContent = `${fmt(m.communityPosts)} posts about the video`;
+      const w = doc.why || {};
+      $('kWhy').textContent = `${w.planned ?? '–'} → ${w.actual ?? '–'}`;
+      $('kWhySub').innerHTML = w.actual == null ? 'planned → actual /100. Score the actual column on <a href="/why">/why</a>.' : `planned → actual /100 (${w.actual - w.planned >= 0 ? '+' : ''}${w.actual - w.planned})`;
+      $('verdictHint').textContent = gap == null ? '' : gap >= -5 ? '💡 The numbers lean towards 🚀 Scale.' : '💡 The numbers lean towards 🔁 Iterate (hook first).';
+    }
+    document.querySelector('main').addEventListener('input', () => kpis());
+
+    function markdown() {
+      read();
+      const m = doc.metrics || {}, r = doc.ads?.results || {}, cur = doc.ads?.currency || '';
+      const L = doc.learnings || [];
+      return [
+        `# 🔁 Retro · Forward Deployed Engineer`,
+        ``, `- ▶️ ${doc.video || '[video link]'} · published ${doc.publishedAt || '–'} · ad ${doc.adStart || '–'} → ${doc.adEnd || '–'} · retro ${doc.reviewedAt || '–'}`,
+        `- 🚦 Verdict: **${doc.verdict || 'not decided'}**`,
+        ``, `## 📊 Performance (all traffic)`, ...METRICS.map(([k, l]) => `- ${l}: ${m[k] ?? '–'}`),
+        ``, `## 📣 Ad test (from /ads)`, `- Spend ${r.spend ?? '–'} ${cur} of ${doc.ads?.totalCap ?? '–'} · paid views ${r.views ?? '–'} · avg % viewed ${r.avgViewPct ?? '–'} · likes ${r.likes ?? '–'} · subscribers ${r.subscribers ?? '–'} · clicks ${r.clicks ?? '–'}`,
+        `- ❓ Why score: planned ${doc.why?.planned ?? '–'} → actual ${doc.why?.actual ?? '–'} /100`,
+        ``, `## 🧠 Answers`, ...(doc.questions || []).flatMap((q) => [`### ${q.q}`, doc.answers?.[q.id] || '_(blank)_', '']),
+        `## 💡 Learnings`, ...(L.length ? L.map((l) => `- ${TAGS[l.tag] || l.tag}${l.keep ? ' ⭐' : ''}: ${l.text}`) : ['- _(none yet)_']),
+      ].join('\n');
+    }
+    async function copy(btn, text, label) {
+      try { await navigator.clipboard.writeText(text); btn.textContent = '✅ Copied'; } catch { btn.textContent = '⚠️ Blocked'; }
+      setTimeout(() => { btn.textContent = label; }, 1500);
+    }
+    $('copyMd').onclick = () => copy($('copyMd'), markdown(), '📋 Copy retro as markdown');
+    $('copyPrompt').onclick = () => copy($('copyPrompt'), `You are reviewing a YouTube video and a capped cold-audience ad test for a creator who builds and fixes their career with AI.
+Use ONLY the numbers below; if something is missing say so, never invent figures. Label each claim SOURCED (from the numbers), ESTIMATED or OPINION.
+1. How did it perform against its own goals (50× usual views, learning 3D, community growth)?
+2. What does paid retention vs organic retention say about the hook and packaging?
+3. Which learnings should become rules for the next video (max 5)?
+4. Scale, iterate or stop? One next experiment: one change, one metric, one date.
+
+${markdown()}`, '🤖 Copy analysis prompt');
+
+    const pill = SaveStatus.pill($('status'));
+    $('saveBtn').onclick = async () => {
+      read();
+      const saved = await SaveStatus.run({
+        save: () => fetch('/api/retro', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(doc) }),
+        verify: async (s) => { const r = await (await fetch('/api/retro')).json(); return r.updatedAt === s.updatedAt; },
+      });
+      if (saved) { doc = { ...doc, ...saved }; kpis(); pill.saved(`retro · ${(doc.learnings || []).length} learnings`); } else pill.failed();
+    };
+
+    (async () => {
+      doc = await (await fetch('/api/retro')).json();
+      if (!doc.video && doc.ads?.video && !/VIDEO_ID/.test(doc.ads.video)) doc.video = doc.ads.video;
+      fill(); kpis();
+    })();
+  </script>
+</body>
+</html>

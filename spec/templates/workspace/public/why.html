@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why build this video · Forward Deployed Engineer video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .why-total { font-size: 44px; font-weight: 800; line-height: 1; color: var(--brand); }
+    .why-total small { font-size: 16px; color: var(--muted); font-weight: 600; }
+    .why-bar { height: 10px; border-radius: 6px; background: var(--line); overflow: hidden; margin: 10px 0 6px; }
+    .why-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--brand), var(--ok)); transition: width .4s; }
+    .why-table { width: 100%; border-collapse: collapse; }
+    .why-table th, .why-table td { padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; text-align: left; }
+    .why-table th { color: var(--muted); font-weight: 600; font-size: 13px; }
+    .why-table input[type=number] { width: 64px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }
+    .why-table select { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 4px; }
+    .why-table .note { color: var(--muted); font-size: 13px; }
+    #rationale { width: 100%; min-height: 150px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font: inherit; }
+    .band { padding: 6px 0; border-bottom: 1px dashed var(--line); }
+  </style>
+</head>
+<body data-page="why">
+  <div id="nav"></div>
+  <main>
+    <h1>❓ Why build this video?</h1>
+    <p class="lead">The rationale behind the video and a weighted score that decides go / no-go. Score each reason <b>0–5</b> before building (<b>planned</b>) and again after publishing (<b>actual</b>); the totals are out of 100. Every new video starts with this page (spec §18).</p>
+
+    <div class="toolbar">
+      <button class="btn primary" type="button" id="saveBtn">💾 Save</button>
+      <button class="btn" type="button" id="copyBtn">📋 Copy as markdown</button>
+      <span id="status"></span>
+    </div>
+
+    <div class="grid cols-3">
+      <div class="card"><b>🧮 Planned score</b><div class="why-total" id="tPlanned">–<small>/100</small></div><div class="why-bar"><i id="bPlanned" style="width:0"></i></div><div class="stat" id="vPlanned"></div></div>
+      <div class="card"><b>📊 Actual score (after publish)</b><div class="why-total" id="tActual">–<small>/100</small></div><div class="why-bar"><i id="bActual" style="width:0"></i></div><div class="stat" id="vActual">Score it once the video has been live for a week.</div></div>
+      <div class="card"><b>🚦 Verdict bands</b><div id="bands" class="stat"></div></div>
+    </div>
+
+    <h2>🧭 My rationale</h2>
+    <textarea id="rationale" data-feedback="Why rationale"></textarea>
+
+    <h2>🎯 Scoring</h2>
+    <div class="card">
+      <table class="why-table">
+        <thead><tr><th>Reason</th><th>Weight</th><th>Planned (0–5)</th><th>Actual (0–5)</th><th>Points</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p class="stat">Points = score ÷ 5 × weight. Weights should add up to 100 (now: <b id="wsum">–</b>). Unscored reasons are left out of a total.</p>
+    </div>
+
+    <h2>📦 The final video and its spec</h2>
+    <div class="grid cols-2">
+      <div class="card"><b>📺 Final video</b><p class="stat" id="video">Not published yet.</p><p class="stat" id="inspiration"></p><p class="stat">Title, description and thumbnail live on <a href="/videos">/videos</a>.</p></div>
+      <div class="card"><b>🗂️ Spec snapshots</b><p class="stat">When a video is final, <code>npm run spec:snapshot -- --label final</code> freezes <code>spec/</code> into <code>spec-releases/</code> so the next video can start from exactly this kit.</p><div id="releases" class="stat">Loading…</div></div>
+    </div>
+  </main>
+  <footer>Reads and writes <code>/api/why</code> (store key <code>why</code>); snapshots listed from <code>/data/spec-releases.json</code>. Spec §18.</footer>
+
+  <script src="/assets/save-status.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const pill = SaveStatus.pill($('status'));
+    const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    let doc = null;
+
+    const SCORES = ['', '0', '0.5', '1', '1.5', '2', '2.5', '3', '3.5', '4', '4.5', '5'];
+    const scoreSelect = (i, key, v) => `<select data-i="${i}" data-k="${key}">${SCORES.map((s) => `<option value="${s}"${String(v ?? '') === s ? ' selected' : ''}>${s === '' ? '–' : s}</option>`).join('')}</select>`;
+
+    function total(key) {
+      const scored = doc.criteria.filter((c) => c[key] !== null && c[key] !== undefined);
+      if (!scored.length) return null;
+      const w = scored.reduce((a, c) => a + c.weight, 0) || 1;
+      return Math.round(scored.reduce((a, c) => a + (c[key] / 5) * c.weight, 0) / w * 100);
+    }
+    const band = (t) => (t === null ? null : doc.bands.find((b) => t >= b.min));
+
+    function paintTotals() {
+      for (const [key, T, B, V] of [['planned', 'tPlanned', 'bPlanned', 'vPlanned'], ['actual', 'tActual', 'bActual', 'vActual']]) {
+        const t = total(key);
+        $(T).innerHTML = `${t === null ? '–' : t}<small>/100</small>`;
+        $(B).style.width = `${t || 0}%`;
+        const b = band(t);
+        if (b) $(V).innerHTML = `<b>${esc(b.label)}</b> · ${esc(b.detail)}`;
+      }
+      doc.criteria.forEach((c, i) => {
+        const el = document.querySelector(`[data-pts="${i}"]`);
+        if (el) el.textContent = `${c.planned === null ? '–' : (c.planned / 5 * c.weight).toFixed(1)} → ${c.actual === null ? '–' : (c.actual / 5 * c.weight).toFixed(1)}`;
+      });
+      $('wsum').textContent = doc.criteria.reduce((a, c) => a + c.weight, 0);
+    }
+
+    function render() {
+      $('rationale').value = doc.rationale || '';
+      if (doc.video) $('video').innerHTML = `Published at <a href="${esc(doc.video)}" target="_blank" rel="noopener">${esc(doc.video.replace(/^https?:\/\//, ''))} ↗</a>.`;
+      if (doc.inspiration) $('inspiration').innerHTML = `💡 Inspiration video: <a href="${esc(doc.inspiration)}" target="_blank" rel="noopener">${esc(doc.inspiration.replace(/^https?:\/\//, ''))} ↗</a>. Its response inspired this 3D video.`;
+      $('bands').innerHTML = doc.bands.map((b) => `<div class="band"><b>${esc(b.label)}</b> · ${b.min}+<br>${esc(b.detail)}</div>`).join('');
+      $('rows').innerHTML = doc.criteria.map((c, i) => `<tr>
+        <td><b>${esc(c.emoji)} ${esc(c.name)}</b><div class="note">${esc(c.note)}</div></td>
+        <td><input type="number" min="0" max="100" data-i="${i}" data-k="weight" value="${c.weight}"></td>
+        <td>${scoreSelect(i, 'planned', c.planned)}</td>
+        <td>${scoreSelect(i, 'actual', c.actual)}</td>
+        <td data-pts="${i}"></td></tr>`).join('');
+      paintTotals();
+    }
+
+    document.addEventListener('input', (e) => {
+      const t = e.target;
+      if (t.id === 'rationale') { doc.rationale = t.value; pill.dirty(); return; }
+      if (!t.dataset || t.dataset.i === undefined) return;
+      const c = doc.criteria[+t.dataset.i];
+      const k = t.dataset.k;
+      c[k] = k === 'weight' ? Math.max(0, Math.min(100, Math.round(+t.value || 0))) : (t.value === '' ? null : +t.value);
+      pill.dirty();
+      paintTotals();
+    });
+
+    $('saveBtn').onclick = async () => {
+      const saved = await SaveStatus.run({
+        save: () => fetch('/api/why', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(doc) }),
+        verify: async (s) => { const r = await (await fetch('/api/why')).json(); return r.updatedAt === s.updatedAt; },
+      });
+      saved ? pill.saved(`why score ${saved.totals.planned ?? '–'}/100`) : pill.failed();
+    };
+
+    $('copyBtn').onclick = async () => {
+      const lines = [`# ${doc.question}`, '', doc.rationale, '', '| Reason | Weight | Planned | Actual |', '|---|---|---|---|',
+        ...doc.criteria.map((c) => `| ${c.emoji} ${c.name} | ${c.weight} | ${c.planned ?? '–'} | ${c.actual ?? '–'} |`),
+        '', `**Planned:** ${total('planned') ?? '–'}/100 · **Actual:** ${total('actual') ?? '–'}/100`];
+      try { await navigator.clipboard.writeText(lines.join('\n')); $('copyBtn').textContent = '✅ Copied'; }
+      catch { $('copyBtn').textContent = '⚠️ Clipboard blocked'; }
+      setTimeout(() => { $('copyBtn').textContent = '📋 Copy as markdown'; }, 2000);
+    };
+
+    (async () => {
+      doc = await (await fetch('/api/why')).json();
+      render();
+      try {
+        const rel = await (await fetch('/data/spec-releases.json', { cache: 'no-store' })).json();
+        $('releases').innerHTML = (rel.releases || []).length
+          ? rel.releases.map((r) => `<div>🗂️ <b>${esc(r.id)}</b> · ${esc(r.date.slice(0, 10))} · ${r.files} files · <code>${esc(r.path)}</code>${r.repo ? ` · <a href="${esc(r.repo)}/tree/main/${esc(r.path)}" target="_blank" rel="noopener">GitHub ↗</a>` : ''}</div>`).join('')
+          : 'No snapshot yet.';
+      } catch { $('releases').textContent = 'No snapshot yet.'; }
+    })();
+  </script>
+</body>
+</html>

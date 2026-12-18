@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>😀 Emojis · Forward Deployed Engineer video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0 0 14px; }
+    .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+    .tile .n { font-size: 26px; font-weight: 800; line-height: 1.1; }
+    .tile .l { font-size: 12px; color: var(--muted); }
+    .tile.warn .n { color: var(--brand); }
+    input { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font: inherit; font-size: 13px; }
+    .dict { width: 100%; border-collapse: collapse; }
+    .dict td, .dict th { border-bottom: 1px solid var(--line); padding: 5px 6px; text-align: left; font-size: 13px; vertical-align: middle; }
+    .dict th { color: var(--muted); font-weight: 700; font-size: 12px; }
+    .dict input.e { width: 64px; font-size: 22px; text-align: center; padding: 2px; }
+    .dict input.w { width: 150px; }
+    .dict input.n { width: 100%; }
+    .dict .used { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .dict .del { background: none; border: 0; cursor: pointer; font-size: 15px; }
+    .grid-e { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+    .eb { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px; cursor: pointer; text-align: left; color: var(--text); font: inherit; }
+    .eb:hover { border-color: var(--brand); }
+    .eb .big { font-size: 34px; line-height: 1.1; }
+    .eb .c { float: right; font-size: 11px; font-weight: 800; background: var(--brand); color: #111; border-radius: 999px; padding: 0 7px; }
+    .eb .ws { font-size: 12px; color: var(--muted); margin-top: 4px; overflow-wrap: anywhere; }
+    .eb.clash { border-color: var(--bad); }
+    .issue { border-left: 3px solid var(--brand); background: var(--bg); border-radius: 8px; padding: 6px 10px; margin: 6px 0; font-size: 13px; }
+    .issue.bad { border-left-color: var(--bad); }
+    .issue b.em { font-size: 18px; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--brand); color: #111; font-weight: 800; padding: 8px 16px; border-radius: 999px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 50; }
+    .toast.on { opacity: 1; }
+    .chip { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; background: var(--bg); }
+    .chip.on { color: #111; background: var(--brand); border-color: var(--brand); }
+  </style>
+</head>
+<body data-page="emojis">
+  <div id="nav"></div>
+  <main>
+    <h1>😀 Emojis</h1>
+    <p class="lead">Show, not tell: every on-screen word starts with an emoji that pictures it (spec §6). This page keeps <b>one concept = one emoji</b> across the slides, script, Shorts and menu. Click any emoji to copy it.</p>
+
+    <div class="tiles" id="tiles"></div>
+
+    <section class="card" data-feedback="Emojis · dictionary" data-fb-section="📖 Emoji dictionary">
+      <div class="toolbar" style="margin:0 0 8px">
+        <h2 style="margin:0;flex:1">📖 Our emoji dictionary</h2>
+        <input id="q" type="search" placeholder="🔎 Filter…" style="width:160px">
+        <button class="btn" type="button" id="addRow">➕ Add</button>
+        <button class="btn" type="button" id="copyMd">📋 Markdown</button>
+        <span id="status"></span>
+      </div>
+      <p class="stat" style="margin:0 0 6px">The agreed emoji for each concept. Use these in <code>spec/animation/plan.json</code> labels, Short cards and thumbnails. Saved automatically to <code>/api/emojis</code>.</p>
+      <table class="dict"><thead><tr><th>Emoji</th><th>Concept</th><th>Meaning / when to use</th><th>On screen</th><th></th></tr></thead><tbody id="dict"></tbody></table>
+    </section>
+
+    <section class="card" data-fb-section="⚠️ Consistency">
+      <h2>⚠️ Consistency check</h2>
+      <p class="stat">Computed from the animation plan, the script and the menu. Fix these in their source files; nothing here edits them.</p>
+      <div id="issues"><span class="stat">Loading…</span></div>
+    </section>
+
+    <section class="card">
+      <div class="toolbar" style="margin:0 0 8px">
+        <h2 style="margin:0;flex:1">🎬 Emojis on screen</h2>
+        <span id="srcChips"></span>
+      </div>
+      <p class="stat">Every emoji found in the animation plan (<code>/spec/animation/plan.json</code>: labels, captions and descriptions), the latest script version and the menu, with the words it stands for. A red border means one emoji stands for several words.</p>
+      <div class="grid-e" id="used"><span class="stat">Loading…</span></div>
+    </section>
+  </main>
+  <footer>Dictionary saved to <code>/api/emojis</code> (store key <code>emojis</code>); usage read from <code>/spec/animation/plan.json</code>, <code>/api/scripts?doc=ours</code> and the menu. Spec §16.2.</footer>
+  <div class="toast" id="toast"></div>
+
+  <script src="/assets/save-status.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const seg = new Intl.Segmenter('en', { granularity: 'grapheme' });
+    const isEmoji = (g) => /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(g);
+    const norm = (e) => e.replace(/️/g, '');
+    const SRC = { plan: '🎬 Plan', script: '✍️ Script', menu: '🧭 Menu' };
+    let D = { items: [] }, uses = [], missing = [], srcOn = new Set(Object.keys(SRC));
+
+    // Split a string into [{emoji, word}] pairs: the word is the text right after the emoji (up to the next emoji or punctuation).
+    function pairs(str) {
+      const gs = [...seg.segment(String(str || ''))].map((x) => x.segment);
+      const out = [];
+      gs.forEach((g, i) => {
+        if (!isEmoji(g)) return;
+        let rest = '';
+        for (let j = i + 1; j < gs.length && !isEmoji(gs[j]); j++) rest += gs[j];
+        const word = (rest.trim().match(/^[\p{L}\p{N}'’&+.-]+(?:\s+[\p{L}\p{N}'’&+-]+){0,2}/u) || [''])[0].replace(/[.]+$/, '').toLowerCase();
+        out.push({ emoji: g, word });
+      });
+      return out;
+    }
+
+    function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1200); }
+    async function copy(e) { try { await navigator.clipboard.writeText(e); toast(`${e} copied`); } catch { toast('Copy failed'); } }
+
+    // ---------- dictionary ----------
+    const pill = SaveStatus.pill($('status'));
+    let saveTimer = null;
+    function save() {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
+        const saved = await SaveStatus.quiet({
+          save: () => fetch('/api/emojis', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(D) }),
+          verify: async (s) => (await (await fetch('/api/emojis')).json()).updatedAt === s.updatedAt,
+        });
+        if (saved) { D.updatedAt = saved.updatedAt; D.items.forEach((it, i) => { if (saved.items[i] && saved.items[i].word === it.word) it.id = saved.items[i].id; }); pill.saved(`emoji dictionary · ${D.items.length}`); } else pill.failed();
+        paintIssues(); paintTiles();
+      }, 600);
+    }
+    const countOf = (e) => uses.filter((u) => u.src === 'plan' && norm(u.emoji) === norm(e)).length;
+    function paintDict() {
+      const q = $('q').value.trim().toLowerCase();
+      $('dict').innerHTML = D.items.map((it, i) => ({ it, i })).filter(({ it }) => !q || `${it.emoji} ${it.word} ${it.note}`.toLowerCase().includes(q)).map(({ it, i }) => `<tr data-i="${i}">
+        <td><input class="e" data-f="emoji" value="${esc(it.emoji)}" title="Click the emoji to copy; type to change"></td>
+        <td><input class="w" data-f="word" value="${esc(it.word)}"></td>
+        <td><input class="n" data-f="note" value="${esc(it.note)}"></td>
+        <td class="used">${countOf(it.emoji) ? `🎬 ×${countOf(it.emoji)}` : '–'}</td>
+        <td><button class="del" type="button" title="Remove">🗑️</button></td></tr>`).join('') || '<tr><td colspan="5" class="stat">No entries.</td></tr>';
+    }
+    $('dict').addEventListener('input', (ev) => {
+      const tr = ev.target.closest('tr[data-i]'); const f = ev.target.dataset.f; if (!tr || !f) return;
+      D.items[+tr.dataset.i][f] = ev.target.value; save();
+    });
+    $('dict').addEventListener('click', (ev) => {
+      const tr = ev.target.closest('tr[data-i]'); if (!tr) return;
+      if (ev.target.classList.contains('del')) { D.items.splice(+tr.dataset.i, 1); paintDict(); save(); }
+      else if (ev.target.dataset.f === 'emoji' && ev.target.value) copy(ev.target.value);
+    });
+    $('addRow').onclick = () => { D.items.unshift({ emoji: '', word: '', note: '' }); $('q').value = ''; paintDict(); $('dict').querySelector('input.e')?.focus(); };
+    $('q').oninput = paintDict;
+    $('copyMd').onclick = () => copy(['| Emoji | Concept | Meaning |', '|---|---|---|', ...D.items.map((it) => `| ${it.emoji} | ${it.word} | ${it.note} |`)].join('\n'));
+
+    // ---------- usage ----------
+    function collectPlan(plan) {
+      const out = [];
+      Object.entries(plan.frames || {}).forEach(([key, f]) => {
+        const add = (str, onScreen) => {
+          const ps = pairs(str);
+          ps.forEach((p) => out.push({ ...p, src: 'plan', where: key }));
+          if (onScreen && String(str).trim() && !ps.length) missing.push({ where: key, text: String(str) });
+        };
+        add(f.description, false);
+        (f.fx || []).forEach((fx) => {
+          (fx.labels || []).forEach((l) => add(l, true));
+          if (typeof fx.text === 'string') add(fx.text, true);
+          if (typeof fx.caption === 'string') add(fx.caption, true);
+          (fx.items || []).forEach((it) => add(typeof it === 'string' ? it : `${it.emoji || ''} ${it.text || it.label || ''}`, true));
+        });
+      });
+      return out;
+    }
+
+    function byEmoji(list) {
+      const m = new Map();
+      list.forEach((u) => {
+        const k = norm(u.emoji);
+        if (!m.has(k)) m.set(k, { emoji: u.emoji, n: 0, words: new Map(), where: new Set(), srcs: new Set() });
+        const r = m.get(k); r.n++; r.srcs.add(u.src); r.where.add(u.where);
+        if (u.word) r.words.set(u.word, (r.words.get(u.word) || 0) + 1);
+      });
+      return [...m.values()].sort((a, b) => b.n - a.n);
+    }
+
+    function issues() {
+      const out = [];
+      const onScreen = uses.filter((u) => u.src !== 'menu');
+      byEmoji(onScreen).filter((r) => r.words.size > 2).forEach((r) => out.push({ bad: false, html: `<b class="em">${r.emoji}</b> stands for ${r.words.size} different words: ${[...r.words.keys()].slice(0, 8).map(esc).join(', ')}. Pick one meaning, or give the others their own emoji.` }));
+      const wm = new Map();
+      onScreen.filter((u) => u.word).forEach((u) => { if (!wm.has(u.word)) wm.set(u.word, new Set()); wm.get(u.word).add(u.emoji); });
+      [...wm].filter(([, s]) => new Set([...s].map(norm)).size > 1).forEach(([w, s]) => out.push({ bad: false, html: `“${esc(w)}” is pictured with ${[...s].map((e) => `<b class="em">${e}</b>`).join(' ')}: use one.` }));
+      D.items.filter((it) => it.word).forEach((it) => {
+        const other = [...(wm.get(it.word.toLowerCase()) || [])].filter((e) => norm(e) !== norm(it.emoji));
+        if (other.length) out.push({ bad: true, html: `Dictionary says <b class="em">${esc(it.emoji)}</b> ${esc(it.word)}, but the plan or script also uses ${other.map((e) => `<b class="em">${e}</b>`).join(' ')}.` });
+      });
+      const dupE = new Map();
+      D.items.forEach((it) => { const k = norm(it.emoji); if (k) dupE.set(k, [...(dupE.get(k) || []), it.word]); });
+      [...dupE].filter(([, ws]) => ws.length > 1).forEach(([e, ws]) => out.push({ bad: true, html: `Dictionary gives <b class="em">${e}</b> to ${ws.map(esc).join(' and ')}.` }));
+      const menu = byEmoji(uses.filter((u) => u.src === 'menu')).filter((r) => r.where.size > 1);
+      menu.forEach((r) => out.push({ bad: false, html: `Menu: <b class="em">${r.emoji}</b> is shared by ${[...r.where].map(esc).join(', ')}. Pages are easier to spot with their own emoji.` }));
+      missing.slice(0, 20).forEach((m) => out.push({ bad: true, html: `No emoji on screen in <code>${esc(m.where)}</code>: “${esc(m.text)}” (spec §6: every on-screen word starts with an emoji).` }));
+      if (missing.length > 20) out.push({ bad: true, html: `…and ${missing.length - 20} more on-screen strings without an emoji.` });
+      return out;
+    }
+
+    function paintIssues() {
+      const list = issues();
+      $('issues').innerHTML = list.length ? list.map((i) => `<div class="issue${i.bad ? ' bad' : ''}">${i.html}</div>`).join('') : '<div class="issue">✅ No clashes found: every emoji means one thing.</div>';
+      $('issues').querySelectorAll('b.em').forEach((b) => { b.style.cursor = 'pointer'; b.title = 'Copy'; b.onclick = () => copy(b.textContent); });
+    }
+
+    function paintUsed() {
+      const rows = byEmoji(uses.filter((u) => srcOn.has(u.src)));
+      $('used').innerHTML = rows.map((r) => `<button type="button" class="eb${r.words.size > 2 && !(r.srcs.size === 1 && r.srcs.has('menu')) ? ' clash' : ''}" data-e="${esc(r.emoji)}" title="${esc([...r.where].slice(0, 12).join(', '))}">
+        <span class="c">×${r.n}</span><div class="big">${r.emoji}</div>
+        <div class="ws">${[...r.words.keys()].slice(0, 5).map(esc).join(' · ') || '–'}</div>
+        <div class="ws">${[...r.srcs].map((s) => SRC[s]).join(' ')}</div></button>`).join('') || '<span class="stat">No emojis found.</span>';
+    }
+    $('used').addEventListener('click', (ev) => { const b = ev.target.closest('[data-e]'); if (b) copy(b.dataset.e); });
+
+    function paintChips() {
+      $('srcChips').innerHTML = Object.entries(SRC).map(([k, l]) => `<span class="chip${srcOn.has(k) ? ' on' : ''}" data-s="${k}">${l}</span>`).join(' ');
+    }
+    $('srcChips').addEventListener('click', (ev) => { const c = ev.target.closest('[data-s]'); if (!c) return; srcOn.has(c.dataset.s) ? srcOn.delete(c.dataset.s) : srcOn.add(c.dataset.s); paintChips(); paintUsed(); });
+
+    function paintTiles() {
+      const distinct = new Set(uses.filter((u) => u.src === 'plan').map((u) => norm(u.emoji))).size;
+      const inDict = new Set(D.items.map((it) => norm(it.emoji)));
+      const covered = [...new Set(uses.filter((u) => u.src === 'plan').map((u) => norm(u.emoji)))].filter((e) => inDict.has(e)).length;
+      const nIssues = issues().length;
+      $('tiles').innerHTML = [
+        [D.items.length, '📖 in the dictionary'],
+        [distinct, '🎬 distinct emojis in the plan'],
+        [distinct ? `${Math.round(covered / distinct * 100)}%` : '–', '✅ plan emojis in the dictionary'],
+        [missing.length, '🚫 on-screen strings without an emoji', missing.length > 0],
+        [nIssues, '⚠️ consistency issues', nIssues > 0],
+      ].map(([n, l, w]) => `<div class="tile${w ? ' warn' : ''}"><div class="n">${n}</div><div class="l">${l}</div></div>`).join('');
+    }
+
+    (async function init() {
+      const [d, plan, s] = await Promise.all([
+        fetch('/api/emojis').then((r) => r.json()).catch(() => ({ items: [] })),
+        fetch('/spec/animation/plan.json').then((r) => r.json()).catch(() => ({})),
+        fetch('/api/scripts?doc=ours').then((r) => r.json()).catch(() => null),
+      ]);
+      D = { items: [], ...d };
+      uses = collectPlan(plan);
+      const v = s && s.versions && s.versions[s.versions.length - 1];
+      (v && v.scenes || []).forEach((sc) => ['vo', 'visual', 'onscreen', 'os'].forEach((f) => pairs(sc[f]).forEach((p) => uses.push({ ...p, src: 'script', where: sc.id }))));
+      document.querySelectorAll('#sideNav .side-items a').forEach((a) => pairs(a.textContent).slice(0, 1).forEach((p) => uses.push({ ...p, src: 'menu', where: a.textContent.trim() })));
+      paintDict(); paintChips(); paintUsed(); paintIssues(); paintTiles();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🗨️ Feedback hub · Forward Deployed Engineer video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    main { max-width: 1100px; }
+    .fh-stats { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+    .fh-stat { background: #0d1426; border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; font-size: 13px; }
+    .fh-stat b { font-size: 17px; margin-right: 5px; }
+    .fh-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 10px 0 16px; }
+    .fh-bar select, .fh-bar button { width: auto; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+    .fh-bar button.primary { background: var(--brand); color: #111; border-color: var(--brand); font-weight: 800; }
+    .fh-group { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); margin-bottom: 14px; overflow: hidden; }
+    .fh-group-h { padding: 10px 14px; border-bottom: 1px solid var(--line); background: #0d1426; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+    .fh-group-h h3 { margin: 0; font-size: 16px; }
+    .fh-group-h a { color: var(--accent); font-size: 12px; text-decoration: none; }
+    .fh-item { padding: 12px 14px; border-bottom: 1px solid var(--line); font-size: 14px; }
+    .fh-item:last-child { border-bottom: 0; }
+    .fh-item.is-done, .fh-item.is-wont { opacity: .62; }
+    .fh-quote { color: var(--brand); font-style: italic; border-left: 3px solid var(--brand); padding: 2px 0 2px 10px; margin-bottom: 6px; line-height: 1.5; overflow-wrap: anywhere; }
+    .fh-note { line-height: 1.55; overflow-wrap: anywhere; }
+    .fh-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 8px; color: var(--muted); font-size: 12px; }
+    .fh-pill { border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; font-weight: 700; }
+    .fh-pill.p0 { color: var(--bad); border-color: rgba(248,113,113,.5); }
+    .fh-pill.p1 { color: var(--brand); border-color: rgba(245,158,11,.5); }
+    .fh-pill.p2 { color: var(--accent); border-color: rgba(56,189,248,.5); }
+    .fh-actions { margin-left: auto; display: flex; gap: 6px; }
+    .fh-actions button { background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 7px; padding: 3px 8px; font-size: 12px; cursor: pointer; }
+    .fh-actions button:hover { color: var(--text); border-color: var(--accent); }
+    textarea.prompt { width: 100%; min-height: 220px; background: #0d1426; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: 12px ui-monospace, monospace; }
+    @media (max-width: 760px) { .fh-actions { margin-left: 0; } }
+  </style>
+</head>
+<body data-page="feedback">
+  <div id="nav"></div>
+  <main>
+    <h1>🗨️ Feedback hub</h1>
+    <p class="lead">Every text-selection note from every page, in one place. Select text on any page and press <b>💬 Feedback on this</b>; the note lands here. <b>Collect prompt</b> turns all open items into one paste-ready brief for an agent.</p>
+
+    <div class="fh-stats" id="fhStats"></div>
+    <div class="fh-bar">
+      <select id="fhStatus">
+        <option value="open">Open</option>
+        <option value="all">All</option>
+        <option value="done">Done</option>
+        <option value="wont">Won't do</option>
+      </select>
+      <select id="fhPage"><option value="">All pages</option></select>
+      <button type="button" id="fhRefresh">🔄 Refresh</button>
+      <button type="button" class="primary" id="fhCopy">📋 Copy bulk prompt</button>
+      <button type="button" id="fhDl">⬇ Download .md</button>
+      <span class="status" id="fhMsg"></span>
+    </div>
+
+    <h2>Bulk prompt</h2>
+    <p class="stat" style="margin-top:0">All open annotations, grouped by page, with the quoted text and your note. Done/won't-do items are left out.</p>
+    <textarea class="prompt" id="fhPrompt" readonly></textarea>
+
+    <h2>Annotations</h2>
+    <div id="fhList"><p class="stat">Loading feedback…</p></div>
+  </main>
+  <footer>Saved on the server through <code>/api/page-feedback</code>. The 💬 dock on every page collects the same list.</footer>
+
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+  (async function () {
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fmt = (iso) => (iso ? new Date(iso).toLocaleString() : '—');
+    let items = [];
+    let filterStatus = 'open';
+    let filterPage = '';
+
+    const ready = () => new Promise((resolve) => {
+      if (window.DuetFeedback) return resolve(true);
+      window.addEventListener('duet-feedback-ready', () => resolve(true), { once: true });
+      setTimeout(() => resolve(!!window.DuetFeedback), 3000);
+    });
+    await ready();
+    const DF = window.DuetFeedback;
+    if (!DF) {
+      $('fhList').innerHTML = '<p class="stat">Feedback module did not load. Reload the page.</p>';
+      return;
+    }
+
+    window.addEventListener('duet-feedback-changed', () => { items = DF.all(); render(); });
+    $('fhStatus').onchange = () => { filterStatus = $('fhStatus').value; render(); };
+    $('fhPage').onchange = () => { filterPage = $('fhPage').value; render(); };
+    $('fhRefresh').onclick = async () => {
+      $('fhMsg').textContent = 'Refreshing…';
+      try { await DF.refresh(); items = DF.all(); render(); $('fhMsg').textContent = 'Refreshed.'; }
+      catch (err) { $('fhMsg').textContent = `Could not refresh: ${err.message}`; }
+    };
+    $('fhCopy').onclick = async () => {
+      const text = DF.formatPrompt(items);
+      try { await navigator.clipboard.writeText(text); $('fhMsg').textContent = 'Bulk prompt copied.'; }
+      catch { $('fhPrompt').focus(); $('fhPrompt').select(); $('fhMsg').textContent = 'Clipboard blocked — prompt selected, press ⌘C.'; }
+    };
+    $('fhDl').onclick = () => {
+      const blob = new Blob([DF.formatPrompt(items)], { type: 'text/markdown' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'page-feedback-prompt.md';
+      a.click();
+    };
+    $('fhList').addEventListener('click', async (e) => {
+      const btn = e.target.closest('button[data-act]');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      try {
+        if (btn.dataset.act === 'del') {
+          if (!confirm('Delete this annotation?')) return;
+          await DF.remove(id);
+        } else if (btn.dataset.act === 'toggle') {
+          const it = items.find((x) => x.id === id);
+          await DF.update(id, { status: it && it.status === 'open' ? 'done' : 'open' });
+        } else if (btn.dataset.act === 'wont') {
+          await DF.update(id, { status: 'wont' });
+        }
+        items = DF.all();
+        render();
+      } catch (err) { $('fhMsg').textContent = `Could not update: ${err.message}`; }
+    });
+
+    function pill(priority) {
+      if (!priority) return '';
+      const cls = priority === 'P0' ? 'p0' : priority === 'P1' ? 'p1' : 'p2';
+      return `<span class="fh-pill ${cls}">${esc(priority)}</span>`;
+    }
+
+    function render() {
+      const open = items.filter((i) => i.status === 'open');
+      const done = items.filter((i) => i.status === 'done');
+      const pages = [...new Set(items.map((i) => i.page))].sort();
+      $('fhStats').innerHTML = [
+        ['🗨️', open.length, 'open'],
+        ['📄', pages.length, 'pages'],
+        ['✅', done.length, 'done'],
+        ['📚', items.length, 'total'],
+      ].map(([icon, n, label]) => `<span class="fh-stat">${icon} <b>${n}</b>${label}</span>`).join('');
+
+      const cur = $('fhPage').value;
+      $('fhPage').innerHTML = '<option value="">All pages</option>' + pages.map((p) => {
+        const label = (items.find((i) => i.page === p) || {}).pageLabel || p;
+        return `<option value="${esc(p)}" ${p === cur ? 'selected' : ''}>${esc(label)}</option>`;
+      }).join('');
+      filterPage = $('fhPage').value;
+
+      $('fhPrompt').value = DF.formatPrompt(items);
+
+      const filtered = items.filter((i) => {
+        if (filterPage && i.page !== filterPage) return false;
+        if (filterStatus === 'all') return true;
+        return i.status === filterStatus;
+      });
+
+      const byPage = new Map();
+      filtered.forEach((i) => {
+        if (!byPage.has(i.page)) byPage.set(i.page, []);
+        byPage.get(i.page).push(i);
+      });
+
+      if (!byPage.size) {
+        $('fhList').innerHTML = '<p class="stat">Nothing here for this filter. Select text on any page to add feedback.</p>';
+        return;
+      }
+
+      $('fhList').innerHTML = [...byPage.keys()].sort().map((page) => {
+        const group = byPage.get(page);
+        const label = group[0].pageLabel || page;
+        return `<section class="fh-group">
+          <div class="fh-group-h"><h3>${esc(label)}</h3><a href="${esc(page)}">${esc(page)} →</a><span class="stat">${group.length} item${group.length === 1 ? '' : 's'}</span></div>
+          ${group.map((i) => `<div class="fh-item ${i.status === 'done' ? 'is-done' : i.status === 'wont' ? 'is-wont' : ''}">
+            ${i.quote ? `<div class="fh-quote">“${esc(i.quote)}”</div>` : ''}
+            <div class="fh-note">${esc(i.note || '(no note)')}</div>
+            <div class="fh-meta">
+              ${pill(i.priority)}
+              ${i.section ? `<span class="fh-pill">${esc(i.section)}</span>` : ''}
+              <span>${i.status === 'open' ? 'open' : i.status === 'done' ? 'done' : "won't do"}</span>
+              <span>· ${fmt(i.createdAt)}</span>
+              <span class="fh-actions">
+                <button type="button" data-act="toggle" data-id="${i.id}">${i.status === 'open' ? '✓ Done' : '↩ Reopen'}</button>
+                ${i.status !== 'wont' ? `<button type="button" data-act="wont" data-id="${i.id}">🚫 Won't do</button>` : ''}
+                <button type="button" data-act="del" data-id="${i.id}">🗑 Delete</button>
+              </span>
+            </div>
+          </div>`).join('')}
+        </section>`;
+      }).join('');
+    }
+
+    items = DF.all();
+    if (!items.length) {
+      try { await DF.refresh(); items = DF.all(); } catch (err) { $('fhMsg').textContent = `Could not load feedback: ${err.message}`; }
+    }
+    render();
+  })();
+  </script>
+</body>
+</html>

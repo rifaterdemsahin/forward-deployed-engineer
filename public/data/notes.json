@@ -1,0 +1,13 @@
+{
+  "docs": [
+    {
+      "file": "palantir-delivery-pilots.md",
+      "title": "Palantir FDEs, Delivery Pilots & Incremental Spend",
+      "added": "2026-12-18",
+      "bytes": 1350,
+      "tags": ["palantir", "delivery-pilot", "fde", "research"],
+      "note": "Palantir is moving too fast with Forward Deployed Engineers — we need Delivery Pilots where systems get tested before deployment and money is spent in small increments (https://youtu.be/GBkT19uH2RQ).",
+      "usedIn": "/research#palantir, /research#delivery-pilots, /script#scene-S2, /script#scene-S5"
+    }
+  ]
+}

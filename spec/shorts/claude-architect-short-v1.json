@@ -1,0 +1,133 @@
+{
+  "_about": "Short v1 (MASTER_SPEC §6.1, cards layout): vertical 9:16 curiosity cut from initial-format-v12. Hook first, only spoken concepts on cards, no presenter face, CTA on end card only.",
+  "id": "claude-architect-short-v1",
+  "render": "initial-format-v12",
+  "source": "public/video/renders/initial-format-v12.mp4",
+  "layout": "cards",
+  "title": "Why clever prompts fail the Claude Architect Exam ❌ #shorts",
+  "description": "Most developers walk into Anthropic's Claude Architect exam memorizing clever prompts and few-shot templates — and fail. The reactive era is over; this exam tests discipline around control flow in production.\n\n🎓 Practice the exact scenario checklists & working lab in Delivery Pilot on Skool: https://www.skool.com/delivery-pilot\n\n▶ Full 12-minute breakdown: https://youtu.be/0MnWa7aAZFs\n\n#ClaudeArchitect #Anthropic #AIAgents #MCP #DeliveryPilot #shorts",
+  "fullVideo": "https://youtu.be/0MnWa7aAZFs",
+  "youtubeId": "tdOr_fLd_84",
+  "youtubeUrl": "https://youtube.com/shorts/tdOr_fLd_84",
+  "hook": "Clever prompts and few-shot templates fail this exam.",
+  "beats": [
+    {
+      "why": "Hook: prompts & templates fail",
+      "from": 0.0,
+      "to": 12.17,
+      "items": [
+        {
+          "at": 0.0,
+          "emoji": "🎓",
+          "text": "Passed Claude Architect"
+        },
+        {
+          "at": 4.66,
+          "emoji": "❌",
+          "text": "Clever prompts"
+        },
+        {
+          "at": 7.46,
+          "emoji": "❌",
+          "text": "Few-shot templates"
+        },
+        {
+          "at": 11.46,
+          "emoji": "💥",
+          "text": "You are going to fail"
+        }
+      ]
+    },
+    {
+      "why": "Yesterday: reactive era",
+      "from": 110.34,
+      "to": 120.21,
+      "title": "⏳ Reactive computing",
+      "items": [
+        {
+          "at": 113.88,
+          "emoji": "🖱️",
+          "text": "Click a button"
+        },
+        {
+          "at": 115.2,
+          "emoji": "⚡",
+          "text": "Deterministic API fires"
+        },
+        {
+          "at": 118.72,
+          "emoji": "😴",
+          "text": "Goes back to sleep"
+        }
+      ]
+    },
+    {
+      "why": "Now: proactive computing era",
+      "from": 128.68,
+      "to": 135.99,
+      "title": "🚀 That era is over",
+      "items": [
+        {
+          "at": 128.68,
+          "emoji": "🚫",
+          "text": "Old model is finished"
+        },
+        {
+          "at": 132.98,
+          "emoji": "🤖",
+          "text": "Proactive computing era"
+        }
+      ]
+    },
+    {
+      "why": "Demo magic vs production failure & control flow",
+      "from": 328.93,
+      "to": 340.57,
+      "title": "🧪 Demo vs Production",
+      "items": [
+        {
+          "at": 328.93,
+          "emoji": "✨",
+          "text": "Demos look like magic"
+        },
+        {
+          "at": 330.66,
+          "emoji": "🔁",
+          "text": "Infinite loops in prod"
+        },
+        {
+          "at": 333.5,
+          "emoji": "💸",
+          "text": "Burns API credits"
+        },
+        {
+          "at": 336.56,
+          "emoji": "🎯",
+          "text": "Tests control & flow"
+        }
+      ]
+    }
+  ],
+  "endCard": {
+    "seconds": 3.5,
+    "audioFrom": 729.5,
+    "emoji": "🎓",
+    "cta": "What the exam ACTUALLY tests",
+    "button": "▶ Watch full breakdown",
+    "sub": "Full video linked in description"
+  },
+  "thumbnail": {
+    "tag": "CLAUDE ARCHITECT EXAM",
+    "emoji": "❌",
+    "lines": [
+      {
+        "text": "CLEVER PROMPTS"
+      },
+      {
+        "text": "FAIL THIS TEST",
+        "accent": true
+      }
+    ],
+    "foot": "What Anthropic actually tests →"
+  }
+}

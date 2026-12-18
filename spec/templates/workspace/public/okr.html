@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OKRs · Forward Deployed Engineer video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+</head>
+<body data-page="okr">
+  <div id="nav"></div>
+  <main>
+    <h1>🎯 OKRs · ship the 3-minute explainer</h1>
+    <p class="stat" style="margin-top:-8px">OKR page <b>v2.0</b> · app <b data-app-version>…</b> · <a href="/changes">changes</a></p>
+    <p class="lead">One outcome: a <b>simple 3-minute explainer</b> of Forward Deployed Engineer with one thesis — AI raises expectations, so we build, fix and adapt — live on YouTube. Delete any line you do not want with 🗑 — it is hidden here, saved on the server and logged in the feedback section below.</p>
+
+    <div class="toolbar">
+      <span class="status" id="delStatus"></span>
+      <button class="btn" id="undoBtn" type="button" hidden>↩ Undo delete</button>
+      <button class="btn" id="restoreAll" type="button" hidden>♻️ Restore all deleted lines</button>
+    </div>
+
+    <h2>🧭 What I understood</h2>
+    <div class="card">
+      <ul id="understood"></ul>
+    </div>
+
+    <h2>❓ Still open</h2>
+    <div class="card">
+      <ul id="openItems"></ul>
+    </div>
+
+    <h2>📊 Objectives</h2>
+    <div id="okrs"></div>
+
+    <h2>🗑 Deleted lines, sent to feedback</h2>
+    <div class="card" id="recent"><p class="stat">Loading…</p></div>
+
+    <h2>📝 Feedback notes</h2>
+    <div class="card">
+      <label class="stat" style="display:block"><b>General feedback</b> (direction, priorities, anything missing)</label>
+      <textarea id="generalNote" placeholder="e.g. Drop O3.KR2. Make S2 the hook. Add a KR for the end-card link."></textarea>
+      <div class="toolbar">
+        <button class="btn primary" id="copyFeedback">📋 Collect feedback (copy, then clear)</button>
+        <button class="btn" id="clearNotes">Clear all notes</button>
+        <span class="status" id="noteStatus"></span>
+        <span class="stat" id="noteCount"></span>
+      </div>
+    </div>
+  </main>
+  <footer>Deleted lines are saved in the workspace store; feedback drafts stay in this browser. Every delete is logged on <a href="/changes">/changes</a>.</footer>
+
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    const UNDERSTOOD = [
+      { id: 'U1', text: '<b>Project:</b> a simple 3-minute explainer of Forward Deployed Engineer, built from the source transcript (<a href="{{SOURCE_URL}}" target="_blank" rel="noopener">youtu.be/7chPHR49EA0</a>), shot with <b>your own face and voice</b>.' },
+      { id: 'U2', text: '<b>Format:</b> 1920×1080, 30 fps, 8 scenes, ~485 words at 160 wpm; one short phone demo instead of a full walkthrough.' },
+      { id: 'U3', text: '<b>Claims:</b> every price, plan, country count and date is verified against Anthropic\'s docs on publish day; personal results are <code>[PROOF]</code> or blurred.' },
+      { id: 'U4', text: '<b>Publishing:</b> YouTube plus this workspace; <a href="/competitor">/competitor</a> keeps the reference at arm\'s length.' },
+    ];
+
+    const OPEN = [
+      { id: 'Q1', text: 'Confirm Duet, Grok bot and ChatGPT Dots prices and plan names on publish day.' },
+      { id: 'Q2', text: '<code>[PROOF]</code> the app screenshots: blur emails, sponsor names and leads.' },
+      { id: 'Q3', text: 'End-card App Store link and the free-tier comparison promise.' },
+    ];
+
+    const OBJECTIVES = [
+      {
+        id: 'O1', title: 'Lock the 3-minute script',
+        krs: [
+          { id: 'O1.KR1', text: 'Script v9 is live on /script: CTA now says membership is free for students ([CONFIRM] eligibility)', target: '8 scenes, ≤3:10' },
+          { id: 'O1.KR2', text: 'Prices and plan names verified from /strategy (Duet $20, Grok bot $30/≈$200, Dots $20); 150+ countries, not worldwide yet', target: 'publish-day re-check' },
+          { id: 'O1.KR3', text: 'Read-through at 160 wpm stays under 3:10 and every scene has one on-screen line', target: '≤3:10' },
+        ],
+      },
+      {
+        id: 'O2', title: 'Record and cut it simply',
+        krs: [
+          { id: 'O2.KR1', text: 'Face-cam takes recorded for the five face scenes (S1, S2, S5, S7, S8)', target: '5 / 5 takes' },
+          { id: 'O2.KR2', text: 'Phone walkthrough captured once, with personal data blurred', target: '1 clean capture' },
+          { id: 'O2.KR3', text: 'Export 1920×1080, 30 fps, about −14 LUFS, captions of 8–12 words per beat', target: '1 cut' },
+        ],
+      },
+      {
+        id: 'O3', title: 'Publish and keep the loop',
+        krs: [
+          { id: 'O3.KR1', text: 'Upload to YouTube with the App Store link and the next-video tease', target: '1 upload' },
+          { id: 'O3.KR2', text: 'Every change logged on /changes with a script or app version', target: '0 unlogged' },
+          { id: 'O3.KR3', text: 'No open feedback on /okr when the video ships', target: '0 open' },
+        ],
+      },
+    ];
+
+    const STATUS_KEY = 'dp-okr-status-v3';
+    const NOTE_KEY = 'dp-okr-notes-v2';
+    const ROUNDS_KEY = 'dp-okr-rounds-v2';
+    const DEFAULT_STATUS = {
+      'O1.KR1': 'Done',
+      'O1.KR2': 'In progress',
+      'O1.KR3': 'In progress',
+      'O2.KR1': 'Not started',
+      'O2.KR2': 'Not started',
+      'O2.KR3': 'Not started',
+      'O3.KR1': 'Not started',
+      'O3.KR2': 'In progress',
+      'O3.KR3': 'In progress',
+    };
+    let status = JSON.parse(localStorage.getItem(STATUS_KEY) || JSON.stringify(DEFAULT_STATUS));
+    let rounds = Number(localStorage.getItem(ROUNDS_KEY) || 0);
+    let notes = JSON.parse(localStorage.getItem(NOTE_KEY) || '{"general":"","items":{}}');
+    notes.items = notes.items || {};
+    notes.general = notes.general || '';
+
+    let hidden = new Set();
+    let pendingUndo = null;
+    let undoStamp = null;
+
+    const allLines = () => [
+      ...UNDERSTOOD.map((x) => ({ ...x, kind: 'understood' })),
+      ...OPEN.map((x) => ({ ...x, kind: 'open' })),
+      ...OBJECTIVES.flatMap((o) => o.krs.map((k) => ({ ...k, kind: 'kr', objective: o.title }))),
+    ];
+    const lineById = (id) => allLines().find((x) => x.id === id) || null;
+    const delStatus = (msg, cls = '') => { const el = document.getElementById('delStatus'); el.textContent = msg; el.className = 'status ' + cls; };
+
+    function visibleLines(list) { return list.filter((x) => !hidden.has(x.id)); }
+
+    function renderLists() {
+      const li = (x) => `
+        <li data-line="${esc(x.id)}" style="display:flex;gap:8px;align-items:flex-start;justify-content:space-between;padding:5px 0">
+          <span style="flex:1">${x.text}</span>
+          <button class="btn" type="button" data-del="${esc(x.id)}" title="Delete this line (logs it to feedback)">🗑</button>
+        </li>`;
+      document.getElementById('understood').innerHTML = visibleLines(UNDERSTOOD).map(li).join('') || '<li class="stat">All lines deleted.</li>';
+      document.getElementById('openItems').innerHTML = visibleLines(OPEN).map(li).join('') || '<li class="stat">All lines deleted.</li>';
+    }
+
+    function renderOkrs() {
+      document.getElementById('okrs').innerHTML = OBJECTIVES.map((o) => `
+        <div class="card" style="margin-bottom:14px">
+          <h3>${esc(o.id)} · ${esc(o.title)}</h3>
+          ${visibleLines(o.krs).map((k) => `
+            <div data-line="${esc(k.id)}" style="border-top:1px solid var(--line);padding:12px 0">
+              <div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap">
+                <span class="pill gold">${esc(k.id)}</span>
+                <span style="flex:1;min-width:240px">${esc(k.text)} <span data-check="${esc(k.id)}" class="ok" style="font-weight:800"></span></span>
+                <span class="stat">target: <b>${esc(k.target)}</b></span>
+                <select data-status="${esc(k.id)}" style="width:auto">
+                  ${['Not started', 'In progress', 'Done', 'Blocked'].map((v) => `<option ${(status[k.id] || 'Not started') === v ? 'selected' : ''}>${v}</option>`).join('')}
+                </select>
+                <button class="btn" type="button" data-del="${esc(k.id)}" title="Delete this key result (logs it to feedback)">🗑</button>
+              </div>
+              <textarea data-note="${esc(k.id)}" placeholder="Feedback on ${esc(k.id)}…" style="margin-top:8px;min-height:48px">${esc(notes.items[k.id] || '')}</textarea>
+            </div>`).join('') || '<p class="stat" style="margin:8px 0 0">All key results deleted.</p>'}
+        </div>`).join('');
+      updateCount();
+    }
+
+    function render() {
+      renderLists();
+      renderOkrs();
+      document.getElementById('restoreAll').hidden = hidden.size === 0;
+    }
+
+    function updateCount() {
+      const n = Object.values(notes.items).filter((v) => v && v.trim()).length + (notes.general.trim() ? 1 : 0);
+      document.getElementById('noteCount').textContent = n + ' note(s) waiting · ' + rounds + ' round(s) collected · ' + hidden.size + ' line(s) deleted';
+      document.querySelectorAll('[data-check]').forEach((el) => {
+        const has = (notes.items[el.dataset.check] || '').trim().length > 0;
+        el.textContent = has ? '✓ feedback collected' : '';
+        el.className = has ? 'ok' : '';
+      });
+      if (window.refreshNavBadge) window.refreshNavBadge();
+    }
+
+    async function saveHidden() {
+      try {
+        await fetch('/api/okr', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ hidden: [...hidden] }),
+        });
+      } catch (e) {
+        delStatus('Could not save the deletion: ' + e.message, 'err');
+      }
+    }
+
+    async function logFeedback(text) {
+      try {
+        await fetch('/api/activity', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ action: 'feedback', detail: `/okr: deleted line — ${String(text).replace(/<[^>]+>/g, '').slice(0, 300)}` }),
+        });
+      } catch (e) {}
+      loadRecent();
+    }
+
+    async function loadRecent() {
+      try {
+        const res = await fetch('/api/activity', { cache: 'no-store' });
+        const d = await res.json();
+        const rows = (d.activity || []).filter((a) => String(a.detail || '').startsWith('/okr: deleted')).slice(0, 10);
+        document.getElementById('recent').innerHTML = rows.length
+          ? rows.map((a) => `
+            <div style="display:flex;gap:10px;align-items:baseline;padding:5px 0;border-bottom:1px solid var(--line)">
+              <span class="stat" style="min-width:150px">${esc(new Date(a.at).toLocaleString())}</span>
+              <span class="pill">🗑 deleted</span>
+              <span style="font-size:14px">${esc(String(a.detail).replace('/okr: deleted line — ', ''))}</span>
+            </div>`).join('')
+          : '<p class="stat" style="margin:0">Nothing deleted yet. Use 🗑 on any line and it will appear here.</p>';
+      } catch (e) {
+        document.getElementById('recent').innerHTML = '<p class="flag">Could not load the feedback log.</p>';
+      }
+    }
+
+    function showUndo(id, label) {
+      pendingUndo = { id, label };
+      const btn = document.getElementById('undoBtn');
+      btn.hidden = false;
+      btn.textContent = `↩ Undo delete of ${label}`;
+      clearTimeout(undoStamp);
+      undoStamp = setTimeout(() => { btn.hidden = true; pendingUndo = null; }, 15000);
+    }
+
+    document.addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-del]');
+      if (!btn) return;
+      const id = btn.dataset.del;
+      const line = lineById(id);
+      if (!line) return;
+      const label = line.id;
+      hidden.add(id);
+      await saveHidden();
+      delStatus(`🗑 Deleted ${label} — logged to feedback below.`, 'ok');
+      logFeedback(line.text);
+      render();
+      showUndo(id, label);
+    });
+
+    document.getElementById('undoBtn').addEventListener('click', async () => {
+      if (!pendingUndo) return;
+      hidden.delete(pendingUndo.id);
+      await saveHidden();
+      delStatus(`↩ Restored ${pendingUndo.label}.`, 'ok');
+      pendingUndo = null;
+      document.getElementById('undoBtn').hidden = true;
+      render();
+    });
+
+    document.getElementById('restoreAll').addEventListener('click', async () => {
+      hidden.clear();
+      await saveHidden();
+      delStatus('♻️ All deleted lines restored.', 'ok');
+      render();
+    });
+
+    const saveNotes = () => { localStorage.setItem(NOTE_KEY, JSON.stringify(notes)); updateCount(); };
+    const noteStatus = (msg, cls = '') => { const el = document.getElementById('noteStatus'); el.textContent = msg; el.className = 'status ' + cls; };
+
+    document.getElementById('okrs').addEventListener('input', (e) => {
+      if (e.target.dataset.note) { notes.items[e.target.dataset.note] = e.target.value; saveNotes(); }
+    });
+    document.getElementById('okrs').addEventListener('change', (e) => {
+      if (e.target.dataset.status) {
+        status[e.target.dataset.status] = e.target.value;
+        localStorage.setItem(STATUS_KEY, JSON.stringify(status));
+      }
+    });
+
+    const general = document.getElementById('generalNote');
+    general.value = notes.general;
+    general.addEventListener('input', (e) => { notes.general = e.target.value; saveNotes(); });
+
+    document.getElementById('copyFeedback').onclick = async () => {
+      const lines = ['# OKR feedback', ''];
+      if (notes.general.trim()) lines.push('## General', notes.general.trim(), '');
+      const withNotes = OBJECTIVES.flatMap((o) => o.krs.map((k) => ({ o, k }))).filter(({ k }) => !hidden.has(k.id) && (notes.items[k.id] || '').trim());
+      if (withNotes.length) {
+        lines.push('## Key results');
+        for (const { o, k } of withNotes) lines.push(`- **${k.id}** (${o.title}) [${status[k.id] || 'Not started'}]: ${notes.items[k.id].trim()}`);
+      }
+      const deleted = [...hidden].map((id) => lineById(id)).filter(Boolean);
+      if (deleted.length) {
+        lines.push('', '## Deleted lines');
+        for (const d of deleted) lines.push(`- ${d.id}: ${String(d.text).replace(/<[^>]+>/g, '')}`);
+      }
+      if (lines.length <= 2) { noteStatus('No notes to collect yet.', 'err'); return; }
+      try {
+        await navigator.clipboard.writeText(lines.join('\n'));
+      } catch {
+        noteStatus('Clipboard blocked. Notes kept, nothing cleared.', 'err');
+        return;
+      }
+      rounds += 1;
+      localStorage.setItem(ROUNDS_KEY, String(rounds));
+      notes = { general: '', items: {} };
+      general.value = '';
+      saveNotes();
+      document.querySelectorAll('textarea[data-note]').forEach((t) => { t.value = ''; });
+      render();
+      noteStatus(`Round ${rounds} collected and copied. Notes cleared. Paste it to Claude.`, 'ok');
+    };
+    document.getElementById('clearNotes').onclick = () => {
+      if (!confirm('Clear all OKR notes in this browser?')) return;
+      notes = { general: '', items: {} };
+      general.value = '';
+      saveNotes();
+      document.querySelectorAll('textarea[data-note]').forEach((t) => { t.value = ''; });
+      noteStatus('Cleared.', 'ok');
+    };
+
+    (async () => {
+      try {
+        const res = await fetch('/api/okr', { cache: 'no-store' });
+        const d = await res.json();
+        hidden = new Set(Array.isArray(d.hidden) ? d.hidden : []);
+      } catch (e) {}
+      render();
+      loadRecent();
+    })();
+  </script>
+</body>
+</html>

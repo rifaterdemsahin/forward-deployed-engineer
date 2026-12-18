@@ -1,0 +1,618 @@
+{
+ "_note": "MASTER_SPEC §5.3: one delivery cue per sentence for the Prompter page and PDF. `at` = the sentence's first words; a sentence without a match keeps the previous cue. Edit with the script (dependency map §5.4). `face` and `hands` = how to show the emotion on camera (Prompter hint, §5.3).",
+ "scenes": {
+  "S1": [
+   {
+    "at": "I just passed Anthropic’s",
+    "e": "😎",
+    "cue": "confident, bold hook",
+    "face": "half smile, eyes locked on lens",
+    "hands": "still, then one firm point"
+   },
+   {
+    "at": "Look, I’m coming from",
+    "e": "🦖",
+    "cue": "wry, self-mocking",
+    "face": "wry half smile, eyes roll",
+    "hands": "thumb at yourself"
+   },
+   {
+    "at": "Sitting in passive lecture",
+    "e": "😩",
+    "cue": "weary, slow",
+    "face": "heavy eyes, small sigh",
+    "hands": "hands drop low"
+   },
+   {
+    "at": "I actually tried twice",
+    "e": "😤",
+    "cue": "frustrated, honest",
+    "face": "brows pinched, slight frown",
+    "hands": "hands open, then drop"
+   },
+   {
+    "at": "Honestly, trying to move",
+    "e": "😅",
+    "cue": "rueful smile",
+    "face": "lopsided smile, small shrug",
+    "hands": "hand rubs neck"
+   },
+   {
+    "at": "And you know what?",
+    "e": "🤔",
+    "cue": "pause, lean in",
+    "face": "lean in, curious brows",
+    "hands": "still, chin on hand"
+   },
+   {
+    "at": "Failing twice with the",
+    "e": "💡",
+    "cue": "upbeat turn",
+    "face": "smile breaks in, brows up",
+    "hands": "hands open upward"
+   },
+   {
+    "at": "Today, the tutor is",
+    "e": "🤝",
+    "cue": "warm, close",
+    "face": "soft smile, lean in",
+    "hands": "hands near chest"
+   },
+   {
+    "at": "And unlike cramming for",
+    "e": "📈",
+    "cue": "earnest",
+    "face": "open face, soft brows",
+    "hands": "open palms forward"
+   },
+   {
+    "at": "It’s a compounding capability",
+    "e": "🔥",
+    "cue": "strong, certain",
+    "face": "firm, eyes locked",
+    "hands": "fist on the beat"
+   },
+   {
+    "at": "That’s why getting this",
+    "e": "🙂",
+    "cue": "personal, proud",
+    "face": "warm smile, chin up",
+    "hands": "hand to chest"
+   },
+   {
+    "at": "And if you are",
+    "e": "⚠️",
+    "cue": "urgent, direct",
+    "face": "intense eyes, lean in",
+    "hands": "point at the lens"
+   }
+  ],
+  "S2": [
+   {
+    "at": "Before we dive into",
+    "e": "🧠",
+    "cue": "focused, teacherly",
+    "face": "warm but focused, nod",
+    "hands": "open palm explains"
+   },
+   {
+    "at": "For the last twenty",
+    "e": "🕰️",
+    "cue": "calm, looking back",
+    "face": "soft eyes, slow blink",
+    "hands": "hands rest together"
+   },
+   {
+    "at": "A user clicked a",
+    "e": "🖱️",
+    "cue": "crisp, rhythmic",
+    "face": "alert, nod on beats",
+    "hands": "tap the beat"
+   },
+   {
+    "at": "You paid for compute",
+    "e": "🧊",
+    "cue": "flat, matter-of-fact",
+    "face": "neutral, steady",
+    "hands": "still"
+   },
+   {
+    "at": "That era is over.",
+    "e": "✋",
+    "cue": "firm stop",
+    "face": "serious, chin level",
+    "hands": "stop palm forward"
+   },
+   {
+    "at": "When you build real",
+    "e": "🚀",
+    "cue": "energy up",
+    "face": "big smile, eyes wide",
+    "hands": "hands up and out"
+   },
+   {
+    "at": "And here is the",
+    "e": "💸",
+    "cue": "serious, weighty",
+    "face": "slow blink, low brows",
+    "hands": "hands still, low"
+   },
+   {
+    "at": "You aren’t just paying",
+    "e": "🙅",
+    "cue": "shake the head",
+    "face": "slow head shake",
+    "hands": "small wave-off"
+   },
+   {
+    "at": "You are continuously funding",
+    "e": "⚙️",
+    "cue": "steady, counting",
+    "face": "steady, nod per number",
+    "hands": "count on fingers"
+   },
+   {
+    "at": "First, iterative learning loops.",
+    "e": "1️⃣",
+    "cue": "punchy",
+    "face": "sharp eyes, quick smile",
+    "hands": "one hard tap"
+   },
+   {
+    "at": "Your bots aren’t static.",
+    "e": "🔁",
+    "cue": "lively",
+    "face": "animated brows, smile",
+    "hands": "expressive hands"
+   },
+   {
+    "at": "Every failure mode, edge",
+    "e": "📊",
+    "cue": "brisk",
+    "face": "neutral, quick nod",
+    "hands": "short chop on each point"
+   },
+   {
+    "at": "You are paying for",
+    "e": "😏",
+    "cue": "dry joke",
+    "face": "straight face, tiny smirk",
+    "hands": "still"
+   },
+   {
+    "at": "Second, security adaptation.",
+    "e": "2️⃣",
+    "cue": "punchy",
+    "face": "sharp eyes, quick smile",
+    "hands": "one hard tap"
+   },
+   {
+    "at": "In a deterministic app,",
+    "e": "🩹",
+    "cue": "simple",
+    "face": "relaxed smile",
+    "hands": "one open palm"
+   },
+   {
+    "at": "In an agentic system",
+    "e": "🛡️",
+    "cue": "alert, serious",
+    "face": "brows level, no smile",
+    "hands": "still, palms down"
+   },
+   {
+    "at": "Security isn’t a one-time",
+    "e": "🔒",
+    "cue": "firm",
+    "face": "steady eyes, set mouth",
+    "hands": "palm down, flat"
+   },
+   {
+    "at": "Third, continuous training and",
+    "e": "3️⃣",
+    "cue": "punchy",
+    "face": "sharp eyes, quick smile",
+    "hands": "one hard tap"
+   },
+   {
+    "at": "Because the underlying models,",
+    "e": "🌊",
+    "cue": "steady build",
+    "face": "rising energy, nod",
+    "hands": "stack hands upward"
+   },
+   {
+    "at": "Once I saw how",
+    "e": "💡",
+    "cue": "realisation",
+    "face": "eyes widen, brows up",
+    "hands": "finger up"
+   },
+   {
+    "at": "It isn’t testing whether",
+    "e": "🎯",
+    "cue": "decisive close",
+    "face": "firm, chin up",
+    "hands": "one clean chop"
+   }
+  ],
+  "S3": [
+   {
+    "at": "Now, before we get",
+    "e": "🤫",
+    "cue": "conspiratorial tip",
+    "face": "lean in, raised brow",
+    "hands": "hand beside mouth"
+   },
+   {
+    "at": "Book it in person",
+    "e": "📍",
+    "cue": "clear instruction",
+    "face": "direct gaze, firm mouth",
+    "hands": "count on fingers"
+   },
+   {
+    "at": "When you take a",
+    "e": "😖",
+    "cue": "cramped, annoyed",
+    "face": "tight lips, eye roll",
+    "hands": "hands squeeze in"
+   },
+   {
+    "at": "At a Pearson VUE",
+    "e": "✍️",
+    "cue": "relieved, bright",
+    "face": "exhale, open smile",
+    "hands": "hands relax open"
+   },
+   {
+    "at": "For an architect exam,",
+    "e": "🙏",
+    "cue": "grateful",
+    "face": "warm smile, soft eyes",
+    "hands": "hand to heart"
+   },
+   {
+    "at": "You are going to",
+    "e": "🌀",
+    "cue": "fast, dense",
+    "face": "focused, little expression",
+    "hands": "small quick moves"
+   },
+   {
+    "at": "Trying to hold that",
+    "e": "🤯",
+    "cue": "overwhelmed",
+    "face": "wide eyes, puff of air",
+    "hands": "hands to head"
+   },
+   {
+    "at": "Being able to quickly",
+    "e": "✅",
+    "cue": "relieved, confident",
+    "face": "easy smile, nod",
+    "hands": "palms open, settle"
+   }
+  ],
+  "S4": [
+   {
+    "at": "With that strategy in",
+    "e": "🧭",
+    "cue": "focused",
+    "face": "slight squint, steady gaze",
+    "hands": "fingertips together"
+   },
+   {
+    "at": "When I first started",
+    "e": "😬",
+    "cue": "confessional",
+    "face": "soft eyes, small shrug",
+    "hands": "hand to chest"
+   },
+   {
+    "at": "In demos, it looked",
+    "e": "✨",
+    "cue": "playful",
+    "face": "grin, raised brow",
+    "hands": "light wiggle of fingers"
+   },
+   {
+    "at": "In production, it got",
+    "e": "💥",
+    "cue": "deadpan disaster",
+    "face": "blank face, slow blink",
+    "hands": "hands still, then drop"
+   },
+   {
+    "at": "The exam tests your",
+    "e": "🎛️",
+    "cue": "firm",
+    "face": "steady eyes, set mouth",
+    "hands": "palm down, flat"
+   },
+   {
+    "at": "Workflows versus autonomous agents:",
+    "e": "⚖️",
+    "cue": "measured",
+    "face": "calm, slow nod",
+    "hands": "slow, even moves"
+   },
+   {
+    "at": "State and memory management:",
+    "e": "🧠",
+    "cue": "calm, precise",
+    "face": "relaxed, steady gaze",
+    "hands": "pinch fingers, small moves"
+   },
+   {
+    "at": "Termination conditions: guaranteeing an",
+    "e": "🛑",
+    "cue": "firm, final",
+    "face": "calm, slow nod",
+    "hands": "palms down, settle"
+   }
+  ],
+  "S5": [
+   {
+    "at": "The second domain, and",
+    "e": "🔧",
+    "cue": "hands-on, keen",
+    "face": "keen eyes, smile",
+    "hands": "mime typing / building"
+   },
+   {
+    "at": "This is another area",
+    "e": "🎓",
+    "cue": "critical",
+    "face": "narrow eyes, flat mouth",
+    "hands": "small wave-off"
+   },
+   {
+    "at": "When your bot interacts",
+    "e": "🔌",
+    "cue": "serious",
+    "face": "no smile, steady eyes",
+    "hands": "still"
+   },
+   {
+    "at": "Here is what the",
+    "e": "🧊",
+    "cue": "cool, direct",
+    "face": "calm, no smile",
+    "hands": "one flat palm"
+   },
+   {
+    "at": "Schema precision: refactoring overlapping",
+    "e": "🎯",
+    "cue": "precise",
+    "face": "focused, small squint",
+    "hands": "pinch fingers"
+   },
+   {
+    "at": "Actionable error payloads: never",
+    "e": "🚫",
+    "cue": "firm 'never'",
+    "face": "head shake, flat mouth",
+    "hands": "cross hands, cut"
+   },
+   {
+    "at": "Instead, returning structured errors",
+    "e": "🙂",
+    "cue": "helpful, warm",
+    "face": "warm smile",
+    "hands": "offer open palm"
+   },
+   {
+    "at": "Context budgeting: dynamically loading",
+    "e": "🎒",
+    "cue": "practical, light",
+    "face": "easy smile",
+    "hands": "casual open hand"
+   }
+  ],
+  "S6": [
+   {
+    "at": "The third pillar brings",
+    "e": "🔁",
+    "cue": "callback, knowing",
+    "face": "half smile, raised brow",
+    "hands": "point back over shoulder"
+   },
+   {
+    "at": "An architecture isn’t finished",
+    "e": "💻",
+    "cue": "grounded",
+    "face": "relaxed, level gaze",
+    "hands": "hands low and still"
+   },
+   {
+    "at": "The exam tests how",
+    "e": "🔢",
+    "cue": "emphatic",
+    "face": "wide eyes, strong brows",
+    "hands": "beat with the fist"
+   },
+   {
+    "at": "Evals over vibes: deterministic",
+    "e": "📏",
+    "cue": "rigorous",
+    "face": "serious, focused",
+    "hands": "mark each step in air"
+   },
+   {
+    "at": "Model tier routing: routing",
+    "e": "💰",
+    "cue": "savvy",
+    "face": "knowing smile, raised brow",
+    "hands": "tap the temple"
+   },
+   {
+    "at": "Runtime guardrails: preventing prompt",
+    "e": "🛡️",
+    "cue": "serious, protective",
+    "face": "brows down, firm",
+    "hands": "shield palm forward"
+   }
+  ],
+  "S7": [
+   {
+    "at": "Now, after failing twice",
+    "e": "💪",
+    "cue": "determined",
+    "face": "set jaw, steady eyes",
+    "hands": "fist closes"
+   },
+   {
+    "at": "I built out the",
+    "e": "🏗️",
+    "cue": "proud builder",
+    "face": "satisfied smile",
+    "hands": "build blocks with hands"
+   },
+   {
+    "at": "Let me show you",
+    "e": "👀",
+    "cue": "inviting",
+    "face": "smile, eyebrows up",
+    "hands": "beckon toward you"
+   },
+   {
+    "at": "Here on the main",
+    "e": "🗺️",
+    "cue": "guided tour",
+    "face": "friendly, eyes follow",
+    "hands": "sweep hand across"
+   },
+   {
+    "at": "Down here, we have",
+    "e": "✏️",
+    "cue": "practical",
+    "face": "neutral, nod",
+    "hands": "show size between hands"
+   },
+   {
+    "at": "And the best part",
+    "e": "🎉",
+    "cue": "joyful",
+    "face": "big smile",
+    "hands": "hands up, light"
+   },
+   {
+    "at": "Look at these posts",
+    "e": "📣",
+    "cue": "excited",
+    "face": "grin, eyebrows up",
+    "hands": "quick open hands"
+   },
+   {
+    "at": "You’ve got members coming",
+    "e": "🌍",
+    "cue": "inclusive, warm",
+    "face": "smile, eyes to lens",
+    "hands": "arms open wide"
+   },
+   {
+    "at": "This isn’t knowledge you",
+    "e": "♾️",
+    "cue": "heartfelt",
+    "face": "soft smile, slow blink",
+    "hands": "hand to chest"
+   }
+  ],
+  "S8": [
+   {
+    "at": "And if you’re watching",
+    "e": "💼",
+    "cue": "empathetic",
+    "face": "soft eyes, slight head tilt",
+    "hands": "hand to chest"
+   },
+   {
+    "at": "In our community, we’ve",
+    "e": "🪜",
+    "cue": "clear, structured",
+    "face": "steady, slight nod",
+    "hands": "place points left to right"
+   },
+   {
+    "at": "First is the Delivery",
+    "e": "1️⃣",
+    "cue": "announce",
+    "face": "bright eyes, big smile",
+    "hands": "open both arms out"
+   },
+   {
+    "at": "Getting certified is a",
+    "e": "🏅",
+    "cue": "proud",
+    "face": "smile, chin up",
+    "hands": "thumb to chest"
+   },
+   {
+    "at": "As a Delivery Pilot,",
+    "e": "🧑‍✈️",
+    "cue": "confident",
+    "face": "chin level, slight smile",
+    "hands": "steeple or still"
+   },
+   {
+    "at": "Second is the Forward",
+    "e": "2️⃣",
+    "cue": "announce",
+    "face": "bright eyes, big smile",
+    "hands": "open both arms out"
+   },
+   {
+    "at": "Once you master delivery,",
+    "e": "🚀",
+    "cue": "aspirational",
+    "face": "soft smile, eyes lift",
+    "hands": "open palm rises"
+   },
+   {
+    "at": "In this new era,",
+    "e": "🤖",
+    "cue": "matter-of-fact",
+    "face": "neutral, steady",
+    "hands": "small open palm"
+   },
+   {
+    "at": "What companies desperately need",
+    "e": "🔥",
+    "cue": "urgent, strong",
+    "face": "intense, brows down",
+    "hands": "chop the beat"
+   },
+   {
+    "at": "Simply put: Pilots sort",
+    "e": "🎯",
+    "cue": "crisp summary",
+    "face": "firm, nod per point",
+    "hands": "tick off on fingers"
+   },
+   {
+    "at": "Universities aren’t training people",
+    "e": "⏳",
+    "cue": "urgent opportunity",
+    "face": "wide eyes, lean in",
+    "hands": "point at the lens"
+   }
+  ],
+  "S9": [
+   {
+    "at": "If you want access",
+    "e": "🤝",
+    "cue": "warm invite",
+    "face": "warm smile",
+    "hands": "beckon toward you"
+   },
+   {
+    "at": "And if you want",
+    "e": "👉",
+    "cue": "point, smile",
+    "face": "smile",
+    "hands": "point at the lens"
+   }
+  ]
+ }
+}

@@ -1,0 +1,658 @@
+{
+  "_about": "MASTER_SPEC §26 Spec updates: every version in spec/CHANGELOG.md with what changed in the spec, why (the rationale), what prompted it, the sections and the PR. /spec-updates reads it; tools/spec/coverage.mjs fails npm run check when a CHANGELOG version has no entry here or an entry has no 'why'. Add the entry in the same PR as the change.",
+  "repo": "https://github.com/rifaterdemsahin/december-2026-video-1-long",
+  "kinds": {
+    "rule": "🛡️ Rule / guardrail",
+    "pattern": "🧩 Reusable pattern",
+    "fix": "🔧 Fix",
+    "content": "🎬 Content"
+  },
+  "updates": [
+    {
+      "version": "0.7.23",
+      "date": "2026-12-16",
+      "title": "Menus by usage, two-way page links, voice clone",
+      "kind": "pattern",
+      "sections": [
+        "§5",
+        "§5.7",
+        "§22",
+        "§23"
+      ],
+      "change": "The menu groups now follow the production order, and the most-used pages come first. Ops pages moved to 📐 Spec & Ops, and an order saved for the old layout is dropped once. Every production page gets a flow bar (← previous · next → and related pages, always linked both ways). `/tools` and §23 add the voice clone for audio gaps that were never recorded, with checkpoint G2.",
+      "why": "About 50 pages in groups that grew by accretion meant hunting through menus during a shoot. Production order puts the next step one click away, and two-way links mean no page is a dead end. Missing lines had no fix after the shoot except a reshoot, and the creator already had a tool for it (lesson L31).",
+      "trigger": "Erdem: “reevaluate the project menus and reorder them based on their usage … bidirectionally link them logically for practical production. Add this project to the tools … where i close the audio gaps that are not recorded”.",
+      "pr": null,
+      "where": "main"
+    },
+    {
+      "version": "0.7.22",
+      "date": "2026-12-16",
+      "title": "Spec updates page",
+      "kind": "rule",
+      "sections": [
+        "§26",
+        "§11"
+      ],
+      "change": "`/spec-updates` lists every spec update with what changed, why, what prompted it, the sections and the PR. Rule: every CHANGELOG version needs an entry with its reason, and `npm run check` fails without one.",
+      "why": "A changelog says what changed but not why. Without the why, the next video can’t judge whether a rule still applies, and rules get dropped or repeated.",
+      "trigger": "Erdem: \"create a page for spec updates and explain all the spec updates that are done with their rationale\".",
+      "pr": null,
+      "where": "main"
+    },
+    {
+      "version": "0.7.21",
+      "date": "2026-12-16",
+      "title": "§25 One review round → the next render",
+      "kind": "pattern",
+      "sections": [
+        "§25"
+      ],
+      "change": "§25 maps each kind of review note to the technique, the file and the v10 example. It also gives the order of work and a delegation prompt for the next round.",
+      "why": "A review round was the most repeated loop of the whole video. Writing the v9 → v10 round down makes the next one a recipe.",
+      "trigger": "Follow-up to the v10 render.",
+      "pr": 41,
+      "where": "feat/a-roll-v4 (not merged yet)"
+    },
+    {
+      "version": "0.7.20",
+      "date": "2026-12-16",
+      "title": "A-roll v10: clean-plate key, frame-exact cuts",
+      "kind": "pattern",
+      "sections": [
+        "§23"
+      ],
+      "change": "Additions to §23: a clean-plate key (`aroll-key.py`), pauses measured on the waveform (`tighten-cutlist.mjs`, `time-cutlist.mjs`), `aroll-render.mjs --plan` refusing a slide whose line isn’t spoken, and real community pages with names and faces blurred.",
+      "why": "These answer the 13 notes on v9 with tools instead of hand edits, so the same note can’t come back (lessons L27–L30).",
+      "trigger": "Erdem’s 13 review notes on render v9.",
+      "pr": 40,
+      "where": "feat/a-roll-v4 (not merged yet)"
+    },
+    {
+      "version": "0.7.19",
+      "date": "2026-12-16",
+      "title": "Better green-screen key with the setup you have",
+      "kind": "rule",
+      "sections": [
+        "§5.5.1"
+      ],
+      "change": "Studio opens with what to change at the shoot: zoom to 50 mm, step forward to about 1.15 m, light the screen from the sides, use the side light as a hair light, check the Ninja waveform, mind clothes and hair.",
+      "why": "Fixing the key at the shoot costs less than fixing it in every render (lessons L14, L15).",
+      "trigger": "Erdem asked how to get a better key with the gear he already has.",
+      "pr": 39,
+      "where": "main"
+    },
+    {
+      "version": "0.7.18",
+      "date": "2026-12-16",
+      "title": "Checkpoints page; deploys from GitHub; full spec audit",
+      "kind": "rule",
+      "sections": [
+        "§21",
+        "§22",
+        "§23",
+        "§24",
+        "§10"
+      ],
+      "change": "The gates get their own page, `/checkpoints`. Every merge deploys from GitHub Actions, with flyctl pinned and checked against its SHA-256. The location defaults to \"Home studio\". New sections: §22 where work runs, §23 the A-roll handoff and defaults, and §24 the coverage check, which fails `npm run check` if anything ships without being in the spec.",
+      "why": "Deploys failed when the Mac slept (lesson L03). A street name sat on a public page (L17). Features had landed in code without reaching the spec (L26). The audit covered every PR, the chat and the A-roll branch.",
+      "trigger": "Erdem: \"change it to Home studio and have a page for checkpoints … fly.io token saved as a secret\" and \"scan all of the project and make sure the things have landed to the specs\".",
+      "pr": 37,
+      "where": "main"
+    },
+    {
+      "version": "0.7.17",
+      "date": "2026-12-16",
+      "title": "Lessons & prevention system",
+      "kind": "rule",
+      "sections": [
+        "§21",
+        "§7",
+        "§10"
+      ],
+      "change": "§21: a lessons register (symptom, root cause, prevention, the file that enforces it) and four gates (G0 before the script, G1 before the shoot, G2 after it, G3 before going online). `npm run check` validates both. AGENTS.md gets a Project facts table.",
+      "why": "Most fix rounds on this video were the same kinds of problem caught late, one at a time (six checklist rounds, four thumbnail rounds, a script changed after the VO, a guessed deploy target). A gate catches them before they happen. A check that runs on every commit keeps the list from going stale.",
+      "trigger": "Erdem: \"create me a system and updates that are needed on the spec so in the future videos I do not repeat the same issues\".",
+      "pr": 36,
+      "where": "main"
+    },
+    {
+      "version": "0.7.16",
+      "date": "2026-12-16",
+      "title": "Review-feedback learner; /generations ledger; cut rules",
+      "kind": "rule",
+      "sections": [
+        "§2",
+        "§6"
+      ],
+      "change": "Rules: last take only, silence trim, zero-stretch A-roll, and captions corrected against the screenplay. Every AI-generated asset is logged on `/generations`. A skill splits review notes into one-off fixes and reusable rules.",
+      "why": "58 review notes arrived at once. The reusable ones had to reach the spec so the next video never needs them again (lessons L19, L20, L24).",
+      "trigger": "Erdem’s 58-item review of the v5 render.",
+      "pr": 40,
+      "where": "feat/a-roll-v4 (not merged yet)"
+    },
+    {
+      "version": "0.7.15",
+      "date": "2026-12-16",
+      "title": "Early music & SFX; zoomed A-roll key; red-in-white captions",
+      "kind": "pattern",
+      "sections": [
+        "§2",
+        "§6"
+      ],
+      "change": "Music and SFX are generated early through fal.ai. A-roll is keyed with chromakey + despill. Captions are animated word by word, red in a white pill.",
+      "why": "Sound and captions shape the feel of the first cut, so leaving them to the end hid problems.",
+      "trigger": "First A-roll renders (v4, v5) from Erdem’s Antigravity handoff.",
+      "pr": 40,
+      "where": "feat/a-roll-v4 (not merged yet)"
+    },
+    {
+      "version": "0.7.14",
+      "date": "2026-12-16",
+      "title": "Step 0: Reverse Response decides what to shoot",
+      "kind": "rule",
+      "sections": [
+        "§16.4"
+      ],
+      "change": "Rule: a video’s topic is chosen first with the Reverse Response marketing tool, and the reason is recorded on `/why`.",
+      "why": "The topic decision is the step with the most leverage, and it wasn’t written down (lesson L25).",
+      "trigger": "Erdem: \"this is how we decide on what to shoot on and mention it in the specs\".",
+      "pr": 35,
+      "where": "main"
+    },
+    {
+      "version": "0.7.13",
+      "date": "2026-12-16",
+      "title": "Your Layout = the saved real room",
+      "kind": "content",
+      "sections": [
+        "§5.5"
+      ],
+      "change": "The creator’s exported room is the default layout, and the export is kept in `spec/studio/`.",
+      "why": "The next video starts from the real room, not the template. The planner also showed 0.55 m to the screen and 35 mm wider than the screen, which became lessons L14 and L15.",
+      "trigger": "Erdem pasted his studio export.",
+      "pr": 34,
+      "where": "main"
+    },
+    {
+      "version": "0.7.12",
+      "date": "2026-12-16",
+      "title": "Face and hands hints; noise check; deploy age",
+      "kind": "pattern",
+      "sections": [
+        "§5.3",
+        "§5.6",
+        "§5"
+      ],
+      "change": "Each delivery cue says what the face and hands do. There is an outside-noise check. The footer shows how long ago the site was deployed.",
+      "why": "Direction for the body as well as the voice. Noise ruins takes. \"Deployed 14 minutes ago\" tells at a glance whether the latest change is live.",
+      "trigger": "Erdem asked for all three in one message.",
+      "pr": 33,
+      "where": "main"
+    },
+    {
+      "version": "0.7.11",
+      "date": "2026-12-16",
+      "title": "Real room and camera; red lights; Clear",
+      "kind": "fix",
+      "sections": [
+        "§5.5",
+        "§5.6"
+      ],
+      "change": "Studio uses the real 2.10 × 3.30 m room and the Sony ZV-1 zoom field of view, and gains a desk, TV, pegboard and boom bar. The checklist gets \"see both red lights\" and 🧹 Clear.",
+      "why": "The planner had started from the kit’s template room (lesson L13). The red-light check stops a take from being recorded on one device only.",
+      "trigger": "Erdem: \"i am using sony zv1 … the room is 2.10 to 3.30 … add seeing 2 red lights … add a clear button\".",
+      "pr": 32,
+      "where": "main"
+    },
+    {
+      "version": "0.7.10",
+      "date": "2026-12-16",
+      "title": "Four more shoot-day checks",
+      "kind": "content",
+      "sections": [
+        "§5.6"
+      ],
+      "change": "New checks: the next meeting, cables without moving the recorders, front and side monitors, and a key test on the test shot.",
+      "why": "These were remembered during the shoot. Lesson L16 later moved this to one batch, at the G2 retro.",
+      "trigger": "Erdem added them after the first shoot prep.",
+      "pr": 31,
+      "where": "main"
+    },
+    {
+      "version": "0.7.9",
+      "date": "2026-12-16",
+      "title": "Checklist saves reliably; more checks",
+      "kind": "fix",
+      "sections": [
+        "§5.6",
+        "§9"
+      ],
+      "change": "Every tick is mirrored to the device at once and flushed with `sendBeacon` when the page closes. The shoot day fills itself in. New steps were added: tea, pen and paper, test shot, audio check, confidence monitor.",
+      "why": "Ticks were being lost, and missing steps kept surfacing one at a time (lesson L16).",
+      "trigger": "Erdem: \"save the state on the check list … have tea … pen and paper … test shot … audio … confidence monitor\".",
+      "pr": 30,
+      "where": "main"
+    },
+    {
+      "version": "0.7.8",
+      "date": "2026-12-16",
+      "title": "Studio image keeps form values",
+      "kind": "fix",
+      "sections": [
+        "§5.5"
+      ],
+      "change": "`dom-to-png.js` copies typed values, sliders and selects into the snapshot.",
+      "why": "The first export showed blank fields.",
+      "trigger": "Found on the first export.",
+      "pr": 29,
+      "where": "main"
+    },
+    {
+      "version": "0.7.7",
+      "date": "2026-12-16",
+      "title": "The shoot-day routine as a checklist; Studio export",
+      "kind": "pattern",
+      "sections": [
+        "§5.6",
+        "§5.5"
+      ],
+      "change": "The `/production` checklist became the creator’s own routine, in his order (power up → prompter → lights → set → wrap up → pages). Studio gets an export to PNG.",
+      "why": "A routine that lives in a page is followed. One kept in memory is not.",
+      "trigger": "Erdem listed what he does on a shoot day.",
+      "pr": 28,
+      "where": "main"
+    },
+    {
+      "version": "0.7.6",
+      "date": "2026-12-16",
+      "title": "Copy for Elgato",
+      "kind": "pattern",
+      "sections": [
+        "§5.3"
+      ],
+      "change": "📋 Copy for Elgato copies the script as plain text, one sentence a line, with scene markers and optional cues.",
+      "why": "The hardware prompter software takes plain text, and copying by hand dropped lines.",
+      "trigger": "Erdem: \"add a copy to clipboard button for the prompter … i would place this to elgato prompter software\".",
+      "pr": 27,
+      "where": "main"
+    },
+    {
+      "version": "0.7.5",
+      "date": "2026-12-16",
+      "title": "Secrets go into Key Vault from a terminal",
+      "kind": "rule",
+      "sections": [
+        "§8.0"
+      ],
+      "change": "Prerequisite: store or rotate a key with `read -s … az keyvault secret set`, so it is never typed into chat or shown. Rotate any key that was pasted.",
+      "why": "Keys were pasted in chat twice, and the stored key turned out to be invalid on generation day (lesson L04).",
+      "trigger": "Erdem: \"i ran this as well add this to prerequisites in the spec\".",
+      "pr": 25,
+      "where": "main"
+    },
+    {
+      "version": "0.7.4",
+      "date": "2026-12-15",
+      "title": "UML dependency diagram, voice-over player",
+      "kind": "pattern",
+      "sections": [
+        "§5.4",
+        "§5.3"
+      ],
+      "change": "The dependency map is a UML diagram, and feedback can be left on any connection. The Prompter gets a phone-friendly voice-over player (ElevenLabs via fal.ai, Kokoro fallback).",
+      "why": "Connections are where things break, so feedback goes on the arrow. Hearing the script on a phone is the cheapest rehearsal.",
+      "trigger": "Erdem: \"use a uml diagram and give me the ability to give feedback on connections … voiceover mp3 player … responsive for mobile\".",
+      "pr": 24,
+      "where": "main"
+    },
+    {
+      "version": "0.7.3",
+      "date": "2026-12-15",
+      "title": "Studio, Production, page visibility",
+      "kind": "pattern",
+      "sections": [
+        "§5.5",
+        "§5.6",
+        "§5"
+      ],
+      "change": "Patterns: the `/studio` room planner (the creator’s own HTML in an iframe), the `/production` shoot-day board saved to the site, and 👁 visible / 🙈 hidden pages in the menu manager.",
+      "why": "Planning the room and running the shoot day belong in the same workspace as the script. Hiding pages, rather than deleting them, keeps the menu short without losing tools.",
+      "trigger": "Erdem: \"add a studio menu … create a page for production … ability to make a page’s visibility on and off\".",
+      "pr": 23,
+      "where": "main"
+    },
+    {
+      "version": "0.7.2",
+      "date": "2026-12-15",
+      "title": "Delivery cues: one emoji emotion per sentence",
+      "kind": "pattern",
+      "sections": [
+        "§5.3",
+        "§5.4"
+      ],
+      "change": "Every sentence has a cue in `spec/render/emotions.json`, shown on the Prompter and in its PDF. The dependency map checks that every sentence has one.",
+      "why": "Delivery notes next to the words, so the read is directed and not flat.",
+      "trigger": "Erdem: \"PDF version should have all the text and have emotions with emojis\".",
+      "pr": 22,
+      "where": "main"
+    },
+    {
+      "version": "0.7.1",
+      "date": "2026-12-15",
+      "title": "Prompter PDF and the script dependency map",
+      "kind": "rule",
+      "sections": [
+        "§5.3",
+        "§5.4"
+      ],
+      "change": "Rule: when the script or prompter text changes, update every place it feeds, in order (screenplay → cues → seed JSON → live script → voice-over → render → frames → sign-off), until `/dependencies` is green. Also the Prompter PDF.",
+      "why": "Script edits arrived after the voice-over and render, and each one had to be chased through six places by hand. The map makes the chain visible and checkable (lesson L10).",
+      "trigger": "Erdem: \"when the script or prompter gets updated update the related places, create a map of dependencies in the spec and ops menu\".",
+      "pr": 21,
+      "where": "main"
+    },
+    {
+      "version": "0.7.0",
+      "date": "2026-12-15",
+      "title": "Prompter",
+      "kind": "pattern",
+      "sections": [
+        "§5.3"
+      ],
+      "change": "Pattern: `/prompter` reads the latest script version (never a pasted copy), one sentence a line, with wpm, mirror and full screen.",
+      "why": "The creator reads from the same script that feeds the voice-over and the render, so nothing drifts.",
+      "trigger": "Erdem: \"add a prompter page and have the latest script prompt\".",
+      "pr": 20,
+      "where": "main"
+    },
+    {
+      "version": "0.6.9",
+      "date": "2026-12-15",
+      "title": "Online gate: Review PDF sign-off",
+      "kind": "rule",
+      "sections": [
+        "§6",
+        "§12"
+      ],
+      "change": "Rule: nothing goes online (YouTube, Skool, Short, ads) until the creator confirms the Review PDF of that render (`/api/review-signoff`). Agents never press the button.",
+      "why": "A hard stop between \"rendered\" and \"public\", owned by the creator.",
+      "trigger": "Erdem: \"add to the guardrail that it needs to be confirmed before it goes online\".",
+      "pr": 19,
+      "where": "main"
+    },
+    {
+      "version": "0.6.8",
+      "date": "2026-12-15",
+      "title": "Simple Review PDF; arrow keys",
+      "kind": "pattern",
+      "sections": [
+        "§6"
+      ],
+      "change": "There is a simple A4 Review PDF with four frames a page, big timecodes, the line, notes and a tick box (23 pages instead of 87). ↓/↑ move between frames.",
+      "why": "A printout the creator can read and tick away from the screen.",
+      "trigger": "Erdem: \"on the print give a simpler and easier to read one … up and down arrows should move between frames\".",
+      "pr": 18,
+      "where": "main"
+    },
+    {
+      "version": "0.6.7",
+      "date": "2026-12-15",
+      "title": "Player waits for the sound",
+      "kind": "fix",
+      "sections": [
+        "§6"
+      ],
+      "change": "The player shows \"Loading…\" until the audio is ready, and frame URLs carry the extraction time.",
+      "why": "The first play jumped back, and re-extracted frames were hidden by the browser cache.",
+      "trigger": "Found in use.",
+      "pr": 17,
+      "where": "main"
+    },
+    {
+      "version": "0.6.6",
+      "date": "2026-12-15",
+      "title": "Cell player with audio; faster frames",
+      "kind": "pattern",
+      "sections": [
+        "§6"
+      ],
+      "change": "Each frame card gets a player with live view, play with audio, scrub, 0.5×/1× and loop. The page uses 960 px copies, ETag/304 and a day of browser cache.",
+      "why": "A frame has to be felt with its sound to judge timing, and the page had to load fast enough to use.",
+      "trigger": "Erdem: \"a player for mid start end … to feel the frames and play with the audio … update the spec\".",
+      "pr": 16,
+      "where": "main"
+    },
+    {
+      "version": "0.6.5",
+      "date": "2026-12-15",
+      "title": "Title and thumbnail on the frames",
+      "kind": "pattern",
+      "sections": [
+        "§6"
+      ],
+      "change": "`/frames` opens with a title card (with the character count) and the thumbnail at full and search size, plus a feedback box.",
+      "why": "Title and thumbnail are reviewed together with the frames, so packaging problems surface before the render.",
+      "trigger": "Erdem: \"frames should have the title and the thumbnail as well\".",
+      "pr": 15,
+      "where": "main"
+    },
+    {
+      "version": "0.6.4",
+      "date": "2026-12-15",
+      "title": "START / MID / END open in the modal",
+      "kind": "pattern",
+      "sections": [
+        "§5.2"
+      ],
+      "change": "`MediaModal.openNode()` opens a pose large, with ◀ ▶ through the three.",
+      "why": "This extends the modal rule to every media item on `/frames`.",
+      "trigger": "Follow-up to 0.6.3.",
+      "pr": 14,
+      "where": "main"
+    },
+    {
+      "version": "0.6.3",
+      "date": "2026-12-15",
+      "title": "Frames card layout; media opens in a modal",
+      "kind": "pattern",
+      "sections": [
+        "§5.2",
+        "§6"
+      ],
+      "change": "Pattern: images and videos open in a modal (`media-modal.js`), never a new tab. The X-sheet panel sits under the still, and START/MID/END go in the right column.",
+      "why": "This removed vertical scrolling and kept the reviewer on the page.",
+      "trigger": "Erdem’s layout brief for the frames page, then \"when i click on images or media video open in modal popups > update the spec\".",
+      "pr": 13,
+      "where": "main"
+    },
+    {
+      "version": "0.6.2",
+      "date": "2026-12-15",
+      "title": "Generate text-free, letter in code",
+      "kind": "rule",
+      "sections": [
+        "§6"
+      ],
+      "change": "Rule: comic and illustrated shots are generated without text, and the words are added in code (`letter-comics.py`).",
+      "why": "The image model rendered on-image words as gibberish. Lettering in code is exact and editable.",
+      "trigger": "The first fal.ai panels had garbled text.",
+      "pr": 12,
+      "where": "main"
+    },
+    {
+      "version": "0.6.1",
+      "date": "2026-12-15",
+      "title": "Generated shots proposed in the frames",
+      "kind": "content",
+      "sections": [
+        "§6"
+      ],
+      "change": "Four fal.ai drafts were added as proposed. Canva was tried first and hit a credit cooldown after one image.",
+      "why": "This put the shot gate into practice. The cooldown became lesson L06: check generation credits at G0.",
+      "trigger": "Erdem: \"get the necessary shots from canva and fal.ai … first option canva then fal.ai\".",
+      "pr": 11,
+      "where": "main"
+    },
+    {
+      "version": "0.6.0",
+      "date": "2026-12-15",
+      "title": "Shot gate and generated-shot guardrails",
+      "kind": "rule",
+      "sections": [
+        "§6"
+      ],
+      "change": "Rule: new or generated shots land in `/frames` as 🟣 proposed, and reach a render only after the frames are approved. Generated shots: Canva first, fal.ai second, the key only in Key Vault, no real likeness or logos, the generator labelled. A new `screen` slide puts shot-list screenshots into the frames.",
+      "why": "Keeps an unreviewed or AI-made image from slipping into the cut, and keeps paid keys out of the repo.",
+      "trigger": "Erdem: \"make sure the good shots land into frames and they land into the render after the frames gets approved. Add the guardrails to the spec.\"",
+      "pr": 10,
+      "where": "main"
+    },
+    {
+      "version": "0.5.1",
+      "date": "2026-12-15",
+      "title": "Cleaner Skool screens",
+      "kind": "fix",
+      "sections": [
+        "§6"
+      ],
+      "change": "Screenshots are cropped to the content, with no unread badges, no other communities and no \"todo\" line.",
+      "why": "Captures showed private or unfinished UI. This became lesson L09 and a G1 check: clean the page before capturing it.",
+      "trigger": "Found when checking the captures.",
+      "pr": 9,
+      "where": "main"
+    },
+    {
+      "version": "0.5.0",
+      "date": "2026-12-15",
+      "title": "Frames first; real platform screenshots in the shot list",
+      "kind": "rule",
+      "sections": [
+        "§6",
+        "§12"
+      ],
+      "change": "Rule: review `/frames?v=<render>` before the render on `/review` (workflow task `frames-review`). Pattern: capture real screens in the creator’s signed-in Chrome, crop them and log them in `shotlist.json`.",
+      "why": "Stills show problems faster than a moving render, so reviewing them first saves render rounds. Real screens (Skool, LinkedIn certificate) are proof that a placeholder cannot give.",
+      "trigger": "Erdem: \"mention in master spec to review the frames before review the render\".",
+      "pr": 8,
+      "where": "main"
+    },
+    {
+      "version": "0.4.3",
+      "date": "2026-12-15",
+      "title": "Solid green on the thumbnail",
+      "kind": "fix",
+      "sections": [
+        "§6"
+      ],
+      "change": "The text mask includes green letters, so \"92%\" and the tick stay whole.",
+      "why": "Patchy colour reads as a broken image at search size. This is now a G3 check (\"solid text colours\").",
+      "trigger": "Found on review.",
+      "pr": 7,
+      "where": "main"
+    },
+    {
+      "version": "0.4.2",
+      "date": "2026-12-15",
+      "title": "Thumbnail polish",
+      "kind": "fix",
+      "sections": [
+        "§6"
+      ],
+      "change": "The jacket fades sideways, PASSED sits on top with a soft shadow, and the shoulder is smoothed.",
+      "why": "Same root cause as 0.4.1. Each was a separate round because there was no QA list yet (lesson L07).",
+      "trigger": "Found on review.",
+      "pr": 6,
+      "where": "main"
+    },
+    {
+      "version": "0.4.1",
+      "date": "2026-12-15",
+      "title": "Thumbnail fixes: layering, shoulder, outline",
+      "kind": "fix",
+      "sections": [
+        "§6"
+      ],
+      "change": "Panels and headline sit in front of the face, the hidden shoulder is rebuilt, and no outline is left.",
+      "why": "The first composite covered the \"P\" of PASSED and left a hard edge. These became lesson L07 and the G3 thumbnail checklist.",
+      "trigger": "Found when checking the live thumbnail.",
+      "pr": 5,
+      "where": "main"
+    },
+    {
+      "version": "0.4.0",
+      "date": "2026-12-15",
+      "title": "Creator’s face on a designed thumbnail",
+      "kind": "pattern",
+      "sections": [
+        "§6",
+        "§0"
+      ],
+      "change": "New pattern: cut out the headshot (rembg), strip profile-photo extras (the #OPENTOWORK ring, logos), composite it over the placeholder silhouette (`compose-thumbnail.py`), and show it on `/review` and `/videos`.",
+      "why": "A real face beats a silhouette on YouTube. Writing the compositor down means the next thumbnail is one command, not a manual edit.",
+      "trigger": "Erdem: \"use this one and use my face, remove open to work and youtube\".",
+      "pr": 4,
+      "where": "main"
+    },
+    {
+      "version": "0.3.1",
+      "date": "2026-12-15",
+      "title": "Four working docs added; 92% marked [CONFIRM]",
+      "kind": "content",
+      "sections": [
+        "§16.3"
+      ],
+      "change": "Four docs were added to `/notes`. The \"Passed 92%\" claim is tagged `[CONFIRM]` until it is verified.",
+      "why": "This follows the honesty rule: no number goes on screen until it is verified (later lesson L08).",
+      "trigger": "Erdem uploaded his four working docs.",
+      "pr": 3,
+      "where": "main"
+    },
+    {
+      "version": "0.3.0",
+      "date": "2026-12-15",
+      "title": "Notes page for the creator’s working docs",
+      "kind": "pattern",
+      "sections": [
+        "§16.3",
+        "§5"
+      ],
+      "change": "New reusable pattern: `/notes` under 🔎 Research, a list in `public/data/notes.json`, with preview and download.",
+      "why": "Working docs (screenplay PDF, thumbnail concepts) were scattered. One place that says what each doc is for, and which scene it feeds, keeps them in use. The spec says private docs never go there, because the site has no login.",
+      "trigger": "Erdem: \"place them … in the notes page under the research page … add the notes to the spec … it is a reusable component.\"",
+      "pr": 2,
+      "where": "main"
+    },
+    {
+      "version": "0.2.0",
+      "date": "2026-12-15",
+      "title": "Screenplay as data, initial render without Docker",
+      "kind": "pattern",
+      "sections": [
+        "§4",
+        "§6",
+        "§2"
+      ],
+      "change": "The screenplay became data (`spec/render/screenplay.mjs`: scenes, word-for-word lines, beats). Kokoro voice-over now runs through `kokoro-onnx`, and a slide-to-ffmpeg initial render (`initial-format-render.mjs`) produces v1.",
+      "why": "A screenplay stored as data can be voiced, rendered, captioned and checked from one source. The cloud agent has no Docker and huggingface.co is blocked, so the voice needed a path that writes the same `<ID>.mp3` + `words.json` contract without the container.",
+      "trigger": "Erdem sent the screenplay and wanted a first render to iterate on.",
+      "pr": 1,
+      "where": "main"
+    },
+    {
+      "version": "0.1.0",
+      "date": "2026-12-15",
+      "title": "Workspace created from the video kit",
+      "kind": "pattern",
+      "sections": [
+        "§15",
+        "§7"
+      ],
+      "change": "The workspace, its pages and this spec were generated from the reusable kit (kit v0.6.0) with `templates.mjs new`, instead of being written from scratch.",
+      "why": "One kit for every video, so each new video starts with every tool the last one built. Scaffolding fills names, the Fly app and the sync target, and it boots the server to prove the copy works.",
+      "trigger": "Erdem asked to build this video from the MASTER_SPEC of his earlier 3D-animation repo.",
+      "pr": 1,
+      "where": "main"
+    }
+  ]
+}

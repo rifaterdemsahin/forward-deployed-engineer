@@ -1,0 +1,26 @@
+node_modules/
+/data/
+.venv/
+venv/
+.env*
+*.log
+.DS_Store
+.fly/
+
+# research material from the reference video: local only
+research/
+public/video/.hyperframes/
+public/video/assets/audio/.tmp/
+
+.kokoro-tunnel
+
+public/video/renders/initial/*
+!public/video/renders/initial/art/
+public/video/renders/initial/art/*-[0-9].jpg
+__pycache__/
+
+# live capture status for /render (local only)
+public/video/renders/*.progress.json
+
+# raw VO (mp3 + words.json are committed)
+public/video/assets/audio/*.wav

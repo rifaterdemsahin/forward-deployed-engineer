@@ -1,0 +1,64 @@
+{
+  "title": "[CONFIRM: reference video title]",
+  "channel": "[CONFIRM: channel]",
+  "url": "https://example.com",
+  "duration": "0:00",
+  "note": "Placeholder reference. Replace with the beats of the video you reverse engineer.",
+  "beats": [
+    {
+      "id": "R1",
+      "time": "0:00-0:15",
+      "name": "Hook",
+      "path": "Core",
+      "framing": "Face full",
+      "vo": "Reference hook beat.",
+      "onscreen": "THE QUESTION",
+      "visual": "",
+      "transcript": ""
+    },
+    {
+      "id": "R2",
+      "time": "0:15-0:45",
+      "name": "The problem",
+      "path": "Core",
+      "framing": "Face + line-art",
+      "vo": "Reference the problem beat.",
+      "onscreen": "THE PROBLEM",
+      "visual": "",
+      "transcript": ""
+    },
+    {
+      "id": "R3",
+      "time": "0:45-1:30",
+      "name": "The plan",
+      "path": "Core",
+      "framing": "Screen capture",
+      "vo": "Reference the plan beat.",
+      "onscreen": "THE PLAN",
+      "visual": "",
+      "transcript": ""
+    },
+    {
+      "id": "R4",
+      "time": "1:30-2:15",
+      "name": "The result",
+      "path": "Core",
+      "framing": "Face + B-roll",
+      "vo": "Reference the result beat.",
+      "onscreen": "THE RESULT",
+      "visual": "",
+      "transcript": ""
+    },
+    {
+      "id": "R5",
+      "time": "2:15-2:30",
+      "name": "Call to action",
+      "path": "Core",
+      "framing": "Face full",
+      "vo": "Reference call to action beat.",
+      "onscreen": "WHAT NEXT",
+      "visual": "",
+      "transcript": ""
+    }
+  ]
+}

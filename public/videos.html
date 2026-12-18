@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Videos · Forward Deployed Engineer</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+</head>
+<body data-page="videos">
+  <div id="nav"></div>
+  <main>
+    <h1>📺 YouTube Publish</h1>
+    <p class="lead" id="pubLead">Curiosity-driven thumbnail, title, chaptered description, and Review PDF gate for the latest render (MASTER_SPEC §6, §6.4).</p>
+    <div id="gateBanner"></div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span class="pill gold">🧲 Curiosity Packaging</span>
+          <span id="titleLenPill" class="pill">— chars</span>
+          <span id="pubSaveStatus" class="muted" style="font-size:12.5px"></span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <a class="btn" id="openPdfBtn" href="/api/frames.pdf?render=initial-format-v12" target="_blank" rel="noopener">🖨️ Open Review PDF</a>
+          <a class="btn" href="/checkpoints">🚦 Checkpoints (Sign off)</a>
+          <a class="btn" href="/pinned-comment">📌 Pinned comment</a>
+          <button class="btn" id="copyYtTitle">📋 Copy Title</button>
+          <button class="btn primary" id="copyYtDesc">📋 Copy Description</button>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1.25fr 340px;gap:18px;align-items:start">
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Curiosity Title (≤70 chars, opens an info gap)</div>
+            <input id="ytTitle" type="text" style="width:100%;font-weight:800;font-size:16px" placeholder="Loading curiosity title…">
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Description (first 2 lines spark curiosity + top Skool link + chapters)</div>
+            <textarea id="ytDesc" rows="15" style="width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;line-height:1.5" placeholder="Loading description…"></textarea>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <button class="btn primary" id="savePubBtn">💾 Save Packaging</button>
+            <button class="btn" id="resetPubBtn" title="Rebuild title and chapter description from spec/render/packaging.json and the latest render JSON">↺ Reset to Curiosity Defaults</button>
+            <span class="muted" id="curiosityHint" style="font-size:12px"></span>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Thumbnail (1280×720 · curiosity gap)</div>
+          <a id="thumbLink" href="/video/assets/cards/youtube-thumbnail.png?v={{APP_VERSION}}" data-modal-caption="YouTube Thumbnail (1280×720)" style="display:block;border-radius:10px;overflow:hidden;border:2px solid var(--brand)">
+            <img id="thumbImg" src="/video/assets/cards/youtube-thumbnail.png?v={{APP_VERSION}}" alt="YouTube Thumbnail" style="width:100%;display:block;aspect-ratio:16/9;object-fit:cover">
+          </a>
+          <div style="display:flex;align-items:center;gap:10px">
+            <img id="thumbSmallImg" src="/video/assets/cards/youtube-thumbnail-336.jpg?v={{APP_VERSION}}" alt="Search result size preview" style="width:168px;height:94px;border-radius:6px;border:1px solid var(--line);object-fit:cover">
+            <span class="muted" style="font-size:12px;line-height:1.4">Search-result check (168×94): solid text, no [CONFIRM] numbers, open loop intact.</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a class="btn" href="/video/assets/cards/youtube-thumbnail.png?v={{APP_VERSION}}" download="youtube-thumbnail.png">⬇ Download PNG</a>
+            <a class="btn" href="/video/assets/cards/youtube-thumbnail-full.jpg?v={{APP_VERSION}}" target="_blank" rel="noopener">🔍 1080p Full</a>
+          </div>
+          <div style="border-top:1px solid var(--line);padding-top:10px;font-size:12.5px;color:var(--muted);line-height:1.5">
+            <b style="color:var(--text)">Curiosity Rule (§6.4):</b><br>
+            1. Thumbnail shows the tension, never spoils the answer.<br>
+            2. Title creates contrast in ≤70 chars.<br>
+            3. First 2 lines raise stakes before the fold.<br>
+            4. Zero unverified stats or <code>[CONFIRM]</code>.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid cols-2">
+      <div class="card">
+        <h3 id="latestHead">Latest Render</h3>
+        <video id="latestVid" controls preload="metadata" playsinline style="width:100%;border-radius:10px;background:#000;aspect-ratio:16/9" src="/video/renders/initial-format-v12.mp4?v={{APP_VERSION}}"></video>
+        <p class="stat" id="latestMeta">Loading latest render metadata…</p>
+      </div>
+      <div class="card">
+        <h3>Reference Structure</h3>
+        <div style="position:relative;padding-top:56.25%"><iframe src="https://www.youtube-nocookie.com/embed/3fHMwRqD8Mo" title="Reference video structure" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:10px" allowfullscreen></iframe></div>
+        <p class="stat">Source transcript structure reference. All footage, script, graphics, and voice are original. <a href="/competitor">Competitor breakdown</a> · <a href="/frames">Frames</a>.</p>
+      </div>
+    </div>
+  </main>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/media-modal.js?v={{APP_VERSION}}"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    function updateTitleCount() {
+      const n = $('ytTitle').value.length;
+      const p = $('titleLenPill');
+      p.textContent = `${n} / 70 chars`;
+      p.className = `pill ${n > 70 ? 'red' : 'green'}`;
+    }
+    $('ytTitle').addEventListener('input', updateTitleCount);
+
+    function bindCopy(btnId, elId, label) {
+      const btn = $(btnId), el = $(elId);
+      if (!btn || !el) return;
+      btn.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(el.value);
+          btn.textContent = '✓ Copied!';
+          setTimeout(() => { btn.textContent = label; }, 1500);
+        } catch {}
+      };
+    }
+    bindCopy('copyYtTitle', 'ytTitle', '📋 Copy Title');
+    bindCopy('copyYtDesc', 'ytDesc', '📋 Copy Description');
+
+    async function load() {
+      const [pub, signoff] = await Promise.all([
+        fetch('/api/publish').then((r) => r.json()).catch(() => ({})),
+        fetch('/api/review-signoff').then((r) => r.json()).catch(() => ({ items: {} })),
+      ]);
+      if (pub.title) $('ytTitle').value = pub.title;
+      if (pub.description) $('ytDesc').value = pub.description;
+      updateTitleCount();
+      if (pub.render) {
+        $('openPdfBtn').href = `/api/frames.pdf?render=${encodeURIComponent(pub.render)}`;
+        $('latestHead').textContent = `Latest Render · ${pub.render}`;
+        $('latestVid').src = pub.videoUrl || `/video/renders/${encodeURIComponent(pub.render)}.mp4`;
+        const mins = pub.duration ? `${Math.floor(pub.duration / 60)}:${String(Math.round(pub.duration % 60)).padStart(2, '0')}` : '—';
+        $('latestMeta').innerHTML = `Render <code>${pub.render}</code> (${mins}) · <a href="/frames?v=${encodeURIComponent(pub.render)}">Frames</a> · <a href="/review">Review</a> · <a href="${$('latestVid').src}" download>Download MP4</a>`;
+      }
+      if (pub.curiosityRule) $('curiosityHint').textContent = pub.curiosityRule;
+      if (pub.updatedAt) $('pubSaveStatus').textContent = `Saved ${new Date(pub.updatedAt).toLocaleString()}`;
+
+      const s = signoff.latest;
+      $('gateBanner').innerHTML = `<div style="margin:0 0 16px;padding:12px 16px;border-radius:12px;font-weight:700;border:1px solid ${s ? '#34d399' : '#f87171'};background:${s ? 'rgba(52,211,153,.1)' : 'rgba(248,113,113,.1)'}">${s
+        ? `✅ Review PDF confirmed for <code>${s.render}</code> (${new Date(s.at).toLocaleString()}). Ready to upload or archive to Azure Storage on <a href="/checkpoints">/checkpoints</a>.`
+        : `🔒 Not cleared to go online: open the <a href="/api/frames.pdf?render=${encodeURIComponent(pub.render || '')}" target="_blank" rel="noopener">🖨️ Review PDF</a> and confirm sign-off on <a href="/checkpoints">/checkpoints</a> or <a href="/frames">/frames</a> first.`
+      }</div>`;
+    }
+
+    $('savePubBtn').onclick = async () => {
+      $('pubSaveStatus').textContent = 'Saving…';
+      const r = await fetch('/api/publish', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ title: $('ytTitle').value, description: $('ytDesc').value }),
+      }).then((x) => x.json());
+      $('pubSaveStatus').textContent = r.updatedAt ? `✅ Saved ${new Date(r.updatedAt).toLocaleTimeString()}` : '✅ Saved';
+    };
+    $('resetPubBtn').onclick = async () => {
+      if (!confirm('Reset title and description back to spec/render/packaging.json + latest render chapters?')) return;
+      const r = await fetch('/api/publish', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ reset: true }),
+      }).then((x) => x.json());
+      $('ytTitle').value = r.title || '';
+      $('ytDesc').value = r.description || '';
+      updateTitleCount();
+      $('pubSaveStatus').textContent = '↺ Reset to curiosity defaults';
+    };
+    load();
+  </script>
+</body>
+</html>

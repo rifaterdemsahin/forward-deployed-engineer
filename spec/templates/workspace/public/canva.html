@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>📄 Canva · Forward Deployed Engineer video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .drop { border: 2px dashed var(--line); border-radius: 14px; padding: 26px 18px; text-align: center; color: var(--muted); cursor: pointer; transition: border-color .15s, background .15s; }
+    .drop.over, .drop:hover { border-color: var(--accent); background: rgba(56,189,248,.06); color: var(--ink); }
+    .drop b { color: var(--ink); }
+    .dir-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; }
+    .dir-row { background: #0d1426; border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+    .dir-row .h { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; margin-bottom: 6px; }
+    .dir-row textarea { width: 100%; min-height: 64px; background: #0b1020; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px; font: inherit; font-size: 13px; resize: vertical; }
+    .pdf-frame { width: 100%; height: 72vh; border: 1px solid var(--line); border-radius: 12px; background: #0b1020; }
+    .file-line { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
+    .file-line .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+    .file-line.on .dot { background: var(--ok); }
+    @media (max-width: 760px) { .pdf-frame { height: 60vh; } }
+  </style>
+</head>
+<body data-page="canva">
+  <div id="nav"></div>
+  <main>
+    <h1>📄 Canva · direction board</h1>
+    <p class="lead">Import the PDF you exported from Canva, preview it next to the draft, and write the direction that should guide the next render. The source PDF downloads back unchanged; the direction exports as its own PDF for the editor.</p>
+
+    <div class="grid cols-2" style="align-items:start">
+      <section class="card">
+        <h2 style="margin-top:0">1 · Import the Canva PDF</h2>
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose or drop a Canva PDF">
+          <b>Drop a PDF here</b><br>or click to choose · exported from Canva · max 12 MB
+          <input type="file" id="file" accept="application/pdf,.pdf" hidden>
+        </div>
+        <div class="file-line" id="fileLine"><span class="dot"></span><span id="fileText" class="stat">No PDF imported yet.</span></div>
+        <div class="toolbar" style="margin:0">
+          <button class="btn primary" id="importBtn" disabled>⬆ Import PDF</button>
+          <a class="btn" id="openBtn" target="_blank" rel="noopener" hidden>↗ Open PDF</a>
+          <a class="btn" id="dlBtn" hidden>⬇ Download source PDF</a>
+          <button class="btn danger" id="delBtn" hidden>🗑️ Remove PDF</button>
+        </div>
+        <div class="status" id="importMsg"></div>
+        <div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px">
+          <div style="font-weight:700">🪄 Stage deck</div>
+          <p class="stat" style="margin:4px 0 8px">Generate a 16:9 PDF of the current stage — status, script, one slide per scene, open fixes and direction — and place it here as the source PDF. Download it into Canva, then import your edited PDF back.</p>
+          <div class="toolbar" style="margin:0">
+            <button class="btn" id="deckBtn">🪄 Create + place stage deck</button>
+            <a class="btn" id="deckPreview" href="/api/canva/stage-deck" target="_blank" rel="noopener">👁 Preview deck</a>
+          </div>
+          <div class="status" id="deckMsg"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 style="margin-top:0">2 · Direction</h2>
+        <label class="stat" for="notes">Global note for the editor</label>
+        <textarea id="notes" rows="5" style="width:100%;margin-top:6px" placeholder="Tone, pacing, what the Canva deck is really asking for…"></textarea>
+        <div class="toolbar">
+          <button class="btn primary" id="saveBtn">💾 Save direction</button>
+          <span class="status" id="saveState"></span>
+        </div>
+        <div class="toolbar" style="margin-bottom:0">
+          <a class="btn" id="briefBtn" href="/api/canva/direction.pdf">⬇ Export direction PDF</a>
+          <button class="btn" id="printBtn">🖨️ Print direction</button>
+          <button class="btn" id="copyBtn">📋 Copy</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:16px">
+      <div class="toolbar" style="margin:0 0 10px">
+        <h2 style="margin:0">3 · PDF preview</h2>
+        <span class="stat" id="previewMeta" style="margin-left:auto"></span>
+      </div>
+      <div class="stat" id="pdfEmpty">Import a Canva PDF to preview it here.</div>
+      <iframe class="pdf-frame" id="pdfFrame" title="Canva PDF preview" hidden></iframe>
+    </section>
+
+    <section class="card" style="margin-top:16px">
+      <h2 style="margin-top:0">4 · Scene direction</h2>
+      <p class="stat" style="margin-top:0">One line per scene: what the visual and the cut should do. Saved with the global note and included in the direction PDF.</p>
+      <div class="dir-grid" id="dirs"><div class="stat">Loading scenes…</div></div>
+    </section>
+  </main>
+  <footer>PDF and direction are stored in the workspace (<code>data/canva/</code> + the store) so the next render and the editor can use them.</footer>
+
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/save-status.js?v={{APP_VERSION}}"></script>
+  <script>
+  (function () {
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fmtSize = (n) => (n < 1024 * 1024 ? `${Math.round(n / 1024)} KB` : `${(n / 1024 / 1024).toFixed(1)} MB`);
+    const fmtDate = (iso) => (iso ? new Date(iso).toLocaleString() : '—');
+    const pill = SaveStatus.pill($('saveState'));
+    let meta = null;
+    let scenes = [];
+    let pendingFile = null;
+
+    function msg(text, ok) {
+      const el = $('importMsg');
+      el.textContent = text || '';
+      el.className = 'status' + (text ? (ok ? ' ok' : ' err') : '');
+    }
+
+    function renderMeta() {
+      const has = !!(meta && meta.file);
+      $('fileLine').classList.toggle('on', has);
+      $('fileText').innerHTML = has
+        ? `<b>${esc(meta.file.name)}</b> · ${fmtSize(meta.file.size)} · imported ${fmtDate(meta.file.updatedAt)}`
+        : 'No PDF imported yet.';
+      $('openBtn').hidden = !has;
+      $('dlBtn').hidden = !has;
+      $('delBtn').hidden = !has;
+      if (has) {
+        $('openBtn').href = meta.pdfUrl;
+        $('dlBtn').href = meta.pdfUrl + '&download=1';
+      }
+      $('pdfFrame').hidden = !has;
+      $('pdfEmpty').hidden = has;
+      if (has) $('pdfFrame').src = meta.pdfUrl;
+      else $('pdfFrame').removeAttribute('src');
+      $('previewMeta').textContent = has ? meta.file.name : '';
+      if (!pendingFile) $('importBtn').disabled = true;
+    }
+
+    function renderScenes() {
+      const box = $('dirs');
+      if (!scenes.length) { box.innerHTML = '<div class="stat">No script scenes found.</div>'; return; }
+      const dirs = (meta && meta.directions) || {};
+      box.innerHTML = scenes.map((s) => `
+        <label class="dir-row">
+          <span class="h"><b>${esc(String(s.id).toUpperCase())} · ${esc(s.name || '')}</b><span class="stat">${esc(s.onscreen || '')}</span></span>
+          <textarea class="dir" data-id="${esc(String(s.id).toLowerCase())}" rows="3" placeholder="What should this scene show, and how should it feel?">${esc(dirs[String(s.id).toLowerCase()] || '')}</textarea>
+        </label>`).join('');
+      box.querySelectorAll('.dir').forEach((t) => t.addEventListener('input', () => pill.dirty()));
+      $('notes').value = (meta && meta.notes) || '';
+    }
+
+    async function load() {
+      try {
+        const [c, s] = await Promise.all([
+          fetch('/api/canva', { cache: 'no-store' }).then((r) => r.json()),
+          fetch('/api/scripts?doc=ours', { cache: 'no-store' }).then((r) => r.json()).catch(() => null),
+        ]);
+        meta = c;
+        const latest = s && s.versions && s.versions[s.versions.length - 1];
+        scenes = (latest && latest.scenes) || [];
+        renderMeta();
+        renderScenes();
+        if (latest) $('saveState').title = `Script ${latest.label}`;
+      } catch (err) {
+        msg(`Could not load the direction board: ${err.message}`, false);
+      }
+    }
+
+    async function refreshMeta() {
+      meta = await fetch('/api/canva', { cache: 'no-store' }).then((r) => r.json());
+      return meta;
+    }
+
+    function collectDirections() {
+      const directions = {};
+      document.querySelectorAll('.dir').forEach((t) => { directions[t.dataset.id] = t.value.trim(); });
+      return directions;
+    }
+
+    async function saveDirection() {
+      const notes = $('notes').value;
+      const directions = collectDirections();
+      const btn = $('saveBtn');
+      btn.disabled = true;
+      const saved = await SaveStatus.run({
+        save: () => fetch('/api/canva', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ notes, directions }) }),
+        verify: async () => {
+          const d = await fetch('/api/canva', { cache: 'no-store' }).then((r) => r.json());
+          const sameNotes = (d.notes || '') === notes;
+          const sameDirs = Object.keys(directions).every((k) => (d.directions && d.directions[k] || '') === directions[k]);
+          return sameNotes && sameDirs;
+        },
+      });
+      btn.disabled = false;
+      if (!saved) { pill.failed(); return; }
+      await refreshMeta();
+      renderMeta();
+      pill.saved('direction', saved.sync);
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(String(r.result).replace(/^data:[^;]+;base64,/, ''));
+        r.onerror = () => reject(r.error || new Error('read failed'));
+        r.readAsDataURL(file);
+      });
+    }
+
+    async function importPdf() {
+      if (!pendingFile) return;
+      const file = pendingFile;
+      if (file.size > 12 * 1024 * 1024) return msg('PDF must be under 12 MB.', false);
+      if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') return msg('Choose a PDF exported from Canva.', false);
+      $('importBtn').disabled = true;
+      msg(`Reading ${file.name}…`, true);
+      try {
+        const pdf = await fileToBase64(file);
+        const saved = await SaveStatus.run({
+          save: () => fetch('/api/canva', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: file.name, pdf }) }),
+          verify: async () => {
+            const d = await fetch('/api/canva', { cache: 'no-store' }).then((r) => r.json());
+            return !!(d.file && d.file.size === file.size);
+          },
+        });
+        if (!saved) { msg('Import failed — the PDF was not written. Try again.', false); return; }
+        await refreshMeta();
+        pendingFile = null;
+        renderMeta();
+        msg(`Imported ${file.name} (${fmtSize(file.size)}).`, true);
+      } catch (err) {
+        msg(`Import failed: ${err.message}`, false);
+      } finally {
+        $('importBtn').disabled = !pendingFile;
+      }
+    }
+
+    function pickFile(files) {
+      const f = files && files[0];
+      if (!f) return;
+      pendingFile = f;
+      $('importBtn').disabled = false;
+      $('fileText').innerHTML = `Ready to import: <b>${esc(f.name)}</b> · ${fmtSize(f.size)}`;
+      msg('Click “Import PDF” to save it to the workspace.', true);
+    }
+
+    const drop = $('drop');
+    drop.addEventListener('click', () => $('file').click());
+    drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } });
+    $('file').addEventListener('change', (e) => { pickFile(e.target.files); e.target.value = ''; });
+    ['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+    ['dragleave', 'dragend'].forEach((t) => drop.addEventListener(t, () => drop.classList.remove('over')));
+    drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); pickFile(e.dataTransfer.files); });
+
+    $('importBtn').onclick = importPdf;
+    $('saveBtn').onclick = saveDirection;
+    $('deckBtn').onclick = async () => {
+      if (meta && meta.file && !confirm(`Replace “${meta.file.name}” with a freshly generated stage deck?`)) return;
+      const btn = $('deckBtn');
+      btn.disabled = true;
+      $('deckMsg').textContent = 'Building the stage deck…';
+      $('deckMsg').className = 'status';
+      const saved = await SaveStatus.run({
+        save: () => fetch('/api/canva/stage-deck', { method: 'POST' }),
+        verify: async (r) => {
+          const d = await fetch('/api/canva', { cache: 'no-store' }).then((x) => x.json());
+          return !!(d.file && r.canva && d.file.name === r.canva.file.name && d.file.size === r.canva.file.size);
+        },
+      });
+      btn.disabled = false;
+      if (!saved) { $('deckMsg').textContent = 'Could not generate the stage deck.'; $('deckMsg').className = 'status err'; return; }
+      await refreshMeta();
+      renderMeta();
+      $('deckMsg').textContent = `Stage deck (${saved.pages} pages) placed. Download it for Canva, then import your edited PDF back here.`;
+      $('deckMsg').className = 'status ok';
+      msg('Source PDF replaced by the generated stage deck.', true);
+    };
+    $('notes').addEventListener('input', () => pill.dirty());
+    $('delBtn').onclick = async () => {
+      if (!confirm('Remove the imported PDF? The direction notes stay.')) return;
+      await fetch('/api/canva/file', { method: 'DELETE' });
+      await refreshMeta();
+      renderMeta();
+      msg('PDF removed.', true);
+    };
+    $('printBtn').onclick = () => window.open('/api/canva/direction.pdf', '_blank', 'noopener');
+    $('copyBtn').onclick = async () => {
+      const lines = [
+        `# Canva direction${meta && meta.file ? ` — ${meta.file.name}` : ''}`,
+        '',
+        '## Global note',
+        $('notes').value.trim() || '—',
+        '',
+        '## Scene direction',
+        ...scenes.map((s) => `- **${String(s.id).toUpperCase()} · ${s.name || ''}** — ${(collectDirections()[String(s.id).toLowerCase()] || '—')}`),
+      ];
+      try {
+        await navigator.clipboard.writeText(lines.join('\n'));
+        $('copyBtn').textContent = '✓ Copied';
+        setTimeout(() => { $('copyBtn').textContent = '📋 Copy'; }, 1500);
+      } catch { $('copyBtn').textContent = 'Press ⌘C'; }
+    };
+
+    load();
+  })();
+  </script>
+</body>
+</html>

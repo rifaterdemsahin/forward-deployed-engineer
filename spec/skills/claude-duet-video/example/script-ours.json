@@ -1,0 +1,92 @@
+{
+  "doc": "ours",
+  "title": "Forward Deployed Engineer · v1 (initial script)",
+  "format": "1920x1080, 30 fps. A-roll face cam + animated diagrams, Palantir/Delivery Pilot callouts, and line-art overlays. ~5–6 min.",
+  "source": "Compiled from project docs (README.md, index.html), public/notes/palantir-delivery-pilots.md, https://youtu.be/GBkT19uH2RQ, and /research.",
+  "scenes": [
+    {
+      "id": "S1",
+      "time": "0:00-0:45",
+      "name": "The hook: Software fails in messy reality",
+      "path": "ACT I · THE PROBLEM & PALANTIR'S SPEED",
+      "framing": "A-roll: studio desk, crisp light, direct to camera",
+      "vo": "Software doesn't fail in the demo. It fails in the customer's messy, specific reality. That gap — between a polished product and a hospital, bank, or factory running on decades-old systems — is why the Forward Deployed Engineer exists. Part engineer, part consultant, part firefighter, living inside the customer's world to turn a product into their solution.",
+      "onscreen": "SOFTWARE FAILS IN REALITY",
+      "visual": "aroll, quote-card, messy-systems-diagram",
+      "researchRefs": [
+        { "anchor": "foundation", "label": "📄 Project Foundation" },
+        { "anchor": "why", "label": "💡 Why FDEs Exist" }
+      ]
+    },
+    {
+      "id": "S2",
+      "time": "0:45-1:45",
+      "name": "Palantir is moving too fast with FDEs",
+      "path": "ACT I · THE PROBLEM & PALANTIR'S SPEED",
+      "framing": "A-roll + Palantir platform cards (Gotham, Foundry, AIP)",
+      "vo": "Look at Palantir Technologies — NASDAQ: PLTR. They became a major player in enterprise AI across defence, intelligence, and industry with three core platforms: Gotham for intelligence and defence, Foundry for enterprise data integration, and AIP to connect AI directly to operational systems, moving beyond simple chatbots into real operational decisions. But here is the catch: Palantir is moving too fast with Forward Deployed Engineers. Before you embed a full FDE team and commit huge budgets, we need Delivery Pilots — bounded tests where the system gets proven in real workflows before it gets deployed.",
+      "onscreen": "GOTHAM · FOUNDRY · AIP — TEST BEFORE DEPLOY",
+      "visual": "aroll, palantir-platforms, speed-warning",
+      "researchRefs": [
+        { "anchor": "palantir", "label": "🛰️ What is Palantir?" },
+        { "anchor": "delivery-pilots", "label": "🧪 Delivery Pilots vs Speed" }
+      ]
+    },
+    {
+      "id": "S3",
+      "time": "1:45-2:45",
+      "name": "What FDEs do & Why the role exists",
+      "path": "ACT II · WHAT, WHY & HOW FDEs WORK",
+      "framing": "A-roll + 4-pillar grid",
+      "vo": "So what does a Forward Deployed Engineer actually do? Four things: Integrate with messy legacy APIs and pipelines; Prototype fast in days instead of quarters; Diagnose live production failures across stacks they didn't write; and Relay signal back to core engineering. Why? Because customers need speed to value, truth from the field, trust built in the room, and a foundation for scale where today's bespoke fix becomes tomorrow's product feature.",
+      "onscreen": "INTEGRATE · PROTOTYPE · DIAGNOSE · RELAY",
+      "visual": "aroll, four-pillars, why-cards",
+      "researchRefs": [
+        { "anchor": "what", "label": "🛠️ What FDEs Do" },
+        { "anchor": "why", "label": "💡 Why FDEs Exist" }
+      ]
+    },
+    {
+      "id": "S4",
+      "time": "2:45-3:55",
+      "name": "How they work: Human Backpropagation",
+      "path": "ACT II · WHAT, WHY & HOW FDEs WORK",
+      "framing": "A-roll + Traditional vs FDE flow SVG + 5-step loop",
+      "vo": "How do they operate? They flip the traditional build-ship-support waterfall. Think of Forward Deployed Engineering as the human equivalent of backpropagation. In a neural network, the forward pass ships a prediction and backpropagation sends the error gradient back to update the weights. An FDE runs a tight five-step loop: Listen to operators, Build the integration, Deploy this week, Observe real edge cases, and Feed back the insight straight into the core product.",
+      "onscreen": "HUMAN BACKPROPAGATION: LISTEN → BUILD → DEPLOY → OBSERVE → FEED BACK",
+      "visual": "aroll, flow-svg, loop-diagram",
+      "researchRefs": [
+        { "anchor": "foundation", "label": "📄 Backpropagation Thesis" },
+        { "anchor": "how", "label": "⚙️ How FDEs Work" },
+        { "anchor": "loop", "label": "🔁 Day-to-Day Loop" }
+      ]
+    },
+    {
+      "id": "S5",
+      "time": "3:55-4:55",
+      "name": "Delivery Pilots & Small-Increment Spending",
+      "path": "ACT III · DELIVERY PILOTS & THE FUTURE",
+      "framing": "A-roll + comparison table + incremental spend bar",
+      "vo": "This is where Delivery Pilots bridge the gap. Instead of signing a massive upfront contract and dropping FDEs straight into production, a Delivery Pilot tests the workflow first in a bounded scope. Money starts getting spent in small increments. Every increment has to prove operational value and safety before the next budget unlocks. Pilots sort out the delivery and prove the fit; Forward Deployed Engineers then deploy and evolve those proven systems on an ongoing basis.",
+      "onscreen": "DELIVERY PILOT FIRST · SPEND IN SMALL INCREMENTS",
+      "visual": "aroll, pilot-vs-fde-table, incremental-spend",
+      "researchRefs": [
+        { "anchor": "delivery-pilots", "label": "🧪 Delivery Pilots" },
+        { "anchor": "compare", "label": "⚖️ FDE vs Delivery Pilot" }
+      ]
+    },
+    {
+      "id": "S6",
+      "time": "4:55-5:35",
+      "name": "AI-Age context & Call to action",
+      "path": "ACT III · DELIVERY PILOTS & THE FUTURE",
+      "framing": "A-roll + end card",
+      "vo": "McKinsey's research shows AI's real value comes from redesigning whole workflows around people and agents, while PwC reports a 56 percent wage premium for AI-fluent roles. Whether you are a Delivery Pilot proving the first increment or a Forward Deployed Engineer closing the loop in production, the winners are the builders who test in reality. Would you trust a full FDE rollout on day one, or start with a Delivery Pilot? Tell me in the comments.",
+      "onscreen": "START WITH A DELIVERY PILOT?",
+      "visual": "endscreen",
+      "researchRefs": [
+        { "anchor": "evidence", "label": "📊 AI-Age Context" }
+      ]
+    }
+  ]
+}

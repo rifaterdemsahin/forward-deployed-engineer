@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lessons & gates · Forward Deployed Engineer</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .gates { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; }
+    .gate h2 { margin: 0 0 2px; font-size: 18px; }
+    .gate .when { font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
+    .gate .bar { height: 8px; background: #1f2937; border-radius: 999px; overflow: hidden; margin: 6px 0 10px; }
+    .gate .bar > i { display: block; height: 100%; background: #22c55e; width: 0; transition: width .3s; }
+    .chk { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+    .chk input[type=checkbox] { margin-top: 3px; width: 18px; height: 18px; flex: 0 0 auto; }
+    .chk.on .t { color: var(--muted); text-decoration: line-through; }
+    .chk .refs { font: 600 11px ui-monospace, monospace; color: #64748b; }
+    .chk .refs a { color: inherit; }
+    .chk input.note { margin-top: 4px; width: 100%; font-size: 12.5px; padding: 3px 6px; }
+    .chk details summary { font-size: 12px; color: var(--muted); cursor: pointer; }
+    table.reg { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    table.reg th, table.reg td { border-bottom: 1px solid var(--line); padding: 7px 6px; text-align: left; vertical-align: top; }
+    table.reg th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+    table.reg td code { font-size: 11.5px; }
+    table.reg tr:target { outline: 2px solid #f59e0b; }
+    .inbox-row { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+    .inbox-row.done span.t { color: var(--muted); text-decoration: line-through; }
+    .inbox-row .meta { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .status { font-size: 13px; color: var(--muted); }
+    #lsFilter { max-width: 260px; }
+  </style>
+</head>
+<body data-page="lessons">
+  <div id="nav"></div>
+  <main>
+    <h1>🧠 Lessons</h1>
+    <p class="lead">Every issue that cost a fix round on a past video: what happened, the root cause, the prevention and the file that enforces it. The checks they feed are on <a href="/checkpoints">🚦 Checkpoints</a>. Spec: <a href="/spec/LESSONS.md">spec/LESSONS.md</a>, MASTER_SPEC §21. <span class="status" id="status">Loading…</span></p>
+
+    <section class="card" id="inbox">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">📥 Issue inbox</h2><span class="status" id="inCount"></span><span style="flex:1"></span><button class="btn" id="copyInbox" title="Copy open issues as a prompt to turn them into lessons">📋 Copy as lessons prompt</button></div>
+      <p class="status" style="margin:4px 0 10px">Something went wrong, or you asked for a fix that should have been there already? One line here, no triage while you work. At the G3 lessons retro each open item becomes a lesson in <code>public/data/lessons.json</code>.</p>
+      <form id="inForm" style="display:flex;gap:8px;flex-wrap:wrap">
+        <select id="inArea" style="width:auto"></select>
+        <input id="inText" type="text" placeholder="e.g. the Ninja drive was full at the start of the shoot" style="flex:1;min-width:240px" maxlength="600">
+        <button class="btn" type="submit">＋ Add</button>
+      </form>
+      <div id="inList" style="margin-top:8px"></div>
+    </section>
+
+    <section class="card" style="margin-top:14px">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="margin:0">📚 Lessons register</h2><span class="status" id="regCount"></span><span style="flex:1"></span><input id="lsFilter" type="search" placeholder="Filter lessons…"></div>
+      <table class="reg" style="margin-top:10px">
+        <thead><tr><th>ID</th><th>Area</th><th>Lesson</th><th>What happened</th><th>Root cause</th><th>Prevention</th><th>Enforced in</th><th>Status</th></tr></thead>
+        <tbody id="reg"><tr><td colspan="8">Loading…</td></tr></tbody>
+      </table>
+    </section>
+  </main>
+  <footer>Lessons and gate checks: <code>public/data/lessons.json</code> (validated by <code>npm run check</code>). Ticks, notes and the inbox: <code>/api/lessons</code>. MASTER_SPEC §21.</footer>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/lessons.js?v={{APP_VERSION}}"></script>
+</body>
+</html>

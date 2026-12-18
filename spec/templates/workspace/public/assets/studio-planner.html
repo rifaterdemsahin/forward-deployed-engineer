@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2.10m × 3.30m A-Roll Green Screen Studio Planner</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0b0f19;
+      color: #f8fafc;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Fine 10cm studio blueprint grid */
+    .room-grid {
+      background-color: #111827;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+        linear-gradient(to right, rgba(148, 163, 184, 0.18) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.18) 1px, transparent 1px);
+      background-size: 5% 2.5%, 5% 2.5%, 25% 12.5%, 25% 12.5%;
+    }
+    .gear-item {
+      touch-action: none;
+      cursor: grab;
+      transition: box-shadow 0.15s ease;
+    }
+    .gear-item:active {
+      cursor: grabbing;
+    }
+    .gear-selected {
+      outline: 2px solid #38bdf8;
+      outline-offset: 4px;
+      z-index: 40 !important;
+    }
+    .rotate-handle {
+      cursor: alias;
+      touch-action: none;
+    }
+    .rotate-handle:hover {
+      transform: translate(-50%, 0) scale(1.25);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-slate-900/90 border-b border-slate-800 px-4 py-3 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-50 backdrop-blur">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="text-sm sm:text-base font-bold text-white tracking-tight">2.10m × 3.30m A-Roll Studio Planner · Sony ZV-1</h1>
+        <p class="text-xs text-slate-400">Drag items • Drag green handle to rotate • Snap windows to walls</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 flex-wrap">
+      <!-- Lens Selector -->
+      <div class="flex items-center bg-slate-950 border border-slate-800 rounded-xl p-1 text-xs">
+        <span class="px-2 text-slate-400 font-medium hidden md:inline" title="Sony ZV-1: 1-inch sensor, fixed 24–70mm (full-frame equivalent) zoom">ZV-1 zoom:</span>
+        <button type="button" id="lens-24" onclick="setLens(24)" class="px-2.5 py-1 rounded-lg font-mono font-medium transition text-slate-400 hover:text-white">24mm</button>
+        <button type="button" id="lens-35" onclick="setLens(35)" class="px-2.5 py-1 rounded-lg font-mono font-medium transition bg-emerald-600 text-white">35mm</button>
+        <button type="button" id="lens-50" onclick="setLens(50)" class="px-2.5 py-1 rounded-lg font-mono font-medium transition text-slate-400 hover:text-white">50mm</button>
+        <button type="button" id="lens-70" onclick="setLens(70)" class="px-2.5 py-1 rounded-lg font-mono font-medium transition text-slate-400 hover:text-white">70mm</button>
+        <button type="button" id="lens-off" onclick="setLens(0)" class="px-2.5 py-1 rounded-lg font-mono font-medium transition text-slate-400 hover:text-white">Off</button>
+      </div>
+
+      <button type="button" onclick="resetLayout('user')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition flex items-center gap-1.5" title="Restore your custom layout">
+        Your Layout
+      </button>
+
+      <button type="button" onclick="resetLayout('recommended')" class="px-3 py-2 rounded-xl bg-sky-950/70 hover:bg-sky-900/70 border border-sky-500/40 text-xs font-medium text-sky-300 transition flex items-center gap-1.5" title="Load recommended A-Roll green screen geometry">
+        Suggested Fix
+      </button>
+
+      <button type="button" onclick="openExportModal()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white shadow-lg shadow-emerald-950/50 transition flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+        </svg>
+        Export Feedback
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <!-- Left Panel: Add Gear & Inspector -->
+    <section class="lg:col-span-3 space-y-4 order-2 lg:order-1">
+      <!-- Add Studio Items -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">Add Studio Gear & Room</h2>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="addItem('cStand')" class="p-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-left transition flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-zinc-300 shrink-0"></span>
+            <span class="text-xs font-medium text-slate-200">+ C-Stand</span>
+          </button>
+          <button type="button" onclick="addItem('window')" class="p-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-left transition flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-sky-300 shrink-0"></span>
+            <span class="text-xs font-medium text-slate-200">+ Window</span>
+          </button>
+          <button type="button" onclick="addItem('keyLight')" class="p-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-left transition flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
+            <span class="text-xs font-medium text-slate-200">+ Softbox</span>
+          </button>
+          <button type="button" onclick="addItem('screenLight')" class="p-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-left transition flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+            <span class="text-xs font-medium text-slate-200">+ Screen LED</span>
+          </button>
+          <button type="button" onclick="addItem('rimLight')" class="p-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-left transition flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-purple-400 shrink-0"></span>
+            <span class="text-xs font-medium text-slate-200">+ Rim / Hair</span>
+          </button>
+          <button type="button" onclick="addItem('mic')" class="p-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-left transition flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-400 shrink-0"></span>
+            <span class="text-xs font-medium text-slate-200">+ Mic Stand</span>
+          </button>
+          <button type="button" onclick="addItem('desk')" class="p-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-left transition flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-sm bg-orange-300 shrink-0"></span>
+            <span class="text-xs font-medium text-slate-200">+ Desk</span>
+          </button>
+          <button type="button" onclick="addItem('tv')" class="p-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-left transition flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-sm bg-indigo-400 shrink-0"></span>
+            <span class="text-xs font-medium text-slate-200">+ TV</span>
+          </button>
+          <button type="button" onclick="addItem('pegboard')" class="p-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-left transition flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-sm bg-stone-300 shrink-0"></span>
+            <span class="text-xs font-medium text-slate-200">+ Pegboard</span>
+          </button>
+          <button type="button" onclick="addItem('boomBar')" class="p-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-left transition flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-sm bg-yellow-300 shrink-0"></span>
+            <span class="text-xs font-medium text-slate-200">+ Boom Bar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Selected Item Controls -->
+      <div id="inspector-card" class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Selected Item</h2>
+          <span id="inspector-badge" class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">None</span>
+        </div>
+
+        <div id="inspector-empty" class="text-xs text-slate-500 py-6 text-center">
+          Click any item in the room to rotate, fine-tune coordinates, or toggle properties.
+        </div>
+
+        <div id="inspector-controls" class="hidden space-y-3.5">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Label</label>
+            <input id="insp-name" type="text" oninput="updateSelectedName(this.value)" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-sky-500" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs font-mono">
+            <div class="bg-slate-950 border border-slate-800 rounded-lg p-2">
+              <span class="text-[10px] text-slate-500 block">X (Width 0–2.10m)</span>
+              <span id="insp-x" class="text-slate-200 font-semibold">1.00m</span>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-lg p-2">
+              <span class="text-[10px] text-slate-500 block">Y (Depth 0–3.30m)</span>
+              <span id="insp-y" class="text-slate-200 font-semibold">2.00m</span>
+            </div>
+          </div>
+
+          <!-- Rotation Control (Enabled for ALL objects) -->
+          <div id="insp-rot-wrap">
+            <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
+              <span>Rotation (0° = Facing Top)</span>
+              <span id="insp-angle" class="font-mono text-sky-400 font-semibold">0°</span>
+            </div>
+            <input id="insp-angle-slider" type="range" min="0" max="359" value="0" oninput="setSelectedAngle(parseInt(this.value, 10))" class="w-full accent-sky-500 mb-2 cursor-pointer" />
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" onclick="rotateSelected(-45)" class="py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs font-mono text-slate-200">-45°</button>
+              <button type="button" onclick="rotateSelected(-15)" class="py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs font-mono text-slate-200">-15°</button>
+              <button type="button" onclick="rotateSelected(15)" class="py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs font-mono text-slate-200">+15°</button>
+              <button type="button" onclick="rotateSelected(90)" class="py-1.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs font-mono text-sky-400">+90°</button>
+            </div>
+          </div>
+
+          <!-- Door-specific controls -->
+          <div id="insp-door-wrap" class="hidden space-y-2 pt-1 border-t border-slate-800">
+            <p class="text-[11px] text-slate-400">Door Hinge & Swing</p>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" onclick="toggleDoorHinge()" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs text-slate-200">Flip Hinge</button>
+              <button type="button" onclick="toggleDoorSwing()" class="py-1.5 px-2 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-800 text-xs text-slate-200">In / Out Swing</button>
+            </div>
+          </div>
+
+          <!-- Size control for desk / TV / pegboard / boom bar -->
+          <div id="insp-size-wrap" class="hidden space-y-2 pt-1 border-t border-slate-800">
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <span>Length</span>
+              <span id="insp-size-val" class="font-mono text-orange-300">1.20m</span>
+            </div>
+            <input id="insp-size-slider" type="range" min="0.3" max="2.1" step="0.05" value="1.2" oninput="setItemSize(parseFloat(this.value))" class="w-full accent-orange-300 cursor-pointer" />
+          </div>
+
+          <!-- Window-specific controls -->
+          <div id="insp-window-wrap" class="hidden space-y-2 pt-1 border-t border-slate-800">
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <span>Window Width</span>
+              <span id="insp-win-width" class="font-mono text-sky-300">1.00m</span>
+            </div>
+            <input id="insp-win-slider" type="range" min="0.5" max="1.8" step="0.1" value="1.0" oninput="setWindowWidth(parseFloat(this.value))" class="w-full accent-sky-400 cursor-pointer" />
+            <button type="button" id="insp-win-curtain-btn" onclick="toggleWindowCurtain()" class="w-full py-1.5 px-2.5 rounded-lg bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs text-slate-200 font-medium">
+              Toggle Blackout Curtain
+            </button>
+          </div>
+
+          <div id="insp-delete-wrap" class="pt-1 border-t border-slate-800">
+            <button type="button" onclick="deleteSelected()" class="w-full py-1.5 rounded-lg bg-rose-950/50 hover:bg-rose-900/60 border border-rose-500/30 text-xs font-medium text-rose-300 transition">
+              Remove Item
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Center Stage: 2.10m x 3.30m Floor Plan Canvas -->
+    <section class="lg:col-span-6 flex flex-col items-center order-1 lg:order-2">
+      <!-- Top Width Dimension Bar -->
+      <div class="w-full max-w-[399px] flex items-center justify-between text-[11px] font-mono text-slate-400 mb-1.5 px-1">
+        <span>0.0m</span>
+        <span class="text-slate-300 font-semibold">← 2.10 Meters Width →</span>
+        <span>2.10m</span>
+      </div>
+
+      <!-- Room Wrapper -->
+      <div class="relative w-full max-w-[399px] aspect-[21/33] rounded-2xl border-2 border-slate-600 shadow-2xl shadow-black/80 room-grid overflow-visible" id="room-canvas">
+
+        <!-- 4 Named Sections Overlay -->
+        <div class="absolute inset-0 pointer-events-none flex flex-col">
+          <!-- Section 4: Backdrop Wall (3m - 4m) -->
+          <div class="flex-1 border-b border-dashed border-emerald-500/30 p-2.5 flex justify-between items-start">
+            <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-950/80 text-emerald-300 border border-emerald-500/30">
+              Sec 4: Backdrop Wall
+            </span>
+            <span class="text-[10px] font-mono text-slate-500">2.48–3.30m</span>
+          </div>
+
+          <!-- Section 3: Lighting Buffer (2m - 3m) -->
+          <div class="flex-1 border-b border-dashed border-slate-600/50 p-2.5 flex justify-between items-start">
+            <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-slate-900/85 text-slate-300 border border-slate-700">
+              Sec 3: Lighting Buffer
+            </span>
+            <span class="text-[10px] font-mono text-slate-500">1.65–2.48m</span>
+          </div>
+
+          <!-- Section 2: Talent Zone (1m - 2m) -->
+          <div class="flex-1 border-b border-dashed border-slate-600/50 p-2.5 flex justify-between items-start">
+            <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-sky-950/80 text-sky-300 border border-sky-500/30">
+              Sec 2: Talent Zone
+            </span>
+            <span class="text-[10px] font-mono text-slate-500">0.83–1.65m</span>
+          </div>
+
+          <!-- Section 1: Entry & Camera (0m - 1m) -->
+          <div class="flex-1 p-2.5 flex justify-between items-start">
+            <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-amber-950/80 text-amber-300 border border-amber-500/30">
+              Sec 1: Entry & Camera
+            </span>
+            <span class="text-[10px] font-mono text-slate-500">0–0.83m</span>
+          </div>
+        </div>
+
+        <!-- SVG Dynamic Layer: Camera FOV Cone, Door Swing Arc, Distance Lines, Window Light -->
+        <svg id="room-svg-overlay" class="absolute inset-0 w-full h-full pointer-events-none z-10" viewBox="0 0 210 330" preserveAspectRatio="none"></svg>
+
+        <!-- Interactive Draggable Gear Layer -->
+        <div id="gear-layer" class="absolute inset-0 z-20"></div>
+      </div>
+
+      <!-- Bottom Legend -->
+      <div class="mt-3 flex flex-wrap items-center justify-center gap-4 text-[11px] text-slate-400">
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span> Drag Green Handle = Rotate</span>
+        <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 bg-sky-400 inline-block"></span> Camera Lens Cone</span>
+        <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm border border-dashed border-sky-400 inline-block"></span> Door Swing Clearance</span>
+      </div>
+    </section>
+
+    <!-- Right Panel: Live Spacing & Studio Feedback -->
+    <section class="lg:col-span-3 space-y-4 order-3">
+      <!-- Real-time Measurements -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Live Spacing Telemetry</h2>
+
+        <div class="space-y-2.5 text-xs">
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-slate-400">Talent → Green Screen</span>
+              <span id="metric-screen-dist" class="font-mono font-bold text-emerald-400">0.55m</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+              <div id="bar-screen-dist" class="h-full bg-emerald-500 transition-all duration-200" style="width: 30%"></div>
+            </div>
+            <p class="text-[10px] text-slate-500 mt-1">Target: ≥ 1.50m to eliminate green spill</p>
+          </div>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-slate-400">Camera → Talent</span>
+              <span id="metric-cam-dist" class="font-mono font-bold text-sky-400">1.65m</span>
+            </div>
+            <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+              <div id="bar-cam-dist" class="h-full bg-sky-500 transition-all duration-200" style="width: 75%"></div>
+            </div>
+            <p class="text-[10px] text-slate-500 mt-1">Target: 1.00m–1.70m for chest-up framing</p>
+          </div>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 flex justify-between items-center">
+            <span class="text-slate-400">ZV-1 frame width at talent</span>
+            <span id="metric-frame-w" class="font-mono font-semibold text-sky-300">–</span>
+          </div>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 flex justify-between items-center">
+            <span class="text-slate-400">Key Light → Talent</span>
+            <span id="metric-key-dist" class="font-mono font-semibold text-amber-300">0.90m</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Automated Studio Diagnostics -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+        <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Studio Check</h2>
+        <div id="diagnostics-list" class="space-y-2 text-xs"></div>
+      </div>
+
+      <!-- Quick Keyboard / Touch Tips -->
+      <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-3.5 text-[11px] text-slate-400 space-y-1">
+        <p class="font-semibold text-slate-300">Quick Controls:</p>
+        <p>• Drag any object (including Screen, Door & Windows)</p>
+        <p>• Drag the <span class="text-emerald-400 font-semibold">green dot</span> on any object to rotate 360°</p>
+        <p>• Press <kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-200 font-mono">R</kbd> to rotate selected +15°</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Export Feedback Modal -->
+  <div id="export-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Export Layout for Feedback</h3>
+        <button type="button" onclick="closeExportModal()" class="text-slate-400 hover:text-white p-1">✕</button>
+      </div>
+      <p class="text-xs text-slate-400">
+        Copy this coordinate summary and paste it in the chat so we can review your angles, lighting spill, and door clearance:
+      </p>
+      <textarea id="export-text" rows="12" readonly class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs font-mono text-emerald-300 focus:outline-none"></textarea>
+      <div class="flex items-center justify-end gap-2">
+        <span id="copy-status" class="text-xs text-emerald-400 mr-auto hidden">✓ Copied to clipboard!</span>
+        <button type="button" onclick="closeExportModal()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200">Close</button>
+        <button type="button" onclick="copyExportText()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white">Copy Summary</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Room dimensions in meters: Width = 2.10m (X: 0 -> 2.10), Length = 3.30m (Y: 0 bottom -> 3.30 top)
+    const ROOM_W = 2.10;
+    const ROOM_H = 3.30;
+    const PX_PER_M = 190; // on-screen size of gear at full canvas width (399px / 2.10m)
+    // Camera: Sony ZV-1, 1-inch sensor, fixed 24–70mm full-frame-equivalent zoom. Horizontal FOV = 2·atan(18 / f).
+    const CAMERA_NAME = 'Sony ZV-1';
+    const LENSES = [24, 35, 50, 70];
+    function halfFovDeg(mm) { return Math.atan(18 / mm) * 180 / Math.PI; }
+
+    let activeLens = 35;
+    let selectedId = null;
+    let draggingId = null;
+    let rotatingId = null;
+    let dragOffset = { x: 0, y: 0 };
+    let items = [];
+
+    // Gear added in v0.7.11 (desk, TV, pegboard, boom bars). widthM = length along the long side; drag and resize to match the room.
+    const NEW_GEAR = [
+      { id: 'desk-1', type: 'desk', name: 'Desk', x: 0.33, y: 2.40, angle: 90, widthM: 1.20, depthM: 0.60, locked: false },
+      { id: 'tv-1', type: 'tv', name: 'TV', x: 1.58, y: 3.22, angle: 180, widthM: 1.00, locked: false },
+      { id: 'peg-1', type: 'pegboard', name: 'Pegboard', x: 2.06, y: 2.30, angle: 270, widthM: 0.80, locked: false },
+      { id: 'boom-1', type: 'boomBar', name: 'Boom Bar', x: 1.05, y: 1.30, angle: 90, widthM: 1.50, locked: false }
+    ];
+
+    // User's exact layout from feedback (room measured at 2.10m × 3.30m)
+    const USER_LAYOUT = [
+      // Saved from Erdem's Export Feedback, 2026-12-16 12:40 (his real room)
+      { id: 'gs-1', type: 'greenScreen', name: '2m Green Screen', x: 1.05, y: 0.50, angle: 180, locked: false },
+      { id: 'sl-r', type: 'screenLight', name: 'Back Screen Light R', x: 0.90, y: 0.85, angle: 0, locked: false },
+      { id: 'talent-1', type: 'talent', name: 'Talent (You)', x: 1.10, y: 1.05, angle: 180, locked: false },
+      { id: 'kl-1', type: 'keyLight', name: 'Front Key Light', x: 0.60, y: 1.75, angle: 146, locked: false },
+      { id: 'rl-1', type: 'rimLight', name: 'Fill / Rim Light', x: 1.85, y: 1.40, angle: 23, locked: false },
+      { id: 'mic-1', type: 'mic', name: 'Boom Mic Stand', x: 1.10, y: 1.35, angle: 270, locked: false },
+      { id: 'cam-1', type: 'camera', name: 'Sony ZV-1', x: 1.05, y: 3.10, angle: 179, locked: false },
+      { id: 'door-1', type: 'door', name: 'Entry Door (0.8m)', x: 1.70, y: 0.0, angle: 0, hinge: 'right', swing: 'inward', locked: false },
+      { id: 'cs-1', type: 'cStand', name: 'C-Stand + Arm', x: 0.35, y: 2.75, angle: 145, locked: false },
+      { id: 'desk-1', type: 'desk', name: 'Desk', x: 1.50, y: 2.85, angle: 0, widthM: 1.20, depthM: 0.60, locked: false },
+      { id: 'tv-1', type: 'tv', name: 'TV', x: 0.08, y: 1.15, angle: 270, widthM: 1.00, locked: false },
+      { id: 'peg-1', type: 'pegboard', name: 'Pegboard', x: 2.06, y: 2.30, angle: 270, widthM: 0.80, locked: false },
+      { id: 'boom-1', type: 'boomBar', name: 'Boom Bar', x: 1.05, y: 1.30, angle: 90, widthM: 1.50, locked: false }
+    ];
+
+    // Recommended geometry preserving user's top-to-bottom shooting direction, door opening flat to the right wall
+    const RECOMMENDED_LAYOUT = [
+      { id: 'gs-1', type: 'greenScreen', name: '2m Green Screen', x: 1.05, y: 0.40, angle: 0, locked: false },
+      { id: 'sl-l', type: 'screenLight', name: 'Back Screen Light L', x: 0.25, y: 0.95, angle: 145, locked: false },
+      { id: 'sl-r', type: 'screenLight', name: 'Back Screen Light R', x: 1.85, y: 0.95, angle: 215, locked: false },
+      { id: 'talent-1', type: 'talent', name: 'Talent (You)', x: 1.05, y: 1.75, angle: 0, locked: false },
+      { id: 'kl-1', type: 'keyLight', name: 'Front Key Light', x: 0.45, y: 2.35, angle: 145, locked: false },
+      { id: 'rl-1', type: 'rimLight', name: 'Fill / Rim Light', x: 1.80, y: 1.45, angle: 310, locked: false },
+      { id: 'mic-1', type: 'mic', name: 'Boom Mic Stand', x: 1.55, y: 1.75, angle: 270, locked: false },
+      { id: 'cam-1', type: 'camera', name: 'Sony ZV-1', x: 1.05, y: 3.10, angle: 180, locked: false },
+      { id: 'door-1', type: 'door', name: 'Entry Door (0.8m)', x: 1.70, y: 0.0, angle: 0, hinge: 'right', swing: 'inward', locked: false },
+      { id: 'cs-1', type: 'cStand', name: 'C-Stand + Arm', x: 0.35, y: 2.70, angle: 145, locked: false },
+      ...NEW_GEAR
+    ];
+
+    const roomCanvas = document.getElementById('room-canvas');
+    const gearLayer = document.getElementById('gear-layer');
+    const overlaySvg = document.getElementById('room-svg-overlay');
+
+    // Workspace addition (MASTER_SPEC §5.5): the last layout and lens persist in localStorage ('studio-layout').
+    const SAVE_KEY = 'studio-layout';
+    function saveLayout() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ items, lens: activeLens, room: { w: ROOM_W, h: ROOM_H }, savedAt: new Date().toISOString() })); } catch (e) {} }
+    // A layout saved for another room size (the old 2m × 4m plan) is scaled into this room, the camera becomes the ZV-1,
+    // the door is hinged at the right wall so it opens flat against it, and the new gear is added once.
+    function migrateLayout(saved) {
+      const room = saved.room || { w: 2.0, h: 4.0 };
+      let list = saved.items.map(i => ({ ...i }));
+      if (room.w !== ROOM_W || room.h !== ROOM_H) {
+        const sx = ROOM_W / room.w, sy = ROOM_H / room.h;
+        list.forEach(i => {
+          i.x = +Math.max(0, Math.min(ROOM_W, i.x * sx)).toFixed(2);
+          i.y = i.type === 'door' ? 0 : +Math.max(0, Math.min(ROOM_H, i.y * sy)).toFixed(2);
+          if (i.type === 'camera') i.name = CAMERA_NAME;
+          if (i.type === 'door') { i.hinge = 'right'; i.swing = 'inward'; i.x = +(ROOM_W - 0.40).toFixed(2); }
+          if (i.type === 'window') snapWindowToWall(i, i.wall);
+        });
+      }
+      NEW_GEAR.forEach(g => { if (!list.some(i => i.type === g.type)) list.push({ ...g }); });
+      return list;
+    }
+    function init() {
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { saved = null; }
+      activeLens = saved && (LENSES.includes(saved.lens) || saved.lens === 0) ? saved.lens : 35;
+      setLens(activeLens);
+      if (saved && Array.isArray(saved.items) && saved.items.length) { items = migrateLayout(saved); selectedId = 'cam-1'; renderAll(); }
+      else resetLayout('user');
+      setupGlobalPointerEvents();
+      setupKeyboardShortcuts();
+    }
+
+    function resetLayout(preset = 'user') {
+      const source = preset === 'recommended' ? RECOMMENDED_LAYOUT : USER_LAYOUT;
+      items = JSON.parse(JSON.stringify(source));
+      selectedId = 'cam-1';
+      renderAll();
+    }
+
+    function setLens(mm) {
+      activeLens = mm;
+      ['24', '35', '50', '70', 'off'].forEach(key => {
+        const btn = document.getElementById(`lens-${key}`);
+        if (!btn) return;
+        const isMatch = key === 'off' ? mm === 0 : mm === Number(key);
+        btn.className = isMatch
+          ? 'px-2.5 py-1 rounded-lg font-mono font-medium transition bg-emerald-600 text-white'
+          : 'px-2.5 py-1 rounded-lg font-mono font-medium transition text-slate-400 hover:text-white';
+      });
+      renderOverlayAndMetrics();
+      saveLayout();
+    }
+
+    function addItem(type) {
+      const id = `${type}-${Date.now()}`;
+      const defaults = {
+        cStand: { name: 'C-Stand + Arm', x: 0.35, y: 2.20, angle: 90 },
+        window: { name: 'Room Window', x: 0.0, y: 2.30, angle: 90, wall: 'left', widthM: 1.0, curtainClosed: false },
+        keyLight: { name: 'Softbox Light', x: 1.55, y: 1.25, angle: 315 },
+        screenLight: { name: 'Screen LED', x: 0.30, y: 3.30, angle: 35 },
+        rimLight: { name: 'Rim / Hair Light', x: 1.65, y: 2.55, angle: 240 },
+        mic: { name: 'Boom Mic Stand', x: 0.55, y: 1.95, angle: 90 },
+        desk: { name: 'Desk', x: 0.33, y: 2.40, angle: 90, widthM: 1.20, depthM: 0.60 },
+        tv: { name: 'TV', x: 1.58, y: 3.22, angle: 180, widthM: 1.00 },
+        pegboard: { name: 'Pegboard', x: 2.06, y: 2.30, angle: 270, widthM: 0.80 },
+        boomBar: { name: 'Boom Bar', x: 1.05, y: 1.30, angle: 90, widthM: 1.50 }
+      };
+      const cfg = defaults[type];
+      if (!cfg) return;
+      items.push({ id, type, ...cfg, locked: false });
+      selectedId = id;
+      renderAll();
+    }
+
+    function deleteSelected() {
+      if (!selectedId) return;
+      const item = items.find(i => i.id === selectedId);
+      if (!item || item.type === 'door' || item.type === 'camera' || item.type === 'talent') return;
+      items = items.filter(i => i.id !== selectedId);
+      selectedId = null;
+      renderAll();
+    }
+
+    function rotateSelected(delta) {
+      const item = items.find(i => i.id === selectedId);
+      if (!item) return;
+      if (item.type === 'window') {
+        const order = ['left', 'top', 'right', 'bottom'];
+        const nextWall = order[(order.indexOf(item.wall) + 1) % 4];
+        snapWindowToWall(item, nextWall);
+      } else {
+        item.angle = (item.angle + delta + 360) % 360;
+      }
+      renderAll();
+    }
+
+    function setSelectedAngle(val) {
+      const item = items.find(i => i.id === selectedId);
+      if (!item) return;
+      item.angle = ((val % 360) + 360) % 360;
+      renderAll();
+    }
+
+    function updateSelectedName(val) {
+      const item = items.find(i => i.id === selectedId);
+      if (!item) return;
+      item.name = val;
+      renderItems();
+    }
+
+    function toggleDoorHinge() {
+      const door = items.find(i => i.type === 'door');
+      if (!door) return;
+      door.hinge = door.hinge === 'left' ? 'right' : 'left';
+      renderAll();
+    }
+
+    function toggleDoorSwing() {
+      const door = items.find(i => i.type === 'door');
+      if (!door) return;
+      door.swing = door.swing === 'inward' ? 'outward' : 'inward';
+      renderAll();
+    }
+
+    function setWindowWidth(w) {
+      const item = items.find(i => i.id === selectedId && i.type === 'window');
+      if (!item) return;
+      item.widthM = w;
+      snapWindowToWall(item, item.wall);
+      renderAll();
+    }
+
+    const SIZED = ['desk', 'tv', 'pegboard', 'boomBar'];
+    function setItemSize(w) {
+      const item = items.find(i => i.id === selectedId && SIZED.includes(i.type));
+      if (!item) return;
+      item.widthM = w;
+      renderAll();
+    }
+
+    function toggleWindowCurtain() {
+      const item = items.find(i => i.id === selectedId && i.type === 'window');
+      if (!item) return;
+      item.curtainClosed = !item.curtainClosed;
+      renderAll();
+    }
+
+    function snapWindowToWall(item, wall) {
+      item.wall = wall;
+      const halfW = (item.widthM || 1.0) / 2;
+      if (wall === 'left') {
+        item.x = 0.0;
+        item.y = Math.max(halfW, Math.min(ROOM_H - halfW, item.y));
+        item.angle = 90;
+      } else if (wall === 'right') {
+        item.x = ROOM_W;
+        item.y = Math.max(halfW, Math.min(ROOM_H - halfW, item.y));
+        item.angle = 270;
+      } else if (wall === 'top') {
+        item.y = ROOM_H;
+        item.x = Math.max(halfW, Math.min(ROOM_W - halfW, item.x));
+        item.angle = 180;
+      } else {
+        item.y = 0.0;
+        item.x = Math.max(halfW, Math.min(ROOM_W - halfW, item.x));
+        item.angle = 0;
+      }
+    }
+
+    // Convert room meters (X: 0..2, Y: 0..4 bottom-up) to CSS percentage (left %, top %)
+    function metersToPercent(x, y) {
+      return {
+        left: (x / ROOM_W) * 100,
+        top: (1 - y / ROOM_H) * 100
+      };
+    }
+
+    function clientToMeters(clientX, clientY) {
+      const rect = roomCanvas.getBoundingClientRect();
+      const normX = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      const normY = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+      return {
+        x: normX * ROOM_W,
+        y: (1 - normY) * ROOM_H
+      };
+    }
+
+    function setupGlobalPointerEvents() {
+      window.addEventListener('pointermove', (e) => {
+        if (rotatingId) {
+          const item = items.find(i => i.id === rotatingId);
+          if (!item) return;
+          const pos = clientToMeters(e.clientX, e.clientY);
+          const dx = pos.x - item.x;
+          const dy = pos.y - item.y;
+          // 0° = Straight Up (+Y), 90° = Right (+X), 180° = Down (-Y), 270° = Left (-X)
+          const deg = Math.round(((Math.atan2(dx, dy) * 180 / Math.PI) + 360) % 360);
+          item.angle = deg;
+          renderAll();
+          return;
+        }
+
+        if (!draggingId) return;
+        const item = items.find(i => i.id === draggingId);
+        if (!item) return;
+
+        const pos = clientToMeters(e.clientX, e.clientY);
+        let nextX = Math.round((pos.x - dragOffset.x) * 20) / 20; // 5cm snap
+        let nextY = Math.round((pos.y - dragOffset.y) * 20) / 20;
+
+        if (item.type === 'door') {
+          nextX = Math.max(0.40, Math.min(ROOM_W - 0.40, nextX));
+          nextY = 0.0;
+        } else if (item.type === 'window') {
+          const dLeft = nextX;
+          const dRight = ROOM_W - nextX;
+          const dBottom = nextY;
+          const dTop = ROOM_H - nextY;
+          const minD = Math.min(dLeft, dRight, dBottom, dTop);
+          item.x = nextX;
+          item.y = nextY;
+          if (minD === dLeft) snapWindowToWall(item, 'left');
+          else if (minD === dRight) snapWindowToWall(item, 'right');
+          else if (minD === dTop) snapWindowToWall(item, 'top');
+          else snapWindowToWall(item, 'bottom');
+          renderAll();
+          return;
+        } else {
+          nextX = Math.max(0.08, Math.min(ROOM_W - 0.08, nextX));
+          nextY = Math.max(0.08, Math.min(ROOM_H - 0.08, nextY));
+        }
+
+        item.x = nextX;
+        item.y = nextY;
+        renderAll();
+      });
+
+      window.addEventListener('pointerup', () => {
+        if (draggingId || rotatingId) saveLayout();
+        draggingId = null;
+        rotatingId = null;
+      });
+    }
+
+    function setupKeyboardShortcuts() {
+      window.addEventListener('keydown', (e) => {
+        if (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA') return;
+        const item = items.find(i => i.id === selectedId);
+        if (!item) return;
+
+        if (e.key === 'r' || e.key === 'R') {
+          rotateSelected(15);
+        } else if (e.key === 'Backspace' || e.key === 'Delete') {
+          deleteSelected();
+        } else if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+          e.preventDefault();
+          const step = 0.05;
+          if (e.key === 'ArrowLeft') item.x = Math.max(0.08, +(item.x - step).toFixed(2));
+          if (e.key === 'ArrowRight') item.x = Math.min(ROOM_W - 0.08, +(item.x + step).toFixed(2));
+          if (item.type !== 'door') {
+            if (e.key === 'ArrowUp') item.y = Math.min(ROOM_H - 0.08, +(item.y + step).toFixed(2));
+            if (e.key === 'ArrowDown') item.y = Math.max(0.08, +(item.y - step).toFixed(2));
+          }
+          renderAll();
+        }
+      });
+    }
+
+    function getItemVisual(item) {
+      const isSelected = item.id === selectedId;
+      const rotHandle = isSelected && item.type !== 'window'
+        ? `<div data-rotate-id="${item.id}" title="Drag to rotate 360°"
+                class="rotate-handle absolute -top-7 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-emerald-400 border-2 border-slate-950 shadow-lg flex items-center justify-center z-50">
+             <span class="w-1.5 h-1.5 rounded-full bg-slate-950 pointer-events-none"></span>
+           </div>
+           <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 w-0.5 h-3.5 bg-emerald-400/80 pointer-events-none"></div>`
+        : '';
+
+      switch (item.type) {
+        case 'greenScreen':
+          return `
+            <div class="relative flex flex-col items-center">
+              ${rotHandle}
+              <div class="w-[340px] max-w-[90vw] h-3.5 rounded-full bg-emerald-500 border-2 border-emerald-200 shadow-[0_0_20px_rgba(16,185,129,0.5)] flex items-center justify-between px-2">
+                <span class="text-[8px] font-mono font-bold text-emerald-950">FRONT</span>
+                <span class="text-[9px] font-mono font-bold text-emerald-950 tracking-wider uppercase">${item.name}</span>
+                <span class="text-[8px] font-mono font-bold text-emerald-950">FRONT</span>
+              </div>
+            </div>
+          `;
+        case 'window': {
+          const isVertical = item.wall === 'left' || item.wall === 'right';
+          const pxLen = Math.round((item.widthM || 1.0) * PX_PER_M);
+          const styleDim = isVertical ? `width: 14px; height: ${pxLen}px;` : `width: ${pxLen}px; height: 14px;`;
+          const curtainCls = item.curtainClosed
+            ? 'bg-slate-700 border-slate-400 text-slate-200'
+            : 'bg-sky-400/80 border-white text-slate-950 shadow-[0_0_16px_rgba(56,189,248,0.65)]';
+          return `
+            <div style="${styleDim}" class="rounded-md border-2 ${curtainCls} flex items-center justify-center overflow-hidden">
+              <span class="text-[8px] font-mono font-bold uppercase tracking-tighter whitespace-nowrap ${isVertical ? '-rotate-90' : ''}">
+                ${item.curtainClosed ? 'Blackout' : 'Window'}
+              </span>
+            </div>
+          `;
+        }
+        case 'cStand':
+          return `
+            <div class="relative flex flex-col items-center">
+              ${rotHandle}
+              <div class="w-8 h-8 rounded-full border-2 border-dashed border-zinc-400/80 bg-zinc-900/80 flex items-center justify-center shadow-md relative">
+                <div class="w-2.5 h-2.5 rounded-full bg-zinc-200"></div>
+                <div class="w-1 h-7 bg-zinc-200 rounded-full absolute -top-4 left-1/2 -translate-x-1/2"></div>
+              </div>
+              <span class="mt-0.5 text-[9px] font-mono font-semibold text-zinc-200 bg-slate-950/90 px-1.5 rounded border border-zinc-700 whitespace-nowrap">${item.name}</span>
+            </div>
+          `;
+        case 'talent':
+          return `
+            <div class="relative flex flex-col items-center">
+              ${rotHandle}
+              <div class="w-11 h-7 rounded-full bg-sky-500 border-2 border-white shadow-lg flex items-center justify-center relative">
+                <div class="w-4 h-4 rounded-full bg-sky-200 border border-sky-900"></div>
+                <div class="w-2 h-2 bg-white rotate-45 absolute -top-1 left-1/2 -translate-x-1/2"></div>
+              </div>
+              <span class="mt-1 text-[10px] font-semibold text-sky-200 bg-slate-950/90 px-1.5 rounded border border-sky-500/40 whitespace-nowrap">${item.name}</span>
+            </div>
+          `;
+        case 'camera':
+          return `
+            <div class="relative flex flex-col items-center">
+              ${rotHandle}
+              <div class="w-8 h-9 rounded-lg bg-slate-800 border-2 border-sky-400 shadow-lg flex flex-col items-center justify-center relative">
+                <div class="w-3.5 h-2.5 bg-sky-400 rounded-t-sm -mt-3 mb-0.5"></div>
+                <span class="text-[8px] font-mono font-bold text-white">CAM</span>
+              </div>
+              <span class="mt-1 text-[9px] font-mono text-sky-300 bg-slate-950/90 px-1.5 rounded whitespace-nowrap">${item.name}</span>
+            </div>
+          `;
+        case 'keyLight':
+          return `
+            <div class="relative flex flex-col items-center">
+              ${rotHandle}
+              <div class="w-10 h-6 rounded-md bg-amber-400/90 border-2 border-amber-100 shadow-[0_0_15px_rgba(251,191,36,0.45)] flex items-center justify-center">
+                <div class="w-full h-1 bg-white/80 absolute top-0"></div>
+                <span class="text-[8px] font-mono font-bold text-slate-950">KEY</span>
+              </div>
+              <span class="mt-1 text-[9px] font-mono text-amber-300 bg-slate-950/90 px-1.5 rounded whitespace-nowrap">${item.name}</span>
+            </div>
+          `;
+        case 'screenLight':
+          return `
+            <div class="relative flex flex-col items-center">
+              ${rotHandle}
+              <div class="w-9 h-5 rounded bg-emerald-400/90 border border-white shadow-[0_0_12px_rgba(52,211,153,0.45)] flex items-center justify-center">
+                <span class="text-[8px] font-mono font-bold text-slate-950">LED</span>
+              </div>
+              <span class="mt-0.5 text-[9px] font-mono text-emerald-300 bg-slate-950/90 px-1 rounded whitespace-nowrap">${item.name}</span>
+            </div>
+          `;
+        case 'rimLight':
+          return `
+            <div class="relative flex flex-col items-center">
+              ${rotHandle}
+              <div class="w-8 h-5 rounded bg-purple-500/90 border border-purple-200 shadow-[0_0_12px_rgba(168,85,247,0.45)] flex items-center justify-center">
+                <span class="text-[8px] font-mono font-bold text-white">RIM</span>
+              </div>
+              <span class="mt-0.5 text-[9px] font-mono text-purple-300 bg-slate-950/90 px-1 rounded whitespace-nowrap">${item.name}</span>
+            </div>
+          `;
+        case 'mic':
+          return `
+            <div class="relative flex flex-col items-center">
+              ${rotHandle}
+              <div class="w-7 h-7 rounded-full bg-rose-500/90 border-2 border-rose-200 shadow-md flex items-center justify-center relative">
+                <div class="w-1 h-5 bg-rose-200 rounded-full -mt-4"></div>
+              </div>
+              <span class="mt-0.5 text-[9px] font-mono text-rose-300 bg-slate-950/90 px-1 rounded whitespace-nowrap">${item.name}</span>
+            </div>
+          `;
+        case 'desk': {
+          const w = Math.round((item.widthM || 1.2) * PX_PER_M), h = Math.round((item.depthM || 0.6) * PX_PER_M);
+          return `
+            <div class="relative flex flex-col items-center">
+              ${rotHandle}
+              <div style="width:${w}px;height:${h}px" class="rounded-md bg-orange-900/70 border-2 border-orange-300 shadow-lg flex items-center justify-center">
+                <span class="text-[9px] font-mono font-bold text-orange-100 uppercase tracking-wider">${item.name} ${(item.widthM || 1.2).toFixed(2)}m</span>
+              </div>
+            </div>
+          `;
+        }
+        case 'tv': {
+          const w = Math.round((item.widthM || 1.0) * PX_PER_M);
+          return `
+            <div class="relative flex flex-col items-center">
+              ${rotHandle}
+              <div style="width:${w}px" class="h-3 rounded-sm bg-indigo-950 border-2 border-indigo-400 shadow-[0_0_12px_rgba(129,140,248,0.45)] flex items-center justify-center">
+                <span class="text-[8px] font-mono font-bold text-indigo-200 uppercase">${item.name}</span>
+              </div>
+            </div>
+          `;
+        }
+        case 'pegboard': {
+          const w = Math.round((item.widthM || 0.8) * PX_PER_M);
+          return `
+            <div class="relative flex flex-col items-center">
+              ${rotHandle}
+              <div style="width:${w}px;background-image:radial-gradient(circle,#57534e 1px,transparent 1.2px);background-size:6px 6px" class="h-2.5 rounded-sm bg-stone-300 border border-stone-100 flex items-center justify-center">
+                <span class="text-[7px] font-mono font-bold text-stone-900 uppercase bg-stone-300/90 px-1">${item.name}</span>
+              </div>
+            </div>
+          `;
+        }
+        case 'boomBar': {
+          const w = Math.round((item.widthM || 1.5) * PX_PER_M);
+          return `
+            <div class="relative flex flex-col items-center">
+              ${rotHandle}
+              <div style="width:${w}px" class="h-1.5 rounded-full bg-yellow-300/90 border border-yellow-100 shadow-md relative">
+                <div class="absolute -left-1 -top-1 w-3 h-3 rounded-full bg-yellow-200 border border-slate-900"></div>
+                <div class="absolute -right-1 -top-1 w-3 h-3 rounded-full bg-yellow-200 border border-slate-900"></div>
+              </div>
+              <span class="mt-0.5 text-[9px] font-mono text-yellow-200 bg-slate-950/90 px-1 rounded whitespace-nowrap">${item.name} (overhead)</span>
+            </div>
+          `;
+        }
+        case 'door':
+          return `
+            <div class="relative flex flex-col items-center">
+              ${rotHandle}
+              <div style="width:${Math.round(0.8 * PX_PER_M)}px" class="h-3.5 rounded bg-sky-500 border-2 border-white shadow-lg flex items-center justify-center">
+                <span class="text-[9px] font-mono font-bold text-slate-950 uppercase tracking-wider">DOOR (0.8m)</span>
+              </div>
+            </div>
+          `;
+        default:
+          return `<div class="w-6 h-6 bg-white rounded-full"></div>`;
+      }
+    }
+
+    function renderItems() {
+      gearLayer.innerHTML = '';
+      items.forEach(item => {
+        const pos = metersToPercent(item.x, item.y);
+        const el = document.createElement('div');
+        const isSelected = item.id === selectedId;
+        el.className = `gear-item absolute -translate-x-1/2 -translate-y-1/2 rounded-lg ${isSelected ? 'gear-selected' : ''}`;
+        el.style.left = `${pos.left}%`;
+        el.style.top = `${pos.top}%`;
+        el.style.zIndex = item.type === 'greenScreen' || item.type === 'desk' ? 15 : item.type === 'boomBar' ? 30 : 25;
+
+        const visualRot = item.type === 'window' ? 0 : item.angle;
+        el.innerHTML = `<div style="transform: rotate(${visualRot}deg);" class="origin-center">${getItemVisual(item)}</div>`;
+
+        el.addEventListener('pointerdown', (e) => {
+          e.stopPropagation();
+          selectedId = item.id;
+
+          if (e.target && e.target.closest('[data-rotate-id]')) {
+            rotatingId = item.id;
+            renderAll();
+            return;
+          }
+
+          draggingId = item.id;
+          const pointerMeters = clientToMeters(e.clientX, e.clientY);
+          dragOffset = {
+            x: pointerMeters.x - item.x,
+            y: pointerMeters.y - item.y
+          };
+          renderAll();
+        });
+
+        gearLayer.appendChild(el);
+      });
+    }
+
+    function updateInspector() {
+      const emptyEl = document.getElementById('inspector-empty');
+      const ctrlEl = document.getElementById('inspector-controls');
+      const badgeEl = document.getElementById('inspector-badge');
+
+      const item = items.find(i => i.id === selectedId);
+      if (!item) {
+        emptyEl.classList.remove('hidden');
+        ctrlEl.classList.add('hidden');
+        badgeEl.textContent = 'None';
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      ctrlEl.classList.remove('hidden');
+      badgeEl.textContent = item.type.toUpperCase();
+
+      document.getElementById('insp-name').value = item.name;
+      document.getElementById('insp-x').textContent = `${item.x.toFixed(2)}m`;
+      document.getElementById('insp-y').textContent = `${item.y.toFixed(2)}m`;
+
+      const rotWrap = document.getElementById('insp-rot-wrap');
+      const doorWrap = document.getElementById('insp-door-wrap');
+      const winWrap = document.getElementById('insp-window-wrap');
+      const delWrap = document.getElementById('insp-delete-wrap');
+
+      rotWrap.classList.remove('hidden');
+      document.getElementById('insp-angle').textContent = `${Math.round(item.angle)}°`;
+      document.getElementById('insp-angle-slider').value = Math.round(item.angle);
+
+      doorWrap.classList.toggle('hidden', item.type !== 'door');
+      winWrap.classList.toggle('hidden', item.type !== 'window');
+      const sizeWrap = document.getElementById('insp-size-wrap');
+      sizeWrap.classList.toggle('hidden', !SIZED.includes(item.type));
+      if (SIZED.includes(item.type)) {
+        document.getElementById('insp-size-val').textContent = `${(item.widthM || 1).toFixed(2)}m`;
+        document.getElementById('insp-size-slider').value = item.widthM || 1;
+      }
+
+      if (item.type === 'window') {
+        document.getElementById('insp-win-width').textContent = `${(item.widthM || 1.0).toFixed(2)}m`;
+        document.getElementById('insp-win-slider').value = item.widthM || 1.0;
+        document.getElementById('insp-win-curtain-btn').textContent = item.curtainClosed
+          ? 'Open Curtain (Daylight Spill)'
+          : 'Close Blackout Curtain';
+      }
+
+      const canDelete = !['door', 'camera', 'talent', 'greenScreen'].includes(item.type);
+      delWrap.classList.toggle('hidden', !canDelete);
+    }
+
+    function renderAll() {
+      saveLayout();
+      renderItems();
+      renderOverlayAndMetrics();
+      updateInspector();
+    }
+
+    function toSvgX(metersX) {
+      return metersX * 100;
+    }
+
+    function toSvgY(metersY) {
+      return (ROOM_H - metersY) * 100;
+    }
+
+    function renderOverlayAndMetrics() {
+      let svgContent = `
+        <defs>
+          <linearGradient id="fovGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.24" />
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02" />
+          </linearGradient>
+          <linearGradient id="winLightGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.28" />
+            <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0.0" />
+          </linearGradient>
+        </defs>
+      `;
+
+      const cam = items.find(i => i.type === 'camera');
+      const talent = items.find(i => i.type === 'talent');
+      const screen = items.find(i => i.type === 'greenScreen');
+      const keyLight = items.find(i => i.type === 'keyLight');
+      const door = items.find(i => i.type === 'door');
+      const windows = items.filter(i => i.type === 'window');
+
+      // 0. Open Window Daylight Spill Cones
+      windows.forEach(w => {
+        if (w.curtainClosed) return;
+        const wx = toSvgX(w.x);
+        const wy = toSvgY(w.y);
+        const halfW = ((w.widthM || 1.0) / 2) * 100;
+        const depth = 95;
+        if (w.wall === 'left') {
+          svgContent += `<polygon points="${wx},${wy - halfW} ${wx + depth},${wy - halfW - 25} ${wx + depth},${wy + halfW + 25} ${wx},${wy + halfW}" fill="url(#winLightGrad)" />`;
+        } else if (w.wall === 'right') {
+          svgContent += `<polygon points="${wx},${wy - halfW} ${wx - depth},${wy - halfW - 25} ${wx - depth},${wy + halfW + 25} ${wx},${wy + halfW}" fill="url(#winLightGrad)" />`;
+        } else if (w.wall === 'top') {
+          svgContent += `<polygon points="${wx - halfW},${wy} ${wx - halfW - 25},${wy + depth} ${wx + halfW + 25},${wy + depth} ${wx + halfW},${wy}" fill="url(#winLightGrad)" />`;
+        } else {
+          svgContent += `<polygon points="${wx - halfW},${wy} ${wx - halfW - 25},${wy - depth} ${wx + halfW + 25},${wy - depth} ${wx + halfW},${wy}" fill="url(#winLightGrad)" />`;
+        }
+      });
+
+      // 1. Door Swing Arc
+      if (door) {
+        const doorW = 80;
+        const centerX = toSvgX(door.x);
+        const wallY = ROOM_H * 100;
+        const hingeX = door.hinge === 'left' ? centerX - doorW / 2 : centerX + doorW / 2;
+        const openEndX = door.hinge === 'left' ? hingeX + doorW : hingeX - doorW;
+
+        if (door.swing === 'inward') {
+          const arcSweep = door.hinge === 'left' ? 0 : 1;
+          svgContent += `
+            <path d="M ${hingeX} ${wallY} L ${hingeX} ${wallY - doorW} A ${doorW} ${doorW} 0 0 ${arcSweep} ${openEndX} ${wallY} Z"
+                  fill="rgba(56, 189, 248, 0.10)" stroke="#38bdf8" stroke-width="1" stroke-dasharray="4,3" />
+            <line x1="${hingeX}" y1="${wallY}" x2="${hingeX}" y2="${wallY - doorW}" stroke="#38bdf8" stroke-width="2" />
+          `;
+        } else {
+          svgContent += `
+            <text x="${centerX}" y="${wallY - 8}" text-anchor="middle" fill="#38bdf8" font-size="8" font-family="monospace">↓ Swings Outward</text>
+          `;
+        }
+      }
+
+      // 2. Camera Field-of-View Cone
+      if (cam && activeLens > 0) {
+        const cx = toSvgX(cam.x);
+        const cy = toSvgY(cam.y);
+        const halfFov = halfFovDeg(activeLens);
+        const coneLen = 360;
+        const radCenter = (cam.angle - 90) * (Math.PI / 180);
+        const radLeft = (cam.angle - 90 - halfFov) * (Math.PI / 180);
+        const radRight = (cam.angle - 90 + halfFov) * (Math.PI / 180);
+
+        const x1 = cx + coneLen * Math.cos(radLeft);
+        const y1 = cy + coneLen * Math.sin(radLeft);
+        const x2 = cx + coneLen * Math.cos(radRight);
+        const y2 = cy + coneLen * Math.sin(radRight);
+        const xc = cx + coneLen * Math.cos(radCenter);
+        const yc = cy + coneLen * Math.sin(radCenter);
+
+        svgContent += `
+          <polygon points="${cx},${cy} ${x1},${y1} ${x2},${y2}" fill="url(#fovGrad)" stroke="#38bdf8" stroke-opacity="0.35" stroke-width="1" stroke-dasharray="5,4" />
+          <line x1="${cx}" y1="${cy}" x2="${xc}" y2="${yc}" stroke="#38bdf8" stroke-opacity="0.25" stroke-width="1" stroke-dasharray="2,4" />
+        `;
+      }
+
+      // 3. Distance Measurement Lines
+      if (cam && talent) {
+        const x1 = toSvgX(cam.x), y1 = toSvgY(cam.y);
+        const x2 = toSvgX(talent.x), y2 = toSvgY(talent.y);
+        const distCamTalent = Math.hypot(talent.x - cam.x, talent.y - cam.y);
+        const midX = (x1 + x2) / 2;
+        const midY = (y1 + y2) / 2;
+
+        svgContent += `
+          <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="1.4" stroke-dasharray="3,3" />
+          <rect x="${midX - 18}" y="${midY - 7}" width="36" height="14" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="0.8" />
+          <text x="${midX}" y="${midY + 3}" text-anchor="middle" fill="#7dd3fc" font-size="8" font-family="monospace" font-weight="bold">${distCamTalent.toFixed(2)}m</text>
+        `;
+
+        const camMetric = document.getElementById('metric-cam-dist');
+        const camBar = document.getElementById('bar-cam-dist');
+        camMetric.textContent = `${distCamTalent.toFixed(2)}m`;
+        camBar.style.width = `${Math.min(100, (distCamTalent / 2.2) * 100)}%`;
+        const frameW = activeLens > 0 ? 2 * distCamTalent * (18 / activeLens) : 0;
+        document.getElementById('metric-frame-w').textContent = activeLens > 0
+          ? `${frameW.toFixed(2)}m × ${(frameW * 9 / 16).toFixed(2)}m @ ${activeLens}mm`
+          : '–';
+      }
+
+      if (talent && screen) {
+        const x1 = toSvgX(talent.x), y1 = toSvgY(talent.y);
+        const x2 = toSvgX(screen.x), y2 = toSvgY(screen.y);
+        const distTalentScreen = Math.hypot(screen.x - talent.x, screen.y - talent.y);
+        const midX = (x1 + x2) / 2;
+        const midY = (y1 + y2) / 2;
+        const isSafe = distTalentScreen >= 1.5;
+        const lineColor = isSafe ? '#34d399' : '#fbbf24';
+
+        svgContent += `
+          <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${lineColor}" stroke-opacity="0.55" stroke-width="1.4" stroke-dasharray="3,3" />
+          <rect x="${midX - 18}" y="${midY - 7}" width="36" height="14" rx="4" fill="#0f172a" stroke="${lineColor}" stroke-width="0.8" />
+          <text x="${midX}" y="${midY + 3}" text-anchor="middle" fill="${lineColor}" font-size="8" font-family="monospace" font-weight="bold">${distTalentScreen.toFixed(2)}m</text>
+        `;
+
+        const metricEl = document.getElementById('metric-screen-dist');
+        const barEl = document.getElementById('bar-screen-dist');
+        metricEl.textContent = `${distTalentScreen.toFixed(2)}m`;
+        metricEl.className = `font-mono font-bold ${isSafe ? 'text-emerald-400' : 'text-amber-400'}`;
+        barEl.className = `h-full transition-all duration-200 ${isSafe ? 'bg-emerald-500' : 'bg-amber-500'}`;
+        barEl.style.width = `${Math.min(100, (distTalentScreen / 2.5) * 100)}%`;
+      }
+
+      if (keyLight && talent) {
+        const distKey = Math.hypot(talent.x - keyLight.x, talent.y - keyLight.y);
+        document.getElementById('metric-key-dist').textContent = `${distKey.toFixed(2)}m`;
+      }
+
+      overlaySvg.innerHTML = svgContent;
+      runDiagnostics();
+    }
+
+    function runDiagnostics() {
+      const list = document.getElementById('diagnostics-list');
+      const alerts = [];
+
+      const cam = items.find(i => i.type === 'camera');
+      const talent = items.find(i => i.type === 'talent');
+      const screen = items.find(i => i.type === 'greenScreen');
+      const door = items.find(i => i.type === 'door');
+      const windows = items.filter(i => i.type === 'window');
+      const screenLights = items.filter(i => i.type === 'screenLight');
+
+      if (cam && talent && screen) {
+        const isScreenBetween = (cam.y > screen.y && screen.y > talent.y) || (cam.y < screen.y && screen.y < talent.y);
+        if (isScreenBetween) {
+          alerts.push({
+            level: 'warn',
+            text: `Blocked Sightline: The Green Screen (Y=${screen.y.toFixed(2)}m) is between your Camera (Y=${cam.y.toFixed(2)}m) and Talent (Y=${talent.y.toFixed(2)}m). Put Talent in the middle, or click "Suggested Fix" in the top bar.`
+          });
+        }
+
+        const angleToTalent = ((Math.atan2(talent.x - cam.x, talent.y - cam.y) * 180 / Math.PI) + 360) % 360;
+        let angleDiff = Math.abs(cam.angle - angleToTalent);
+        if (angleDiff > 180) angleDiff = 360 - angleDiff;
+        if (angleDiff > 45) {
+          alerts.push({
+            level: 'warn',
+            text: `Camera Aimed Away: Camera is rotated to ${Math.round(cam.angle)}°, while Talent is at ${Math.round(angleToTalent)}° from the lens. Drag the green handle on CAM to aim at YOU.`
+          });
+        }
+      }
+
+      if (talent && screen) {
+        const gap = Math.hypot(screen.x - talent.x, screen.y - talent.y);
+        if (gap < 1.2) {
+          alerts.push({
+            level: 'warn',
+            text: `Green Spill Risk: Talent is only ${gap.toFixed(2)}m from the green screen. Aim for ≥ 1.50m to eliminate green edge glow.`
+          });
+        } else if (gap >= 1.5) {
+          alerts.push({
+            level: 'good',
+            text: `Clean Separation: ${gap.toFixed(2)}m buffer prevents green bounce and wall shadows.`
+          });
+        } else {
+          alerts.push({
+            level: 'info',
+            text: `Moderate Separation (${gap.toFixed(2)}m): Watch shoulders for subtle green edge spill.`
+          });
+        }
+      }
+
+      windows.forEach(w => {
+        if (!w.curtainClosed) {
+          alerts.push({
+            level: 'warn',
+            text: `Open Window (${w.wall} wall): Uncontrolled daylight causes uneven green screen exposure. Close blackout curtain when filming.`
+          });
+        } else {
+          alerts.push({
+            level: 'good',
+            text: `Window Blackout Closed (${w.wall} wall): Ambient light sealed out.`
+          });
+        }
+      });
+
+      if (door && door.swing === 'inward') {
+        const doorW = 0.80;
+        const hingeX = door.hinge === 'left' ? door.x - doorW / 2 : door.x + doorW / 2;
+        const blockers = items.filter(i => {
+          if (['door', 'window', 'boomBar'].includes(i.type)) return false;
+          const distFromHinge = Math.hypot(i.x - hingeX, i.y - 0);
+          const inXSpan = door.hinge === 'left' ? (i.x >= hingeX - 0.05 && i.x <= hingeX + doorW + 0.05) : (i.x <= hingeX + 0.05 && i.x >= hingeX - doorW - 0.05);
+          return distFromHinge < doorW + 0.12 && inXSpan;
+        });
+
+        if (blockers.length > 0) {
+          alerts.push({
+            level: 'warn',
+            text: `Door Blocked: "${blockers[0].name}" is inside the inward door swing path.`
+          });
+        } else {
+          alerts.push({
+            level: 'good',
+            text: `Entry Clear: Door at X=${door.x.toFixed(2)}m swings open freely without hitting gear.`
+          });
+        }
+        const hingeAtWall = hingeX <= 0.05 || hingeX >= ROOM_W - 0.05;
+        alerts.push(hingeAtWall
+          ? { level: 'good', text: `Door Opens to the Wall: hinged at the ${hingeX <= 0.05 ? 'left' : 'right'} wall, so it folds flat against it.` }
+          : { level: 'info', text: `Door hinge is ${Math.min(hingeX, ROOM_W - hingeX).toFixed(2)}m from the side wall. Drag the door to the corner (or Flip Hinge) so it opens flat to the wall.` });
+      }
+
+      if (screenLights.length >= 2) {
+        alerts.push({
+          level: 'good',
+          text: `Even Backdrop Lighting: Dual back lights positioned for uniform green key.`
+        });
+      }
+
+      list.innerHTML = alerts.map(a => {
+        const styles = {
+          good: 'bg-emerald-950/40 border-emerald-500/30 text-emerald-300',
+          warn: 'bg-amber-950/40 border-amber-500/30 text-amber-300',
+          info: 'bg-slate-950 border-slate-800 text-slate-300'
+        }[a.level];
+        const icon = a.level === 'good' ? '✓' : a.level === 'warn' ? '!' : '•';
+        return `
+          <div class="p-2.5 rounded-xl border ${styles} flex items-start gap-2 leading-relaxed">
+            <span class="font-mono font-bold mt-0.5">${icon}</span>
+            <span>${a.text}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function getSectionName(y) {
+      if (y >= ROOM_H * 0.75) return 'Section 4 (Backdrop Wall)';
+      if (y >= ROOM_H * 0.5) return 'Section 3 (Lighting Buffer)';
+      if (y >= ROOM_H * 0.25) return 'Section 2 (Talent Zone)';
+      return 'Section 1 (Entry & Camera)';
+    }
+
+    function openExportModal() {
+      const cam = items.find(i => i.type === 'camera');
+      const talent = items.find(i => i.type === 'talent');
+      const screen = items.find(i => i.type === 'greenScreen');
+      const door = items.find(i => i.type === 'door');
+
+      const distCamTalent = (cam && talent) ? Math.hypot(talent.x - cam.x, talent.y - cam.y).toFixed(2) : 'N/A';
+      const distTalentScreen = (talent && screen) ? Math.hypot(screen.x - talent.x, screen.y - talent.y).toFixed(2) : 'N/A';
+
+      const lines = [
+        `=== 2.10m x 3.30m A-ROLL GREEN SCREEN LAYOUT ===`,
+        `Camera: ${CAMERA_NAME} | Zoom: ${activeLens > 0 ? activeLens + 'mm equiv. (' + Math.round(2 * halfFovDeg(activeLens)) + '° horizontal)' : 'Off'}`,
+        `Key Distances:`,
+        `- Camera to Talent: ${distCamTalent}m`,
+        `- Talent to Green Screen: ${distTalentScreen}m`,
+        ``,
+        `Gear Positions (X: 0-2.10m Left->Right, Y: 0-3.30m Bottom->Top):`
+      ];
+
+      items.forEach(item => {
+        if (item.type === 'door') {
+          lines.push(`- ${item.name}: X=${item.x.toFixed(2)}m (Bottom Wall) | Hinge: ${item.hinge}, Swing: ${item.swing}`);
+        } else if (SIZED.includes(item.type)) {
+          lines.push(`- ${item.name}: X=${item.x.toFixed(2)}m, Y=${item.y.toFixed(2)}m (${Math.round(item.angle)}°) | Length: ${(item.widthM || 1).toFixed(2)}m -> ${getSectionName(item.y)}`);
+        } else if (item.type === 'window') {
+          lines.push(`- ${item.name}: Wall=${item.wall}, X=${item.x.toFixed(2)}m, Y=${item.y.toFixed(2)}m | Width: ${(item.widthM || 1.0).toFixed(2)}m | Curtain: ${item.curtainClosed ? 'Closed' : 'Open'}`);
+        } else {
+          lines.push(`- ${item.name}: X=${item.x.toFixed(2)}m, Y=${item.y.toFixed(2)}m (${Math.round(item.angle)}°) -> ${getSectionName(item.y)}`);
+        }
+      });
+
+      document.getElementById('export-text').value = lines.join('\n');
+      const modal = document.getElementById('export-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeExportModal() {
+      const modal = document.getElementById('export-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyExportText() {
+      const textarea = document.getElementById('export-text');
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      document.execCommand('copy');
+      const status = document.getElementById('copy-status');
+      status.classList.remove('hidden');
+      setTimeout(() => status.classList.add('hidden'), 2500);
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

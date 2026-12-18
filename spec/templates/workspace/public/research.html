@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Research · Forward Deployed Engineer</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;padding:2px 7px;border-radius:999px;margin-right:6px;vertical-align:middle}
+    .t-sourced{background:#0e3a4f;color:#7dd3fc}
+    .t-est{background:#4a3410;color:#fcd34d}
+    .t-desc{background:#3b1f3f;color:#f0abfc}
+    .t-self{background:#123d2e;color:#6ee7b7}
+    .t-project{background:#1e293b;color:#93c5fd;border:1px solid rgba(147,197,253,.3)}
+    table.r{width:100%;border-collapse:collapse;font-size:14px}
+    table.r th,table.r td{border-bottom:1px solid rgba(255,255,255,.08);padding:10px 8px;text-align:left;vertical-align:top}
+    .big{font-size:24px;font-weight:800;color:var(--brand);margin-bottom:6px}
+    .src{font-size:12px;opacity:.75}
+    .quote{border-left:4px solid var(--brand);padding:10px 14px;margin:12px 0;background:rgba(124,158,255,.07);border-radius:8px;font-style:italic}
+    .diagram{background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:16px;overflow-x:auto;margin:12px 0}
+    .diagram svg{display:block;margin:0 auto;max-width:100%;height:auto}
+    .diagram figcaption{text-align:center;font-size:12px;opacity:.75;margin-top:10px}
+    .toc{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}
+    .toc a{font-size:13px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);text-decoration:none;color:inherit}
+    .toc a:hover{border-color:var(--brand)}
+    .script-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+    .script-links .lbl{font-size:12px;opacity:.75;margin-right:4px}
+    .sref{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:rgba(110,231,183,.1);border:1px solid rgba(110,231,183,.3);color:#6ee7b7;text-decoration:none}
+    .sref:hover{background:rgba(110,231,183,.2)}
+  </style>
+</head>
+<body data-page="research">
+  <div id="nav"></div>
+  <main>
+    <h1>🔎 Research · Forward Deployed Engineer</h1>
+    <p class="stat" style="margin-top:-8px">Research page <b>v1.1</b> · grounded in existing project docs (<code>README.md</code>, <code>index.html</code>), <a href="/notes">🗒️ field notes</a> &amp; spec kit · app <b data-app-version>…</b> · <a href="/framework">🧭 framework</a> · <a href="/script">✍️ script</a> · <a href="/workflow">🧩 workflow</a></p>
+    <p class="lead">What a Forward Deployed Engineer (FDE) does, why the role exists, how they work inside customer environments, and why <b>Delivery Pilots</b> (testing in small increments) are needed before full FDE deployment — with bidirectional links to the <a href="/script">✍️ initial script</a>.</p>
+
+    <nav class="toc">
+      <a href="#foundation">📄 Project Foundation</a>
+      <a href="#palantir">🛰️ What is Palantir?</a>
+      <a href="#delivery-pilots">🧪 Delivery Pilots vs Speed</a>
+      <a href="#what">🛠️ What FDEs Do</a>
+      <a href="#why">💡 Why FDEs Exist</a>
+      <a href="#how">⚙️ How FDEs Work</a>
+      <a href="#loop">🔁 Day-to-Day Loop</a>
+      <a href="#traits">🧬 Who Does This Well</a>
+      <a href="#compare">⚖️ FDE vs Other Roles</a>
+      <a href="#evidence">📊 AI-Age Context</a>
+    </nav>
+
+    <section id="foundation" class="card" style="border-left:4px solid var(--brand);margin-bottom:20px">
+      <h2>📄 Starting from Existing Project Documents</h2>
+      <p><span class="tag t-project">PROJECT DOC · README.md</span>The core thesis of this repository defines Forward Deployed Engineering through the lens of <b>DeliveryPilot</b>:</p>
+      <blockquote class="quote">"The dynamism of DeliveryPilot collectively reflect a product development paradigm known as Forward Deployed Engineering, which can be thought of as the human equivalent of backpropagation. Delivery Pilots are deeply embedded in critical environments around the world tirelessly working to build and ship new features."</blockquote>
+      <p><span class="tag t-project">PROJECT DOC · index.html</span>In the existing field guide, the role is summarized as: <i>"Part engineer, part consultant, part firefighter — living inside the customer's world to turn a product into their solution."</i></p>
+      <div class="script-links">
+        <span class="lbl">🔗 Script references:</span>
+        <a class="sref" href="/script#scene-S1">✍️ S1 · Hook</a>
+        <a class="sref" href="/script#scene-S4">✍️ S4 · Human Backpropagation</a>
+      </div>
+    </section>
+
+    <section id="palantir" class="card" style="border-left:4px solid #7dd3fc;margin-bottom:20px">
+      <h2>🛰️ What is Palantir?</h2>
+      <p><span class="tag t-sourced">SOURCED · COMPANY PROFILE</span><b>Palantir Technologies (NASDAQ: PLTR)</b> is a US technology company specialising in:</p>
+      <ul style="line-height:1.7">
+        <li>Artificial intelligence (AI)</li>
+        <li>Big data analytics</li>
+        <li>Military and defence technology</li>
+        <li>Intelligence and national security</li>
+        <li>Enterprise software and automation</li>
+      </ul>
+      <h3>Its main platforms</h3>
+      <div class="grid cols-3" style="margin-top:10px">
+        <div class="card">
+          <h3>1. 🛡️ Gotham</h3>
+          <p>Intelligence, defence and government operations.</p>
+        </div>
+        <div class="card">
+          <h3>2. 🏭 Foundry</h3>
+          <p>Helps businesses integrate and analyse data.</p>
+        </div>
+        <div class="card">
+          <h3>3. 🤖 AIP (Artificial Intelligence Platform)</h3>
+          <p>Enables organisations to use AI with their own business data and operational systems.</p>
+        </div>
+      </div>
+      <h3 style="margin-top:14px">Why is it well known?</h3>
+      <p>Palantir has become a major player in enterprise AI because it helps organisations move beyond AI chatbots and use AI to make operational decisions.</p>
+      <p class="stat">Official website: <a href="https://www.palantir.com/" target="_blank" rel="noopener">Palantir Technologies</a> · Source video: <a href="https://youtu.be/GBkT19uH2RQ" target="_blank" rel="noopener">youtu.be/GBkT19uH2RQ</a></p>
+      <div class="script-links">
+        <span class="lbl">🔗 Script references:</span>
+        <a class="sref" href="/script#scene-S2">✍️ S2 · Palantir &amp; Moving Too Fast</a>
+      </div>
+    </section>
+
+    <section id="delivery-pilots" class="card" style="border-left:4px solid #fcd34d;margin-bottom:24px">
+      <h2>🧪 Why We Need Delivery Pilots Before Full Deployment</h2>
+      <p><span class="tag t-project">FIELD NOTE · palantir-delivery-pilots.md</span>Palantir is moving too fast with Forward Deployed Engineers. Before committing to full-scale FDE rollouts, organizations need <b>Delivery Pilots</b> where systems get tested in real workflows before they get deployed — and where money starts getting spent in <b>small increments</b>.</p>
+      <div class="grid cols-2" style="margin-top:12px">
+        <div class="card">
+          <h3>🧪 Test Before Deploy</h3>
+          <p>A Delivery Pilot validates architecture, data integration, and human-in-the-loop safety inside a bounded real-world scope before full production rollout.</p>
+        </div>
+        <div class="card">
+          <h3>💸 Spend in Small Increments</h3>
+          <p>Instead of massive upfront enterprise contracts, incremental pilot milestones let teams prove operational ROI step by step and stop early if a workflow doesn't fit.</p>
+        </div>
+      </div>
+      <p class="stat" style="margin-top:10px">Reference: <a href="https://youtu.be/GBkT19uH2RQ" target="_blank" rel="noopener">https://youtu.be/GBkT19uH2RQ</a> · Full note on <a href="/notes">🗒️ /notes</a></p>
+      <div class="script-links">
+        <span class="lbl">🔗 Script references:</span>
+        <a class="sref" href="/script#scene-S2">✍️ S2 · Palantir &amp; Moving Too Fast</a>
+        <a class="sref" href="/script#scene-S5">✍️ S5 · Delivery Pilots &amp; Small Increments</a>
+      </div>
+    </section>
+
+    <h2 id="what">🛠️ WHAT a Forward Deployed Engineer Does</h2>
+    <p>A Forward Deployed Engineer (FDE) embeds directly inside a customer's organization and technical environment — writing production code, wiring up integrations, and shipping working software on-site or in the customer's cloud/infra, rather than waiting for feature requests to travel back through a quarterly product roadmap.</p>
+    <div class="grid cols-2">
+      <section class="card">
+        <div class="big">🧩 Integrate</div>
+        <p><span class="tag t-project">CORE DUTY</span>Connects the core product to the customer's real systems: messy data pipelines, legacy APIs, enterprise auth, and on-prem or hybrid infrastructure.</p>
+      </section>
+      <section class="card">
+        <div class="big">⚡ Prototype Fast</div>
+        <p><span class="tag t-project">CORE DUTY</span>Builds working demos, adapters, and proofs-of-concept in days rather than quarters to prove real operational value before scaling up.</p>
+      </section>
+      <section class="card">
+        <div class="big">🕵️ Diagnose</div>
+        <p><span class="tag t-project">CORE DUTY</span>Debugs live production issues, reads logs under pressure, and finds root causes across heterogeneous stacks they didn't originally write.</p>
+      </section>
+      <section class="card">
+        <div class="big">📡 Relay Signal</div>
+        <p><span class="tag t-project">CORE DUTY</span>Acts as human backpropagation: feeds sharp, prioritized error signals and field discoveries back to core product &amp; engineering teams.</p>
+      </section>
+    </div>
+    <div class="script-links">
+      <span class="lbl">🔗 Script references:</span>
+      <a class="sref" href="/script#scene-S3">✍️ S3 · What FDEs Do</a>
+    </div>
+
+    <h2 id="why" style="margin-top:28px">💡 WHY Forward Deployed Engineering Exists</h2>
+    <div class="card">
+      <blockquote class="quote">"Software doesn't fail in the demo. It fails in the customer's messy, specific reality." 🌍</blockquote>
+      <p>Complex organizations — hospitals, banks, governments, industrial operators — do not run on clean, general-purpose workflows. Their data is scattered across silos, their systems are decades old, and their operational constraints are too specific for a one-size-fits-all SaaS product. Someone has to close that last-mile gap fast with working code instead of a slide deck.</p>
+      <div class="grid cols-2" style="margin-top:14px">
+        <div class="card">
+          <h3>🎯 Speed to value</h3>
+          <p>Customers need proof the system works in <em>their</em> world — not a sanitized sandbox — within weeks, not fiscal quarters.</p>
+        </div>
+        <div class="card">
+          <h3>🔬 Truth from the field</h3>
+          <p>Real constraints (permissions, edge-case data, human habits) surface only when you are inside the live system. An FDE brings that ground truth home.</p>
+        </div>
+        <div class="card">
+          <h3>🤝 Trust</h3>
+          <p>Being in the room and shipping the fix live builds technical credibility that no sales deck or support ticket queue can replace.</p>
+        </div>
+        <div class="card">
+          <h3>🧱 Foundation for scale</h3>
+          <p>Bespoke solutions built in the field today reveal the recurring patterns that become general, reusable product features tomorrow.</p>
+        </div>
+      </div>
+      <div class="script-links">
+        <span class="lbl">🔗 Script references:</span>
+        <a class="sref" href="/script#scene-S1">✍️ S1 · Hook</a>
+        <a class="sref" href="/script#scene-S3">✍️ S3 · Why the Role Exists</a>
+      </div>
+    </div>
+
+    <h2 id="how" style="margin-top:28px">⚙️ HOW Forward Deployed Engineers Work</h2>
+    <p>The FDE model flips the traditional <code>build → ship → support</code> waterfall. Instead, it compresses discovery, delivery, and product feedback into one tight, embedded loop — literally functioning like <b>backpropagation</b> in a neural network: forward pass ships capability to the customer; loss/error observed in production propagates gradients directly back to update the core product.</p>
+    <figure class="diagram">
+      <svg viewBox="0 0 860 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Traditional product pipeline versus forward deployed engineering flow">
+        <defs>
+          <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+            <path d="M0,0 L8,3 L0,6 Z" fill="currentColor"/>
+          </marker>
+        </defs>
+        <style>
+          .lbl { font: 600 13px -apple-system, sans-serif; fill: #e7ecf7; }
+          .sub { font: 400 11px -apple-system, sans-serif; fill: #9aa7bd; }
+          .box { fill: #161d2e; stroke: #26314a; stroke-width: 1.5; }
+          .flowline { stroke: #7c9eff; stroke-width: 2; fill: none; marker-end: url(#arrow); color: #7c9eff; }
+          .flowline2 { stroke: #6ee7b7; stroke-width: 2; fill: none; marker-end: url(#arrow); color: #6ee7b7; }
+        </style>
+        <text x="10" y="24" class="sub">🐢 Traditional pipeline</text>
+        <rect x="10" y="36" width="140" height="50" rx="10" class="box"/>
+        <text x="80" y="58" text-anchor="middle" class="lbl">📋 Product</text>
+        <text x="80" y="74" text-anchor="middle" class="sub">roadmap</text>
+        <rect x="190" y="36" width="140" height="50" rx="10" class="box"/>
+        <text x="260" y="58" text-anchor="middle" class="lbl">👩‍💻 Eng builds</text>
+        <text x="260" y="74" text-anchor="middle" class="sub">quarterly cycle</text>
+        <rect x="370" y="36" width="140" height="50" rx="10" class="box"/>
+        <text x="440" y="58" text-anchor="middle" class="lbl">📦 Ship release</text>
+        <text x="440" y="74" text-anchor="middle" class="sub">generic fit</text>
+        <rect x="550" y="36" width="140" height="50" rx="10" class="box"/>
+        <text x="620" y="58" text-anchor="middle" class="lbl">🏢 Customer</text>
+        <text x="620" y="74" text-anchor="middle" class="sub">hopes it fits</text>
+        <path d="M150,61 L190,61" class="flowline"/>
+        <path d="M330,61 L370,61" class="flowline"/>
+        <path d="M510,61 L550,61" class="flowline"/>
+
+        <text x="10" y="140" class="sub">🚀 Forward deployed flow</text>
+        <rect x="10" y="152" width="150" height="60" rx="10" class="box"/>
+        <text x="85" y="176" text-anchor="middle" class="lbl">🏢 Customer site</text>
+        <text x="85" y="192" text-anchor="middle" class="sub">real workflows</text>
+        <rect x="205" y="152" width="150" height="60" rx="10" class="box"/>
+        <text x="280" y="176" text-anchor="middle" class="lbl">🚀 FDE embeds</text>
+        <text x="280" y="192" text-anchor="middle" class="sub">builds live, on-site</text>
+        <rect x="400" y="152" width="150" height="60" rx="10" class="box"/>
+        <text x="475" y="176" text-anchor="middle" class="lbl">✅ Working solution</text>
+        <text x="475" y="192" text-anchor="middle" class="sub">shipped this week</text>
+        <rect x="595" y="152" width="150" height="60" rx="10" class="box"/>
+        <text x="670" y="176" text-anchor="middle" class="lbl">📡 Insight → core</text>
+        <text x="670" y="192" text-anchor="middle" class="sub">product improves</text>
+        <path d="M160,182 L205,182" class="flowline2"/>
+        <path d="M355,182 L400,182" class="flowline2"/>
+        <path d="M550,182 L595,182" class="flowline2"/>
+        <path d="M670,152 C670,120 85,120 85,152" class="flowline2"/>
+      </svg>
+      <figcaption>The FDE collapses the feedback loop — building where the problem lives, then routing insight straight back to the core product.</figcaption>
+    </figure>
+    <div class="script-links">
+      <span class="lbl">🔗 Script references:</span>
+      <a class="sref" href="/script#scene-S4">✍️ S4 · How FDEs Work (Backpropagation)</a>
+    </div>
+
+    <h2 id="loop" style="margin-top:28px">🔁 The Day-to-Day Operating Loop</h2>
+    <p>Every customer engagement runs on a tight, repeating 5-step cycle:</p>
+    <div class="card">
+      <ol style="line-height:1.85">
+        <li><b>👂 Listen:</b> Sit with operators, watch their actual workflow, and uncover the real bottleneck behind what they asked for.</li>
+        <li><b>🔨 Build:</b> Write integration code, data pipelines, or workflow UI directly against their environment.</li>
+        <li><b>🚀 Deploy:</b> Ship the working increment into their live or staging environment this week — not next quarter.</li>
+        <li><b>👀 Observe:</b> Watch real users hit edge cases, latency, or trust gaps in production.</li>
+        <li><b>📡 Feed back:</b> Generalize the pattern and push product/platform improvements back to core engineering (human backpropagation).</li>
+      </ol>
+      <div class="script-links">
+        <span class="lbl">🔗 Script references:</span>
+        <a class="sref" href="/script#scene-S4">✍️ S4 · The 5-Step Loop</a>
+      </div>
+    </div>
+
+    <h2 id="traits" style="margin-top:28px">🧬 Who Does This Well (Traits)</h2>
+    <div class="card">
+      <ul style="line-height:1.85">
+        <li><b>🧗 Comfortable with ambiguity:</b> The spec is "make it work," and the requirements live in operators' heads.</li>
+        <li><b>🗣️ Talks to humans, not just terminals:</b> Half the job is understanding what the customer actually needs, not just what they asked for.</li>
+        <li><b>🏃 Bias to ship:</b> A rough working prototype today beats a perfect architecture plan next month.</li>
+        <li><b>🧠 Full-stack curiosity:</b> Happy moving from infrastructure to UI to data pipeline in the same afternoon.</li>
+        <li><b>🔁 Closes the loop:</b> Turns field lessons into durable product improvements, not just one-off hacks.</li>
+      </ul>
+    </div>
+
+    <h2 id="compare" style="margin-top:28px">⚖️ How FDE Differs from Adjacent Roles</h2>
+    <div class="card">
+      <table class="r">
+        <tr><th>Role</th><th>Primary Focus</th><th>Where They Work</th><th>Feedback Loop</th></tr>
+        <tr><td><b>🚀 Forward Deployed Engineer</b></td><td>Ships production code &amp; integrations to solve a specific customer's live problem</td><td>Embedded with customer + core eng</td><td>Tight daily/weekly loop (human backpropagation)</td></tr>
+        <tr><td><b>🧪 Delivery Pilot</b></td><td>Tests AI &amp; integration use cases in small, bounded increments before full deployment</td><td>Bounded pilot environment</td><td>Proves ROI &amp; safety before scaling spend</td></tr>
+        <tr><td><b>👩‍💻 Core Product Engineer</b></td><td>Builds generalizable platform features &amp; reliability at scale</td><td>Core product repo</td><td>Quarterly/sprint roadmap</td></tr>
+        <tr><td><b>🏛️ Solutions Architect</b></td><td>Designs reference architectures &amp; pre-sales technical fit</td><td>Pre-sales / advisory</td><td>Hands off implementation</td></tr>
+      </table>
+      <div class="script-links">
+        <span class="lbl">🔗 Script references:</span>
+        <a class="sref" href="/script#scene-S5">✍️ S5 · Delivery Pilot vs FDE</a>
+      </div>
+    </div>
+
+    <h2 id="evidence" style="margin-top:28px">📊 Why FDE Matters Now (AI-Age Evidence)</h2>
+    <div class="grid cols-2">
+      <section class="card">
+        <div class="big">🔧 A3 Archetype</div>
+        <p><span class="tag t-sourced">SPEC · FRAMEWORK.md</span>In our AI-Age framework, the <b>AI Implementer / Forward-Deployed Builder</b> is one of the six resilient archetypes: putting AI into real workflows where organizations cannot hire a full AI team.</p>
+      </section>
+      <section class="card">
+        <div class="big">Workflow Redesign</div>
+        <p><span class="tag t-sourced">SOURCED · McKinsey</span>McKinsey Global Institute ("Agents, robots, and us", Nov 2025) finds that real economic value comes from <b>redesigning whole workflows</b> around people and agents — the exact job of an FDE.</p>
+      </section>
+      <section class="card">
+        <div class="big">39% – 70%</div>
+        <p><span class="tag t-est">ESTIMATED · WEF / LinkedIn</span>39% (WEF 2025) to 70% (LinkedIn 2025) of job skills shift by 2030. Continuous field adaptation (<i>Build → Fix → Adapt</i>) is the core FDE habit.</p>
+      </section>
+      <section class="card">
+        <div class="big">56% Premium</div>
+        <p><span class="tag t-sourced">SOURCED · PwC 2025</span>PwC's 2025 Global AI Jobs Barometer reports a 56% average wage premium for roles requiring AI skills — rewarding engineers who bridge AI capability to real-world execution.</p>
+      </section>
+    </div>
+    <div class="script-links">
+      <span class="lbl">🔗 Script references:</span>
+      <a class="sref" href="/script#scene-S6">✍️ S6 · Call to Action &amp; Future</a>
+    </div>
+  </main>
+  <footer>Research compiled from existing project docs (<code>README.md</code>, <code>index.html</code>), <a href="/notes"><code>public/notes/palantir-delivery-pilots.md</code></a>, and <code>spec/FRAMEWORK.md</code>.</footer>
+
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+</body>
+</html>

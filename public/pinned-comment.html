@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pinned Comment · Forward Deployed Engineer</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .pc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+    .pc-card { display: flex; flex-direction: column; gap: 10px; }
+    .pc-card textarea { width: 100%; min-height: 120px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; line-height: 1.5; }
+    .pc-card input[type=text] { width: 100%; }
+    .pc-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .pc-checks { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; padding: 6px 0; border-top: 1px solid var(--line); }
+    .pc-checks label { display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 13.5px; }
+  </style>
+</head>
+<body data-page="pinned-comment">
+  <div id="nav"></div>
+  <main>
+    <h1>📌 Pinned Comment</h1>
+    <p class="lead">Prepare, post, and track pinned comments for both the main video and every YouTube Short pointing viewers to the Skool community (MASTER_SPEC §6.6, G3 checkpoint <a href="/checkpoints">🚦 Checkpoints</a>).</p>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="pc-row" style="justify-content:space-between">
+        <div class="pc-row" style="flex:1;min-width:260px">
+          <label for="communityUrl" style="font-weight:700;font-size:13px;white-space:nowrap">🎓 Community URL:</label>
+          <input id="communityUrl" type="text" style="flex:1;min-width:240px" placeholder="https://www.skool.com/delivery-pilot">
+          <span id="linkCheckPill" class="pill">—</span>
+        </div>
+        <div class="pc-row">
+          <button class="btn" id="addTargetBtn">＋ Add Video / Short</button>
+          <button class="btn" id="resetBtn">↺ Reset Defaults</button>
+          <button class="btn primary" id="saveBtn">💾 Save Pinned Comments</button>
+          <span id="saveStatus"></span>
+        </div>
+      </div>
+      <p class="stat" style="margin:8px 0 0">ℹ️ YouTube Data API v3 can post top-level comments via <code>youtube.force-ssl</code> (once the video is <code>unlisted</code> or <code>public</code>), while clicking <b>⋮ → Pin</b> happens in YouTube Studio <code>/comments</code>. Saving with all items pinned auto-ticks <code>g3-pinned-comment</code> on <a href="/checkpoints">/checkpoints</a>.</p>
+    </div>
+
+    <section class="pc-grid" id="cards"></section>
+
+    <div class="card" style="margin-top:16px">
+      <div class="pc-row" style="justify-content:space-between">
+        <b>🛠️ CLI helper (<code>tools/youtube/pinned-comment.mjs</code>)</b>
+        <button class="btn" id="copyCliBtn">📋 Copy CLI</button>
+      </div>
+      <pre id="cliBox" style="margin:8px 0 0;white-space:pre-wrap;font-size:12.5px">node tools/youtube/pinned-comment.mjs --post --open
+# If commentThreads returns 403 insufficientPermissions (youtube.force-ssl needed):
+node tools/youtube/pinned-comment.mjs --auth-only</pre>
+    </div>
+  </main>
+  <footer>Reads and writes <code>/api/pinned-comment</code> · Syncs G3 checkpoint <code>g3-pinned-comment</code> · Spec §6.6 &amp; §28.2.</footer>
+
+  <script src="/assets/save-status.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const pill = SaveStatus.pill($('saveStatus'));
+
+    let state = { communityName: 'Delivery Pilot (Skool)', communityUrl: 'https://www.skool.com/delivery-pilot', items: [] };
+
+    function hasLink(text) {
+      const bare = String($('communityUrl').value || state.communityUrl || '').trim().replace(/^https?:\/\/(www\.)?/, '');
+      return bare && String(text || '').includes(bare);
+    }
+
+    function updateSummaryPill() {
+      const items = state.items || [];
+      const linked = items.filter((it) => hasLink(it.text)).length;
+      const pinned = items.filter((it) => it.pinned).length;
+      const p = $('linkCheckPill');
+      if (!items.length) { p.textContent = '0 targets'; p.className = 'pill'; return; }
+      const ok = linked === items.length && pinned === items.length;
+      p.textContent = `${linked}/${items.length} Skool link · ${pinned}/${items.length} pinned`;
+      p.className = `pill ${ok ? 'green' : linked === items.length ? 'gold' : 'red'}`;
+    }
+
+    function ytId(url) {
+      const m = String(url || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/))([\w-]{6,20})/);
+      return m ? m[1] : '';
+    }
+
+    function render() {
+      $('communityUrl').value = state.communityUrl || '';
+      $('cards').innerHTML = (state.items || []).map((it, idx) => {
+        const linked = hasLink(it.text);
+        const stPill = it.pinned
+          ? '<span class="pill green">📌 Pinned</span>'
+          : it.posted
+            ? '<span class="pill gold">💬 Posted · click Pin in Studio</span>'
+            : '<span class="pill">⏳ Pending</span>';
+        const studioUrl = it.studioCommentsUrl || (it.videoId ? `https://studio.youtube.com/video/${encodeURIComponent(it.videoId)}/comments` : '');
+        return `<div class="card pc-card" data-idx="${idx}">
+          <div class="pc-row" style="justify-content:space-between">
+            <div>
+              <b style="font-size:16px">${esc(it.label || it.id)}</b>
+              <span class="pill" style="margin-left:6px">${esc(it.kind === 'short' ? '📱 Short' : '📺 Video')}</span>
+            </div>
+            <div class="pc-row">
+              ${stPill}
+              <span class="pill ${linked ? 'green' : 'red'}">${linked ? '✓ Community link' : '⚠️ Missing link'}</span>
+            </div>
+          </div>
+
+          <div class="pc-row">
+            <input type="text" data-k="url" value="${esc(it.url || '')}" placeholder="https://youtube.com/shorts/… or https://youtu.be/…">
+          </div>
+
+          <div class="pc-row" style="font-size:12.5px">
+            <span class="muted">ID: <code>${esc(it.videoId || '—')}</code></span>
+            ${it.url ? `<a class="btn" href="${esc(it.url)}" target="_blank" rel="noopener">↗ Open on YouTube</a>` : ''}
+            ${studioUrl ? `<a class="btn" href="${esc(studioUrl)}" target="_blank" rel="noopener">💬 Studio Comments ↗</a>` : ''}
+            ${it.kind === 'short' ? '<a class="btn" href="/short">📱 /short</a>' : '<a class="btn" href="/videos">📺 /videos</a>'}
+          </div>
+
+          <div>
+            <div class="pc-row" style="justify-content:space-between;margin-bottom:4px">
+              <span class="muted" style="font-size:12px;font-weight:700;text-transform:uppercase">Pinned comment text</span>
+              <button type="button" class="btn primary" data-copy="${idx}">📋 Copy Comment</button>
+            </div>
+            <textarea data-k="text" placeholder="Write the pinned comment pointing to your community…">${esc(it.text || '')}</textarea>
+          </div>
+
+          <div class="pc-checks">
+            <label><input type="checkbox" data-k="posted" ${it.posted ? 'checked' : ''}> 💬 Posted on YouTube</label>
+            <label><input type="checkbox" data-k="pinned" ${it.pinned ? 'checked' : ''}> 📌 Pinned (⋮ → Pin in Studio)</label>
+          </div>
+
+          <div class="pc-row">
+            <input type="text" data-k="commentId" value="${esc(it.commentId || '')}" placeholder="Comment thread ID (optional)" style="flex:1">
+            <input type="text" data-k="note" value="${esc(it.note || '')}" placeholder="Note (e.g. Private until claims cleared)" style="flex:1.4">
+            ${idx >= 2 ? `<button type="button" class="btn" data-del="${idx}" title="Remove target">✕</button>` : ''}
+          </div>
+        </div>`;
+      }).join('');
+      updateSummaryPill();
+    }
+
+    $('communityUrl').addEventListener('input', () => {
+      state.communityUrl = $('communityUrl').value.trim();
+      updateSummaryPill();
+    });
+
+    $('cards').addEventListener('input', (e) => {
+      const card = e.target.closest('[data-idx]');
+      if (!card) return;
+      const idx = +card.dataset.idx;
+      const k = e.target.dataset.k;
+      if (!k || !state.items[idx]) return;
+      state.items[idx][k] = e.target.value;
+      if (k === 'url') {
+        const vid = ytId(e.target.value);
+        if (vid) {
+          state.items[idx].videoId = vid;
+          state.items[idx].studioCommentsUrl = `https://studio.youtube.com/video/${vid}/comments`;
+        }
+      }
+      updateSummaryPill();
+      pill.dirty && pill.dirty();
+    });
+
+    $('cards').addEventListener('change', (e) => {
+      const card = e.target.closest('[data-idx]');
+      if (!card) return;
+      const idx = +card.dataset.idx;
+      const k = e.target.dataset.k;
+      if (!k || !state.items[idx]) return;
+      if (e.target.type === 'checkbox') {
+        state.items[idx][k] = e.target.checked;
+        if (k === 'pinned' && e.target.checked) state.items[idx].posted = true;
+        render();
+        pill.dirty && pill.dirty();
+      }
+    });
+
+    $('cards').addEventListener('click', async (e) => {
+      const copyIdx = e.target.dataset.copy;
+      if (copyIdx !== undefined) {
+        const it = state.items[+copyIdx];
+        try {
+          await navigator.clipboard.writeText(it?.text || '');
+          e.target.textContent = '✅ Copied!';
+          setTimeout(() => { e.target.textContent = '📋 Copy Comment'; }, 1500);
+        } catch {}
+      }
+      const delIdx = e.target.dataset.del;
+      if (delIdx !== undefined && confirm('Remove this target?')) {
+        state.items.splice(+delIdx, 1);
+        render();
+      }
+    });
+
+    $('addTargetBtn').onclick = () => {
+      const n = state.items.length + 1;
+      const cUrl = $('communityUrl').value.trim() || state.communityUrl;
+      state.items.push({
+        id: `custom-${n}`,
+        kind: 'short',
+        label: `📱 Target #${n}`,
+        videoId: '',
+        url: '',
+        studioCommentsUrl: '',
+        text: `🎓 Practice the checklists & working lab in Delivery Pilot on Skool:\n${cUrl}`,
+        posted: false,
+        pinned: false,
+        commentId: '',
+        note: '',
+      });
+      render();
+    };
+
+    async function saveAll(reset = false) {
+      const payload = reset ? { reset: true } : { ...state, communityUrl: $('communityUrl').value.trim() || state.communityUrl };
+      const res = await SaveStatus.run({
+        save: () => fetch('/api/pinned-comment', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(payload),
+        }),
+        verify: async () => {
+          const r = await fetch('/api/pinned-comment', { cache: 'no-store' }).then((x) => x.json());
+          state = r;
+          render();
+          return !!r;
+        },
+      });
+      res ? pill.saved('pinned comments') : pill.failed();
+    }
+
+    $('saveBtn').onclick = () => saveAll(false);
+    $('resetBtn').onclick = () => { if (confirm('Reset pinned comments to defaults from packaging.json and Shorts index?')) saveAll(true); };
+    $('copyCliBtn').onclick = async () => {
+      try {
+        await navigator.clipboard.writeText($('cliBox').textContent);
+        $('copyCliBtn').textContent = '✅ Copied!';
+        setTimeout(() => { $('copyCliBtn').textContent = '📋 Copy CLI'; }, 1500);
+      } catch {}
+    };
+
+    fetch('/api/pinned-comment', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((d) => { state = d; render(); })
+      .catch(() => {});
+  </script>
+</body>
+</html>

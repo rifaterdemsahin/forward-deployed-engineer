@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🎭 Critic · Forward Deployed Engineer video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    /* Keynote critic: black stage, one idea per slide, big type, lots of air. */
+    .kn { display: flex; flex-direction: column; gap: 26px; }
+    .kn-slide { position: relative; background: #000; border: 1px solid #111827; border-radius: 22px; padding: 64px 56px; overflow: hidden; }
+    .kn-slide.center { text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 58vh; }
+    .kn-kicker { font: 700 13px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; letter-spacing: .22em; text-transform: uppercase; color: #8a94a8; margin: 0 0 18px; }
+    .kn-h { font: 800 clamp(40px, 6.2vw, 88px)/1.02 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; letter-spacing: -.035em; color: #f5f5f7; margin: 0; }
+    .kn-h2 { font: 800 clamp(30px, 3.8vw, 52px)/1.06 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; letter-spacing: -.03em; color: #f5f5f7; margin: 0 0 12px; }
+    .kn-grad { background: linear-gradient(90deg, var(--brand), #fb7185 55%, var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .kn-sub { font: 500 clamp(17px, 1.7vw, 24px)/1.45 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: #a1a1aa; max-width: 980px; margin: 18px auto 0; }
+    .kn-slide:not(.center) .kn-sub { margin-left: 0; }
+    .kn-stats { display: flex; gap: 44px; justify-content: center; flex-wrap: wrap; margin-top: 40px; }
+    .kn-stats div { display: flex; flex-direction: column; align-items: center; }
+    .kn-stats b { font: 800 46px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: #f5f5f7; letter-spacing: -.02em; }
+    .kn-stats span { color: #8a94a8; font-size: 13px; margin-top: 8px; letter-spacing: .06em; text-transform: uppercase; }
+    .kn-video { width: 100%; border-radius: 14px; background: #000; display: block; }
+    .kn-list { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 22px; }
+    .kn-list li { display: grid; grid-template-columns: 64px 1fr; gap: 18px; align-items: start; }
+    .kn-list .n { font: 800 44px/1 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: #3f3f46; }
+    .kn-list h3 { margin: 4px 0 6px; font-size: 24px; color: #f5f5f7; letter-spacing: -.01em; }
+    .kn-list p { margin: 0; color: #a1a1aa; font-size: 16px; line-height: 1.55; }
+    .kn-list .do { color: #e4e4e7; margin-top: 6px; }
+    .kn-scene { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 36px; align-items: start; }
+    @media (max-width: 980px) { .kn-scene { grid-template-columns: 1fr; } .kn-slide { padding: 40px 26px; } }
+    .kn-view { border-radius: 12px; overflow: hidden; border: 1px solid #1f2937; }
+    .kn-ctl { display: flex; gap: 10px; align-items: center; margin-top: 10px; color: #8a94a8; font-size: 13px; flex-wrap: wrap; }
+    .kn-verdict { display: inline-block; font: 800 12px/1 -apple-system, sans-serif; letter-spacing: .16em; text-transform: uppercase; padding: 7px 12px; border-radius: 999px; margin-bottom: 16px; }
+    .kn-verdict.keep { background: rgba(52, 211, 153, .14); color: var(--ok); }
+    .kn-verdict.simplify { background: rgba(245, 158, 11, .14); color: var(--brand); }
+    .kn-verdict.cut { background: rgba(248, 113, 113, .14); color: var(--bad); }
+    .kn-body { color: #d4d4d8; font-size: 17px; line-height: 1.6; margin: 0 0 16px; }
+    .kn-do { margin: 0; padding-left: 20px; color: #e4e4e7; line-height: 1.7; }
+    .kn-metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 18px; }
+    .kn-metrics div { background: #0a0a0a; border: 1px solid #1f2937; border-radius: 10px; padding: 10px; }
+    .kn-metrics b { display: block; font-size: 22px; color: #f5f5f7; }
+    .kn-metrics span { font-size: 11px; color: #8a94a8; text-transform: uppercase; letter-spacing: .06em; }
+    .kn-metrics .warn b { color: var(--brand); }
+    .kn-tools { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+    body.present header, body.present #nav, body.present footer, body.present .kn-hide-present { display: none !important; }
+    body.present main { max-width: none; padding: 0; }
+    body.present .kn { gap: 0; }
+    body.present .kn-slide { min-height: 100vh; border-radius: 0; border: 0; display: flex; flex-direction: column; justify-content: center; scroll-snap-align: start; }
+    html.present-snap { scroll-snap-type: y mandatory; }
+    .kn-note { font-size: 13px; color: #71717a; margin-top: 26px; }
+  </style>
+</head>
+<body data-page="critic">
+  <div id="nav"></div>
+  <main>
+    <div class="kn-tools kn-hide-present" style="margin-bottom:14px">
+      <button class="btn primary" id="presentBtn" title="Full-screen slides · ↑/↓ or Space to move · Esc to leave">▶ Present</button>
+      <button class="btn" id="copyFixes">📋 Copy fixes as prompt</button>
+    </div>
+    <section class="card kn-hide-present" id="recBox" style="margin-bottom:22px">
+      <div class="toolbar" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <h2 style="margin:0">📝 Recommendations → prompt</h2>
+        <span class="stat" id="recMeta">Loading…</span>
+      </div>
+      <p class="stat" style="margin:6px 0 10px">The critic watched the whole render and wrote these, one per line with the timecode. Edit, add or delete anything: it saves in this browser for this render. Then copy it and paste it back to Claude.</p>
+      <textarea id="recText" spellcheck="true" rows="16" style="width:100%;box-sizing:border-box;font:13px/1.55 ui-monospace,Menlo,monospace;padding:12px;border-radius:10px;resize:vertical"></textarea>
+      <div class="toolbar" style="margin-top:10px;gap:8px;flex-wrap:wrap">
+        <button class="btn primary" id="recCopy">📋 Copy as prompt</button>
+        <button class="btn" id="recReset" title="Discard your edits and reload the critic's text">↺ Reset to critic</button>
+        <span class="stat" id="recSaved"></span>
+      </div>
+    </section>
+
+    <section class="card kn-hide-present" id="extBox" style="margin-bottom:22px;display:none">
+      <div class="toolbar" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <h2 style="margin:0">🤖 AI Critique Prompt &amp; Versioned Answers</h2>
+          <select id="extVer" style="width:auto;min-width:190px"></select>
+        </div>
+        <button class="btn" id="extCopyPrompt">📋 Copy prompt</button>
+      </div>
+      <div style="margin-top:10px">
+        <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Prompt</div>
+        <input id="extPrompt" type="text" readonly style="width:100%;font-family:ui-monospace,Menlo,monospace;font-size:13px">
+      </div>
+      <div id="extBody" style="margin-top:14px"></div>
+    </section>
+
+    <div class="kn" id="kn"><div class="kn-slide center"><p class="kn-sub">Loading the latest render…</p></div></div>
+
+    <details class="card kn-hide-present" style="margin-top:26px">
+      <summary style="cursor:pointer;font-weight:700">📊 Page readiness scoreboard</summary>
+      <div style="overflow-x:auto;margin-top:10px">
+        <table><thead><tr><th>Page</th><th>Score</th><th>Readiness</th><th>Gaps</th><th>Next action</th></tr></thead><tbody id="scoreTable"></tbody></table>
+      </div>
+    </details>
+  </main>
+  <footer>Critique of the latest render: <code>/data/critique.json</code> (the words) + <code>/data/animation-plan.json</code> and the render's <code>frames.json</code> (the numbers, computed live).</footer>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/critic.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/animatic.js?v={{APP_VERSION}}"></script>
+  <script type="module">
+    const FPS = 30;
+    const esc = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const tc = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+    const kn = document.getElementById('kn');
+
+    const crit = await fetch('/data/critique.json?v={{APP_VERSION}}').then((r) => r.json());
+    const v = crit.render;
+    if (Array.isArray(crit.externalReviews) && crit.externalReviews.length) {
+      const box = document.getElementById('extBox'), sel = document.getElementById('extVer'), pr = document.getElementById('extPrompt'), body = document.getElementById('extBody');
+      box.style.display = '';
+      sel.innerHTML = crit.externalReviews.map((r, i) => `<option value="${i}">${esc(r.version)} · ${esc(r.date || '')}</option>`).join('');
+      const drawExt = (i) => {
+        const r = crit.externalReviews[i]; if (!r) return;
+        pr.value = r.prompt || '';
+        body.innerHTML = `<p class="stat" style="margin:0 0 12px;line-height:1.6">${esc(r.summary)}</p>
+          <h3 style="margin:10px 0 8px">What Is Missing from the Video</h3>
+          <ol style="margin:0 0 14px;padding-left:20px;line-height:1.65">${(r.missing || []).map((m) => `<li><b>${esc(m.title)}:</b> ${esc(m.detail)}</li>`).join('')}</ol>
+          <h3 style="margin:10px 0 8px">How to Improve the Value of This Video</h3>
+          <div style="overflow-x:auto"><table><thead><tr><th>Area</th><th>Current State</th><th>Actionable Improvement</th></tr></thead><tbody>${(r.improvements || []).map((im) => `<tr><td><b>${esc(im.area)}</b></td><td>${esc(im.current)}</td><td>${esc(im.action)}</td></tr>`).join('')}</tbody></table></div>`;
+      };
+      drawExt(0);
+      sel.onchange = () => drawExt(Number(sel.value));
+      document.getElementById('extCopyPrompt').onclick = async () => {
+        try { await navigator.clipboard.writeText(pr.value); const b = document.getElementById('extCopyPrompt'); b.textContent = '✓ Copied!'; setTimeout(() => { b.textContent = '📋 Copy prompt'; }, 1500); } catch {}
+      };
+    }
+    const XS = await import('/assets/xsheet-plan.mjs?v={{APP_VERSION}}');
+    const [fd, seed] = await Promise.all([
+      fetch(`/video/frames/${v}/frames.json`).then((r) => r.json()),
+      fetch('/data/animation-plan.json?v={{APP_VERSION}}').then((r) => r.json()),
+    ]);
+    const plan = XS.cellPlan(fd.frames, fd.totalDuration, FPS);
+    const P = seed.render === v ? seed.frames : {};
+    const cells = fd.frames.slice().sort((a, b) => plan.get(a.key).order - plan.get(b.key).order).map((f) => {
+      const c = plan.get(f.key), p = P[f.key] || {};
+      return { key: f.key, scene: f.sceneId, start: c.start, end: c.end, frame: c.frame, exposure: c.exposure, img: f.img, tween: p.tween || 'Hold', camera: p.camera, fx: p.fx || [], line: f.line || '' };
+    });
+
+    // ---- numbers per scene, computed from the plan ----
+    const OVERLAY = new Set(['label', 'chips', 'bubble', 'inset', 'bars', 'curve', 'counter', 'fill', 'flywheel', 'arrow']);
+    function metrics(list) {
+      const dur = list.reduce((n, c) => n + (c.end - c.start), 0);
+      const fx = list.flatMap((c) => c.fx.map((f) => ({ ...f, t: c.start + (f.at || 0) * (c.end - c.start) })));
+      const moves = fx.filter((f) => f.type !== 'cover');
+      const builds = fx.filter((f) => f.type === 'cover' && f.at < 1).length;
+      const overlays = moves.filter((f) => OVERLAY.has(f.type)).length;
+      const timed = fx.filter((f) => f.type !== 'cover' || f.at < 1); // build-ins count as motion
+      const first = timed.length ? Math.min(...timed.map((f) => f.t)) - list[0].start : null;
+      return { dur, moves: moves.length, perTen: dur ? (moves.length / dur) * 10 : 0, builds, overlays, first };
+    }
+    const all = metrics(cells);
+    const scenes = [...new Set(cells.map((c) => c.scene))].filter((s) => crit.scenes[s.toUpperCase()]);
+
+    // ---- slides ----
+    const slides = [];
+    slides.push(`<section class="kn-slide center">
+      <p class="kn-kicker">Critic · ${esc(v)}</p>
+      <h1 class="kn-h">${esc(crit.title[0])}<br><span class="kn-grad">${esc(crit.title[1])}</span></h1>
+      <p class="kn-sub">${esc(crit.subtitle)}</p>
+      <div class="kn-stats">
+        <div><b>${tc(fd.totalDuration)}</b><span>runtime</span></div>
+        <div><b>${cells.length}</b><span>shots</span></div>
+        <div><b>${all.moves}</b><span>moves</span></div>
+        <div><b>${all.builds}</b><span>build-ins on the word</span></div>
+        <div><b>${(fd.captions || []).length}</b><span>caption beats</span></div>
+      </div></section>`);
+    slides.push(`<section class="kn-slide"><p class="kn-kicker">Watch it first</p>
+      <video id="knVid" class="kn-video" controls preload="metadata" playsinline src="${esc(crit.video)}?v={{APP_VERSION}}"></video>
+      <p class="kn-note">Every frame of this video is the animatic renderer, captured in headless Chrome with the Kokoro voice-over: the still on /frames, the 🎞️ player and this file are the same drawing.</p></section>`);
+    slides.push(`<section class="kn-slide"><p class="kn-kicker">What works</p><h2 class="kn-h2">${esc(crit.works.headline)}</h2>
+      <ol class="kn-list">${crit.works.items.map((w, i) => `<li><span class="n">${i + 1}</span><div><h3>${esc(w.title)}</h3><p>${esc(w.why)}</p></div></li>`).join('')}</ol></section>`);
+    slides.push(`<section class="kn-slide"><p class="kn-kicker">What doesn't. Yet.</p><h2 class="kn-h2">${esc(crit.fixes.headline)}</h2>
+      <ol class="kn-list">${crit.fixes.items.map((w, i) => `<li><span class="n">${i + 1}</span><div><h3>${esc(w.title)}</h3><p>${esc(w.why)}</p><p class="do"><b>Do this:</b> ${esc(w.do)}</p></div></li>`).join('')}</ol></section>`);
+    for (const s of scenes) {
+      const c = crit.scenes[s.toUpperCase()], list = cells.filter((x) => x.scene === s), m = metrics(list);
+      const busy = m.perTen > (crit.thresholds?.movesPerTenSeconds ?? 6);
+      const late = m.first !== null && m.first > (crit.thresholds?.firstMoveSeconds ?? 2.5);
+      slides.push(`<section class="kn-slide" id="scene-${s}"><div class="kn-scene">
+        <div><div class="kn-view" data-scene="${s}"></div>
+          <div class="kn-ctl"><button class="btn" data-loop="${s}">⏸ Pause loop</button><button class="btn" data-seek="${list[0].start}">▶ Play ${tc(list[0].start)} with sound</button><span>${tc(list[0].start)}–${tc(list[list.length - 1].end)} · ${list.length} shots</span></div></div>
+        <div><p class="kn-kicker">${esc(s.toUpperCase())} · ${esc(c.name)}</p>
+          <span class="kn-verdict ${esc(c.verdict.toLowerCase())}">${esc(c.verdict)}</span>
+          <h2 class="kn-h2">${esc(c.headline)}</h2>
+          <p class="kn-body">${esc(c.critique)}</p>
+          ${c.do?.length ? `<ul class="kn-do">${c.do.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}
+          <div class="kn-metrics">
+            <div class="${busy ? 'warn' : ''}"><b>${m.perTen.toFixed(1)}</b><span>moves / 10 s</span></div>
+            <div><b>${m.builds}</b><span>build-ins</span></div>
+            <div><b>${m.overlays}</b><span>overlays</span></div>
+            <div class="${late ? 'warn' : ''}"><b>${m.first === null ? '—' : `${m.first.toFixed(1)} s`}</b><span>first move</span></div>
+          </div></div></div></section>`);
+    }
+    slides.push(`<section class="kn-slide center"><p class="kn-kicker">One more thing</p>
+      <h2 class="kn-h">${esc(crit.oneMore.headline)}</h2><p class="kn-sub">${esc(crit.oneMore.body)}</p></section>`);
+    kn.innerHTML = slides.join('');
+
+    // ---- live scene loops: the animatic itself, silent, while the slide is on screen ----
+    const loops = new Map();
+    document.querySelectorAll('.kn-view').forEach((el) => {
+      const s = el.dataset.scene, list = cells.filter((x) => x.scene === s);
+      const view = DuetAnimatic.createView(el);
+      const a = list[0].start, b = list[list.length - 1].end;
+      loops.set(s, { view, list, a, b, t: a, on: false, paused: false });
+      DuetAnimatic.drawView(view, list[0], a + 0.6 * (list[0].end - a));
+    });
+    const io = new IntersectionObserver((es) => es.forEach((e) => { const L = loops.get(e.target.dataset.scene); if (L) L.on = e.isIntersecting; }), { threshold: 0.35 });
+    document.querySelectorAll('.kn-view').forEach((el) => io.observe(el));
+    let last = performance.now();
+    (function tick(now) {
+      const dt = Math.min(0.1, (now - last) / 1000); last = now;
+      for (const L of loops.values()) {
+        if (!L.on || L.paused) continue;
+        L.t += dt; if (L.t >= L.b) L.t = L.a;
+        const i = L.list.findLastIndex((c) => c.start <= L.t + 1e-6), c = L.list[Math.max(0, i)], prev = L.list[i - 1];
+        DuetAnimatic.drawView(L.view, c, L.t, prev && Math.abs(prev.end - c.start) < 0.05 ? prev : null);
+      }
+      requestAnimationFrame(tick);
+    })(last);
+    kn.addEventListener('click', (e) => {
+      const lp = e.target.closest('[data-loop]');
+      if (lp) { const L = loops.get(lp.dataset.loop); L.paused = !L.paused; lp.textContent = L.paused ? '▶ Resume loop' : '⏸ Pause loop'; }
+      const sk = e.target.closest('[data-seek]');
+      if (sk) { const vid = document.getElementById('knVid'); vid.currentTime = Number(sk.dataset.seek); vid.scrollIntoView({ behavior: 'smooth', block: 'center' }); vid.play().catch(() => {}); }
+    });
+
+    // ---- present mode: full-screen slides, keys move one slide ----
+    const presentBtn = document.getElementById('presentBtn');
+    function present(on) {
+      document.body.classList.toggle('present', on);
+      document.documentElement.classList.toggle('present-snap', on);
+      if (on) { document.documentElement.requestFullscreen?.().catch(() => {}); kn.firstElementChild.scrollIntoView(); }
+      else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    }
+    presentBtn.onclick = () => present(true);
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) present(false); });
+    window.addEventListener('keydown', (e) => {
+      if (!document.body.classList.contains('present') || e.target.closest?.('input,textarea,video')) return;
+      const list = [...kn.children], cur = list.findIndex((x) => x.getBoundingClientRect().top >= -40);
+      if (e.key === 'Escape') present(false);
+      else if (['ArrowDown', 'ArrowRight', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); list[Math.min(list.length - 1, cur + 1)]?.scrollIntoView({ behavior: 'smooth' }); }
+      else if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); list[Math.max(0, cur - 1)]?.scrollIntoView({ behavior: 'smooth' }); }
+    });
+
+    // ---- editable recommendations → prompt (localStorage per render) ----
+    {
+      const ta = document.getElementById('recText'), meta = document.getElementById('recMeta'), saved = document.getElementById('recSaved');
+      const KEY = `duet.critic.recs.${crit.render || v}`;
+      const recs = Array.isArray(crit.recommendations) ? crit.recommendations : [];
+      const base = () => [`# Video review recommendations (${crit.render || v})`, `Render: ${crit.video}`, '',
+        ...recs.map((r, i) => `${i + 1}. [${r.at || 'general'}] ${r.scene ? r.scene + ' · ' : ''}${r.text}`), '',
+        'Apply these to the next render: edit spec/animation/plan.json (and the script or cards where needed), rebuild, re-capture, update /critic.'].join('\n');
+      const stored = localStorage.getItem(KEY);
+      ta.value = stored ?? base();
+      meta.textContent = `${recs.length} recommendation${recs.length === 1 ? '' : 's'} · ${crit.reviewedAt || ''}${stored != null ? ' · edited' : ''}`;
+      let tmr;
+      ta.addEventListener('input', () => { clearTimeout(tmr); saved.textContent = 'Saving…'; tmr = setTimeout(() => { localStorage.setItem(KEY, ta.value); saved.textContent = '✓ Saved in this browser'; }, 400); });
+      document.getElementById('recReset').onclick = () => { localStorage.removeItem(KEY); ta.value = base(); saved.textContent = '↺ Reset to the critic\'s text'; };
+      document.getElementById('recCopy').onclick = async (e) => {
+        const b = e.currentTarget;
+        try { await navigator.clipboard.writeText(ta.value); b.textContent = '✓ Copied: paste it to Claude'; } catch { ta.select(); b.textContent = 'Select-all done: ⌘C to copy'; }
+        setTimeout(() => { b.textContent = '📋 Copy as prompt'; }, 2200);
+      };
+    }
+
+    // ---- fixes as one prompt ----
+    document.getElementById('copyFixes').onclick = async (e) => {
+      const lines = [`# Critic fixes for ${v} (${crit.video})`, '', '## Top fixes', ...crit.fixes.items.map((f, i) => `${i + 1}. ${f.title} — ${f.do}`), '', '## By scene'];
+      for (const s of scenes) { const c = crit.scenes[s.toUpperCase()]; if (c.do?.length) lines.push(`- ${s.toUpperCase()} (${c.verdict}): ${c.do.join('; ')}`); }
+      lines.push('', 'Edit spec/animation/plan.json (frames, regions, builds), rebuild with build-animation-plan.mjs, re-capture with tools/render/capture-animatic.mjs, then update /critic.');
+      await navigator.clipboard.writeText(lines.join('\n')).catch(() => {});
+      e.currentTarget.textContent = '✓ Copied'; setTimeout(() => { e.currentTarget.textContent = '📋 Copy fixes as prompt'; }, 1600);
+    };
+
+    // ---- page readiness scoreboard (critic.js) ----
+    const pages = window.DP_CRITIC_PAGES || window.DUET_CRITIC_PAGES || [];
+    document.getElementById('scoreTable').innerHTML = pages.map((p) => `<tr><td><a href="${esc(p.href)}"><b>${esc(p.title)}</b></a></td><td style="font-weight:800">${p.score}/100</td>
+      <td>${esc(p.readiness)}</td><td>${p.gaps.length ? `<span style="color:var(--bad)">${p.gaps.map(esc).join(' · ')}</span>` : '<span class="stat">None</span>'}</td><td class="stat">${esc(p.next)}</td></tr>`).join('') || '<tr><td colspan="5" class="stat">No page scores loaded.</td></tr>';
+  </script>
+</body>
+</html>

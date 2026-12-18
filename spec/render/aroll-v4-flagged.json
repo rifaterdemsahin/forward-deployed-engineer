@@ -1,0 +1,464 @@
+{
+  "skipped": [
+    {
+      "line": "S2[1]",
+      "screenplay": "For the last twenty years, we lived in the reactive computing era."
+    },
+    {
+      "line": "S2[13]",
+      "screenplay": "Second, security adaptation."
+    },
+    {
+      "line": "S2[17]",
+      "screenplay": "Third, continuous training and upskilling."
+    },
+    {
+      "line": "S4[2]",
+      "screenplay": "In demos, it looked like magic."
+    }
+  ],
+  "repeated": [
+    {
+      "line": "S1[0]",
+      "screenplay": "I just passed Anthropic\u2019s Claude Architect exam, and if you go into this test thinking it\u2019s about writing clever system prompts or memorizing few-shot templates, you are going to fail.",
+      "takes": [
+        {
+          "seg": 0,
+          "start": 16.16,
+          "end": 23.32,
+          "text": "I just passed the Antropics Claude Architect exam and if you go to this test thinking it"
+        },
+        {
+          "seg": 1,
+          "start": 23.32,
+          "end": 30.88,
+          "text": "is about writing clever prompts or memorizing few shock templates you are going to fail."
+        }
+      ]
+    },
+    {
+      "line": "S1[11]",
+      "screenplay": "And if you are looking for a job right now, pay close attention, because this architectural mindset is the exact foundation for the jobs that are actually going to exist over the next few years.",
+      "takes": [
+        {
+          "seg": 13,
+          "start": 247.6,
+          "end": 261.0,
+          "text": "And if you are looking for a job right now, I know the market is tight. Pay close attention and if you are looking for a job right now, I know the market is tight."
+        },
+        {
+          "seg": 14,
+          "start": 261.0,
+          "end": 271.82,
+          "text": "Pay close attention because the architectural mindset is the exact foundation for the jobs that are actually going to exist over the few years."
+        }
+      ]
+    },
+    {
+      "line": "S2[0]",
+      "screenplay": "Before we dive into the exam domains, you need to understand the mental model Anthropic is testing for, because it\u2019s the exact same shift I had to figure out the hard way when building my own production bots.",
+      "takes": [
+        {
+          "seg": 15,
+          "start": 291.36,
+          "end": 309.06,
+          "text": "Vida. Before we dive into the exam domains, you need to understand the mental model Antropic is testing for because it is the exact same shift that I had to figure out when building my own production bots."
+        },
+        {
+          "seg": 16,
+          "start": 330.0,
+          "end": 344.34,
+          "text": "Before we dive into the exam domains, you need to understand the mental model Antropic is testing for because it is the exact same shift I had to figure out the hard way when building my own production bots."
+        }
+      ]
+    },
+    {
+      "line": "S3[6]",
+      "screenplay": "Trying to hold that entire topology in your head while reading four subtly different architectural answers is exhausting.",
+      "takes": [
+        {
+          "seg": 40,
+          "start": 852.68,
+          "end": 863.48,
+          "text": "Try to hold that entire topology in your mind while reading for subtly different architectural answers is exhausting."
+        },
+        {
+          "seg": 41,
+          "start": 865.84,
+          "end": 872.88,
+          "text": "Trying to hold the entire topology is exhausting. I try to use pen and paper as much as possible."
+        }
+      ]
+    },
+    {
+      "line": "S5[4]",
+      "screenplay": "Schema precision: refactoring overlapping tool descriptions so Claude never picks the wrong tool.",
+      "takes": [
+        {
+          "seg": 54,
+          "start": 1153.44,
+          "end": 1162.54,
+          "text": "Skimmer precision, refactoring overlapping tool descriptions so cloth never picks the wrong tool."
+        },
+        {
+          "seg": 59,
+          "start": 1243.08,
+          "end": 1244.48,
+          "text": "So"
+        }
+      ]
+    },
+    {
+      "line": "S7[2]",
+      "screenplay": "Let me show you what this looks like right now.",
+      "takes": [
+        {
+          "seg": 71,
+          "start": 1414.49,
+          "end": 1416.43,
+          "text": "Let me show you right now."
+        },
+        {
+          "seg": 72,
+          "start": 1418.01,
+          "end": 1419.43,
+          "text": "Let me show you."
+        },
+        {
+          "seg": 73,
+          "start": 1420.61,
+          "end": 1423.21,
+          "text": "Let me show you what it looks like right now."
+        }
+      ]
+    },
+    {
+      "line": "S7[5]",
+      "screenplay": "And the best part isn\u2019t just the pages; it\u2019s seeing members actually put this into practice and pass.",
+      "takes": [
+        {
+          "seg": 76,
+          "start": 1485.47,
+          "end": 1505.77,
+          "text": "And the best part isn't just the pages. It is about seeing other members who are actually putting the practice into it and the best part isn't just about the pages. It is seeing the members actually put this into practice and pass."
+        },
+        {
+          "seg": 77,
+          "start": 1530.41,
+          "end": 1533.73,
+          "text": "And the best part isn't just the pages."
+        },
+        {
+          "seg": 78,
+          "start": 1533.73,
+          "end": 1538.97,
+          "text": "It is seeing members actually put into practice and pass."
+        },
+        {
+          "seg": 79,
+          "start": 1543.87,
+          "end": 1548.49,
+          "text": "It's seeing members actually put this into practice and pass."
+        }
+      ]
+    },
+    {
+      "line": "S8[3]",
+      "screenplay": "Getting certified is a core milestone here.",
+      "takes": [
+        {
+          "seg": 86,
+          "start": 1677.91,
+          "end": 1680.73,
+          "text": "Getting certified here is the core milestone."
+        },
+        {
+          "seg": 87,
+          "start": 1683.51,
+          "end": 1687.33,
+          "text": "Getting certified is a core milestone here."
+        }
+      ]
+    },
+    {
+      "line": "S8[5]",
+      "screenplay": "Second is the Forward Deployed Engineer.",
+      "takes": [
+        {
+          "seg": 89,
+          "start": 1718.17,
+          "end": 1723.33,
+          "text": "Second is the forward deployed engineer which was pinned out with Palantir."
+        },
+        {
+          "seg": 90,
+          "start": 1725.69,
+          "end": 1730.67,
+          "text": "Second is the forward deployed engineer which was pinned out from Palantir."
+        },
+        {
+          "seg": 97,
+          "start": 1793.49,
+          "end": 1804.49,
+          "text": "We believe the forward deployed engineers are a bit ahead. We always have this gap of delivery pilots which needs to get..."
+        },
+        {
+          "seg": 98,
+          "start": 1813.33,
+          "end": 1820.95,
+          "text": "We believe the delivery pilot stage is very critical to be able to reach the forward deployed engineers."
+        }
+      ]
+    },
+    {
+      "line": "S8[7]",
+      "screenplay": "In this new era, AI itself sorts out much of the boilerplate integration, writing the glue code and connecting endpoints.",
+      "takes": [
+        {
+          "seg": 93,
+          "start": 1747.33,
+          "end": 1753.33,
+          "text": "In the new era, AI sorts itself out much boilerplate."
+        },
+        {
+          "seg": 94,
+          "start": 1755.55,
+          "end": 1760.83,
+          "text": "In the new era, AI itself sorts out much of the boilerplate."
+        },
+        {
+          "seg": 95,
+          "start": 1761.43,
+          "end": 1771.97,
+          "text": "In the new AI era, AI sorts out much of the boilerplate integration code, writing the glue code and connecting the pieces and the endpoints."
+        }
+      ]
+    },
+    {
+      "line": "S9[1]",
+      "screenplay": "And if you want to go deeper into that second step, what a Forward Deployed Engineer actually does day-to-day, what the job ads look like, and why nobody is training you for it, watch the upcoming video for it.",
+      "takes": [
+        {
+          "seg": 103,
+          "start": 1928.47,
+          "end": 1938.75,
+          "text": "And if you want to go deeper into a second step, what a forward deployed engineer looks like, day to day, what a..."
+        },
+        {
+          "seg": 104,
+          "start": 1955.47,
+          "end": 1970.87,
+          "text": "And if you want to go deeper into a day to day of what a forward deployed engineer role looks like, make sure to subscribe to the channel and look out for the upcoming video. See you next time, bye bye bye."
+        },
+        {
+          "seg": 105,
+          "start": 1977.29,
+          "end": 1999.03,
+          "text": "And if you want to go deeper into the second step and a forward deployed engineer actually does, day to day, what the job ad looks like and why nobody is training you for it, wait for the upcoming video, I will talk more about it and mention it in your comments. See you next time, bye bye bye."
+        }
+      ]
+    }
+  ],
+  "changed": [
+    {
+      "line": "S1[0]",
+      "similarity": 0.55,
+      "screenplay": "I just passed Anthropic\u2019s Claude Architect exam, and if you go into this test thinking it\u2019s about writing clever system prompts or memorizing few-shot templates, you are going to fail.",
+      "spoken": "is about writing clever prompts or memorizing few shock templates you are going to fail."
+    },
+    {
+      "line": "S1[1]",
+      "similarity": 0.62,
+      "screenplay": "Look, I\u2019m coming from the dinosaur era of education.",
+      "spoken": "I'm coming from the dinosaur era of education. I am coming from the dinosaur era of education."
+    },
+    {
+      "line": "S1[3]",
+      "similarity": 0.46,
+      "screenplay": "I actually tried twice to work with universities, which failed both times.",
+      "spoken": "I actually tried universities twice and failed board times, once paid, once for free."
+    },
+    {
+      "line": "S1[4]",
+      "similarity": 0.67,
+      "screenplay": "Honestly, trying to move an academic curriculum feels like trying to turn a cruise ship with a canoe paddle.",
+      "spoken": "Honestly, trying to move around academics is trying to turn a cruise ship with a canal panel."
+    },
+    {
+      "line": "S1[5]",
+      "similarity": 0.23,
+      "screenplay": "And you know what?",
+      "spoken": "And you know what happened to myself. I realized that I had this big opportunity right now that failing twice did help me to come up with the delivery pilot community."
+    },
+    {
+      "line": "S1[7]",
+      "similarity": 0.57,
+      "screenplay": "Today, the tutor is shifting from a lecturer at a podium to an AI tutor sitting right beside you: a partner where you can constantly ask, learn, build, and iterate together at your own pace.",
+      "spoken": "Today, the tutor is shifting from a lecture at a podium to an AI tutor sitting beside you. We created the delivery pilot partners, the pilots, where you can constantly ask, learn, build and iterate with AI to make sure that you have the skills you need to be able to learn and interact with AI."
+    },
+    {
+      "line": "S2[4]",
+      "similarity": 0.6,
+      "screenplay": "That era is over.",
+      "spoken": "That area is over right now."
+    },
+    {
+      "line": "S2[6]",
+      "similarity": 0.65,
+      "screenplay": "And here is the financial and architectural reality that dinosaur-era lectures aren\u2019t preparing students for: in the proactive era, you spend money on a continuous basis.",
+      "spoken": "And here is the financial and architectural reality that dinosaur era lectures aren't preparing the students for."
+    },
+    {
+      "line": "S2[7]",
+      "similarity": 0.34,
+      "screenplay": "You aren\u2019t just paying a one-time development cost anymore.",
+      "spoken": "In a proactive era, you spend money on a continuous basis. You aren't just paying one time. You aren't paying just one time development costs anymore."
+    },
+    {
+      "line": "S2[16]",
+      "similarity": 0.68,
+      "screenplay": "Security isn\u2019t a one-time audit; it\u2019s a continuous, runtime guardrail layer that inspects inputs and tool permissions on every single execution.",
+      "spoken": "Security isn't a one time audit. It is continuous runtime guardrail. Security isn't one time audit. It is continuous runtime guardrail layer that inspects inputs and tool permissions on every single execution."
+    },
+    {
+      "line": "S3[2]",
+      "similarity": 0.71,
+      "screenplay": "When you take a proctored exam online from home, you\u2019re locked into staring at your screen: no scratchpad, no looking away, no sketching things out.",
+      "spoken": "When you take a proctor of the exam online from home, you are locked into steering at your screen, not much space to move, no scratch pad, no looking away, no sketching things out."
+    },
+    {
+      "line": "S4[1]",
+      "similarity": 0.56,
+      "screenplay": "When I first started building bots, I made the classic mistake: I gave one massive prompt access to fifteen tools and told it to figure everything out.",
+      "spoken": "When I started building my own bots, I made the classical mistake. I gave a massive prompt access to 15 tools and told it to figure it out everything. It's like the Dan Kruger effect in action. You try to do everything all in one go with not that much of information."
+    },
+    {
+      "line": "S4[4]",
+      "similarity": 0.67,
+      "screenplay": "The exam tests your discipline around control flow.",
+      "spoken": "This exam tests your discipline and control around the flow."
+    },
+    {
+      "line": "S5[1]",
+      "similarity": 0.65,
+      "screenplay": "This is another area where traditional university courses fall flat, because academic exercises rarely deal with messy third-party APIs.",
+      "spoken": "The integration this is another area where traditional university courses fail flat because academic exercises rarely deal with messy third party APIs which are written by humans or not paid the technical debt."
+    },
+    {
+      "line": "S6[2]",
+      "similarity": 0.65,
+      "screenplay": "The exam tests how you prove it works ten thousand times in a row.",
+      "spoken": "The exam tests how you prove it. The exam tests how you prove it with 10,000 times in a row."
+    },
+    {
+      "line": "S6[3]",
+      "similarity": 0.53,
+      "screenplay": "Evals over vibes: deterministic grading scripts, LLM-as-a-judge pipelines, and automated regression suites.",
+      "spoken": "Evals over wipes the deterministic grading scripts, large language model judge pipelines and automated regression suites are the key pieces that you need to work on."
+    },
+    {
+      "line": "S6[5]",
+      "similarity": 0.67,
+      "screenplay": "Runtime guardrails: preventing prompt injection coming back from external tools, enforcing least-privilege MCP permissions, and placing human-in-the-loop gates before irreversible actions.",
+      "spoken": "The runtime guardrails preventing prompt injection coming from the external tools forcing a least privileged MCP permissions and placing human in the loop gates before irreversible actions is very important."
+    },
+    {
+      "line": "S7[0]",
+      "similarity": 0.69,
+      "screenplay": "Now, after failing twice to get universities to adopt this, I didn\u2019t just pass this exam and keep the notes locked away in a private folder.",
+      "spoken": "Now after facing twice with my journey in the academic world, I learned to adapt this. I didn't just pass this exam and keep my notes locked away in a private folder."
+    },
+    {
+      "line": "S7[1]",
+      "similarity": 0.64,
+      "screenplay": "I built out the exact study pages, architecture breakdowns, and interactive AI-assisted labs inside our Skool community so you can learn, build, and iterate alongside your own AI tutor.",
+      "spoken": "I build out the exact study pages, the architectural breakdowns and interactive AI assistant labs in our school communities so you can learn to build and iterate alongside of our AI tutor and with our delivery pilots."
+    },
+    {
+      "line": "S7[3]",
+      "similarity": 0.7,
+      "screenplay": "Here on the main curriculum page, we mapped out every single exam domain alongside the actual bot architectures we\u2019re building: no fluff, just the exact patterns for agent state, MCP error handling, and production evals.",
+      "spoken": "Here is the main circular page. We mapped out our single exam domains alongside the actual both architecture we are building north love just the exact patterns for agent state MCP error handling and production evils."
+    },
+    {
+      "line": "S7[5]",
+      "similarity": 0.71,
+      "screenplay": "And the best part isn\u2019t just the pages; it\u2019s seeing members actually put this into practice and pass.",
+      "spoken": "It's seeing members actually put this into practice and pass."
+    },
+    {
+      "line": "S7[8]",
+      "similarity": 0.64,
+      "screenplay": "This isn\u2019t knowledge you throw away after test day; it\u2019s the exact skill set you\u2019ll rely on for the rest of your career.",
+      "spoken": "This isn't a knowledge throwaway after the test day. It is the exact skill set you will rely on for the rest of your career either as a professional or as a business."
+    },
+    {
+      "line": "S8[1]",
+      "similarity": 0.43,
+      "screenplay": "In our community, we\u2019ve mapped out a clear two-step progression for this exact future.",
+      "spoken": "In our community we have mapped out two step progression for this exact feature. In our community we mapped out clear two step progression for this exact feature."
+    },
+    {
+      "line": "S8[5]",
+      "similarity": 0.67,
+      "screenplay": "Second is the Forward Deployed Engineer.",
+      "spoken": "We believe the delivery pilot stage is very critical to be able to reach the forward deployed engineers."
+    },
+    {
+      "line": "S9[1]",
+      "similarity": 0.65,
+      "screenplay": "And if you want to go deeper into that second step, what a Forward Deployed Engineer actually does day-to-day, what the job ads look like, and why nobody is training you for it, watch the upcoming video for it.",
+      "spoken": "And if you want to go deeper into the second step and a forward deployed engineer actually does, day to day, what the job ad looks like and why nobody is training you for it, wait for the upcoming video, I will talk more about it and mention it in your comments. See you next time, bye bye bye."
+    }
+  ],
+  "added_adlibs": [
+    {
+      "seg": 9,
+      "start": 179.64,
+      "end": 187.04,
+      "text": "High-tech is the AI, high-touch is the pilots in our community that's going to help you in your journey."
+    },
+    {
+      "seg": 57,
+      "start": 1193.54,
+      "end": 1199.12,
+      "text": "So you are giving hints to the AI to sort the problems out in the first place."
+    },
+    {
+      "seg": 65,
+      "start": 1328.39,
+      "end": 1332.75,
+      "text": "I do that also in my daily life because I have to pay the models."
+    },
+    {
+      "seg": 67,
+      "start": 1350.37,
+      "end": 1361.29,
+      "text": "I have built more than 600 plus GitHub repos. I need to make sure when I am needed is very, very critical to be able to secure it is very critical."
+    },
+    {
+      "seg": 69,
+      "start": 1379.65,
+      "end": 1388.01,
+      "text": "I learned that the peer to peer learning is the key and being able to leverage the AI at the same time is the new world."
+    },
+    {
+      "seg": 92,
+      "start": 1737.85,
+      "end": 1741.89,
+      "text": "We start with integration, go to delivery then to deployment."
+    },
+    {
+      "seg": 99,
+      "start": 1823.49,
+      "end": 1832.75,
+      "text": "It is the gap that is going to fill the skills and make sure the enterprises and the people are able to deliver."
+    },
+    {
+      "seg": 106,
+      "start": 2001.57,
+      "end": 2002.97,
+      "text": "Thank you."
+    }
+  ]
+}

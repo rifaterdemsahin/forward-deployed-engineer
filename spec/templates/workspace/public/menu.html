@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Menu manager · Forward Deployed Engineer</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+</head>
+<body data-page="menu">
+  <div id="nav"></div>
+  <main>
+    <h1>🧭 Menu manager</h1>
+    <p class="lead">Reorder the ✍️ Plan &amp; Script menu (and any other group) without editing code. Every ⬆️ / ⬇️ / "Move to" saves automatically, logs the change to the feedback activity, and the percentages show each page's completion (critic readiness score). <b>👁 Visible / 🙈 Hidden</b> shows or hides a page in both menus (the page still opens by its URL).</p>
+
+    <div class="toolbar">
+      <button class="btn primary" type="button" id="saveOrder">💾 Save now</button>
+      <button class="btn" type="button" id="copyOrder" title="Copy the saved order (JSON + readable list)">📋 Copy order</button>
+      <button class="btn" type="button" id="resetOrder">↺ Reset to default</button>
+      <span class="status" id="menuStatus">Loading…</span>
+    </div>
+    <p class="stat" id="lastSaved" style="margin-top:-4px"></p>
+
+    <div id="groups"></div>
+
+    <h2>📝 Feedback</h2>
+    <div class="card">
+      <p class="stat" style="margin:0">Use the feedback box at the bottom of this page to say what to move, rename or hide. Each reorder is logged automatically as <b>🧭 menu</b> activity and appears on <a href="/changes">/changes</a>; page percentages come from <a href="/critic">/critic</a>.</p>
+    </div>
+  </main>
+  <footer>Order is stored in the workspace data store. Reset restores the order defined in <code>public/assets/nav.js</code>; completion % is the page score from <code>public/assets/critic.js</code>.</footer>
+
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const statusEl = document.getElementById('menuStatus');
+    const lastSavedEl = document.getElementById('lastSaved');
+    const groupsEl = document.getElementById('groups');
+    let model = [];
+    let pagesByKey = new Map();
+    let timer = null;
+    let lastMenu = null;
+    let hidden = new Set();
+
+    function readPages(pages) {
+      if (!Array.isArray(pages)) return;
+      pagesByKey = new Map(pages.map((p) => [p.key, p]));
+      if (model.length) render();
+    }
+
+    function scoreOf(key) {
+      const p = pagesByKey.get(key);
+      return p && Number.isFinite(Number(p.score)) ? Math.round(Number(p.score)) : null;
+    }
+
+    function groupScore(g) {
+      const vals = g.items.map((i) => scoreOf(i.key)).filter((n) => n !== null);
+      return vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : null;
+    }
+
+    const scorePill = (n) => n === null
+      ? '<span class="pill" title="No critic score for this page">—</span>'
+      : `<span class="pill green" title="Completion / readiness score">${n}%</span>`;
+
+    function defaultModel() {
+      const groups = (window.DUET_NAV && window.DUET_NAV.groups) || [];
+      return groups.map((g) => ({ id: g.id, label: g.label, items: g.items.map((i) => ({ ...i })) }));
+    }
+
+    function applySavedOrder(order) {
+      model = defaultModel();
+      model.forEach((g) => {
+        const keys = order && Array.isArray(order[g.id]) ? order[g.id] : null;
+        if (!keys) return;
+        const rank = new Map(keys.map((k, i) => [k, i]));
+        g.items = g.items
+          .map((it, idx) => ({ it, r: rank.has(it.key) ? rank.get(it.key) : keys.length + idx }))
+          .sort((a, b) => a.r - b.r)
+          .map((x) => x.it);
+      });
+    }
+
+    function orderFromModel() {
+      const order = {};
+      model.forEach((g) => { order[g.id] = g.items.map((i) => i.key); });
+      return order;
+    }
+
+    function render() {
+      groupsEl.innerHTML = model.map((g) => `
+        <section class="card" style="margin-bottom:14px" data-group="${esc(g.id)}">
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+            <span class="pill green">${esc(g.id)}</span>
+            <b>${esc(g.label)}</b>
+            ${scorePill(groupScore(g))}
+            <span class="stat">${g.items.length} items</span>
+          </div>
+          ${g.items.map((it, i) => `
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line);${hidden.has(it.key) ? 'opacity:.5' : ''}">
+              <span class="stat" style="min-width:26px">${i + 1}.</span>
+              ${scorePill(scoreOf(it.key))}
+              <b style="min-width:180px">${esc(it.label)}</b>
+              <span class="stat" style="font-size:12px;word-break:break-all">${esc(it.href)}</span>
+              <span style="flex:1"></span>
+              ${it.key === 'menu' ? '<span class="stat" title="The menu manager always stays visible">👁 always on</span>' : `<button class="btn" type="button" data-act="vis" data-group="${esc(g.id)}" data-key="${esc(it.key)}" title="${hidden.has(it.key) ? 'Hidden from the menus: click to show' : 'Shown in the menus: click to hide'}">${hidden.has(it.key) ? '🙈 Hidden' : '👁 Visible'}</button>`}
+              <button class="btn" type="button" data-act="up" data-group="${esc(g.id)}" data-key="${esc(it.key)}" ${i === 0 ? 'disabled' : ''} title="Move up">⬆️</button>
+              <button class="btn" type="button" data-act="down" data-group="${esc(g.id)}" data-key="${esc(it.key)}" ${i === g.items.length - 1 ? 'disabled' : ''} title="Move down">⬇️</button>
+              <label class="stat" style="display:flex;gap:6px;align-items:center">Move to
+                <select data-act="move" data-group="${esc(g.id)}" data-key="${esc(it.key)}" style="width:auto">
+                  ${model.filter((x) => x.id !== g.id).map((x) => `<option value="${esc(x.id)}">${esc(x.label)}</option>`).join('')}
+                </select>
+              </label>
+            </div>`).join('')}
+        </section>`).join('');
+    }
+
+    function find(groupId, key) {
+      const g = model.find((x) => x.id === groupId);
+      if (!g) return null;
+      return { g, i: g.items.findIndex((x) => x.key === key) };
+    }
+
+    function scheduleSave(note) {
+      clearTimeout(timer);
+      statusEl.textContent = `Saving “${note}”…`;
+      timer = setTimeout(() => save(note), 450);
+    }
+
+    groupsEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-act]');
+      if (!btn) return;
+      const { act, group, key } = btn.dataset;
+      const hit = find(group, key);
+      if (!hit || hit.i === -1) return;
+      if (act === 'vis') {
+        const it = hit.g.items[hit.i];
+        if (hidden.has(key)) hidden.delete(key); else hidden.add(key);
+        render();
+        saveHidden(`${hidden.has(key) ? 'hid' : 'showed'} ${it.label}`);
+        return;
+      }
+      if (act === 'up' && hit.i > 0) {
+        [hit.g.items[hit.i - 1], hit.g.items[hit.i]] = [hit.g.items[hit.i], hit.g.items[hit.i - 1]];
+        scheduleSave(`moved ${hit.g.items[hit.i - 1].label} up in ${hit.g.label}`);
+      } else if (act === 'down' && hit.i < hit.g.items.length - 1) {
+        [hit.g.items[hit.i + 1], hit.g.items[hit.i]] = [hit.g.items[hit.i], hit.g.items[hit.i + 1]];
+        scheduleSave(`moved ${hit.g.items[hit.i + 1].label} down in ${hit.g.label}`);
+      } else {
+        return;
+      }
+      render();
+    });
+
+    groupsEl.addEventListener('change', (e) => {
+      const sel = e.target.closest('select[data-act="move"]');
+      if (!sel) return;
+      const { group, key } = sel.dataset;
+      const hit = find(group, key);
+      const target = model.find((x) => x.id === sel.value);
+      if (!hit || hit.i === -1 || !target) return;
+      const [item] = hit.g.items.splice(hit.i, 1);
+      target.items.push(item);
+      render();
+      scheduleSave(`moved ${item.label} from ${hit.g.label} to ${target.label}`);
+    });
+
+    async function save(note) {
+      const order = orderFromModel();
+      try {
+        const res = await fetch('/api/menu', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ order, note }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const saved = await res.json();
+        lastMenu = saved;
+        applySavedOrder(saved.order);
+        if (window.applyDuetMenuOrder) window.applyDuetMenuOrder(saved.order);
+        render();
+        const at = new Date().toLocaleTimeString();
+        statusEl.textContent = `✅ Saved automatically at ${at}`;
+        lastSavedEl.textContent = `Logged to feedback: 🧭 ${note} · 📋 Copy order is up to date`;
+        return saved;
+      } catch (err) {
+        statusEl.textContent = `Could not save: ${err.message}`;
+        return null;
+      }
+    }
+
+    async function saveHidden(note) {
+      statusEl.textContent = `Saving “${note}”…`;
+      try {
+        const res = await fetch('/api/menu', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ hidden: [...hidden], note }) });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        lastMenu = await res.json();
+        hidden = new Set(lastMenu.hidden || []);
+        if (window.applyDuetHidden) window.applyDuetHidden(lastMenu.hidden);
+        render();
+        statusEl.textContent = `✅ ${note} · ${hidden.size} hidden · saved ${new Date().toLocaleTimeString()}`;
+      } catch (err) {
+        statusEl.textContent = `Could not save: ${err.message}`;
+      }
+    }
+
+    async function reset() {
+      clearTimeout(timer);
+      statusEl.textContent = 'Resetting…';
+      try {
+        const res = await fetch('/api/menu', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ order: {}, note: 'reset the menu order' }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        lastMenu = await res.json();
+        applySavedOrder({});
+        if (window.applyDuetMenuOrder) window.applyDuetMenuOrder({});
+        render();
+        statusEl.textContent = '↺ Reset to the default order.';
+      } catch (err) {
+        statusEl.textContent = `Could not reset: ${err.message}`;
+      }
+    }
+
+    function orderText(saved) {
+      const order = (saved && saved.order) || orderFromModel();
+      const modelNow = defaultModel().map((g) => {
+        const keys = Array.isArray(order[g.id]) ? order[g.id] : [];
+        const rank = new Map(keys.map((k, i) => [k, i]));
+        const items = g.items
+          .map((it, idx) => ({ it, r: rank.has(it.key) ? rank.get(it.key) : keys.length + idx }))
+          .sort((a, b) => a.r - b.r)
+          .map((x) => x.it.label);
+        return { label: g.label, items };
+      });
+      const savedAt = (saved && saved.updatedAt) || new Date().toISOString();
+      return [
+        '# Forward Deployed Engineer · menu order',
+        `Saved: ${savedAt}`,
+        '',
+        '```json',
+        JSON.stringify(order, null, 2),
+        '```',
+        '',
+        'Readable:',
+        ...modelNow.map((g) => `- ${g.label}: ${g.items.join(' → ')}`),
+      ].join('\n');
+    }
+
+    async function copyOrder() {
+      clearTimeout(timer);
+      statusEl.textContent = 'Copying…';
+      let saved = lastMenu;
+      const current = JSON.stringify(orderFromModel());
+      const stored = JSON.stringify((lastMenu && lastMenu.order) || {});
+      if (!saved || current !== stored) saved = await save('copied the menu order');
+      const order = (saved && saved.order) || orderFromModel();
+      const text = orderText(saved || { order, updatedAt: new Date().toISOString() });
+      const count = Object.values(order).reduce((n, keys) => n + (Array.isArray(keys) ? keys.length : 0), 0);
+      try {
+        await navigator.clipboard.writeText(text);
+        statusEl.textContent = `📋 Copied ${count} items across ${Object.keys(order).length} groups.`;
+      } catch (e) {
+        statusEl.textContent = 'Clipboard blocked — order shown in the console.';
+        console.log(text);
+      }
+    }
+
+    document.getElementById('saveOrder').addEventListener('click', () => { clearTimeout(timer); save('saved the menu order'); });
+    document.getElementById('copyOrder').addEventListener('click', copyOrder);
+    document.getElementById('resetOrder').addEventListener('click', reset);
+
+    readPages(window.DUET_CRITIC_PAGES);
+    window.addEventListener('duet-critic-ready', (e) => readPages(e.detail && e.detail.pages));
+
+    (async () => {
+      try {
+        const res = await fetch('/api/menu', { cache: 'no-store' });
+        const saved = res.ok ? await res.json() : {};
+        lastMenu = saved;
+        hidden = new Set(saved.hidden || []);
+        applySavedOrder(saved.order || {});
+        if (saved.updatedAt) lastSavedEl.textContent = `Last saved ${new Date(saved.updatedAt).toLocaleString()}`;
+      } catch (e) {
+        applySavedOrder({});
+      }
+      render();
+      statusEl.textContent = 'Ready — changes save automatically.';
+    })();
+  </script>
+</body>
+</html>

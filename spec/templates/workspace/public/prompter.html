@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prompter · Forward Deployed Engineer</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .pbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 10px 0 12px; }
+    .pbar select, .pbar input[type=range] { width: auto; }
+    .pbar .btn { padding: 6px 12px; }
+    .src { font-size: 13px; color: var(--muted); }
+    #stage { position: relative; height: max(420px, calc(100vh - 330px)); overflow: hidden; background: #000; border-radius: 14px; border: 1px solid var(--line); }
+    #stage.full { position: fixed; inset: 0; height: 100vh; z-index: 2147483000; border-radius: 0; }
+    #roll { position: absolute; left: 0; right: 0; top: 0; padding: 0 7% 70vh; color: #f5f5f5; font: 700 var(--fs, 52px)/1.45 Inter, system-ui, sans-serif; will-change: transform; }
+    #stage.mirror #roll { transform-origin: center; }
+    .scn { margin: 0 0 1.1em; }
+    .scn h3 { font: 800 .42em/1.2 ui-monospace, monospace; color: #f59e0b; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 .35em; }
+    .scn .dir { font: 600 .36em/1.3 Inter, sans-serif; color: #94a3b8; margin: 0 0 .5em; }
+    .scn p { margin: 0 0 .55em; }
+    .scn p .em { font-size: .8em; margin-right: .25em; }
+    .scn p .cue .how { text-transform: none; color: #fbbf24; font-weight: 500; }
+    .scn p .cue { display: block; font: 600 .3em/1.2 Inter, sans-serif; color: #94a3b8; letter-spacing: .04em; text-transform: uppercase; margin-bottom: .15em; }
+    .scn p.cur { color: #fff; } .scn p:not(.cur) { color: #cbd5e1; }
+    #guide { position: absolute; left: 0; right: 0; top: 30%; height: 2px; background: rgba(245,158,11,.55); pointer-events: none; }
+    .vo { margin: 0 0 12px; padding: 12px 14px; }
+    .vo-head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+    .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+    .segb { background: transparent; color: var(--muted); border: 0; padding: 6px 12px; font: 600 13px Inter, sans-serif; cursor: pointer; }
+    .segb.on { background: #f59e0b; color: #111827; } .segb:disabled { opacity: .4; cursor: not-allowed; }
+    .vo-main { display: flex; gap: 12px; align-items: center; }
+    .vo-play { flex: 0 0 auto; width: 64px; height: 64px; border-radius: 50%; border: 0; background: #f59e0b; color: #111827; font-size: 28px; cursor: pointer; }
+    .vo-mid { flex: 1; min-width: 0; } .vo-mid audio { width: 100%; height: 40px; }
+    .vo-now { font-weight: 700; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .vo-dl { display: flex; flex-direction: column; gap: 6px; } .vo-dl .btn { text-decoration: none; white-space: nowrap; text-align: center; }
+    .vo-scenes { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0 6px; -webkit-overflow-scrolling: touch; }
+    .vo-scenes button { flex: 0 0 auto; border: 1px solid var(--line); background: #111827; color: #e5e7eb; border-radius: 10px; padding: 8px 10px; font: 600 13px Inter, sans-serif; cursor: pointer; min-height: 40px; }
+    .vo-scenes button.on { border-color: #f59e0b; color: #f59e0b; }
+    @media (max-width: 640px) {
+      .vo-main { flex-wrap: wrap; } .vo-dl { flex-direction: row; width: 100%; } .vo-dl .btn { flex: 1; padding: 10px; }
+      .vo-play { width: 72px; height: 72px; }
+      .pbar label.stat input[type=range] { width: 110px; }
+      #stage { height: 60vh; } #roll { font-size: min(var(--fs, 52px), 34px); }
+    }
+    #hud { position: absolute; right: 12px; bottom: 10px; font: 12px ui-monospace, monospace; color: #64748b; }
+  </style>
+</head>
+<body data-page="prompter">
+  <div id="nav"></div>
+  <main>
+    <h1>🎙️ Prompter</h1>
+    <p class="lead">Teleprompter for the A-roll shoot, loaded with the <b>latest script version</b> (the same text the voice-over and captions use). One paragraph per sentence, scene headings in amber with the framing note. <b>Space</b> play / pause · <b>↑ ↓</b> speed · <b>← →</b> previous / next scene · <b>F</b> full screen · <b>M</b> mirror for a beam-splitter glass · <b>Esc</b> leave full screen.</p>
+    <section class="vo card" id="vo" aria-label="Voice-over player">
+      <div class="vo-head">
+        <b>🎧 Voice-over</b>
+        <div class="seg" role="tablist" aria-label="Voice">
+          <button type="button" class="segb" data-src="elevenlabs" id="srcEl">ElevenLabs</button>
+          <button type="button" class="segb" data-src="kokoro" id="srcKo">Kokoro</button>
+        </div>
+        <span class="src" id="voInfo">Loading…</span>
+      </div>
+      <div class="vo-main">
+        <button type="button" class="vo-play" id="voPlay" aria-label="Play">▶</button>
+        <div class="vo-mid">
+          <div class="vo-now" id="voNow">—</div>
+          <audio id="voAudio" preload="none" controls playsinline></audio>
+        </div>
+        <div class="vo-dl">
+          <a class="btn" id="voDl" download>⬇ Scene MP3</a>
+          <a class="btn" id="voDlAll" download>⬇ Full MP3</a>
+        </div>
+      </div>
+      <div class="vo-scenes" id="voScenes"></div>
+      <label class="stat"><input type="checkbox" id="voFollow" checked> Prompter follows the scene · <input type="checkbox" id="voAuto" checked> Play the next scene</label>
+    </section>
+    <div class="pbar">
+      <button class="btn" id="play">▶ Start</button>
+      <button class="btn" id="restart">⏮ Top</button>
+      <label class="stat">Speed <input type="range" id="speed" min="40" max="260" value="120"> <span id="wpm">120</span> wpm</label>
+      <label class="stat">Size <input type="range" id="size" min="28" max="96" value="52"></label>
+      <select id="scene"><option value="">All scenes</option></select>
+      <label class="stat"><input type="checkbox" id="mirror"> Mirror</label>
+      <label class="stat"><input type="checkbox" id="dirs" checked> Framing notes</label>
+      <label class="stat"><input type="checkbox" id="emo" checked> 🎭 Emotions</label>
+      <button class="btn" id="full">⛶ Full screen</button>
+      <button class="btn" type="button" id="copy" title="Copy the script as plain text for Elgato Prompter (follows the scene filter and the Emotions toggle)">📋 Copy for Elgato</button>
+      <a class="btn" style="text-decoration:none" id="pdf" href="/api/prompter.pdf" download>⬇ PDF</a>
+      <a class="btn" style="text-decoration:none" href="/api/frames.pdf?render=initial-format-v2" target="_blank" rel="noopener" title="Frames review PDF of render initial-format-v2">🖨️ Frames PDF (v2)</a>
+      <span class="src" id="src">Loading the latest script…</span>
+    </div>
+    <div id="stage"><div id="roll"></div><div id="guide"></div><div id="hud"></div></div>
+  </main>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+  (function () {
+    // MASTER_SPEC §5 Prompter: text = latest version of GET /api/scripts?doc=ours (scene.vo split into
+    // sentences). Scroll speed is set in words per minute, so 150 wpm reads at the voice-over pace.
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const sentences = (t) => String(t || '').replace(/\s+/g, ' ').trim().split(/(?<=[.!?…])\s+(?=[A-Z“"‘'(0-9])/).filter(Boolean);
+    const norm = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9 ]+/g, '').replace(/\s+/g, ' ').trim();
+    // Delivery cue per sentence from spec/render/emotions.json: the entry whose `at` starts the sentence, else the previous one.
+    let emo = {};
+    // How to show the cue on camera: [🙂 face … · ✋ hands …] from the entry's face / hands fields.
+    const howOf = (c) => (c && (c.face || c.hands) ? `[🙂 ${c.face || '–'} · ✋ ${c.hands || '–'}]` : '');
+    const cuesFor = (sents, list = []) => { let prev = null; return sents.map((p) => { const hit = list.find((x) => norm(p).startsWith(norm(x.at))); if (hit) prev = hit; return hit || prev; }); };
+    let scenes = [], y = 0, playing = false, last = 0, words = 0;
+    const roll = $('roll'), stage = $('stage');
+    const store = JSON.parse(localStorage.getItem('prompter') || '{}');
+    if (store.speed) $('speed').value = store.speed; if (store.size) $('size').value = store.size;
+    $('mirror').checked = !!store.mirror; if (store.dirs === false) $('dirs').checked = false; if (store.emo === false) $('emo').checked = false;
+    const save = () => localStorage.setItem('prompter', JSON.stringify({ speed: $('speed').value, size: $('size').value, mirror: $('mirror').checked, dirs: $('dirs').checked, emo: $('emo').checked }));
+
+    function build() {
+      const only = $('scene').value;
+      const list = scenes.filter((s) => !only || s.id === only);
+      $('pdf').href = `/api/prompter.pdf?${new URLSearchParams({ ...(only ? { scene: only } : {}), dirs: $('dirs').checked ? '1' : '0', emo: $('emo').checked ? '1' : '0' })}`;
+      $('pdf').title = `Download ${only || 'the whole script'} as a big-type A4 PDF`;
+      roll.innerHTML = list.map((s) => `<section class="scn" data-id="${esc(s.id)}"><h3>${esc(s.id)} · ${esc(s.name || '')}</h3>${$('dirs').checked && s.framing ? `<div class="dir">🎥 ${esc(s.framing)}</div>` : ''}${(() => { const ss = sentences(s.vo); const cs = $('emo').checked ? cuesFor(ss, emo[s.id]) : []; return ss.map((p, k) => `<p>${cs[k] ? `<span class="cue">${esc(cs[k].e)} ${esc(cs[k].cue)} <span class="how">${esc(howOf(cs[k]))}</span></span><span class="em">${esc(cs[k].e)}</span>` : ''}${esc(p)}</p>`).join(''); })()}</section>`).join('') || '<p>No script yet.</p>';
+      words = list.reduce((n, s) => n + String(s.vo || '').split(/\s+/).filter(Boolean).length, 0);
+      y = 0; roll.style.setProperty('--fs', $('size').value + 'px'); place(); apply();
+    }
+    function pxPerSec() {
+      // words per minute → pixels per second, from the rendered text's own words-per-pixel
+      const h = roll.scrollHeight - innerHeight * 0.96;
+      return words ? (h / words) * (Number($('speed').value) / 60) : 40;
+    }
+    const GUIDE = 0.3;
+    const onGuide = (el) => Math.max(0, el.offsetTop - (stage.clientHeight * GUIDE - Number($('size').value) * 0.35));
+    function place() {
+      // put the first sentence on the reading guide at y = 0; after a relayout keep the current sentence on it
+      const keep = y > 0 ? roll.querySelector('p.cur') : null;
+      roll.style.paddingTop = '0px';
+      const p0 = roll.querySelector('p');
+      const fs = Number($('size').value);
+      roll.style.paddingTop = Math.max(0, stage.clientHeight * GUIDE - (p0 ? p0.offsetTop : 0) - fs * 0.35) + 'px';
+      if (keep) y = onGuide(keep);
+    }
+    addEventListener('resize', () => { place(); apply(); });
+    function apply() {
+      roll.style.setProperty('--fs', $('size').value + 'px');
+      const m = $('mirror').checked;
+      roll.style.transform = `translateY(${-y}px)` + (m ? ' scaleX(-1)' : '');
+      $('wpm').textContent = $('speed').value;
+      const guide = stage.getBoundingClientRect().top + stage.clientHeight * GUIDE;
+      let cur = null;
+      roll.querySelectorAll('p').forEach((p) => { const r = p.getBoundingClientRect(); const on = r.top <= guide && r.bottom >= guide - 4; p.classList.toggle('cur', on); if (on) cur = p; });
+      const sec = (cur || roll.querySelector('p'))?.closest('.scn');
+      const max = Math.max(1, roll.scrollHeight - stage.clientHeight * 0.4);
+      $('hud').textContent = `${sec ? sec.dataset.id : ''} · ${Math.min(100, Math.round((y / max) * 100))}% · ${$('speed').value} wpm`;
+    }
+    function tick(ts) {
+      if (!playing) return;
+      const dt = last ? (ts - last) / 1000 : 0; last = ts;
+      y += pxPerSec() * dt;
+      const max = roll.scrollHeight - stage.clientHeight * 0.4;
+      if (y >= max) { y = max; toggle(false); }
+      apply(); requestAnimationFrame(tick);
+    }
+    function toggle(on = !playing) { playing = on; last = 0; $('play').textContent = playing ? '⏸ Pause' : '▶ Start'; if (playing) requestAnimationFrame(tick); }
+    function jumpScene(d) {
+      const secs = [...roll.querySelectorAll('.scn')];
+      const top = stage.getBoundingClientRect().top + stage.clientHeight * GUIDE + 2;
+      let i = secs.findIndex((s) => s.getBoundingClientRect().top > top) - 1;
+      if (i < -1) i = secs.length - 1;
+      const target = secs[Math.max(0, Math.min(secs.length - 1, i + d))];
+      if (target) { y = onGuide(target.querySelector('p') || target); apply(); }
+    }
+    $('play').onclick = () => toggle();
+    $('restart').onclick = () => { y = 0; apply(); };
+    ['speed', 'mirror'].forEach((id) => $(id).addEventListener('input', () => { save(); apply(); }));
+    $('size').addEventListener('input', () => { save(); roll.style.setProperty('--fs', $('size').value + 'px'); place(); apply(); });
+    $('dirs').onchange = () => { save(); build(); };
+    $('emo').onchange = () => { save(); build(); };
+    // 📋 Copy for Elgato Prompter (MASTER_SPEC §5.3): plain text, a short "S1 · name" marker line per scene,
+    // one sentence per line, a blank line between scenes; emoji cue before each sentence when 🎭 Emotions is on,
+    // plus a [cue · face · hands] hint where the cue changes.
+    function plainScript() {
+      const only = $('scene').value;
+      return scenes.filter((s) => !only || s.id === only).map((s) => {
+        const ss = sentences(s.vo); const cs = $('emo').checked ? cuesFor(ss, emo[s.id]) : [];
+        return [`[${s.id} · ${s.name || ''}]`, ...ss.map((p, k) => (cs[k] ? `${cs[k].e} ${cs[k] !== cs[k - 1] ? `[${cs[k].cue} · face: ${cs[k].face || '–'} · hands: ${cs[k].hands || '–'}] ` : ''}${p}` : p))].join('\n');
+      }).join('\n\n');
+    }
+    $('copy').onclick = async () => {
+      const text = plainScript(); const b = $('copy'); const was = '📋 Copy for Elgato';
+      try { await navigator.clipboard.writeText(text); }
+      catch { const t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+      b.textContent = `✅ Copied ${text.split(/\s+/).filter(Boolean).length} words`; setTimeout(() => { b.textContent = was; }, 2500);
+    };
+    $('scene').onchange = build;
+    $('full').onclick = () => { stage.classList.toggle('full'); place(); apply(); };
+    stage.addEventListener('wheel', (e) => { e.preventDefault(); y = Math.max(0, y + e.deltaY); apply(); }, { passive: false });
+    document.addEventListener('keydown', (e) => {
+      if (e.target.closest('input, textarea, select') && e.key !== 'Escape') return;
+      if (e.key === ' ') { e.preventDefault(); toggle(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); $('speed').value = Math.min(260, +$('speed').value + 10); save(); apply(); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); $('speed').value = Math.max(40, +$('speed').value - 10); save(); apply(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); jumpScene(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); jumpScene(-1); }
+      else if (e.key === 'f' || e.key === 'F') { stage.classList.toggle('full'); place(); apply(); }
+      else if (e.key === 'm' || e.key === 'M') { $('mirror').checked = !$('mirror').checked; save(); apply(); }
+      else if (e.key === 'Escape') { stage.classList.remove('full'); place(); apply(); }
+    });
+    // ---- 🎧 Voice-over player (MASTER_SPEC §5.3): ElevenLabs (fal.ai) from audio/elevenlabs/manifest.json, Kokoro fallback ----
+    const vo = { src: localStorage.getItem('prompter-vo') || 'elevenlabs', el: null, i: 0 };
+    const audio = $('voAudio');
+    const voList = () => {
+      if (vo.src === 'elevenlabs' && vo.el) return vo.el.scenes.map((x) => ({ id: x.id, name: x.name, url: `/video/assets/audio/elevenlabs/${x.file}`, dur: x.duration }));
+      return scenes.map((x) => ({ id: x.id, name: x.name, url: `/video/assets/audio/${x.id}.mp3`, dur: null }));
+    };
+    const fullUrl = () => (vo.src === 'elevenlabs' && vo.el && vo.el.full ? `/video/assets/audio/elevenlabs/${vo.el.full.file}` : null);
+    const mmss = (t) => (t ? `${Math.floor(t / 60)}:${String(Math.round(t % 60)).padStart(2, '0')}` : '');
+    function voPaint() {
+      $('srcEl').classList.toggle('on', vo.src === 'elevenlabs'); $('srcKo').classList.toggle('on', vo.src === 'kokoro');
+      $('srcEl').disabled = !vo.el;
+      const list = voList(); const cur = list[vo.i] || list[0];
+      $('voScenes').innerHTML = list.map((x, i) => `<button type="button" data-i="${i}" class="${i === vo.i ? 'on' : ''}" title="${esc(x.name || '')}">${esc(x.id)}${x.dur ? ` · ${mmss(x.dur)}` : ''}</button>`).join('');
+      $('voNow').textContent = cur ? `${cur.id} · ${cur.name || ''}` : 'No voice-over yet';
+      if (cur) { $('voDl').href = cur.url; $('voDl').setAttribute('download', `${vo.src}-${cur.id}.mp3`); }
+      const f = fullUrl(); $('voDlAll').style.display = f ? '' : 'none'; if (f) { $('voDlAll').href = f; $('voDlAll').setAttribute('download', 'elevenlabs-full.mp3'); }
+      $('voInfo').textContent = vo.src === 'elevenlabs' && vo.el ? `${vo.el.generator} · voice ${vo.el.voice} · ${new Date(vo.el.generatedAt).toLocaleDateString()}` : vo.el ? 'Kokoro bm_daniel (render voice)' : 'ElevenLabs not generated yet · playing the Kokoro render voice';
+      $('voPlay').textContent = audio.paused ? '▶' : '⏸'; $('voPlay').setAttribute('aria-label', audio.paused ? 'Play' : 'Pause');
+    }
+    function voLoad(i, play) {
+      const list = voList(); if (!list.length) return; vo.i = Math.max(0, Math.min(list.length - 1, i));
+      audio.src = list[vo.i].url; voPaint();
+      if ($('voFollow').checked) { const sec = roll.querySelector(`.scn[data-id="${list[vo.i].id}"]`); if (sec) { y = onGuide(sec.querySelector('p') || sec); apply(); } }
+      if (play) audio.play().catch(() => {});
+    }
+    $('voPlay').onclick = () => { if (!audio.src) voLoad(vo.i, true); else if (audio.paused) audio.play().catch(() => {}); else audio.pause(); };
+    audio.addEventListener('play', voPaint); audio.addEventListener('pause', voPaint);
+    audio.addEventListener('ended', () => { if ($('voAuto').checked && vo.i < voList().length - 1) voLoad(vo.i + 1, true); else voPaint(); });
+    $('voScenes').addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) voLoad(Number(b.dataset.i), true); });
+    document.querySelectorAll('.segb').forEach((b) => b.addEventListener('click', () => { if (b.disabled) return; vo.src = b.dataset.src; localStorage.setItem('prompter-vo', vo.src); audio.pause(); audio.removeAttribute('src'); voLoad(vo.i, false); }));
+    fetch('/video/assets/audio/elevenlabs/manifest.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((m) => {
+      vo.el = m && Array.isArray(m.scenes) && m.scenes.length ? m : null;
+      if (!vo.el) vo.src = 'kokoro';
+      const wait = () => (scenes.length || vo.el ? voLoad(0, false) : setTimeout(wait, 200)); wait();
+    });
+
+    Promise.all([fetch('/api/scripts?doc=ours').then((r) => r.json()), fetch('/spec/render/emotions.json').then((r) => r.json()).catch(() => ({}))]).then(([d, e]) => {
+      emo = e.scenes || {};
+      const v = (d.versions || [])[d.versions.length - 1];
+      scenes = (v && v.scenes) || [];
+      $('scene').innerHTML = '<option value="">All scenes</option>' + scenes.map((s) => `<option value="${esc(s.id)}">${esc(s.id)} · ${esc(s.name || '')}</option>`).join('');
+      $('src').textContent = v ? `Script ${v.label || v.id} · ${new Date(v.createdAt).toLocaleString()} · ${scenes.length} scenes` : 'No script version yet: add one on /script.';
+      build();
+    }).catch(() => { $('src').textContent = 'Could not load the script.'; });
+  })();
+  </script>
+</body>
+</html>

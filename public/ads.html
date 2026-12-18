@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YouTube Ads · Forward Deployed Engineer</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .form { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px 16px; }
+    .form label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+    .form label.wide { grid-column: 1 / -1; }
+    .form input, .form select, .form textarea { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; font: inherit; }
+    .form .check { flex-direction: row; align-items: center; gap: 8px; color: var(--text); }
+    .big { font-size: 28px; font-weight: 800; }
+    .steps li { margin: 6px 0; line-height: 1.5; }
+    pre.code { white-space: pre; overflow: auto; max-height: 420px; margin: 0; font-size: 12px; }
+    .warn { color: var(--accent); }
+    .launch-step { display: grid; grid-template-columns: 34px 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .launch-step:last-child { border-bottom: 0; }
+    .launch-step .n { font-weight: 800; font-size: 18px; }
+    .launch-step pre { margin: 6px 0 0; white-space: pre-wrap; word-break: break-all; font-size: 12px; }
+    .launch-step img { max-width: 360px; width: 100%; border: 1px solid var(--line); border-radius: 8px; margin-top: 6px; cursor: zoom-in; }
+  </style>
+</head>
+<body data-page="ads">
+  <div id="nav"></div>
+  <main>
+    <h1>📣 YouTube Ads · cold-audience test</h1>
+    <p class="lead">🧪 Goal: show the video to a <b>sample audience outside your own</b> (not subscribers, not past viewers) and learn whether strangers watch it, for the <b>least money possible</b>. 💵 Start with a <b>hard cap of about $5</b> (£3.90 in the GBP account). This workspace <b>never spends anything</b>: it plans the campaign, estimates the reach, and writes a Google Ads <b>spend guard</b> script that pauses the campaign once the cap is reached.</p>
+
+    <div class="toolbar">
+      <button class="btn primary" id="saveBtn">💾 Save plan</button>
+      <span id="status"></span>
+      <button class="btn" id="copyBrief">📋 Copy setup brief</button>
+      <a class="btn" href="/videos">📺 YouTube Publish</a>
+      <a class="btn" href="/short">📱 Short</a>
+    </div>
+
+    <div class="grid cols-3">
+      <div class="card"><div class="stat">💵 Hard cap</div><div class="big" id="sCap">–</div><div class="stat" id="sDays"></div></div>
+      <div class="card"><div class="stat">👀 Estimated paid views <span class="warn">[estimate]</span></div><div class="big" id="sViews">–</div><div class="stat" id="sCpv"></div></div>
+      <div class="card"><div class="stat">📊 Cap used</div><div class="big" id="sUsed">–</div><div class="stat" id="sUnit"></div></div>
+    </div>
+
+    <div class="card" id="adsStatus" style="margin-top:12px"></div>
+
+    <h2>🚀 Launch log <span class="stat" id="launchMeta"></span></h2>
+    <div class="card" id="launch"><span class="stat">Loading…</span></div>
+    <p class="stat">📘 Runbook: <a href="/ads-runbook">/ads-runbook</a> (page) · <a href="/spec/ads/RUNBOOK.md" target="_blank">spec/ads/RUNBOOK.md</a> · 🔐 Passkey sign-in blocked? <a href="/spec/ads/GOOGLE_PASSKEYS.md" target="_blank">spec/ads/GOOGLE_PASSKEYS.md</a></p>
+
+    <h2>🧭 Plan</h2>
+    <div class="card">
+      <div class="form">
+        <label>🛣️ Route
+          <select id="route">
+            <option value="ads">Google Ads video campaign (recommended: you can exclude your own audience)</option>
+            <option value="promote">YouTube Studio → Promote (simplest, less targeting control)</option>
+          </select>
+        </label>
+        <label>🎯 Goal
+          <select id="goal">
+            <option value="test">🧪 Cold-audience test (retention + reactions)</option>
+            <option value="views">👀 Cheapest views</option>
+            <option value="subscribers">🔔 Subscribers</option>
+          </select>
+        </label>
+        <label>🧩 Ad format
+          <select id="format">
+            <option value="infeed">In-feed (shown in search/home; the viewer chooses to click)</option>
+            <option value="instream">Skippable in-stream (before other videos)</option>
+            <option value="shorts">Shorts feed (use the vertical Short)</option>
+          </select>
+        </label>
+        <label class="wide">▶️ Video URL <input id="video" type="url"></label>
+        <label>🏷️ Campaign name (the guard matches it) <input id="campaignName"></label>
+        <label>💱 Currency <input id="currency" maxlength="3"></label>
+        <label>💵 Total cap <input id="totalCap" type="number" min="1" step="0.5"></label>
+        <label>📅 Daily budget <input id="dailyBudget" type="number" min="0.5" step="0.5"></label>
+        <label>🪙 Max CPV bid <input id="maxCpv" type="number" min="0.005" step="0.005"></label>
+        <label>📉 CPV estimate low <input id="cpvLow" type="number" min="0.001" step="0.001"></label>
+        <label>📈 CPV estimate high <input id="cpvHigh" type="number" min="0.001" step="0.001"></label>
+        <label>🌍 Countries (ISO, comma) <input id="countries"></label>
+        <label>🗣️ Languages <input id="languages"></label>
+        <label>🎂 Ages <input id="ages"></label>
+        <label class="wide">🔑 Keywords / topics (comma) <input id="keywords"></label>
+        <label class="check"><input type="checkbox" id="excludeOwnAudience"> 🚫 Exclude my subscribers and past viewers</label>
+        <label class="check"><input type="checkbox" id="excludeKids"> 🧒 Exclude made-for-kids content</label>
+        <label class="wide">📰 In-feed headline (≤100) <input id="headline" maxlength="100"></label>
+        <label>📝 Description line 1 (≤35) <input id="line1" maxlength="35"></label>
+        <label>📝 Description line 2 (≤35) <input id="line2" maxlength="35"></label>
+        <label>📧 Guard alert email (optional, stays local) <input id="alertEmail" type="email"></label>
+      </div>
+      <p class="stat">💡 The CPV range is an assumption for the estimate, not a quote. Google's creator playbook says Promote can show results from about $5 [CONFIRM on the day]; your account's real minimum daily budget shows in the budget step, so if it is above your daily budget, keep the $5 total and shorten the run.</p>
+    </div>
+
+    <h2>✅ Setup steps <span class="stat" id="routeName"></span></h2>
+    <div class="card"><ol class="steps" id="steps"></ol></div>
+
+    <h2>🛡️ Spend guard (Google Ads Script)</h2>
+    <div class="card">
+      <p class="stat">Google Ads → Tools → Bulk actions → Scripts → ➕ → paste → Authorize → <b>Preview</b> (dry run) → Run → Frequency <b>Hourly</b>. It pauses every video campaign whose name contains the campaign name once lifetime spend reaches the cap or today's spend reaches the daily budget. It only ever pauses. Save the plan first; the script is generated from the saved plan.</p>
+      <div class="toolbar">
+        <button class="btn primary" data-copy="guard">📋 Copy script</button>
+        <a class="btn" id="guardDl" href="/api/ads/guard.js" download="youtube-ads-spend-guard.js">⬇ Download .js</a>
+      </div>
+      <pre class="code card" id="guard">Loading…</pre>
+      <p class="stat">The budget you set in Google Ads is still the first limit. Google may overspend a daily budget on some days (it balances out over the month), so the guard is the backstop that stops the campaign at the cap. [CONFIRM: Promote campaigns appear in Google Ads as video campaigns only if Promote uses a linked Google Ads account.]</p>
+    </div>
+
+    <h2>📊 Results <span class="stat">(fill in from Google Ads + YouTube Studio → Analytics → Traffic source: YouTube advertising)</span></h2>
+    <div class="card">
+      <div class="form">
+        <label>💸 Spend <input id="r_spend" type="number" min="0" step="0.01"></label>
+        <label>👀 Paid views <input id="r_views" type="number" min="0"></label>
+        <label>⏱️ Avg % viewed (paid traffic) <input id="r_avgViewPct" type="number" min="0" max="100"></label>
+        <label>👍 Likes / comments <input id="r_likes" type="number" min="0"></label>
+        <label>🔔 New subscribers <input id="r_subscribers" type="number" min="0"></label>
+        <label>🖱️ Clicks <input id="r_clicks" type="number" min="0"></label>
+      </div>
+      <div id="verdict" class="stat" style="margin-top:10px"></div>
+    </div>
+
+    <h2>🪙 How to spend the minimum</h2>
+    <div class="card">
+      <ul class="steps">
+        <li>🔒 <b>One cap, two locks:</b> a campaign total (or daily budget × end date) in Google Ads <i>plus</i> the hourly spend guard.</li>
+        <li>🧊 <b>Strangers only:</b> exclude your subscribers and past viewers, so every paid view comes from outside your audience.</li>
+        <li>🎯 <b>Narrow is cheaper and clearer:</b> 3 to 6 tight keywords about the product beat broad interests; one country group, one language.</li>
+        <li>🧩 <b>In-feed first:</b> you pay when someone chooses to watch, which is the signal a cold test needs.</li>
+        <li>🪙 <b>Set a max CPV</b> so the bid cannot drift up; lower it if the cap is spent in a day.</li>
+        <li>🧒 <b>Exclude made-for-kids and embedded/partner placements</b> to stop cheap, meaningless views.</li>
+        <li>📅 <b>Short and dated:</b> 3 to 5 days with an end date, then stop and read the numbers before spending more.</li>
+        <li>💳 <b>Check before paying:</b> new Google Ads accounts sometimes come with a promotional credit [CONFIRM on the day]; prices and minimums vary by country and currency.</li>
+      </ul>
+    </div>
+  </main>
+  <footer>Reads and writes <code>/api/ads</code> (store key <code>ads</code>); the spend guard is <code>/api/ads/guard.js</code>. Nothing here calls Google or spends money. Spec §6.2. When the test ends, run the <a href="/retro">🔁 Retro</a>.</footer>
+
+  <script src="/assets/save-status.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/ads-status.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const pill = SaveStatus.pill($('status'));
+    const FIELDS = ['route', 'goal', 'format', 'video', 'campaignName', 'currency', 'totalCap', 'dailyBudget', 'maxCpv', 'cpvLow', 'cpvHigh', 'countries', 'languages', 'ages', 'keywords', 'headline', 'line1', 'line2', 'alertEmail'];
+    const NUMS = new Set(['totalCap', 'dailyBudget', 'maxCpv', 'cpvLow', 'cpvHigh']);
+    const LISTS = new Set(['countries', 'languages', 'keywords']);
+    const RESULTS = ['spend', 'views', 'avgViewPct', 'likes', 'subscribers', 'clicks'];
+    let doc = null;
+
+    function read() {
+      for (const f of FIELDS) {
+        const v = $(f).value;
+        doc[f] = NUMS.has(f) ? +v : LISTS.has(f) ? v.split(',').map((x) => x.trim()).filter(Boolean) : v;
+      }
+      doc.excludeOwnAudience = $('excludeOwnAudience').checked;
+      doc.excludeKids = $('excludeKids').checked;
+      doc.results = Object.fromEntries(RESULTS.map((k) => [k, $(`r_${k}`).value === '' ? null : +$(`r_${k}`).value]));
+    }
+    function fill() {
+      for (const f of FIELDS) $(f).value = LISTS.has(f) ? (doc[f] || []).join(', ') : (doc[f] ?? '');
+      $('excludeOwnAudience').checked = doc.excludeOwnAudience !== false;
+      $('excludeKids').checked = doc.excludeKids !== false;
+      for (const k of RESULTS) $(`r_${k}`).value = doc.results?.[k] ?? '';
+    }
+
+    // Same maths as adsEstimate() in server.mjs, so the numbers update while typing.
+    function estimate() {
+      const r = doc.results || {};
+      const days = Math.max(1, Math.ceil(doc.totalCap / Math.min(doc.dailyBudget || 1, doc.totalCap)));
+      const per = (n) => (r.spend !== null && r.spend !== undefined && n ? r.spend / n : null);
+      return { days, viewsLow: Math.floor(doc.totalCap / doc.cpvHigh), viewsHigh: Math.floor(doc.totalCap / doc.cpvLow),
+        capUsedPct: r.spend != null ? Math.min(100, Math.round(r.spend / doc.totalCap * 100)) : null,
+        cpv: per(r.views), cps: per(r.subscribers), cpl: per(r.likes) };
+    }
+    const money = (n) => (n == null || !isFinite(n) ? '–' : `${n < 1 ? n.toFixed(3) : n.toFixed(2)} ${doc.currency}`);
+
+    function paint() {
+      const e = estimate();
+      $('sCap').textContent = money(doc.totalCap);
+      $('sDays').textContent = `${money(doc.dailyBudget)}/day → about ${e.days} day${e.days > 1 ? 's' : ''}`;
+      $('sViews').textContent = isFinite(e.viewsLow) ? `${e.viewsLow.toLocaleString()}–${e.viewsHigh.toLocaleString()}` : '–';
+      $('sCpv').textContent = `at ${money(doc.cpvLow)}–${money(doc.cpvHigh)} per view (assumed); max bid ${money(doc.maxCpv)}`;
+      $('sUsed').textContent = e.capUsedPct == null ? '–' : `${e.capUsedPct}%`;
+      $('sUnit').textContent = `per view ${money(e.cpv)} · per subscriber ${money(e.cps)} · per like ${money(e.cpl)}`;
+      const r = doc.results || {};
+      $('verdict').innerHTML = r.views
+        ? `🧪 <b>What the test says:</b> ${r.views} strangers watched${r.avgViewPct != null ? `, on average ${r.avgViewPct}% of the video` : ''}. Compare that average with your organic average in YouTube Studio: if paid strangers stay about as long as your own audience, the video works outside your bubble and is worth a second $5; if they leave much earlier, fix the opening (hook, first 15 s) before spending more.`
+        : '🧪 After the cap is spent, enter the numbers to read the test.';
+      $('routeName').textContent = doc.route === 'ads' ? '· Google Ads' : '· YouTube Studio Promote';
+      $('steps').innerHTML = steps().map((s) => `<li>${s}</li>`).join('');
+    }
+
+    function steps() {
+      const kw = (doc.keywords || []).join(', ') || '–';
+      const geo = (doc.countries || []).join(', ') || 'all';
+      const fmt = { infeed: 'In-feed video ad', instream: 'Skippable in-stream ad', shorts: 'Shorts ad (upload the vertical Short)' }[doc.format];
+      if (doc.route === 'promote') return [
+        `▶️ YouTube Studio → <b>Content</b> → on <a href="${esc(doc.video)}" target="_blank" rel="noopener">the video</a> choose <b>Promote</b> [CONFIRM: the button shows for eligible videos and accounts].`,
+        `🎯 Goal: <b>${doc.goal === 'subscribers' ? 'More subscribers' : 'More views'}</b>.`,
+        `🧭 Audience: create your own: locations <b>${esc(geo)}</b>, interests/topics close to <b>${esc(kw)}</b>.`,
+        `💵 Budget: <b>${money(doc.totalCap)} total</b> over <b>${estimate().days} days</b>. If the minimum shown is higher, stop and switch the route to Google Ads instead of raising the cap.`,
+        `⚠️ Promote has fewer controls than Google Ads: excluding your own subscribers is not offered here [CONFIRM], so some paid views may come from your own audience. For a clean cold test use the Google Ads route.`,
+        `🛡️ If Promote created the campaign in a linked Google Ads account, rename it to contain <code>${esc(doc.campaignName)}</code> and install the spend guard below.`,
+        `📊 After it ends: YouTube Studio → Analytics → Traffic source <b>YouTube advertising</b>; fill in Results.`,
+      ];
+      return [
+        `🔗 Google Ads → Tools → Data manager → <b>link your YouTube channel</b>, so your channel's viewer and subscriber segments exist (needed to exclude them).`,
+        `➕ New campaign → <b>Video</b> → goal <b>Create a campaign without a goal's guidance</b> or <b>Awareness and consideration → Video views</b> [CONFIRM the names in today's UI] → <b>${fmt}</b>.`,
+        `🏷️ Name it exactly <code>${esc(doc.campaignName)}</code>. The spend guard finds it by this name.`,
+        `💵 Budget: <b>campaign total ${money(doc.totalCap)}</b> with an end date ${estimate().days} days after start if offered; otherwise a daily budget of <b>${money(doc.dailyBudget)}</b> with that end date.`,
+        `🪙 Bidding: <b>maximum CPV ${money(doc.maxCpv)}</b>.`,
+        `🌍 Locations <b>${esc(geo)}</b> · languages <b>${esc((doc.languages || []).join(', '))}</b> · ages <b>${esc(doc.ages)}</b>.`,
+        doc.excludeOwnAudience ? `🚫 Audience segments → <b>Exclude</b> → Your data → YouTube users: <b>subscribed to the channel</b> and <b>viewed any video from the channel</b>. This keeps the test outside your audience.` : `ℹ️ Your own audience is <b>not</b> excluded, so the test mixes in people who already know you.`,
+        `🔑 Keywords / topics: <b>${esc(kw)}</b>.`,
+        doc.excludeKids ? `🧒 Content exclusions: <b>made-for-kids</b> content, embedded videos and live streams; inventory type <b>limited</b>.` : '🧒 Content exclusions: none chosen.',
+        `🧩 Ad: video <a href="${esc(doc.video)}" target="_blank" rel="noopener">${esc(doc.video)}</a>${doc.format === 'infeed' ? ` · headline <b>${esc(doc.headline)}</b> · lines <b>${esc(doc.line1)}</b> / <b>${esc(doc.line2)}</b>` : ''}.`,
+        `🛡️ Before publishing, install the <b>spend guard</b> below (hourly).`,
+        `✅ Publish the campaign. Check once a day; after ${estimate().days} days or once the cap is reached, fill in <b>Results</b>.`,
+      ];
+    }
+
+    async function loadGuard() {
+      try { $('guard').textContent = await (await fetch('/api/ads/guard.js', { cache: 'no-store' })).text(); } catch { $('guard').textContent = 'Could not load the script.'; }
+    }
+
+    document.addEventListener('input', (e) => {
+      if (!e.target.closest('.form') || !doc) return;
+      read(); pill.dirty(); paint();
+    });
+
+    $('saveBtn').onclick = async () => {
+      read();
+      const saved = await SaveStatus.run({
+        save: () => fetch('/api/ads', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(doc) }),
+        verify: async (s) => { const r = await (await fetch('/api/ads')).json(); return r.updatedAt === s.updatedAt; },
+      });
+      if (saved) { doc = saved; fill(); paint(); loadGuard(); AdsStatus.refresh($('adsStatus')); pill.saved(`ads plan · cap ${money(doc.totalCap)}`); } else pill.failed();
+    };
+
+    document.querySelectorAll('[data-copy]').forEach((b) => {
+      b.onclick = async () => {
+        try { await navigator.clipboard.writeText($(b.dataset.copy).textContent); b.textContent = '✅ Copied'; } catch { b.textContent = '⚠️ Blocked'; }
+        setTimeout(() => { b.textContent = '📋 Copy script'; }, 1500);
+      };
+    });
+
+    $('copyBrief').onclick = async () => {
+      read();
+      const e = estimate();
+      const txt = [`# YouTube ads: ${doc.goal === 'test' ? 'cold-audience test' : doc.goal}`, '',
+        `- Video: ${doc.video}`, `- Route: ${doc.route === 'ads' ? 'Google Ads video campaign' : 'YouTube Studio Promote'}`,
+        `- Cap: ${money(doc.totalCap)} total, ${money(doc.dailyBudget)}/day, ~${e.days} days, max CPV ${money(doc.maxCpv)}`,
+        `- Estimated views: ${e.viewsLow}–${e.viewsHigh} (assumed CPV ${doc.cpvLow}–${doc.cpvHigh})`, '', '## Steps',
+        ...steps().map((s, i) => `${i + 1}. ${s.replace(/<[^>]+>/g, '')}`)].join('\n');
+      try { await navigator.clipboard.writeText(txt); $('copyBrief').textContent = '✅ Copied'; } catch { $('copyBrief').textContent = '⚠️ Blocked'; }
+      setTimeout(() => { $('copyBrief').textContent = '📋 Copy setup brief'; }, 1500);
+    };
+
+    // 🚀 Launch log: steps, screenshots and copy-ready code from /data/ads-launch.json (spec/ads/RUNBOOK.md).
+    async function loadLaunch() {
+      try {
+        const d = await (await fetch('/data/ads-launch.json', { cache: 'no-store' })).json();
+        const launches = d.launches || [];
+        if (!launches.length) throw new Error('none');
+        const ICON = { done: '✅', waiting: '⏳', todo: '⬜' };
+        const L0 = launches[0];
+        const done = L0.steps.filter((x) => x.status === 'done').length;
+        $('launchMeta').textContent = `· ${done}/${L0.steps.length} steps done (${launches.length} campaign records)`;
+        $('launch').innerHTML = launches.map((L, li) => `<div style="${li ? 'margin-top:18px;padding-top:16px;border-top:1px solid var(--line)' : ''}">
+          <p><b>${esc(L.title)}</b> · <a href="${esc(L.video)}" target="_blank" rel="noopener">video ↗</a><br>
+          <span class="stat">🏷️ <code>${esc(L.campaignName)}</code> · 💵 ${esc(L.cap)} · 📅 ${esc(L.dates)} · 👀 ${esc(L.estimate)}<br>🛣️ ${esc(L.route)} · 🧾 ${esc(L.account)}</span></p>` +
+          (L.previousCampaign ? `<div class="card" style="margin:0 0 12px;border-color:rgba(56,189,248,.35);background:rgba(56,189,248,.06)">
+            <div style="font-weight:800;margin-bottom:4px">📉 Previous Campaign Result · <code>${esc(L.previousCampaign.campaignName)}</code> (<a href="${esc(L.previousCampaign.video)}" target="_blank" rel="noopener">BWLZbg5IXcU ↗</a>)</div>
+            <div class="stat" style="line-height:1.5">${esc(L.previousCampaign.dates)} · ${esc(L.previousCampaign.cap)}<br>${esc(L.previousCampaign.googleAdsStatus)}<br><b>YouTube Analytics:</b> ${esc(L.previousCampaign.youtubeAnalytics)}</div>
+          </div>` : '') +
+          (L.decision ? `<div class="card" style="margin:0 0 12px;border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.06)">
+            <div style="font-weight:800;margin-bottom:6px">🧠 Decision: ${esc(L.decision.verdict)}</div>
+            <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.5">${(L.decision.rationale || []).map((r) => `<li>${esc(r)}</li>`).join('')}</ul>
+          </div>` : '') +
+          L.steps.map((x, i) => `<div class="launch-step"><div class="n">${ICON[x.status] || '⬜'}</div><div>
+            <b>${x.n}. ${esc(x.title)}</b> <span class="stat">${esc(x.status)}</span><div class="stat">${esc(x.detail)}</div>
+            ${x.shot ? `<a href="${esc(x.shot)}" target="_blank"><img src="${esc(x.shot)}" alt="${esc(x.title)}" loading="lazy"></a>` : ''}
+            ${x.code ? `<pre class="code card" id="lc${li}_${i}">${esc(x.code)}</pre><button class="btn" data-lcopy="lc${li}_${i}">📋 Copy</button>` : ''}
+          </div></div>`).join('') + `</div>`).join('');
+        $('launch').querySelectorAll('[data-lcopy]').forEach((b) => { b.onclick = async () => {
+          try { await navigator.clipboard.writeText($(b.dataset.lcopy).textContent); b.textContent = '✅ Copied'; } catch { b.textContent = '⚠️ Blocked'; }
+          setTimeout(() => { b.textContent = '📋 Copy'; }, 1500); }; });
+      } catch { $('launch').innerHTML = '<span class="stat">No launch yet: add one to public/data/ads-launch.json (spec/ads/RUNBOOK.md).</span>'; }
+    }
+    loadLaunch();
+
+    (async () => {
+      doc = await (await fetch('/api/ads')).json();
+      fill(); paint(); loadGuard();
+      AdsStatus.mount($('adsStatus'));
+    })();
+  </script>
+</body>
+</html>

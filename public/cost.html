@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>💸 Cost · Forward Deployed Engineer video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin: 0 0 14px; }
+    .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; cursor: pointer; }
+    .kpi:hover { border-color: var(--brand); }
+    .kpi .n { font-size: 24px; font-weight: 800; line-height: 1.15; }
+    .kpi .l { font-size: 12px; color: var(--muted); }
+    .kpi .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: middle; }
+    .kpi.total { border-color: var(--brand); }
+    .stack { display: flex; height: 22px; border-radius: 6px; overflow: hidden; gap: 2px; background: rgba(255,255,255,.05); margin: 0 0 6px; }
+    .stack div { min-width: 0; }
+    .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+    .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }
+    input, select { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; font: inherit; font-size: 13px; }
+    table.led { width: 100%; border-collapse: collapse; }
+    table.led td, table.led th { border-bottom: 1px solid var(--line); padding: 4px 5px; font-size: 13px; text-align: left; vertical-align: middle; }
+    table.led th { color: var(--muted); font-size: 12px; }
+    table.led input.name { width: 100%; min-width: 160px; }
+    table.led input.num { width: 76px; text-align: right; }
+    table.led input.note { width: 100%; min-width: 140px; }
+    td.num, th.num { text-align: right !important; font-family: ui-monospace, monospace; white-space: nowrap; }
+    .del { background: none; border: 0; cursor: pointer; }
+    .cat h2 { display: flex; align-items: center; gap: 8px; margin: 0; flex: 1; }
+    .cat .sum { font-family: ui-monospace, monospace; font-weight: 800; }
+    .conf { color: var(--brand); font-weight: 700; }
+  </style>
+</head>
+<body data-page="cost">
+  <div id="nav"></div>
+  <main>
+    <h1>💸 Video cost</h1>
+    <p class="lead">Five kinds of cost: 📣 ads, ⏳ your time, 🎨 AI generation, 🤖 AI subscriptions and 🏗️ infrastructure. Totals are in USD; GBP lines convert at the rate below. A line stays <b>estimate</b> until you mark it <b>actual</b> from a bill. Unknown amounts stay 0 with <span class="conf">[CONFIRM]</span>: nothing is invented.</p>
+
+    <div class="kpis" id="kpis"></div>
+    <div class="card">
+      <div class="stack" id="stack"></div>
+      <div class="legend" id="legend"></div>
+      <div class="toolbar" style="margin:10px 0 0">
+        <label class="stat">⏳ Hourly rate (USD) <input class="num" id="hourlyRate" type="number" min="0" step="1" style="width:80px"></label>
+        <label class="stat">💱 1 GBP = <input class="num" id="gbpToUsd" type="number" min="0.1" step="0.01" style="width:70px"> USD <span class="conf">ESTIMATED</span></label>
+        <button class="btn" type="button" id="copyMd">📋 Markdown</button>
+        <span id="status"></span>
+      </div>
+    </div>
+
+    <section class="card cat" id="cat-ad">
+      <div class="toolbar" style="margin:0 0 6px"><h2>📣 Ad cost</h2><span class="sum" id="sum-ad"></span></div>
+      <p class="stat" style="margin:0 0 6px">Read live from <a href="/ads">/ads</a> (plan cap and the spend you type in there after the run), never typed twice. Before the run the cap counts as the estimate.</p>
+      <div id="adBody"><span class="stat">Loading…</span></div>
+    </section>
+
+    <section class="card cat" id="cat-time"><div class="toolbar" style="margin:0 0 6px"><h2>⏳ Time cost</h2><span class="sum" id="sum-time"></span><button class="btn" type="button" data-add="time">➕ Add</button></div>
+      <p class="stat" style="margin:0 0 6px">Your hours per stage × the hourly rate above. Machine time (renders, deploys) is free unless it costs money elsewhere.</p>
+      <div data-body="time"></div></section>
+
+    <section class="card cat" id="cat-aigen"><div class="toolbar" style="margin:0 0 6px"><h2>🎨 AI generation cost</h2><span class="sum" id="sum-aigen"></span><button class="btn" type="button" data-add="aigen">➕ Add</button></div>
+      <p class="stat" style="margin:0 0 6px">Pay-per-run APIs: images, video, voice. Runs × price per run. Local models (mflux, Kokoro) are $0. Keep paid runs under the $2.00 cap (dry run first).</p>
+      <div data-body="aigen"></div></section>
+
+    <section class="card cat" id="cat-subs"><div class="toolbar" style="margin:0 0 6px"><h2>🤖 AI usage cost (subscriptions)</h2><span class="sum" id="sum-subs"></span><button class="btn" type="button" data-add="subs">➕ Add</button></div>
+      <p class="stat" style="margin:0 0 6px">Monthly plans: price × months × the share of that time spent on this video.</p>
+      <div data-body="subs"></div></section>
+
+    <section class="card cat" id="cat-infra"><div class="toolbar" style="margin:0 0 6px"><h2>🏗️ Infrastructure cost</h2><span class="sum" id="sum-infra"></span><button class="btn" type="button" data-add="infra">➕ Add</button></div>
+      <p class="stat" style="margin:0 0 6px">Hosting, volumes, storage, domains: monthly price × months.</p>
+      <div data-body="infra"></div></section>
+  </main>
+  <footer>Ledger saved to <code>/api/cost</code> (store key <code>cost</code>); ad cost read from <code>/api/ads</code>. Spec §18.1.</footer>
+
+  <script src="/assets/save-status.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const CATS = [
+      { id: 'ad', label: '📣 Ads', color: '#f59e0b' },
+      { id: 'time', label: '⏳ Time', color: '#60a5fa' },
+      { id: 'aigen', label: '🎨 AI generation', color: '#a78bfa' },
+      { id: 'subs', label: '🤖 AI subscriptions', color: '#34d399' },
+      { id: 'infra', label: '🏗️ Infrastructure', color: '#f472b6' },
+    ];
+    // Column meaning per category: qty label, amount label, whether share applies.
+    const COLS = {
+      time: { qty: 'Hours', amount: null, share: false },
+      aigen: { qty: 'Runs', amount: 'Price / run', share: false },
+      subs: { qty: 'Months', amount: 'Price / month', share: true },
+      infra: { qty: 'Months', amount: 'Price / month', share: false },
+    };
+    let C = { lines: [], hourlyRate: 0, gbpToUsd: 1.27, ads: null };
+    const usd = (n) => `$${(Math.round(n * 100) / 100).toFixed(2)}`;
+    const toUsd = (amount, cur) => (cur === 'GBP' ? amount * C.gbpToUsd : amount);
+    function lineCost(l) {
+      if (l.cat === 'time') return l.qty * C.hourlyRate;
+      const base = toUsd(l.qty * l.amount, l.currency);
+      return l.cat === 'subs' ? base * l.share / 100 : base;
+    }
+    function adCost() {
+      const a = C.ads; if (!a) return { usd: 0, actual: false };
+      const spent = a.spend !== null && a.spend !== undefined;
+      const amt = spent ? a.spend : a.totalCap;
+      return { usd: toUsd(amt, a.currency), amt, actual: spent };
+    }
+    function totals() {
+      const t = { ad: adCost().usd }; ['time', 'aigen', 'subs', 'infra'].forEach((c) => { t[c] = C.lines.filter((l) => l.cat === c).reduce((a, l) => a + lineCost(l), 0); });
+      return t;
+    }
+
+    const pill = SaveStatus.pill($('status'));
+    let saveTimer = null;
+    function save() {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
+        const body = { hourlyRate: C.hourlyRate, gbpToUsd: C.gbpToUsd, lines: C.lines };
+        const saved = await SaveStatus.quiet({
+          save: () => fetch('/api/cost', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }),
+          verify: async (s) => (await (await fetch('/api/cost')).json()).updatedAt === s.updatedAt,
+        });
+        if (saved) { C.updatedAt = saved.updatedAt; C.lines.forEach((l, i) => { if (saved.lines[i] && saved.lines[i].name === l.name) l.id = saved.lines[i].id; }); pill.saved(`cost ledger · ${usd(Object.values(totals()).reduce((a, b) => a + b, 0))}`); } else pill.failed();
+      }, 600);
+    }
+
+    function paintSummary() {
+      const t = totals(); const all = Object.values(t).reduce((a, b) => a + b, 0);
+      $('kpis').innerHTML = `<div class="kpi total"><div class="n">${usd(all)}</div><div class="l">💸 total for this video</div></div>` +
+        CATS.map((c) => `<div class="kpi" data-jump="${c.id}"><div class="n">${usd(t[c.id])}</div><div class="l"><span class="sw" style="background:${c.color}"></span>${c.label}${all ? ` · ${Math.round(t[c.id] / all * 100)}%` : ''}</div></div>`).join('');
+      $('stack').innerHTML = all ? CATS.filter((c) => t[c.id] > 0).map((c) => `<div style="flex:${t[c.id]};background:${c.color}" title="${c.label}: ${usd(t[c.id])}"></div>`).join('') : '';
+      $('legend').innerHTML = CATS.map((c) => `<span><i style="background:${c.color}"></i>${c.label} ${usd(t[c.id])}</span>`).join('') + (all ? '' : '<span>All zero so far: fill in hours and prices.</span>');
+      CATS.forEach((c) => { $(`sum-${c.id}`).textContent = usd(t[c.id]); });
+      const a = adCost();
+      $('adBody').innerHTML = C.ads ? `<table class="led"><thead><tr><th>Campaign</th><th class="num">Cap</th><th class="num">Spent</th><th class="num">USD</th><th>Status</th></tr></thead><tbody><tr>
+        <td>${esc(C.ads.campaignName)}</td><td class="num">${C.ads.totalCap} ${esc(C.ads.currency)}</td><td class="num">${a.actual ? `${C.ads.spend} ${esc(C.ads.currency)}` : '–'}</td><td class="num">${usd(a.usd)}</td>
+        <td>${a.actual ? '✅ actual (from /ads results)' : '🟠 estimate = the cap (no spend entered on /ads yet)'}</td></tr></tbody></table>` : '<span class="stat">No ad plan.</span>';
+    }
+
+    function paintCat(cat) {
+      const col = COLS[cat];
+      const rows = C.lines.map((l, i) => ({ l, i })).filter(({ l }) => l.cat === cat);
+      document.querySelector(`[data-body="${cat}"]`).innerHTML = `<table class="led"><thead><tr><th>Item</th><th class="num">${col.qty}</th>${col.amount ? `<th class="num">${col.amount}</th><th>Cur.</th>` : ''}${col.share ? '<th class="num">Share %</th>' : ''}<th class="num">USD</th><th>Status</th><th>Note</th><th></th></tr></thead><tbody>
+        ${rows.map(({ l, i }) => `<tr data-i="${i}">
+          <td><input class="name" data-f="name" value="${esc(l.name)}"></td>
+          <td class="num"><input class="num" type="number" min="0" step="any" data-f="qty" value="${l.qty}"></td>
+          ${col.amount ? `<td class="num"><input class="num" type="number" min="0" step="any" data-f="amount" value="${l.amount}"></td><td><select data-f="currency"><option${l.currency === 'USD' ? ' selected' : ''}>USD</option><option${l.currency === 'GBP' ? ' selected' : ''}>GBP</option></select></td>` : ''}
+          ${col.share ? `<td class="num"><input class="num" type="number" min="0" max="100" step="5" data-f="share" value="${l.share}"></td>` : ''}
+          <td class="num" data-cost>${usd(lineCost(l))}</td>
+          <td><select data-f="status"><option value="estimate"${l.status === 'estimate' ? ' selected' : ''}>🟠 estimate</option><option value="actual"${l.status === 'actual' ? ' selected' : ''}>✅ actual</option></select></td>
+          <td><input class="note" data-f="note" value="${esc(l.note)}"></td>
+          <td><button class="del" type="button" title="Remove">🗑️</button></td></tr>`).join('') || `<tr><td colspan="9" class="stat">No lines yet.</td></tr>`}
+      </tbody></table>`;
+    }
+    const paintAll = () => { ['time', 'aigen', 'subs', 'infra'].forEach(paintCat); paintSummary(); };
+
+    document.querySelector('main').addEventListener('input', (ev) => {
+      const f = ev.target.dataset.f; const tr = ev.target.closest('tr[data-i]');
+      if (ev.target.id === 'hourlyRate' || ev.target.id === 'gbpToUsd') { C[ev.target.id] = Number(ev.target.value) || 0; paintAll(); save(); return; }
+      if (!f || !tr) return;
+      const l = C.lines[+tr.dataset.i];
+      l[f] = ['qty', 'amount', 'share'].includes(f) ? Number(ev.target.value) || 0 : ev.target.value;
+      tr.querySelector('[data-cost]').textContent = usd(lineCost(l));
+      paintSummary(); save();
+    });
+    document.querySelector('main').addEventListener('click', (ev) => {
+      const add = ev.target.closest('[data-add]');
+      if (add) { C.lines.push({ cat: add.dataset.add, name: 'New item', qty: add.dataset.add === 'time' ? 0 : 1, amount: 0, currency: 'USD', share: 100, status: 'estimate', note: '' }); paintAll(); save(); return; }
+      if (ev.target.classList.contains('del')) { const tr = ev.target.closest('tr[data-i]'); C.lines.splice(+tr.dataset.i, 1); paintAll(); save(); return; }
+      const j = ev.target.closest('[data-jump]'); if (j) $(`cat-${j.dataset.jump}`).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    $('copyMd').onclick = async () => {
+      const t = totals(); const all = Object.values(t).reduce((a, b) => a + b, 0);
+      const md = ['# 💸 Video cost', '', `**Total: ${usd(all)}** (hourly rate $${C.hourlyRate}, 1 GBP = ${C.gbpToUsd} USD)`, '', ...CATS.map((c) => `- ${c.label}: ${usd(t[c.id])}`), '',
+        '| Category | Item | Qty | Amount | USD | Status | Note |', '|---|---|---|---|---|---|---|',
+        ...C.lines.map((l) => `| ${CATS.find((c) => c.id === l.cat).label} | ${l.name} | ${l.qty} | ${l.cat === 'time' ? '' : `${l.amount} ${l.currency}`}${l.cat === 'subs' ? ` × ${l.share}%` : ''} | ${usd(lineCost(l))} | ${l.status} | ${l.note} |`)].join('\n');
+      try { await navigator.clipboard.writeText(md); pill.saved('markdown copied'); } catch { pill.failed(); }
+    };
+
+    (async function init() {
+      C = { ...C, ...(await fetch('/api/cost').then((r) => r.json()).catch(() => ({}))) };
+      $('hourlyRate').value = C.hourlyRate; $('gbpToUsd').value = C.gbpToUsd;
+      paintAll();
+    })();
+  </script>
+</body>
+</html>

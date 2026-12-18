@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🎬 Render · Forward Deployed Engineer video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .rs-search { flex: 1 1 360px; min-width: 240px; font: inherit; font-size: 15px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.03); color: inherit; }
+    .rs-bar { height: 10px; border-radius: 99px; background: rgba(255,255,255,.08); overflow: hidden; margin: 8px 0 4px; }
+    .rs-bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--brand), #34d399); transition: width .6s; }
+    .rs-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .rs-table th, .rs-table td { text-align: left; padding: 8px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .rs-table tr.sel td { background: rgba(245,158,11,.07); }
+    .rs-table tr { cursor: pointer; }
+    .rs-video { width: 100%; max-width: none; border-radius: 12px; background: #000; aspect-ratio: 16/9; }
+    .rs-scenes { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .rs-stills { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+    .rs-still { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; cursor: pointer; background: rgba(255,255,255,.02); }
+    .rs-still img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; }
+    .rs-still div { padding: 6px 8px; font-size: 12.5px; line-height: 1.35; }
+    .rs-still b { font-size: 12px; }
+    .rs-step pre { white-space: pre-wrap; word-break: break-word; font-size: 12.5px; background: rgba(0,0,0,.3); padding: 10px; border-radius: 8px; margin: 8px 0 0; }
+    mark { background: rgba(245,158,11,.45); color: inherit; border-radius: 3px; padding: 0 1px; }
+    .rs-hidden { display: none !important; }
+    .rs-dl { display: flex; gap: 6px; flex-wrap: wrap; }
+    .rs-dl a { font-size: 12.5px; padding: 4px 9px; text-decoration: none; white-space: nowrap; }
+    .rs-count { font-size: 12px; opacity: .7; }
+  </style>
+</head>
+<body data-page="render">
+  <div id="nav"></div>
+  <main>
+    <h1>🎬 Render</h1>
+    <p class="lead">⭐ Starting a render pins this page to your Favorites. Where every render stands: the draft and animated MP4s, a live progress bar while <code>capture-animatic.mjs</code> runs, captions, storyboard frames, plates, and whether the animation plan and the critic point at it. Search finds renders, scenes, storyboard lines and pipeline commands.</p>
+
+    <div class="toolbar" style="flex-wrap:wrap;gap:10px">
+      <input id="q" class="rs-search" type="search" placeholder="Search renders, scenes, storyboard lines, commands…  ( / )" autocomplete="off" data-feedback-ignore>
+      <button class="btn" id="refresh">🔄 Refresh</button>
+      <span class="stat" id="status"></span>
+    </div>
+    <p class="rs-count" id="matches"></p>
+
+    <div class="grid cols-3" id="cards" style="margin-top:6px"></div>
+
+    <h2 data-sec="renders">📦 Renders <span class="rs-count" id="cRenders"></span></h2>
+    <div class="card" style="overflow-x:auto">
+      <table class="rs-table">
+        <thead><tr><th>Render</th><th>State</th><th>Script</th><th>Length</th><th>Storyboard</th><th>Updated</th><th>⬇ Downloads</th><th></th></tr></thead>
+        <tbody id="rows"><tr><td colspan="8" class="stat">Loading…</td></tr></tbody>
+      </table>
+    </div>
+
+    <h2>▶️ <span id="playTitle">Player</span></h2>
+    <div class="card">
+      <video id="vid" class="rs-video" controls preload="metadata" playsinline></video>
+      <div class="rs-dl" id="dl" style="margin-top:10px"></div>
+      <div class="rs-scenes" id="scenes"></div>
+    </div>
+
+    <h2>🖼️ Storyboard stills <span class="rs-count" id="cStills"></span></h2>
+    <p class="stat">The extracted frames of the selected render: click one to jump the player to it.</p>
+    <div class="rs-stills" id="stills"></div>
+
+    <h2>🛠️ Render pipeline <span class="rs-count" id="cSteps"></span></h2>
+    <div class="grid cols-2" id="steps"></div>
+  </main>
+  <footer>Reads <code>/api/renders</code> (public/video/renders + <code>*-animated.progress.json</code> from <code>capture-animatic.mjs</code>), <code>/video/frames/&lt;render&gt;/frames.json</code>. Refreshes every 5 s while a capture runs, otherwise every 60 s. Spec §6.</footer>
+
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const mmss = (s) => (s == null ? '–' : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`);
+    const mb = (b) => (b ? `${(b / 1048576).toFixed(1)} MB` : '–');
+    const ago = (iso) => {
+      const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+      if (!iso || Number.isNaN(s)) return '';
+      if (s < 45) return 'just now';
+      const [n, u] = s < 3600 ? [Math.round(s / 60), 'min'] : s < 86400 ? [Math.round(s / 3600), 'h'] : [Math.round(s / 86400), 'day'];
+      return `${n} ${u}${u === 'day' && n !== 1 ? 's' : ''} ago`;
+    };
+    const when = (iso) => (iso ? `${new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })} · ${ago(iso)}` : '–');
+    const STATE = { animated: ['green', '✅ animated'], draft: ['gold', '🎞️ draft only'], rendering: ['gold', '🎬 rendering draft'], capturing: ['gold', '⏺ capturing'], encoding: ['gold', '⚙️ encoding'], stalled: ['', '⏸ stalled'], failed: ['', '❌ failed'], partial: ['', '… partial'] };
+
+    const STEPS = [
+      { t: '1 · Script → voice-over timings', d: 'After a script change: regenerate changed scene MP3s and the per-word timings every build-in is anchored to.', c: "node tools/kokoro/word-timings.mjs --script 'https://forward-deployed-engineer.fly.dev/api/scripts?doc=ours' --write-audio" },
+      { t: '2 · Slides, plates and regions', d: 'Draw the slides, a plate per slide (components painted out), regions.json and the connector links.', c: 'python3 tools/render/make-clean-assets.py' },
+      { t: '2b · Presenter cards and infographics', d: 'Presenter photo, name card with LinkedIn, the S8 infographic, the outro end card and redacted shot-list stills (HTML → Chrome screenshot, emoji included).', c: 'python3 tools/render/make-cards.py' },
+      { t: '3 · Draft render (static + VO)', d: 'One screenshot per scene in its layout (A/B/C/F) plus plate frames, concatenated with the Kokoro voice-over.', c: "SCRIPT_URL='https://forward-deployed-engineer.fly.dev/api/scripts?doc=ours' HIDE_CAP=1 OUT_NAME=<id>.mp4 OUT_JSON=<id>.json python3 tools/render/initial-format-render.py" },
+      { t: '4 · Captions, frames, animation plan', d: '8–12-word caption cues, the storyboard frames + plates, and the motion plan with build-ins and links.', c: "node tools/hyperframes/build-captions.mjs <id>\nnode tools/hyperframes/extract-frames.mjs <id> --script 'https://forward-deployed-engineer.fly.dev/api/scripts?doc=ours'\nnode tools/hyperframes/build-animation-plan.mjs <id>" },
+      { t: '5 · Animated capture', d: 'With a local server on 8091 (SYNC_URL=off, temp DATA_DIR): draw every frame of /animatic-render and encode with the VO. Progress shows here live.', c: 'PORT=8091 SYNC_URL=off DATA_DIR=$(mktemp -d) node server.mjs &\nnode tools/render/capture-animatic.mjs <id>' },
+      { t: '5b · Final mix (music + sound effects)', d: 'Composed music bed ducked 20 dB under the voice (measured), synthesised whoosh/pop/click/hit on cuts, cards and big labels, loudness -14 LUFS / -1 dBTP. Keeps the dry voice; writes <id>-mix.json with every effect and its time.', c: 'node tools/render/mix-audio.mjs <id>' },
+      { t: '5c · Vertical Short (≤60 s)', d: 'Write spec/shorts/<id>.json (layout cards: beats of voice-over phrases on their words, hook first, payoff last, end card); the tool snaps to words, renders each card with Chrome, 1080×1920, −14 LUFS, plus the vertical thumbnail (--thumb-only for just the cover). Watch it on /short.', c: 'node tools/render/make-short.mjs spec/shorts/<id>.json --dry-run\nnode tools/render/make-short.mjs spec/shorts/<id>.json' },
+      { t: '6 · Review, critic, ship', d: 'Make it the current option on /review, rewrite public/data/critique.json for /critic, then check → commit → push → deploy.', c: 'npm run templates:update && npm run check\ngit push origin main && fly deploy -a forward-deployed-engineer' },
+    ];
+
+    let data = null, sel = null, frames = [], timer = null;
+
+    function terms() { return $('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean); }
+    function hit(text, ts = terms()) { const s = String(text || '').toLowerCase(); return ts.every((t) => s.includes(t)); }
+    function hl(text, ts = terms()) {
+      let h = esc(text);
+      for (const t of ts) h = h.replace(new RegExp(`(${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/&/g, '&amp;').replace(/</g, '&lt;')})`, 'gi'), '<mark>$1</mark>');
+      return h;
+    }
+
+    function cards() {
+      const cur = data.renders.find((r) => r.current) || data.renders[0];
+      const live = data.renders.find((r) => ['rendering', 'capturing', 'encoding'].includes(r.state)) || data.renders.find((r) => r.progress && r.progress.state !== 'done');
+      const p = live?.progress;
+      const pct = p ? Math.round((p.frame / Math.max(1, p.of)) * 100) : 100;
+      const latestAnim = data.renders.filter((r) => r.animated).sort((a, b) => b.animated.at.localeCompare(a.animated.at))[0];
+      $('cards').innerHTML = `
+        <div class="card"><div class="stat">Current on /review</div><b style="font-size:20px">${esc(cur?.id || '–')}</b>
+          <div class="stat">${esc(cur?.script || '')}</div><div class="stat">${mmss(cur?.duration)} · ${cur?.animated ? 'animated' : 'draft'}</div></div>
+        <div class="card"><div class="stat">${live ? 'Live capture' : 'Last capture'}</div>
+          <b style="font-size:20px">${esc(live?.id || latestAnim?.id || 'none')}</b>
+          ${p ? `<div class="rs-bar"><i style="width:${pct}%"></i></div>
+            <div class="stat">${esc(STATE[live.state]?.[1] || p.state)} · ${p.unit === 'scenes' ? 'scene' : 'frame'} ${p.frame.toLocaleString()} / ${p.of.toLocaleString()} (${pct}%)${p.fps ? ` · ${p.fps} fps` : ''}${p.etaSeconds != null && live.state === 'capturing' ? ` · ~${mmss(p.etaSeconds)} left` : ''}</div>
+            <div class="stat">updated ${ago(p.updatedAt)}</div>`
+          : latestAnim ? `<div class="rs-bar"><i style="width:100%"></i></div><div class="stat">done ${when(latestAnim.animated.at)}${latestAnim.animatedInfo ? ` · ${latestAnim.animatedInfo.frames.toLocaleString()} frames in ${mmss(latestAnim.animatedInfo.seconds)}` : ''}</div>` : '<div class="stat">No animated render yet.</div>'}
+        </div>
+        <div class="card"><div class="stat">Pipeline pointers</div>
+          <div style="margin-top:6px">🎞️ Animation plan → <b>${esc(data.planRender || '–')}</b></div>
+          <div>🎭 Critic → <b>${esc(data.critiqueRender || '–')}</b></div>
+          <div class="stat" style="margin-top:6px">${cur && data.planRender === cur.id && data.critiqueRender === cur.id ? '✅ all point at the current render' : '⚠️ not all on the current render'}</div></div>`;
+    }
+
+    // ⬇ download links: the file is saved as <render>-<kind>.<ext>; only files that exist are listed
+    function downloads(r, primary = false) {
+      const f = r.files || {};
+      const items = [
+        [r.animated, `🎞️ Animated MP4 · ${mb(r.animated?.bytes)}`, `${r.id}-animated.mp4`, true],
+        [r.draft, `🎬 Draft MP4 · ${mb(r.draft?.bytes)}`, `${r.id}-draft.mp4`, !r.animated],
+        [f.ass, '💬 Subtitles (.ass)', `${r.id}.ass`],
+        [f.captions, '🔤 Captions JSON', `${r.id}.captions.json`],
+        [f.report, '📄 Scene report', `${r.id}.json`],
+      ].filter(([x]) => x && x.url);
+      return items.map(([x, label, name, main]) => `<a class="btn${main && primary ? ' primary' : ''}" href="${esc(x.url)}" download="${esc(name)}" title="Download ${esc(name)}">⬇ ${esc(label)}</a>`).join('') || '<span class="stat">no files yet</span>';
+    }
+
+    function rows() {
+      const ts = terms();
+      const shown = data.renders.filter((r) => hit([r.id, r.state, r.script, STATE[r.state]?.[1], ...(r.scenes || []).map((s) => `${s.scene} ${s.onscreen} layout ${s.layout}`)].join(' '), ts));
+      $('cRenders').textContent = `${shown.length} / ${data.renders.length}`;
+      $('rows').innerHTML = shown.map((r) => {
+        const [cls, label] = STATE[r.state] || ['', r.state];
+        return `<tr data-id="${esc(r.id)}" class="${r.id === sel ? 'sel' : ''}">
+          <td><b>${hl(r.id, ts)}</b>${r.current ? ' <span class="pill green">current</span>' : ''}</td>
+          <td><span class="pill ${cls}">${esc(label)}</span>${r.progress && ['rendering', 'capturing', 'encoding'].includes(r.state) ? ` <span class="stat">${Math.round((r.progress.frame / r.progress.of) * 100)}%</span>` : ''}</td>
+          <td>${hl(r.script || '–', ts)}</td>
+          <td>${mmss(r.duration)}</td>
+          <td class="stat">${r.frames} frames · ${r.plates} plates<br>${r.captions ?? '–'} caption cues${r.plan ? ' · 🎞️ plan' : ''}${r.critique ? ' · 🎭 critic' : ''}</td>
+          <td class="stat">${when(r.updatedAt)}</td>
+          <td><div class="rs-dl">${downloads(r)}</div></td>
+          <td style="white-space:nowrap"><a class="btn" href="/review">📝</a> <a class="btn" href="/frames?render=${encodeURIComponent(r.id)}">🖼️</a></td></tr>`;
+      }).join('') || `<tr><td colspan="8" class="stat">No render matches “${esc($('q').value)}”.</td></tr>`;
+      document.querySelectorAll('#rows tr[data-id]').forEach((tr) => { tr.onclick = (e) => { if (!e.target.closest('a')) select(tr.dataset.id); }; });
+    }
+
+    async function select(id) {
+      sel = id;
+      const r = data.renders.find((x) => x.id === id);
+      const src = (r.animated || r.draft)?.url;
+      $('playTitle').textContent = `${r.id} · ${r.animated ? 'animated' : 'draft'} · ${mmss(r.duration)}`;
+      $('dl').innerHTML = downloads(r, true);
+      if (src && !$('vid').src.endsWith(src + `?v=${r.updatedAt}`)) $('vid').src = `${src}?v=${encodeURIComponent(r.updatedAt || '')}`;
+      let t = 0;
+      $('scenes').innerHTML = (r.scenes || []).map((s) => { const b = `<button class="btn" data-t="${t}" title="${esc(s.onscreen)}">${esc(s.scene)} · ${mmss(t)} · ${esc(s.layout)}</button>`; t += s.seconds || 0; return b; }).join('');
+      $('scenes').querySelectorAll('[data-t]').forEach((b) => { b.onclick = () => { $('vid').currentTime = +b.dataset.t; $('vid').play(); }; });
+      try { frames = (await fetch(`/video/frames/${encodeURIComponent(id)}/frames.json`, { cache: 'no-store' }).then((x) => x.json())).frames || []; } catch { frames = []; }
+      rows(); stills();
+    }
+
+    function stills() {
+      const ts = terms();
+      const shown = frames.filter((f) => hit(`${f.key} ${f.sceneId} ${f.sceneLabel || ''} ${f.sceneTitle || ''} ${f.line || ''}`, ts));
+      $('cStills').textContent = frames.length ? `${shown.length} / ${frames.length}` : '';
+      $('stills').innerHTML = shown.map((f) => `<div class="rs-still" data-t="${f.t}"><img loading="lazy" src="${esc(f.img)}" alt=""><div><b>${hl(f.key, ts)} · ${mmss(f.t)}</b><br>${hl(f.line || f.sceneTitle || '', ts)}</div></div>`).join('')
+        || `<p class="stat">${frames.length ? 'No storyboard line matches.' : 'No extracted frames for this render.'}</p>`;
+      $('stills').querySelectorAll('[data-t]').forEach((d) => { d.onclick = () => { $('vid').currentTime = +d.dataset.t + 0.05; $('vid').scrollIntoView({ behavior: 'smooth', block: 'center' }); }; });
+    }
+
+    function steps() {
+      const ts = terms();
+      const shown = STEPS.filter((s) => hit(`${s.t} ${s.d} ${s.c}`, ts));
+      $('cSteps').textContent = `${shown.length} / ${STEPS.length}`;
+      $('steps').innerHTML = shown.map((s) => `<div class="card rs-step"><b>${hl(s.t, ts)}</b><div class="stat">${hl(s.d, ts)}</div><pre>${hl(s.c, ts)}</pre>
+        <button class="btn" data-copy="${esc(s.c)}" style="margin-top:8px">📋 Copy</button></div>`).join('') || '<p class="stat">No pipeline step matches.</p>';
+      $('steps').querySelectorAll('[data-copy]').forEach((b) => { b.onclick = async () => { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = '✅ Copied'; setTimeout(() => { b.textContent = '📋 Copy'; }, 1500); }; });
+    }
+
+    function search() {
+      const q = $('q').value.trim();
+      const u = new URL(location.href);
+      q ? u.searchParams.set('q', q) : u.searchParams.delete('q');
+      history.replaceState(null, '', u);
+      rows(); stills(); steps();
+      $('matches').textContent = q ? `“${q}”: ${$('cRenders').textContent} renders · ${$('cStills').textContent || 0} stills · ${$('cSteps').textContent} steps` : '';
+    }
+
+    async function load() {
+      $('status').textContent = 'Loading…';
+      try {
+        data = await fetch('/api/renders', { cache: 'no-store' }).then((r) => r.json());
+        cards();
+        if (!sel || !data.renders.some((r) => r.id === sel)) await select((data.renders.find((r) => r.current) || data.renders[0])?.id);
+        else rows();
+        steps();
+        if ($('q').value) search();
+        $('status').textContent = `updated ${new Date().toLocaleTimeString()}`;
+      } catch (e) { $('status').textContent = `Could not load: ${e.message}`; }
+      clearTimeout(timer);
+      const live = data?.renders.some((r) => ['rendering', 'capturing', 'encoding'].includes(r.state));
+      timer = setTimeout(load, live ? 5000 : 60000);
+    }
+
+    $('q').value = new URLSearchParams(location.search).get('q') || '';
+    $('q').addEventListener('input', search);
+    $('refresh').onclick = load;
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) { e.preventDefault(); $('q').focus(); }
+      if (e.key === 'Escape' && document.activeElement === $('q')) { $('q').value = ''; search(); }
+    });
+    load();
+  </script>
+</body>
+</html>

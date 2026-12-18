@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Storyboard · Forward Deployed Engineer video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    body.sb-lock { overflow: hidden; }
+    .sb-modal { position: fixed; inset: 0; z-index: 100; background: rgba(3,6,14,.86); display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .sb-modal[hidden] { display: none; }
+    .sb-card { width: min(1100px, 100%); max-height: 92vh; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 30px 80px rgba(0,0,0,.6); position: relative; }
+    .sb-close { position: absolute; top: 10px; right: 10px; z-index: 2; background: #0b1020; color: var(--text); border: 1px solid var(--line); border-radius: 10px; width: 34px; height: 34px; font-size: 16px; cursor: pointer; }
+    .sb-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; padding: 18px; }
+    @media (max-width: 860px) { .sb-grid { grid-template-columns: 1fr; } }
+    .sb-imgwrap { background: #070b16; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; aspect-ratio: 16/9; }
+    .sb-imgwrap img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .sb-body { min-width: 0; }
+    .sb-nav { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 12px 18px; border-top: 1px solid var(--line); }
+    .sb-modal .pill { margin-right: 6px; }
+  </style>
+</head>
+<body data-page="storyboard">
+  <div id="nav"></div>
+  <main>
+    <h1>🎞️ Storyboard</h1>
+    <p class="stat" style="margin-top:-8px">Storyboard page <b>v1.1</b> · app <b data-app-version>…</b> · <a href="/docs/CHANGELOG.md" target="_blank" rel="noopener">changelog</a></p>
+    <div class="card" id="scriptBanner" style="border-left:4px solid var(--ok);margin-bottom:14px">
+      <b>Latest script loaded…</b>
+    </div>
+    <p class="lead">Built live from the latest saved <b>ours</b> script (edit it on the Script page). Frames under each scene are references pulled from your sample video, so you can see the pacing you already have.</p>
+
+    <h2>Timeline</h2>
+    <div class="card">
+      <div id="timeline" style="display:flex;height:46px;border-radius:10px;overflow:hidden;border:1px solid var(--line)"></div>
+      <div class="stat" id="timeNote" style="margin-top:8px"></div>
+    </div>
+
+    <h2>Feedback notes</h2>
+    <div class="card">
+      <p class="stat">Write notes on any scene card, or a general note below. Notes save in this browser. Then press <b>Copy all feedback</b> and paste it to Claude.</p>
+      <label class="stat" style="display:block;margin-top:8px"><b>General notes</b> (pacing, tone, mission, onsite line)</label>
+      <textarea id="generalNote" placeholder="e.g. Hook is too slow. Keep the Eventbrite line on screen longer."></textarea>
+      <div class="toolbar">
+        <button class="btn primary" id="copyFeedback">📋 Copy all feedback</button>
+        <button class="btn" id="clearNotes">Clear all notes</button>
+        <span class="status" id="noteStatus"></span>
+        <span class="stat" id="noteCount"></span>
+      </div>
+    </div>
+
+    <h2>Start board</h2>
+    <p class="stat">One card per scene with an AI reference draft. Drafts start on the cheapest model (<code>fal-ai/flux/schnell</code>) and only get a better model when the scene stops changing — text-looking artifacts in the art are expected; all words live in the layout layer. Amber cards still have placeholders.</p>
+    <div class="toolbar">
+      <button class="btn primary" id="boardListenAll">🔊 Listen to all</button>
+      <button class="btn" id="boardStop">⏹ Stop</button>
+      <span class="status" id="listenStatus"></span>
+    </div>
+    <div class="grid cols-3" id="board"></div>
+    <div class="card" style="margin-top:12px">
+      <b>Regenerate the references</b>
+      <p class="stat" style="margin:6px 0">Cheapest draft first, then a better model for the frames you will actually shoot:</p>
+      <pre><code>FAL_KEY="id:secret" node tools/fal/reference-images.mjs           # flux/schnell draft
+FAL_KEY="id:secret" node tools/fal/reference-images.mjs --model fal-ai/flux/dev --force --only S2</code></pre>
+      <p class="stat" style="margin:6px 0 0">Key comes from the environment only. Images land in <code>public/storyboard/refs/</code> with a manifest of model, seed and prompt.</p>
+    </div>
+
+    <h2>Shot list</h2>
+    <div class="toolbar">
+      <label class="stat">Cut:
+        <select id="cut" style="width:auto;min-width:300px">
+          <option value="all">Full video (all scenes)</option>
+          <option value="A">Path A cut: core + Delivery Pilot (business owners)</option>
+          <option value="B">Path B cut: core + Forward Deployed Engineer</option>
+        </select>
+      </label>
+    </div>
+    <div class="card" style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Scene</th><th>Time</th><th>Path</th><th>Framing</th><th>Voiceover</th><th>On-screen</th><th>Visual</th></tr></thead>
+        <tbody id="rows"><tr><td colspan="5" class="stat">Loading…</td></tr></tbody>
+      </table>
+    </div>
+
+    <div id="sbModal" class="sb-modal" hidden>
+      <div class="sb-card" role="dialog" aria-modal="true" aria-label="Storyboard scene">
+        <button class="sb-close" id="sbClose" type="button" aria-label="Close">✕</button>
+        <div class="sb-grid">
+          <div class="sb-imgwrap"><img id="sbImg" alt=""></div>
+          <div class="sb-body">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <span class="pill" id="sbPill"></span><b id="sbName" style="font-size:20px"></b><span class="stat" id="sbTime"></span>
+            </div>
+            <div class="stat" id="sbSub" style="margin-top:4px"></div>
+            <p id="sbVo" style="font-size:17px;line-height:1.55;margin:12px 0"></p>
+            <div class="stat" id="sbOn" style="font-size:13px"></div>
+            <div class="stat" id="sbShot" style="font-size:13px;margin-top:4px"></div>
+            <div class="toolbar" style="margin-top:12px">
+              <button class="btn" type="button" id="sbListen">🔊 Listen</button>
+              <a class="btn" id="sbOpen" target="_blank" rel="noopener">↗ Open image</a>
+              <span class="status" id="sbStatus"></span>
+            </div>
+            <label class="stat" style="display:block;margin-top:12px"><b>Note on this scene</b></label>
+            <textarea id="sbNote" style="min-height:76px" placeholder="Feedback on this scene…"></textarea>
+          </div>
+        </div>
+        <div class="sb-nav">
+          <button class="btn" type="button" id="sbPrev">← Prev</button>
+          <span class="stat" id="sbCount"></span>
+          <button class="btn" type="button" id="sbNext">Next →</button>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer>Storyboard reflects the newest saved version. Timecodes are estimates from words at 150 wpm until you record.</footer>
+
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const COLORS = ['#f59e0b', '#38bdf8', '#34d399', '#a78bfa', '#f472b6', '#fb923c', '#22d3ee', '#84cc16'];
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const toSec = (t) => { const [a, b] = String(t).split('-'); const p = (x) => { const [m, s] = x.split(':').map(Number); return m * 60 + s; }; return b ? p(b) - p(a) : 0; };
+
+    let allScenes = [];
+    const scenes_words = (list) => list.reduce((n, s) => n + (String(s.vo || '').match(/\b[\w'’-]+\b/g) || []).length, 0);
+    const cutOf = (s) => {
+      const p = String(s.path || 'Core');
+      if (document.getElementById('cut').value === 'all') return true;
+      if (p.startsWith('Core')) return true;
+      return p.startsWith('Path ' + document.getElementById('cut').value);
+    };
+
+    // ---- feedback notes (saved per browser) ----
+    const NOTE_KEY = 'dp-storyboard-notes-v1';
+    let notes = JSON.parse(localStorage.getItem(NOTE_KEY) || '{"general":"","scenes":{}}');
+    notes.scenes = notes.scenes || {};
+    notes.general = notes.general || '';
+    const saveNotes = () => {
+      localStorage.setItem(NOTE_KEY, JSON.stringify(notes));
+      const n = Object.values(notes.scenes).filter(v => v && v.trim()).length + (notes.general.trim() ? 1 : 0);
+      document.getElementById('noteCount').textContent = n + ' note(s) saved';
+    };
+    const noteStatus = (msg, cls = '') => { const el = document.getElementById('noteStatus'); el.textContent = msg; el.className = 'status ' + cls; };
+
+    document.getElementById('generalNote').value = notes.general;
+    document.getElementById('generalNote').addEventListener('input', (e) => { notes.general = e.target.value; saveNotes(); });
+    document.getElementById('board').addEventListener('input', (e) => {
+      const id = e.target.dataset.note;
+      if (!id) return;
+      notes.scenes[id] = e.target.value;
+      saveNotes();
+    });
+    document.getElementById('clearNotes').onclick = () => {
+      if (!confirm('Clear all feedback notes in this browser?')) return;
+      notes = { general: '', scenes: {} };
+      document.getElementById('generalNote').value = '';
+      saveNotes();
+      drawCut();
+      noteStatus('Cleared.', 'ok');
+    };
+    document.getElementById('copyFeedback').onclick = async () => {
+      const cut = document.getElementById('cut').selectedOptions[0].textContent;
+      const label = window.__label || 'current script';
+      const lines = [`# Storyboard feedback`, `Script: ${label}`, `Cut: ${cut}`, ''];
+      if (notes.general.trim()) lines.push('## General', notes.general.trim(), '');
+      const scenes = allScenes.filter(cutOf);
+      const withNotes = scenes.filter(s => (notes.scenes[s.id] || '').trim());
+      if (withNotes.length) {
+        lines.push('## Scenes');
+        for (const s of withNotes) lines.push(`- **${s.id} ${s.name}** (${s.time}, ${s.path}): ${notes.scenes[s.id].trim()}`);
+      }
+      if (!notes.general.trim() && !withNotes.length) { noteStatus('No notes to copy yet.', 'err'); return; }
+      try {
+        await navigator.clipboard.writeText(lines.join('\n'));
+        noteStatus('Copied. Paste it to Claude.', 'ok');
+      } catch {
+        noteStatus('Clipboard blocked by the browser.', 'err');
+      }
+    };
+    saveNotes();
+
+    function drawCut() {
+      const scenes = allScenes.filter(cutOf);
+      const total = scenes.reduce((n, s) => n + (toSec(s.time) || 5), 0);
+      document.getElementById('timeline').innerHTML = scenes.map((s, i) => {
+        const w = ((toSec(s.time) || 5) / total) * 100;
+        return `<div title="${esc(s.id)} ${esc(s.name)}" style="width:${w}%;background:${COLORS[i % COLORS.length]};color:#111;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden">${esc(s.id)}</div>`;
+      }).join('');
+      document.getElementById('timeNote').textContent = `${scenes.length} of ${allScenes.length} scenes · ~${total}s`;
+      document.getElementById('board').innerHTML = scenes.map((s, i) => {
+        const hasPlaceholder = /\[[^\]]*\]/.test(s.vo + ' ' + s.onscreen);
+        const color = COLORS[i % COLORS.length];
+        return `
+        <div class="card" data-i="${i}" style="cursor:zoom-in;border-top:4px solid ${color}${hasPlaceholder ? ';box-shadow:0 0 0 1px #f59e0b inset' : ''}">
+          <div style="aspect-ratio:16/9;border-radius:10px;border:1px solid var(--line);overflow:hidden;background:linear-gradient(135deg,#101a33,#0b1020)">
+            <img src="/storyboard/refs/${esc(s.id)}.jpg" alt="AI reference for ${esc(s.id)}" loading="lazy" style="width:100%;height:100%;object-fit:cover" onerror="this.remove()">
+          </div>
+          <div class="stat" style="font-size:11px;margin-top:4px">AI draft reference · words belong in the layout layer</div>
+          <div style="margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <span class="pill" style="background:${color};color:#111">${esc(s.id)}</span>
+            <b>${esc(s.name)}</b>
+            <span class="stat">${esc(s.time)}</span>
+            <span style="flex:1"></span>
+            <button class="btn" type="button" data-listen="${esc(s.id)}" title="Listen to this scene with Kokoro">🔊 Listen</button>
+          </div>
+          <div style="margin-top:6px"><span class="pill ${/Path A/.test(s.path) ? 'gold' : /Path B/.test(s.path) ? 'blue' : ''}">${esc(s.path)}</span> <span class="stat">${esc(s.framing)}</span></div>
+          <p style="margin:10px 0 6px;font-size:14px">${esc(s.vo)}</p>
+          <div class="stat" style="font-size:13px">ON-SCREEN: ${esc(s.onscreen)}</div>
+          <div class="stat" style="font-size:13px;margin-top:4px">SHOT: ${esc(s.visual)}</div>
+          ${hasPlaceholder ? '<div class="flag" style="margin-top:6px;font-size:13px">⚠ has placeholder to resolve</div>' : ''}
+          <label class="stat" style="display:block;margin-top:10px"><b>Note</b></label>
+          <textarea data-note="${esc(s.id)}" placeholder="Feedback on ${esc(s.id)}…" style="min-height:56px">${esc(notes.scenes[s.id] || '')}</textarea>
+        </div>`;
+      }).join('');
+      document.getElementById('rows').innerHTML = scenes.map((s, i) => `
+        <tr>
+          <td><span class="pill" style="background:${COLORS[i % COLORS.length]};color:#111">${esc(s.id)}</span><br><b>${esc(s.name)}</b></td>
+          <td class="stat" style="white-space:nowrap">${esc(s.time)}</td>
+          <td><span class="pill ${/Path A/.test(s.path) ? 'gold' : /Path B/.test(s.path) ? 'blue' : ''}">${esc(s.path)}</span></td>
+          <td class="stat">${esc(s.framing)}</td>
+          <td>${/\[[^\]]*\]/.test(s.vo) ? `<span class="hl">${esc(s.vo)}</span>` : esc(s.vo)}</td>
+          <td>${esc(s.onscreen)}</td>
+          <td class="stat">${esc(s.visual)}</td>
+        </tr>`).join('');
+    }
+
+    document.getElementById('cut').addEventListener('change', drawCut);
+
+    // ---- scene modal ----
+    let modalScenes = [], modalIndex = 0;
+    const sbModal = document.getElementById('sbModal');
+    const sbShow = (i) => {
+      modalScenes = allScenes.filter(cutOf);
+      if (!modalScenes.length) return;
+      modalIndex = (i + modalScenes.length) % modalScenes.length;
+      const s = modalScenes[modalIndex];
+      document.getElementById('sbPill').textContent = s.id;
+      document.getElementById('sbName').textContent = s.name;
+      document.getElementById('sbTime').textContent = s.time;
+      document.getElementById('sbSub').textContent = `${s.path || 'Core'} · ${s.framing || 'no framing'}`;
+      document.getElementById('sbVo').textContent = s.vo || '(no voiceover)';
+      document.getElementById('sbOn').textContent = `ON-SCREEN: ${s.onscreen || '—'}`;
+      document.getElementById('sbShot').textContent = `SHOT: ${s.visual || '—'}`;
+      const img = document.getElementById('sbImg');
+      img.src = `/storyboard/refs/${s.id}.jpg`;
+      img.alt = `AI reference for ${s.id}`;
+      img.style.display = '';
+      img.onerror = () => { img.style.display = 'none'; };
+      document.getElementById('sbOpen').href = img.src;
+      document.getElementById('sbNote').value = notes.scenes[s.id] || '';
+      document.getElementById('sbCount').textContent = `${modalIndex + 1} / ${modalScenes.length}`;
+      document.getElementById('sbStatus').textContent = '';
+      sbModal.hidden = false;
+      document.body.classList.add('sb-lock');
+      document.getElementById('sbClose').focus();
+    };
+    const sbHide = () => {
+      sbModal.hidden = true;
+      document.body.classList.remove('sb-lock');
+      if (window.KokoroCtl) window.KokoroCtl.stop();
+    };
+    document.getElementById('board').addEventListener('click', (e) => {
+      const card = e.target.closest('.card[data-i]');
+      if (!card) return;
+      if (e.target.closest('textarea,button,input,select,a,label')) return;
+      sbShow(Number(card.dataset.i));
+    });
+    document.getElementById('sbClose').addEventListener('click', sbHide);
+    sbModal.addEventListener('click', (e) => { if (e.target === sbModal) sbHide(); });
+    document.getElementById('sbPrev').addEventListener('click', () => sbShow(modalIndex - 1));
+    document.getElementById('sbNext').addEventListener('click', () => sbShow(modalIndex + 1));
+    document.addEventListener('keydown', (e) => {
+      if (sbModal.hidden) return;
+      if (e.key === 'Escape') sbHide();
+      if (e.key === 'ArrowLeft') sbShow(modalIndex - 1);
+      if (e.key === 'ArrowRight') sbShow(modalIndex + 1);
+    });
+    document.getElementById('sbNote').addEventListener('input', (e) => {
+      const s = modalScenes[modalIndex];
+      if (!s) return;
+      notes.scenes[s.id] = e.target.value;
+      saveNotes();
+      const mirror = document.querySelector(`#board textarea[data-note="${s.id}"]`);
+      if (mirror) mirror.value = e.target.value;
+    });
+    document.getElementById('sbListen').addEventListener('click', async () => {
+      const s = modalScenes[modalIndex];
+      if (!s || !window.KokoroCtl) return;
+      const st = document.getElementById('sbStatus');
+      if (window.KokoroCtl.isSpeaking(s.id)) { window.KokoroCtl.stop(); return; }
+      try { st.textContent = '⏳ synthesizing…'; await window.KokoroCtl.speak(s.vo, { label: s.id }); st.textContent = '✅ played'; }
+      catch (err) { st.textContent = `❌ ${err.message}`; }
+    });
+
+    const listenStatus = (msg, cls = '') => { const el = document.getElementById('listenStatus'); el.textContent = msg; el.className = 'status ' + cls; };
+    let stopAll = false;
+    document.getElementById('board').addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-listen]');
+      if (!btn) return;
+      const s = allScenes.find((x) => x.id === btn.dataset.listen);
+      if (!s) return;
+      if (!window.KokoroCtl) { listenStatus('Kokoro helper still loading — try again.', 'err'); return; }
+      if (window.KokoroCtl.isSpeaking(s.id)) { window.KokoroCtl.stop(); return; }
+      try { await window.KokoroCtl.speak(s.vo, { label: s.id }); }
+      catch (err) { listenStatus(`Kokoro: ${err.message}`, 'err'); }
+    });
+    document.getElementById('boardListenAll').addEventListener('click', async () => {
+      if (!window.KokoroCtl) { listenStatus('Kokoro helper still loading — try again.', 'err'); return; }
+      stopAll = false;
+      for (const s of allScenes.filter(cutOf)) {
+        if (stopAll) break;
+        try { await window.KokoroCtl.speak(s.vo, { label: s.id }); }
+        catch (err) { listenStatus(`Kokoro: ${err.message}`, 'err'); break; }
+      }
+      if (!stopAll) listenStatus('Finished.', 'ok');
+    });
+    document.getElementById('boardStop').addEventListener('click', () => {
+      stopAll = true;
+      if (window.KokoroCtl) window.KokoroCtl.stop();
+      listenStatus('Stopped.', '');
+    });
+    window.addEventListener('kokoro-state', (e) => {
+      const d = e.detail || {};
+      if (d.state === 'synth' && d.label) listenStatus(`⏳ ${d.label}…`);
+      else if (d.state === 'playing' && d.label) listenStatus(`🔊 ${d.label}`);
+      else if (d.state === 'idle') listenStatus('');
+      else if (d.state === 'error') listenStatus(`Kokoro: ${d.error}`, 'err');
+    });
+
+    fetch('/api/scripts?doc=ours').then(r => r.json()).then(({ versions }) => {
+      const latest = versions[versions.length - 1];
+      allScenes = latest.scenes;
+      window.__label = latest.label;
+      const words = scenes_words(allScenes);
+      document.getElementById('scriptBanner').innerHTML = `
+        <div><b>Storyboard is up to date with the latest script:</b> <span class="pill green">${esc(latest.label)}</span></div>
+        <div class="stat" style="margin-top:6px">Saved ${new Date(latest.createdAt).toLocaleString()} · ${allScenes.length} scenes · ${words} words · about ${Math.round(words / 150 * 60)} s at 150 wpm</div>
+        <div class="stat" style="margin-top:4px">Shows the newest saved version from <a href="/script">/script</a>. Save a new version there and reload this page to update it.</div>`;
+      drawCut();
+      document.getElementById('timeNote').textContent = `${latest.label} · ` + document.getElementById('timeNote').textContent;
+    }).catch(err => {
+      document.getElementById('rows').innerHTML = `<tr><td colspan="5" class="flag">Could not load script: ${esc(err.message)}</td></tr>`;
+    });
+  </script>
+</body>
+</html>

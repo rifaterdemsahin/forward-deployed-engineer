@@ -1,0 +1,54 @@
+# MASTER_SPEC §13 / §21 lesson L03: every merge to main deploys to Fly.io from GitHub,
+# so a deploy never depends on the creator's Mac being awake.
+# Needs the repository secret FLY_API_TOKEN (copied once from Azure Key Vault dp-kv-deliverypilot, secret FLY-API-TOKEN).
+name: Deploy to Fly.io
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: fly-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: npm run check
+        run: npm run check
+      # flyctl is pinned to one release and checked against its SHA-256, so no third-party action
+      # or "latest" build runs in the job that holds the Fly token. To upgrade: change both values
+      # (sha256sum of the new flyctl_<v>_Linux_x86_64.tar.gz) and merge.
+      - name: Install flyctl (pinned)
+        env:
+          FLYCTL_VERSION: 0.5.36
+          FLYCTL_SHA256: 47122bb40fedd1411c38f07d71859664299821609059489a31d8a63ef2871766
+        run: |
+          curl -fsSL -o /tmp/flyctl.tgz "https://github.com/superfly/flyctl/releases/download/v${FLYCTL_VERSION}/flyctl_${FLYCTL_VERSION}_Linux_x86_64.tar.gz"
+          echo "${FLYCTL_SHA256}  /tmp/flyctl.tgz" | sha256sum -c -
+          mkdir -p "$HOME/.fly/bin" && tar xzf /tmp/flyctl.tgz -C "$HOME/.fly/bin" flyctl
+          echo "$HOME/.fly/bin" >> "$GITHUB_PATH"
+          "$HOME/.fly/bin/flyctl" version
+      - name: fly deploy
+        run: flyctl deploy --remote-only -a forward-deployed-engineer
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      - name: Health check
+        run: |
+          want=$(node -p "require('./package.json').version")
+          for i in 1 2 3 4 5 6; do
+            got=$(curl -fsS https://forward-deployed-engineer.fly.dev/healthz | node -pe "JSON.parse(require('fs').readFileSync(0)).version" || true)
+            echo "live: $got  want: $want"
+            [ "$got" = "$want" ] && exit 0
+            sleep 10
+          done
+          exit 1

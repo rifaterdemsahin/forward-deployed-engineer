@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <title>Animatic render target</title>
+  <!-- Render target for tools/render/capture-animatic.mjs: one 1920×1080 view of the animatic, no nav,
+       no overlays. window.__draw(t) paints the exact frame at t seconds (pure function of time):
+       camera, moves, build-ins and the 8–12-word karaoke captions. Open by hand to scrub:
+       /animatic-render?v=<render>&t=12.5 -->
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    html, body { margin: 0; background: #000; overflow: hidden; }
+    #stage { width: 100vw; height: 56.25vw; max-height: 100vh; }
+    #stage .anx-cap { pointer-events: none; }
+    #stage .anx-cap div { transform-origin: 50% 50%; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <script src="/assets/animatic.js?v={{APP_VERSION}}"></script>
+  <script type="module">
+    const FPS = 30;
+    const qs = new URLSearchParams(location.search);
+    const v = (qs.get('v') || '').replace(/[^\w.-]/g, '');
+    const XS = await import('/assets/xsheet-plan.mjs?v={{APP_VERSION}}');
+    const [fd, seedAll, saved] = await Promise.all([
+      fetch(`/video/frames/${v}/frames.json`).then((r) => r.json()),
+      fetch('/data/animation-plan.json').then((r) => r.json()).catch(() => ({ frames: {} })),
+      fetch(`/api/animation?render=${v}`).then((r) => r.json()).catch(() => ({ items: {} })),
+    ]);
+    const seedPlan = seedAll.render === v ? seedAll.frames : {};
+    const plan = XS.cellPlan(fd.frames, fd.totalDuration, FPS);
+    const items = saved.items || {};
+    // Same merge as /frames: saved edits > plan > defaults.
+    const cells = fd.frames.slice().sort((a, b) => plan.get(a.key).order - plan.get(b.key).order).map((f) => {
+      const c = plan.get(f.key), s = items[f.key] || {}, p = seedPlan[f.key] || {};
+      const exposure = s.exposure || c.exposure;
+      const motion = s.motion || (p.camera || p.fx ? { camera: p.camera, fx: p.fx } : { camera: null, fx: [] });
+      return { key: f.key, start: c.start, end: c.start + exposure / FPS, frame: c.frame, exposure, img: f.img,
+        tween: s.tween || p.tween || (f.kind === 'sentence' && f.first ? 'Push in' : 'Hold'), camera: motion.camera, fx: motion.fx || [] };
+    });
+    const captions = fd.captions || [];
+
+    // Preload every picture the video can show (frames, plates, insets) so a screenshot never waits.
+    const urls = new Set(cells.flatMap((c) => [c.img, ...c.fx.map((f) => f.src).filter(Boolean)]));
+    await Promise.all([...urls].map((u) => { const im = new Image(); im.src = u; return im.decode().catch(() => {}); }));
+
+    const stage = document.getElementById('stage');
+    const view = DuetAnimatic.createView(stage);
+    stage.insertAdjacentHTML('beforeend', '<div class="anx-cap"><div></div></div>');
+    const capText = stage.querySelector('.anx-cap div'), capBox = stage.querySelector('.anx-cap');
+    // captions never cover the face: in layout-A scenes (face panel on the left) the band starts right of the panel
+    const report = await fetch(`/video/renders/${v}.json`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    const layoutOf = Object.fromEntries((report.scenes || []).map((s) => [String(s.scene).toUpperCase(), s.layout]));
+    const faceScenes = (fd.scenes || []).filter((s) => layoutOf[String(s.id).toUpperCase()] === 'A');
+    const capSide = (t) => { const a = faceScenes.some((s) => t >= s.start && t < s.end);
+      capBox.style.left = a ? '26.5cqw' : '0'; capBox.style.padding = a ? '1.6cqw 5cqw 2.2cqw' : ''; };
+    let curCue = null;
+    const esc = (x) => String(x).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+    const cellAt = (t) => { let n = 0; for (let i = 0; i < cells.length; i++) if (cells[i].start <= t + 1e-6) n = i; return n; };
+
+    window.__info = { render: v, total: fd.totalDuration, frames: Math.ceil(fd.totalDuration * FPS), cells: cells.length, cues: captions.length };
+    window.__draw = async (t) => {
+      const n = cellAt(t), c = cells[n], prev = cells[n - 1];
+      DuetAnimatic.drawView(view, c, t, prev && Math.abs(prev.end - c.start) < 0.05 ? prev : null);
+      const cue = captions.find((x) => t >= x.start && t < x.end) || null;
+      capSide(t);
+      if (cue !== curCue) { curCue = cue; capText.innerHTML = cue ? cue.words.map((w) => `<span>${esc(w.w)}</span>`).join(' ') : ''; }
+      if (cue) {
+        capText.querySelectorAll('span').forEach((s, i) => s.classList.toggle('on', cue.words[i].s <= t));
+        // the player's pop, as a function of time: .94 → 1.06 → 1 over 0.21 s
+        const k = Math.min(1, (t - cue.start) / 0.21);
+        const sc = k < 0.55 ? 0.94 + (0.12 * k) / 0.55 : 1.06 - (0.06 * (k - 0.55)) / 0.45;
+        capText.style.transform = `scale(${sc.toFixed(4)})`;
+        capText.style.opacity = String(Math.min(1, k / 0.55));
+      }
+      await Promise.all([...stage.querySelectorAll('img')].map((im) => (im.complete ? null : im.decode().catch(() => {}))));
+      if (view.pending && view.pending.length) { const p = view.pending; view.pending = []; await Promise.all(p); } // footage seeks
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      return n;
+    };
+    window.__ready = true;
+    if (qs.has('t')) window.__draw(Number(qs.get('t')) || 0);
+  </script>
+</body>
+</html>

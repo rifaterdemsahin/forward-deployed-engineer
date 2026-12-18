@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ad runbook · Forward Deployed Engineer video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    #doc table { width: 100%; border-collapse: collapse; margin: 8px 0 14px; }
+    #doc th, #doc td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    #doc pre { white-space: pre-wrap; word-break: break-all; }
+    #doc ol > li { margin: 8px 0; line-height: 1.55; }
+    #doc ol > li.ticked { opacity: .55; }
+    #doc ol > li > input.tick { margin-right: 8px; transform: scale(1.2); cursor: pointer; }
+    #doc h2 { margin-top: 26px; }
+  </style>
+</head>
+<body data-page="ads-runbook">
+  <div id="nav"></div>
+  <main>
+    <h1>📘 YouTube ad runbook</h1>
+    <p class="lead">How to make the ad, launch the capped cold-audience test through Claude in Chrome, watch it, and hand over to the 🔁 Retro. Source: <a href="/spec/ads/RUNBOOK.md" target="_blank">spec/ads/RUNBOOK.md</a>. Tick steps as you go on launch day (saved in this browser only).</p>
+    <div class="toolbar">
+      <span class="pill gold" id="prog">–</span>
+      <a class="btn" href="/ads">📣 Plan, readiness &amp; spend guard</a>
+      <a class="btn" href="/retro">🔁 Retro</a>
+      <button class="btn" type="button" id="reset">↺ Clear ticks</button>
+    </div>
+    <div class="card" id="doc" data-feedback="Ad runbook"><span class="stat">Loading…</span></div>
+  </main>
+  <footer>Renders <code>/spec/ads/RUNBOOK.md</code>; ticks live in <code>localStorage</code> (<code>ads-runbook-ticks-v1</code>). Spec §6.2.</footer>
+
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script>
+    const KEY = 'ads-runbook-ticks-v1';
+    const ticks = JSON.parse(localStorage.getItem(KEY) || '{}');
+    const doc = document.getElementById('doc');
+    function progress() {
+      const all = doc.querySelectorAll('input.tick');
+      const done = [...all].filter((x) => x.checked).length;
+      const p = document.getElementById('prog');
+      p.textContent = `🧭 ${done}/${all.length} launch steps ticked`;
+      p.className = `pill ${done === all.length && all.length ? 'green' : 'gold'}`;
+    }
+    fetch('/spec/ads/RUNBOOK.md', { cache: 'no-store' }).then((r) => r.text()).then((md) => {
+      doc.innerHTML = marked.parse(md);
+      doc.querySelector('h1')?.remove();
+      // Relative links in the markdown point next to it in spec/ads/.
+      doc.querySelectorAll('a[href$=".md"]').forEach((a) => { if (!/^(https?:|\/)/.test(a.getAttribute('href'))) a.href = `/spec/ads/${a.getAttribute('href')}`; });
+      // Every numbered step under a "Phase" heading gets a tick box.
+      let phase = '';
+      for (const el of doc.children) {
+        if (el.tagName === 'H2') phase = /^Phase/.test(el.textContent) ? el.textContent.slice(0, 8) : '';
+        if (el.tagName !== 'OL' || !phase) continue;
+        [...el.children].forEach((li, i) => {
+          const id = `${phase}#${i + 1}`;
+          const box = document.createElement('input');
+          box.type = 'checkbox'; box.className = 'tick'; box.checked = Boolean(ticks[id]);
+          li.classList.toggle('ticked', box.checked);
+          box.onchange = () => { ticks[id] = box.checked; localStorage.setItem(KEY, JSON.stringify(ticks)); li.classList.toggle('ticked', box.checked); progress(); };
+          li.prepend(box);
+        });
+      }
+      progress();
+    }).catch(() => { doc.innerHTML = '<span class="stat">❌ Could not load spec/ads/RUNBOOK.md</span>'; });
+    document.getElementById('reset').onclick = () => {
+      localStorage.removeItem(KEY);
+      doc.querySelectorAll('input.tick').forEach((b) => { b.checked = false; b.closest('li').classList.remove('ticked'); });
+      progress();
+    };
+  </script>
+</body>
+</html>

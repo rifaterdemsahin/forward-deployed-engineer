@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Production · Forward Deployed Engineer</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .prow { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .prow input { color-scheme: dark; }
+    .prow label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
+    .bar { height: 10px; background: #1f2937; border-radius: 999px; overflow: hidden; margin: 8px 0 4px; }
+    .bar > i { display: block; height: 100%; background: #22c55e; width: 0; transition: width .3s; }
+    .gear { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px 22px; }
+    .gear h3 { margin: 0 0 6px; font-size: 14px; color: #f59e0b; }
+    .gear label { display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; padding: 5px 0; }
+    .gear label input { margin-top: 3px; width: 18px; height: 18px; flex: 0 0 auto; }
+    .gear label.on span { color: var(--muted); text-decoration: line-through; }
+    .gear .n { font: 700 11px ui-monospace, monospace; color: #64748b; min-width: 18px; margin-top: 3px; }
+    .gear a { margin-left: 4px; font-size: 13px; }
+    table.shoot { width: 100%; border-collapse: collapse; font-size: 14px; }
+    table.shoot th, table.shoot td { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: top; }
+    table.shoot th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+    table.shoot select, table.shoot input { width: auto; }
+    table.shoot input.note { width: 100%; min-width: 180px; }
+    .st-todo { color: var(--muted); } .st-shot { color: #38bdf8; } .st-good { color: #22c55e; } .st-reshoot { color: #f87171; }
+    .takes { display: flex; gap: 4px; align-items: center; }
+    .takes b { min-width: 22px; text-align: center; }
+    .cues { font-size: 16px; letter-spacing: 1px; }
+    .status { font-size: 13px; color: var(--muted); }
+  </style>
+</head>
+<body data-page="production">
+  <div id="nav"></div>
+  <main>
+    <h1>🎬 Production</h1>
+    <p class="lead">The A-roll shoot day on one page: when and where, your shoot-day checklist, and every scene's status and takes. Scenes come from the latest script version; the room plan is on <a href="/studio">🟩 Studio</a> and you read from the <a href="/prompter">🎙️ Prompter</a>. Everything saves automatically. <span class="status" id="status">Loading…</span></p>
+
+    <section class="card" style="margin-bottom:14px">
+      <h2 style="margin-top:0">📅 Shoot day</h2>
+      <div class="prow">
+        <label>Date <input type="date" id="d-date"></label>
+        <label>Call time <input type="time" id="d-call"></label>
+        <label>Location <input type="text" id="d-location" placeholder="Home studio" title="Public page: keep it generic, never a street address"></label>
+        <label>&nbsp;<button class="btn" type="button" id="d-now" title="Set the date and call time to now">🕒 Now</button></label>
+      </div>
+      <label style="display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);margin-top:10px">Notes <textarea id="d-notes" rows="2" placeholder="Wardrobe, background plate, anything to remember"></textarea></label>
+      <div class="bar"><i id="bar"></i></div>
+      <div class="status" id="summary"></div>
+    </section>
+
+    <section class="card" style="margin-bottom:14px">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="margin:0" id="checklist">✅ Shoot-day checklist</h2><span class="status" id="clCount"></span><span class="status" id="clSaved"></span><span style="flex:1"></span><button class="btn" id="clReset" title="Untick everything for a new shoot day">↺ New shoot day</button><button class="btn" id="clClear" title="Clear the whole board: checklist ticks, notes, and every scene's status, takes, best take and note">🧹 Clear</button></div>
+      <p class="status" style="margin:4px 0 12px">Your routine, in your order. Ticks save to the site, so the list is the same on the Mac mini and your phone.</p>
+      <div class="gear" id="gear"></div>
+    </section>
+
+    <section class="card">
+      <h2 style="margin-top:0">🎞️ Scenes</h2>
+      <table class="shoot">
+        <thead><tr><th>Scene</th><th>Framing</th><th>Length</th><th>Delivery</th><th>Status</th><th>Takes</th><th>Best take</th><th>Note</th><th></th></tr></thead>
+        <tbody id="rows"><tr><td colspan="9">Loading the latest script…</td></tr></tbody>
+      </table>
+    </section>
+  </main>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+  (function () {
+    // MASTER_SPEC §5.6: shoot-day board. State = GET/POST /api/production {day, gear, scenes{id:{status,takes,best,note}}}.
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const norm = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9 ]+/g, '').replace(/\s+/g, ' ').trim();
+    const sentences = (t) => String(t || '').replace(/\s+/g, ' ').trim().split(/(?<=[.!?…])\s+(?=[A-Z“"‘'(0-9])/).filter(Boolean);
+    // Erdem's shoot-day routine (2026-12-16), in his order. [key, label, link?, linkText?]
+    const ROUTINE = [
+      ['🏠 Power up', [
+        ['room-lights', '💡 Turn the lights on in the room'],
+        ['mac-mini', '🖥️ Turn on the Mac mini'],
+        ['brew', '🍺 Upgrade Homebrew (brew update && brew upgrade)'],
+        ['claude', '🤖 Open the Claude project'],
+        ['calendar', '📅 Check the next meeting so you are not disturbed; if a long meeting is coming, place the recording after it'],
+        ['tea', '🍵 Make tea and have it in the room before shooting'],
+        ['pen-paper', '📝 Pen and paper on the desk'],
+      ]],
+      ['📜 Prompter & monitors', [
+        ['prompter-md', '📋 Get the prompter text (📋 Copy for Elgato)', '/prompter', 'Prompter'],
+        ['elgato', '📜 Paste it into Elgato Prompter'],
+        ['frames-vertical', '🖼️ Open the frames review on the vertical monitor', '/frames?v=initial-format-v3', 'Frames v3'],
+        ['text-landscape', '🖥️ Put the script text on the landscape monitor', '/prompter', 'Prompter'],
+      ]],
+      ['🔆 Lights', [
+        ['three-lights', '🔆 Turn on the 3 lights: main key, back light, side light'],
+        ['room-light', '💡 Room light'],
+        ['support-lights', '✨ Support lights'],
+      ]],
+      ['🎥 Set & camera', [
+        ['mat', '🟫 Place the mat for positioning', '/studio', 'Studio layout'],
+        ['ninja', '💾 Put the hard drive in the Ninja V5 and check its placement'],
+        ['cables', '🔌 Get the audio and video cables to the Ninja V5 and the Zoom H1n without moving them'],
+        ['temp', '🌡️ Check the temperature, aim for 20 °C; open the window if needed'],
+      ]],
+      ['🎬 Test shot & checks', [
+        ['test-visual', '🎥 Test shot, visual check: framing, focus, exposure, even green screen', '/studio', 'Studio'],
+        ['test-audio', '🎙️ Audio check: record a test clip and play it back, levels around −12 dB'],
+        ['confidence', '🖥️ Front and side confidence monitors: both on, you can see yourself and the prompter text'],
+        ['key-test', '🟩 Green screen test: key the test shot and check it pulls clean (no spill, no holes, hair edges OK)'],
+        ['noise', '🔇 Outside noise check: listen for 👶 crying kids, 🐕 dogs, 🚧 building work, 🚗 traffic, 🔔 doorbell; 📵 phone on silent, 🪟 window shut while rolling; wait for quiet before you roll'],
+        ['red-lights', '🔴🔴 Before the script rolls, see both red lights: one on the Zoom H1n (audio recording) and one on the Ninja V5 (video recording)'],
+      ]],
+      ['🧹 Wrap up', [
+        ['tidy', '🧹 Tidy up the room for next time'],
+        ['storage', '📦 Move items to storage'],
+      ]],
+      ['🌐 Pages to open', [
+        ['open-prompter', '🎙️ Open the Prompter page', '/prompter', 'open'],
+        ['open-frames', '🖼️ Open the Frames page', '/frames?v=initial-format-v3', 'open'],
+        ['open-checklist', '✅ Open this checklist page', '/production#checklist', 'open'],
+        ['open-studio', '🟩 Open the Studio page', '/studio', 'open'],
+      ]],
+    ];
+    const GEAR = ROUTINE.flatMap(([, items]) => items);
+    const STATUS = { todo: '⬜ To shoot', shot: '🎥 Shot', good: '✅ Good take', reshoot: '🔁 Reshoot' };
+    let state = { day: {}, gear: {}, scenes: {} }, scenes = [], emo = {}, timer = null;
+
+    function cueEmojis(s) {
+      const list = emo[s.id] || [];
+      const out = [];
+      for (const p of sentences(s.vo)) { const hit = list.find((x) => norm(p).startsWith(norm(x.at))); if (hit && !out.includes(hit.e)) out.push(hit.e); }
+      return out.slice(0, 8).join('');
+    }
+    function summary() {
+      const n = scenes.length, good = scenes.filter((s) => (state.scenes[s.id] || {}).status === 'good').length;
+      const takes = scenes.reduce((a, s) => a + ((state.scenes[s.id] || {}).takes || 0), 0);
+      const g = GEAR.filter(([k]) => state.gear[k]).length;
+      $('bar').style.width = n ? `${Math.round((good / n) * 100)}%` : '0';
+      $('summary').textContent = `${good}/${n} scenes with a good take · ${takes} takes · checklist ${g}/${GEAR.length}`;
+      $('clCount').textContent = `${g}/${GEAR.length} done`;
+    }
+    function render() {
+      $('d-date').value = state.day.date || ''; $('d-call').value = state.day.call || ''; $('d-location').value = state.day.location || ''; $('d-notes').value = state.day.notes || '';
+      let num = 0;
+      $('gear').innerHTML = ROUTINE.map(([title, items]) => `<div><h3>${esc(title)}</h3>${items.map(([k, l, href, txt]) => `<label class="${state.gear[k] ? 'on' : ''}"><span class="n">${++num}</span><input type="checkbox" data-gear="${k}" ${state.gear[k] ? 'checked' : ''}><span>${esc(l)}${href ? ` <a href="${esc(href)}" target="_blank" rel="noopener">${esc(txt)} ↗</a>` : ''}</span></label>`).join('')}</div>`).join('');
+      $('rows').innerHTML = scenes.map((s) => {
+        const r = state.scenes[s.id] || { status: 'todo', takes: 0, best: '', note: '' };
+        const words = String(s.vo || '').split(/\s+/).filter(Boolean).length;
+        const secs = Math.round((words / 150) * 60);
+        return `<tr data-id="${esc(s.id)}"><td><b>${esc(s.id)}</b><br><span class="status">${esc(s.name || '')}</span></td><td class="status">${esc(s.framing || '—')}</td>
+          <td class="status">${words} words<br>~${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}</td><td class="cues" title="Delivery cues from the Prompter">${cueEmojis(s) || '—'}</td>
+          <td><select data-f="status" class="st-${esc(r.status)}">${Object.entries(STATUS).map(([k, l]) => `<option value="${k}" ${r.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
+          <td><span class="takes"><button class="btn" data-take="-1" title="One take less">−</button><b>${r.takes || 0}</b><button class="btn" data-take="1" title="One more take">＋</button></span></td>
+          <td><input data-f="best" type="text" size="6" placeholder="T3" value="${esc(r.best)}"></td>
+          <td><input data-f="note" class="note" type="text" placeholder="Slow down the hook…" value="${esc(r.note)}"></td>
+          <td><a class="btn" href="/prompter" title="Read this scene">🎙️</a></td></tr>`;
+      }).join('') || '<tr><td colspan="9">No script yet: add one on /script.</td></tr>';
+      summary();
+    }
+    // Saves (MASTER_SPEC §5.6): every change is mirrored to localStorage at once and POSTed 300 ms later;
+    // a pending save is flushed with sendBeacon when the page is hidden or closed, so a tick is never lost.
+    const LOCAL = 'production-state';
+    let pending = false;
+    const body = (note) => JSON.stringify({ ...state, note });
+    function mirror() { try { localStorage.setItem(LOCAL, JSON.stringify({ ...state, savedAt: new Date().toISOString() })); } catch (e) {} }
+    function saved(msg) { $('status').textContent = msg; const c = $('clSaved'); if (c) c.textContent = msg; }
+    function save(note) {
+      clearTimeout(timer); mirror(); pending = true;
+      saved('Saving…');
+      timer = setTimeout(async () => {
+        try {
+          const res = await fetch('/api/production', { method: 'POST', headers: { 'content-type': 'application/json' }, body: body(note) });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          pending = false;
+          saved(`✅ Saved ${new Date().toLocaleTimeString()}`);
+        } catch (e) { saved(`⚠️ Saved on this device only (${e.message}); retrying on the next change`); }
+      }, 300);
+    }
+    addEventListener('pagehide', () => { if (pending) navigator.sendBeacon('/api/production', new Blob([body('flush on leave')], { type: 'application/json' })); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && pending) navigator.sendBeacon('/api/production', new Blob([body('flush on hide')], { type: 'application/json' })); });
+    const pad = (n) => String(n).padStart(2, '0');
+    const DEFAULT_LOCATION = 'Home studio'; // the site has no login: never a street address (lesson L17)
+    const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+    const nowHm = () => { const d = new Date(); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+    const row = (el) => { const id = el.closest('tr').dataset.id; state.scenes[id] = state.scenes[id] || { status: 'todo', takes: 0, best: '', note: '' }; return [id, state.scenes[id]]; };
+    ['date', 'call', 'location', 'notes'].forEach((k) => $('d-' + k).addEventListener('input', (e) => { state.day = { ...state.day, [k]: e.target.value }; save(`shoot day ${k}`); }));
+    $('gear').addEventListener('change', (e) => { const k = e.target.dataset.gear; if (!k) return; state.gear = { ...state.gear, [k]: e.target.checked }; e.target.closest('label').classList.toggle('on', e.target.checked); summary(); save(`checklist ${k} ${e.target.checked ? 'done' : 'undone'}`); });
+    $('clReset').onclick = () => { state.gear = {}; state.day = { ...state.day, date: today(), call: nowHm(), location: state.day.location || DEFAULT_LOCATION }; render(); save('checklist reset for a new shoot day'); };
+    $('clClear').onclick = () => {
+      if (!confirm('Clear the whole board? This unticks the checklist, empties the notes and resets every scene to "to shoot" with 0 takes.')) return;
+      state.gear = {}; state.scenes = {};
+      state.day = { date: today(), call: nowHm(), location: state.day.location || DEFAULT_LOCATION, notes: '' };
+      render(); save('board cleared');
+    };
+    $('d-now').onclick = () => { state.day = { ...state.day, date: today(), call: nowHm() }; render(); save('shoot day set to now'); };
+    $('rows').addEventListener('change', (e) => {
+      const f = e.target.dataset.f; if (!f) return;
+      const [id, r] = row(e.target); r[f] = e.target.value;
+      if (f === 'status') { e.target.className = 'st-' + r.status; summary(); save(`${id} ${STATUS[r.status]}`); } else save(`${id} ${f}`);
+    });
+    $('rows').addEventListener('input', (e) => { const f = e.target.dataset.f; if (f !== 'best' && f !== 'note') return; const [, r] = row(e.target); r[f] = e.target.value; save(); });
+    $('rows').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-take]'); if (!b) return;
+      const [id, r] = row(b); r.takes = Math.max(0, Math.min(99, (r.takes || 0) + Number(b.dataset.take)));
+      if (r.takes > 0 && r.status === 'todo') r.status = 'shot';
+      render(); save(`${id} take ${r.takes}`);
+    });
+    Promise.all([
+      fetch('/api/scripts?doc=ours').then((r) => r.json()),
+      fetch('/api/production', { cache: 'no-store' }).then((r) => r.json()),
+      fetch('/spec/render/emotions.json').then((r) => r.json()).catch(() => ({})),
+    ]).then(([d, p, e]) => {
+      const v = (d.versions || [])[d.versions.length - 1];
+      scenes = (v && v.scenes) || [];
+      state = { day: p.day || {}, gear: p.gear || {}, scenes: p.scenes || {} };
+      // a newer copy on this device (saved while offline) wins over the server copy
+      let local = null; try { local = JSON.parse(localStorage.getItem(LOCAL) || 'null'); } catch (e) {}
+      const newerLocal = local && local.savedAt && (!p.updatedAt || local.savedAt > p.updatedAt);
+      if (newerLocal) state = { day: local.day || {}, gear: local.gear || {}, scenes: local.scenes || {} };
+      // shoot day auto-fills with now and the studio location when empty
+      let filled = false;
+      if (!state.day.date || state.day.date < today()) { state.day.date = today(); state.day.call = nowHm(); filled = true; }
+      if (!state.day.call) { state.day.call = nowHm(); filled = true; }
+      if (!state.day.location) { state.day.location = DEFAULT_LOCATION; filled = true; }
+      emo = e.scenes || {};
+      render();
+      if (newerLocal || filled) save(newerLocal ? 'restored the checklist saved on this device' : 'shoot day auto-filled');
+      $('status').textContent = v ? `Script ${v.label} · ${scenes.length} scenes${p.updatedAt ? ` · last saved ${new Date(p.updatedAt).toLocaleString()}` : ''}` : '';
+    }).catch((err) => { $('status').textContent = 'Could not load: ' + err.message; });
+  })();
+  </script>
+</body>
+</html>

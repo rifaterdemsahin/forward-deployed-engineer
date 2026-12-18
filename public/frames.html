@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🖼️ Frames · Forward Deployed Engineer video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    main { max-width: 1320px; }
+    .vtabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .vtab { background: var(--panel); border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .vtab.active { background: var(--brand); color: #111; border-color: var(--brand); }
+    .stats { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+    .stat-chip { background: #0d1426; border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; font-size: 13px; }
+    .stat-chip b { font-size: 16px; margin-right: 4px; }
+    .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 10px 0 16px; }
+    .bar select, .bar button, .bar label { width: auto; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+    .bar button.primary { background: var(--brand); color: #111; border-color: var(--brand); font-weight: 800; }
+    .player { position: sticky; top: 58px; z-index: 5; background: rgba(11,16,32,.96); border: 1px solid var(--line); border-radius: 14px; padding: 10px; display: none; gap: 12px; align-items: center; margin-bottom: 14px; }
+    .player.show { display: flex; }
+    .player video { width: 420px; max-width: 45vw; border-radius: 8px; background: #000; }
+    .player .pinfo { font-size: 13px; color: var(--muted); flex: 1; }
+    .player .pinfo b { color: var(--text); display: block; font-size: 15px; margin-bottom: 4px; }
+    .scene-head { background: var(--panel); border: 1px solid var(--line); border-left: 5px solid var(--brand); border-radius: 14px; padding: 14px 16px; margin: 26px 0 12px; }
+    .scene-head h2 { margin: 0 0 4px; font-size: 19px; }
+    .scene-head .tc { font: 700 12px ui-monospace, monospace; color: var(--accent); }
+    .scene-head details { margin-top: 8px; font-size: 14px; }
+    .scene-head summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+    .scene-head .vo { background: #0d1426; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-top: 6px; line-height: 1.6; }
+    .frame { display: grid; grid-template-columns: minmax(380px, 600px) 1fr; gap: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+    .shot-block { background: #0d1426; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin-top: 8px; font-size: 12.5px; line-height: 1.55; }
+    .shot-block b { color: var(--text); }
+    .frame.has-fb { border-color: rgba(245,158,11,.6); }
+    .frame.focus { box-shadow: 0 0 0 2px var(--accent); }
+    textarea.fb:focus { outline: none; border-color: var(--accent); }
+    .frame.P0 { border-left: 5px solid var(--bad); }
+    .frame.P1 { border-left: 5px solid var(--brand); }
+    .frame.P2 { border-left: 5px solid var(--accent); }
+    .frame.done { opacity: .55; }
+    .frame .still > img { width: 100%; border-radius: 10px; display: block; cursor: zoom-in; border: 1px solid var(--line); }
+    .fmeta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .tcode { font: 800 14px ui-monospace, monospace; color: var(--accent); }
+    .kind { border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 700; }
+    .spoken { background: #0d1426; border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; margin: 6px 0; }
+    .spoken .lbl { font-size: 11px; text-transform: uppercase; color: var(--muted); letter-spacing: .04em; }
+    .spoken .now { font-size: 16px; font-weight: 700; margin: 3px 0; }
+    .spoken .ctx { font-size: 12.5px; color: var(--muted); }
+    .tags { display: flex; gap: 5px; flex-wrap: wrap; margin: 8px 0 6px; }
+    .tag { border: 1px solid var(--line); background: #0d1426; color: var(--muted); border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 700; cursor: pointer; user-select: none; }
+    .tag.on { background: rgba(245,158,11,.18); color: var(--brand); border-color: rgba(245,158,11,.6); }
+    .fb-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .fb-row select { width: auto; background: #0d1426; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 5px; font: inherit; font-size: 13px; }
+    textarea.fb { width: 100%; min-height: 70px; background: #0d1426; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font: inherit; font-size: 14px; margin-top: 6px; resize: vertical; }
+    .saved { font-size: 12px; color: var(--ok); min-width: 60px; }
+    .btn-sm { background: #0d1426; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; font: inherit; font-size: 12.5px; cursor: pointer; }
+    .btn-sm:hover { border-color: var(--accent); }
+    .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.92); z-index: 50; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 20px; }
+    .lightbox.show { display: flex; }
+    .lightbox img { max-width: 96vw; max-height: 80vh; border-radius: 8px; }
+    .lightbox .lcap { color: var(--text); font-size: 15px; text-align: center; max-width: 1000px; }
+    .lightbox .lnav { display: flex; gap: 8px; }
+    textarea.prompt { width: 100%; min-height: 180px; background: #0d1426; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font: 12.5px ui-monospace, monospace; }
+    .xsheet { margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; background: #0b1427; padding: 7px 10px; }
+    .xsheet summary { cursor: pointer; font-weight: 700; font-size: 12.5px; color: var(--muted); }
+    .xsheet[open] summary { color: var(--text); }
+    .xsum { margin-left: 8px; font-weight: 600; color: var(--accent); font-size: 11px; }
+    .xgrid { display: grid; grid-template-columns: repeat(4, minmax(90px, 1fr)); gap: 8px; margin: 10px 0 6px; }
+    .xgrid label { font-size: 11px; color: var(--muted); display: flex; flex-direction: column; gap: 3px; }
+    .xgrid input, .xgrid select, .xgrid textarea { background: #070b16; color: var(--text); border: 1px solid var(--line); border-radius: 7px; padding: 5px 7px; font: inherit; font-size: 12px; }
+    .xgrid .wide { grid-column: span 2; }
+    .still { position: relative; }
+    .still .mov { position: absolute; inset: 0; pointer-events: none; }
+    .still .mov svg { width: 100%; height: 100%; display: block; }
+    body.no-mov .still .mov { display: none; }
+    .poses { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; background: #111827; border: 1px solid var(--line); border-radius: 10px; padding: 8px; }
+    .poses figure { margin: 0; cursor: zoom-in; }
+    .frame.kbd { border-color: var(--brand); box-shadow: 0 0 0 2px rgba(245,158,11,.35); }
+    .frame.chg-scene { border-left: 6px solid #f59e0b; background: linear-gradient(90deg, rgba(245,158,11,.08), transparent 22%); }
+    .frame.chg-slide-0 { border-left: 6px solid #38bdf8; background: linear-gradient(90deg, rgba(56,189,248,.07), transparent 20%); }
+    .frame.chg-slide-1 { border-left: 6px solid #34d399; background: linear-gradient(90deg, rgba(52,211,153,.07), transparent 20%); }
+    .frame.chg-slide-2 { border-left: 6px solid #a78bfa; background: linear-gradient(90deg, rgba(167,139,250,.07), transparent 20%); }
+    .frame.chg-same { border-left: 6px solid #1e293b; }
+    .chg-pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
+    .chg-pill.scene { background: rgba(245,158,11,.2); color: #fbbf24; }
+    .chg-pill.slide-0 { background: rgba(56,189,248,.2); color: #38bdf8; }
+    .chg-pill.slide-1 { background: rgba(52,211,153,.2); color: #34d399; }
+    .chg-pill.slide-2 { background: rgba(167,139,250,.2); color: #c4b5fd; }
+    .chg-pill.same { background: rgba(148,163,184,.12); color: #94a3b8; }
+    @media print {
+      .frame { grid-template-columns: 38% 1fr !important; break-inside: avoid; page-break-inside: avoid; padding: 8px !important; margin-bottom: 8px !important; }
+      .xsheet, .poses, .cplay, .tags, .fb-row, .insert-row, .btn-sm, .toolbar, .player, #vtabs, .stats, .shot-strip, details, .fmeta .kind, .still .mov { display: none !important; }
+      .spoken .now { font-size: 13pt !important; } .spoken .ctx { display: none !important; }
+      textarea.fb { min-height: 0 !important; border: 0 !important; padding: 0 !important; font-size: 10pt !important; resize: none; }
+      textarea.fb:placeholder-shown { display: none !important; }
+      .pack-small, .lead, select, label:has(> input[type=checkbox]) { display: none !important; }
+      .frame, .pack, .spoken, .shot-block, .scene-h, textarea.fb { background: #fff !important; color: #111 !important; border-color: #d1d5db !important; box-shadow: none !important; }
+      .spoken .now, .pack-title, .scene-h h2 { color: #111 !important; }
+      .spoken .lbl, .stat, .tcode { color: #555 !important; }
+      .pack-grid { grid-template-columns: 1fr 1fr !important; } .pack-grid > figure:last-child { display: none !important; }
+      .pack .fbbox { display: none !important; }
+    }
+    .poses figure.on .pv { outline: 2px solid var(--brand); outline-offset: 1px; }
+    .cplay { display: grid; grid-template-columns: minmax(200px, 46%) 1fr; gap: 12px; margin-top: 8px; background: #111827; border: 1px solid var(--line); border-radius: 10px; padding: 8px; align-items: center; }
+    .cp-view { position: relative; aspect-ratio: 16/9; border-radius: 8px; overflow: hidden; background: #0B1120; border: 1px solid var(--line); }
+    .cp-view > img, .cp-view .cp-live { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .cp-cap { position: absolute; left: 6%; right: 6%; bottom: 6%; text-align: center; color: #fff; font-weight: 700; font-size: 12px; text-shadow: 0 1px 3px #000, 0 0 6px #000; pointer-events: none; z-index: 2; }
+    .cp-ctl { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .cp-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .cp-rate { width: auto; background: #0d1426; color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 4px; font: inherit; font-size: 12px; }
+    .cp-bar { position: relative; padding-bottom: 22px; }
+    .cp-scrub { width: 100%; accent-color: var(--brand); }
+    .cp-mark { position: absolute; top: 22px; transform: translateX(-50%); background: #0d1426; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; font: 700 10px ui-monospace, monospace; padding: 1px 5px; cursor: pointer; }
+    .cp-mark.on { color: #111; background: var(--brand); border-color: var(--brand); }
+    .cp-t { font: 12px ui-monospace, monospace; color: var(--accent); }
+    .pack { display: block; background: #111827; border: 1px solid var(--line); border-left: 4px solid var(--brand); border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
+    .pack-grid { display: grid; grid-template-columns: minmax(280px, 1.1fr) minmax(260px, 1fr) minmax(240px, .9fr); gap: 16px; align-items: start; }
+    .pack figure { margin: 0; }
+    .pack figure img { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); display: block; cursor: zoom-in; }
+    .pack .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 6px; font-weight: 700; }
+    .pack-title { font-size: 22px; font-weight: 800; line-height: 1.2; margin-bottom: 6px; }
+    .pack-small { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+    .pack-small img { width: 168px !important; }
+    @media (max-width: 1100px) { .pack-grid { grid-template-columns: 1fr; } }
+    .poses .pv { border-radius: 6px; border: 1px solid var(--line); }
+    .poses figcaption { font-size: 10.5px; color: var(--muted); text-align: center; margin-top: 2px; letter-spacing: .04em; text-transform: uppercase; }
+    .xdesc { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--muted); margin-top: 8px; }
+    .xdesc textarea, .mjson textarea { background: #070b16; color: var(--text); border: 1px solid var(--line); border-radius: 7px; padding: 6px 8px; font: inherit; font-size: 13px; line-height: 1.45; width: 100%; box-sizing: border-box; resize: vertical; }
+    .mjson textarea { font: 11.5px ui-monospace, monospace; }
+    .mjson textarea.bad { border-color: var(--bad); }
+    .mjson summary { cursor: pointer; font-size: 11.5px; color: var(--muted); margin: 4px 0; }
+    .moves { margin: 6px 0 2px; padding-left: 0; list-style: none; font-size: 12px; display: flex; flex-wrap: wrap; gap: 4px 10px; color: var(--text); }
+    .moves b { display: inline-grid; place-items: center; min-width: 17px; height: 17px; border-radius: 9px; border: 1.5px solid var(--brand); color: var(--brand); font-size: 10.5px; margin-right: 3px; }
+    .moves span { color: var(--muted); font: 11px ui-monospace, monospace; }
+    .fleft .xgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .fleft .xgrid .wide { grid-column: span 3; }
+    .fleft .xgrid .wide.xnote { grid-column: 1 / -1; }
+    .fleft .xsheet { background: #0B1120; }
+    .fleft .xgrid input, .fleft .xgrid select, .fleft .xgrid textarea { min-width: 0; width: 100%; box-sizing: border-box; }
+    .xstat { font-size: 11px; color: var(--muted); }
+    .insert-row { text-align: center; margin: -3px 0 9px; }
+    .insert-row button { opacity: .38; font-size: 11px; }
+    .insert-row:hover button { opacity: 1; }
+    .modal { position: fixed; inset: 0; z-index: 9700; background: rgba(3,6,14,.84); display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .modal[hidden] { display: none; }
+    .modal .card { width: min(720px, 100%); max-height: 90vh; overflow: auto; background: #0f1830; border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+    .modal h3 { margin: 0 0 8px; }
+    .fa-preview { aspect-ratio: 16 / 9; background: #070b16; border: 1px solid var(--line); border-radius: 10px; display: flex; align-items: center; justify-content: center; overflow: hidden; margin: 8px 0; color: var(--muted); font-size: 13px; }
+    .fa-preview img { width: 100%; height: 100%; object-fit: contain; }
+    .fa-shots { display: flex; gap: 7px; overflow-x: auto; padding: 4px 0 8px; }
+    .fa-shot { flex: 0 0 104px; background: #0b1020; border: 1px solid var(--line); border-radius: 9px; padding: 3px; color: var(--muted); font: 10px/1.3 inherit; cursor: pointer; }
+    .fa-shot img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; display: block; margin-bottom: 2px; }
+    .fa-shot:hover, .fa-shot.on { border-color: var(--brand); color: var(--text); }
+    @media (max-width: 820px) { .xgrid, .fleft .xgrid { grid-template-columns: repeat(2, 1fr); } .fleft .xgrid .wide { grid-column: span 2; } .frame { grid-template-columns: 1fr; } .player video { width: 100%; max-width: none; } .player.show { flex-direction: column; } }
+  </style>
+</head>
+<body data-page="frames">
+  <div id="nav"></div>
+  <main>
+    <h1>🖼️ Frames · storyboard review</h1>
+    <p class="lead">Every sentence of the rendered video, frame by frame — <b>🎞️ Play animatic</b> shows how the X-sheet moves, with sound and captions. Each card shows its exact timecode and the sentence being spoken; the scene header carries the shot from <a href="/shotlist">/shotlist</a> — A-roll framing, visual reference, feel/motion and B-roll — where that scene has one. Leave feedback on any sentence or scene: it saves to the server as you type, and you can copy it all as one prompt for the next render. Anywhere on the page, <b>↓</b> / <b>↑</b> move to the next / previous frame and <b>Space</b> plays it with sound; in a feedback box, <b>Tab</b> or <b>↓</b> jumps to the next frame's box and <b>Shift+Tab</b> or <b>↑</b> goes back. <b>🖨️ Review PDF</b> prints a simple A4 copy: four frames a page with the line and your notes.</p>
+
+    <div class="vtabs" id="vtabs"></div>
+    <div class="stats" id="stats"></div>
+
+    <div class="bar">
+      <select id="fScene"><option value="">All scenes</option></select>
+      <select id="fShow">
+        <option value="">All frames</option>
+        <option value="fb">With feedback</option>
+        <option value="open">Open feedback</option>
+        <option value="none">No feedback yet</option>
+      </select>
+      <label><input type="checkbox" id="fScenesOnly"> Scene starts only</label>
+      <span style="flex:1"></span>
+      <a class="btn-sm" id="watchLink" href="/player" style="text-decoration:none">▶ Full render</a>
+    </div>
+    <div class="bar" style="margin-top:0">
+      <label title="Draw the camera move and numbered moves over each frame"><input type="checkbox" id="fMotion" checked> Motion overlay</label>
+      <button class="btn-sm" type="button" id="animaticAll" title="Play every X-sheet cell with its tween, the render's sound and 8–12-word captions">🎞️ Play animatic</button>
+      <span class="stat">🎬 X-sheet / OpenToonz handoff</span>
+      <button class="btn-sm" type="button" id="xsheetCsv">⬇ X-sheet CSV</button>
+      <button class="btn-sm" type="button" id="xsheetJson">⬇ OT handoff JSON</button>
+      <a class="btn-sm" id="framesPdf" href="#" target="_blank" style="text-decoration:none" data-no-modal title="Simple A4 review print: 4 frames a page, big type, your notes">🖨️ Review PDF</a><button class="btn-sm" type="button" id="signoffBtn" title="Confirm you have checked the Review PDF of this render. Nothing goes online before this.">⏳ Confirm Review PDF</button><span class="stat" id="signoffMsg"></span><a class="btn-sm" id="framesPdfX" href="#" target="_blank" style="text-decoration:none" data-no-modal title="Detailed storyboard: one frame a page with the X-sheet keyframe">⬇ X-sheet PDF</a><a class="btn-sm" id="reviewLink" href="/review" style="text-decoration:none" data-no-modal title="Jump to video review for this render">📝 Review video →</a>
+      <button class="btn-sm" type="button" id="xsheetCopy">📋 Copy OT brief</button>
+      <span class="status" id="xsheetMsg"></span>
+    </div>
+
+    <div class="player" id="player">
+      <video id="vid" controls preload="none"></video>
+      <div class="pinfo"><b id="pTitle">—</b><span id="pLine"></span><div style="margin-top:8px;display:flex;gap:6px"><button class="btn-sm" id="pReplay">↺ Replay line</button><button class="btn-sm" id="pClose">✕ Close</button></div></div>
+    </div>
+
+    <div id="board"><p class="stat">Loading frames…</p></div>
+
+    <h2>Copy all feedback as a prompt</h2>
+    <p class="lead" style="margin-bottom:8px">All frame and scene feedback for this render, in time order, ready to paste to an agent. Items marked done or won't-do are left out.</p>
+    <div class="bar" style="margin-top:0">
+      <button class="primary" id="copyPrompt">📋 Copy prompt</button>
+      <button id="dlJson">⬇ Download JSON</button>
+      <span class="stat" id="copyMsg"></span>
+    </div>
+    <textarea class="prompt" id="prompt" readonly></textarea>
+  </main>
+
+  <div class="modal" id="addModal" hidden>
+    <div class="card" role="dialog" aria-modal="true" aria-label="Add a frame">
+      <h3>＋ Add a frame</h3>
+      <p class="stat" style="margin-top:0">Capture the render at a time between frames, or upload a still for a missing beat. The frame is saved to the workspace and appears in time order.</p>
+      <div class="toolbar" style="margin:0 0 6px">
+        <label class="stat" style="display:flex;gap:6px;align-items:center">⏱️ Time <input id="faT" type="number" min="0" step="0.1" style="width:96px;background:#0b1020;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:5px 7px"></label>
+        <span class="stat" id="faScene"></span>
+        <span style="flex:1"></span>
+        <button class="btn-sm" type="button" id="faCapture">🎞️ Capture at time</button>
+        <button class="btn-sm" type="button" id="faPick">🖼️ Upload image</button>
+        <input id="faFile" type="file" accept="image/*" hidden>
+        <span class="status" id="faMsg"></span>
+      </div>
+      <div class="fa-preview"><img id="faImg" alt="Frame preview" hidden><span id="faEmpty">No image yet — capture from the video, upload a still, or pick a shot-list image.</span></div>
+      <label class="stat" style="display:block;margin-top:8px"><b>Shot list images</b> · references from <a href="/shotlist">/shotlist</a></label>
+      <div class="fa-shots" id="faShots"><span class="stat">Loading shot-list images…</span></div>
+      <label class="stat" for="faLine"><b>Beat / line</b> (optional)</label>
+      <textarea id="faLine" rows="2" style="width:100%" placeholder="What happens at this frame?"></textarea>
+      <div class="toolbar" style="margin-bottom:0">
+        <button class="btn primary" type="button" id="faSave">Insert frame</button>
+        <button class="btn" type="button" id="faCancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="lightbox" id="lb">
+    <img id="lbImg" alt="">
+    <div class="lcap" id="lbCap"></div>
+    <div class="lnav"><button class="btn-sm" id="lbPrev">◀ Prev (←)</button><button class="btn-sm" id="lbPlay">▶ Play line</button><button class="btn-sm" id="lbNext">Next (→) ▶</button><button class="btn-sm" id="lbClose">✕ Close (Esc)</button></div>
+  </div>
+
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/media-modal.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/animatic.js?v={{APP_VERSION}}"></script>
+  <script>
+  (function () {
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const TAGS = [['visual', '🎨 Visual'], ['text', '🔤 On-screen text'], ['timing', '⏱️ Timing'], ['voice', '🎙️ Voice-over'], ['captions', '💬 Captions'], ['audio', '🎵 Audio'], ['keep', '✅ Keep']];
+    const FPS = 30;
+    const tc = (t) => { const m = Math.floor(t / 60), s = Math.floor(t % 60), f = Math.round((t % 1) * FPS) % FPS; return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}:${String(f).padStart(2, '0')}`; };
+    let versions = [], data = null, fb = {}, visible = [], lbIdx = -1, stopAt = null;
+    let manualItems = [];
+    let anim = {};
+    let addState = { id: null, image: '', t: 0 };
+
+    let XS = null, meta = {};
+    async function loadVersion(v) {
+      XS = XS || await import('/assets/xsheet-plan.mjs?v={{APP_VERSION}}');
+      const [framesRes, fbRes, manualRes, animRes, planRes] = await Promise.all([
+        fetch(`/video/frames/${v}/frames.json?ts=${Date.now()}`).then((r) => r.json()),
+        fetch(`/api/frame-feedback?render=${v}`).then((x) => x.json()).catch(() => ({ items: {} })),
+        fetch(`/api/frames?render=${v}`).then((x) => x.json()).catch(() => ({ items: [] })),
+        fetch(`/api/animation?render=${v}`).then((x) => x.json()).catch(() => ({ items: {} })),
+        fetch(`/data/animation-plan.json?ts=${Date.now()}`).then((x) => x.json()).catch(() => ({ frames: {} })),
+      ]);
+      data = framesRes;
+      { const bust = (u) => (u && !u.includes('?') ? `${u}?c=${encodeURIComponent(Date.parse(data.createdAt || 0).toString(36))}` : u);
+        data.frames.forEach((f) => { f.img = bust(f.img); f.thumb = bust(f.thumb); }); }
+      meta = await fetch(String(data.render).replace(/(-web)?\.mp4$/, '.json') + `?ts=${Date.now()}`).then((x) => x.json()).catch(() => ({}));
+      fb = fbRes.items || {};
+      manualItems = manualRes.items || [];
+      anim = animRes.items || {};
+      seedPlan = planRes.frames || {};
+      data.generatedFrames = data.frames.slice();
+      mergeFrames();
+      history.replaceState(null, '', '?v=' + v);
+      $('vtabs').innerHTML = versions.map((x) => `<button class="vtab ${x.version === v ? 'active' : ''}" data-v="${x.version}">Render ${x.version} · ${x.frames} frames</button>`).join('');
+      $('vtabs').querySelectorAll('.vtab').forEach((b) => b.onclick = () => loadVersion(b.dataset.v));
+      $('fScene').innerHTML = '<option value="">All scenes</option>' + data.scenes.map((s) => `<option value="${s.id}">${esc(s.label)}</option>`).join('');
+      $('watchLink').href = data.render;
+      $('framesPdf').href = `/api/frames.pdf?render=${encodeURIComponent(v)}`;
+      loadSignoff(v);
+      $('framesPdfX').href = `/api/frames.pdf?render=${encodeURIComponent(v)}&layout=xsheet&download=1`;
+      $('reviewLink').href = `/review?v=${encodeURIComponent(v.replace(/^initial-/, ''))}`;
+      $('vid').src = data.render;
+      render();
+    }
+
+    function sceneAtTime(t) {
+      return data.scenes.find((s) => t >= s.start && t < s.end) || data.scenes[data.scenes.length - 1];
+    }
+    function mergeFrames() {
+      const manual = manualItems.map((m) => {
+        const s = sceneAtTime(m.t);
+        return {
+          key: 'm-' + m.id, id: m.id, manual: true, kind: 'manual', t: m.t, img: m.img,
+          line: m.line || '', lineStart: m.t, lineEnd: Math.min(m.t + 1, s.end),
+          sceneId: s.id, sceneLabel: s.label, sceneTitle: s.title || s.label, sceneStart: s.start, sceneEnd: s.end,
+        };
+      });
+      data.frames = [...(data.generatedFrames || []), ...manual].sort((a, b) => a.t - b.t || (a.manual ? 1 : 0) - (b.manual ? 1 : 0));
+      plan = XS.cellPlan(data.frames, data.totalDuration, FPS);
+    }
+    async function reloadManual() {
+      const r = await fetch(`/api/frames?render=${data.version}`).then((x) => x.json()).catch(() => ({ items: [] }));
+      manualItems = r.items || [];
+      mergeFrames();
+      render();
+    }
+
+    let plan = new Map();
+    let seedPlan = {};
+    const motionOf = (o) => (o && (o.camera || o.fx) ? { camera: o.camera || null, fx: o.fx || [] } : null);
+    function animFor(f) {
+      const saved = anim[f.key] || {};
+      const seed = seedPlan[f.key] || {};
+      const c = plan.get(f.key) || { frame: Math.round(f.t * FPS) + 1, exposure: 1, start: f.t };
+      return {
+        frame: c.frame,
+        start: c.start,
+        exposure: saved.exposure || c.exposure,
+        layer: saved.layer || seed.layer || (f.manual ? 'B-roll' : f.kind === 'end' ? 'FX' : 'Graphics'),
+        description: saved.description ?? seed.description ?? '',
+        motion: saved.motion || motionOf(seed) || { camera: null, fx: [] },
+        keyframe: saved.keyframe || (f.manual ? 'Added beat' : f.key),
+        action: saved.action ?? (f.line || f.sceneTitle || ''),
+        tween: saved.tween || seed.tween || (f.kind === 'sentence' && f.first ? 'Push in' : 'Hold'),
+        note: saved.note || '',
+      };
+    }
+    function xsheetBlock(f, a) {
+      const LAYERS = ['Graphics', 'Captions', 'A-roll', 'B-roll', 'FX'];
+      const TWEENS = ['Hold', 'Push in', 'Pull out', 'Pan left', 'Pan right', 'Pop', 'Fade'];
+      return `<details class="xsheet" open data-key="${esc(f.key)}" data-frame="${a.frame}">
+        <summary>🎬 Animation keyframe · X-sheet <span class="xsum">${esc(a.layer)} · ${esc(a.tween)} · ${a.exposure}f</span></summary>
+        <label class="xdesc">✍️ Animation description<textarea data-af="description" data-feedback="Animation description" rows="3" placeholder="What moves in this frame, in time with the line…">${esc(a.description)}</textarea></label>
+        <ol class="moves" data-feedback="Animation moves">${movesHtml(f, a)}</ol>
+        <details class="mjson"><summary>Motion spec (JSON: camera + moves)</summary><textarea data-af="motion" data-feedback="Motion spec" rows="7" spellcheck="false">${esc(JSON.stringify(a.motion, null, 1))}</textarea><div class="stat">camera: [[x,y,scale] start, [x,y,scale] end] · fx: reveal | pop | highlight | dim | arrow | label | fadeout · at = 0–1 of the cell · boxes are 0–1 [x,y,w,h]</div></details>
+        <div class="xgrid">
+          <label>X-sheet frame<input value="${a.frame} · ${tc(a.start)}" readonly title="Cell starts where the line starts"></label>
+          <label>Exposure (frames)<input type="number" min="1" max="900" data-af="exposure" value="${a.exposure}"></label>
+          <label>Layer<select data-af="layer">${LAYERS.map((l) => `<option ${a.layer === l ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+          <label>Keyframe<input data-af="keyframe" value="${esc(a.keyframe)}"></label>
+          <label class="wide">Action / dialogue<textarea data-af="action" rows="2">${esc(a.action)}</textarea></label>
+          <label>Tween<select data-af="tween">${TWEENS.map((t) => `<option ${a.tween === t ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+          <label class="wide xnote">X-sheet note<input data-af="note" value="${esc(a.note)}"></label>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center"><button class="btn-sm" type="button" data-anim="${esc(f.key)}" title="Play this cell's tween with sound">▶ Preview animation</button><button class="btn-sm" type="button" data-anim-scene="${esc(f.sceneId)}" data-anim-from="${esc(f.key)}" title="Play the scene from this cell">▶ From here to scene end</button></div>
+        <div class="status xstat">Saved with the workspace · OpenToonz reads this via the X-sheet export.</div>
+      </details>`;
+    }
+
+    function cellOf(f, a) {
+      return { key: f.key, start: a.start, end: a.start + a.exposure / FPS, frame: a.frame, exposure: a.exposure, img: f.thumb || f.img, layer: a.layer, tween: a.tween, keyframe: a.keyframe, action: a.action, description: a.description, camera: a.motion && a.motion.camera, fx: (a.motion && a.motion.fx) || [], scene: f.sceneLabel };
+    }
+    function movesHtml(f, a) {
+      if (!window.DuetAnimatic) return '';
+      return window.DuetAnimatic.moveList(cellOf(f, a)).map((m) => `<li><b>${m.n}</b> ${esc(m.what)} <span>@ ${m.time}</span></li>`).join('') || '<li class="stat">No moves: the tween alone plays.</li>';
+    }
+    function stillHtml(f, a, i) {
+      const cell = cellOf(f, a);
+      return `<div class="still"><img loading="lazy" decoding="async" src="${f.thumb || f.img}" alt="Frame at ${tc(f.t)}" data-i="${i}"><div class="mov">${window.DuetAnimatic ? window.DuetAnimatic.motionSvg(cell) : ''}</div></div>`;
+    }
+    // START / MID / END keyframe strip: lives in the right column under the feedback box (MASTER_SPEC §6 frame card layout).
+    function posesHtml(f) {
+      return `<div class="poses" data-key="${esc(f.key)}">${['Start', 'Mid', 'End'].map((l) => `<figure><div class="pv"></div><figcaption>${l}</figcaption></figure>`).join('')}</div>
+        <div class="cplay" data-key="${esc(f.key)}">
+          <div class="cp-view"><img src="${f.thumb || f.img}" alt="" loading="lazy"></div>
+          <div class="cp-ctl">
+            <div class="cp-row"><button class="btn-sm cp-go" type="button" title="Play this cell with the render's audio (Space)">▶ Play with audio</button>
+              <select class="cp-rate" title="Speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option></select>
+              <label class="stat"><input type="checkbox" class="cp-loop"> Loop</label>
+              <label class="stat" title="Start 1.5 s early and run 1.5 s past the cell, to feel the cut in and out"><input type="checkbox" class="cp-pad"> ±1.5 s</label></div>
+            <div class="cp-bar"><input type="range" class="cp-scrub" min="0" max="1000" value="0" step="1">${['START', 'MID', 'END'].map((l, n) => `<button type="button" class="cp-mark" data-n="${n}" style="left:${POSE_AT[n] * 100}%" title="Jump to ${l}">${l}</button>`).join('')}</div>
+            <div class="cp-row stat"><span class="cp-t">—</span><span style="flex:1"></span><span class="cp-pose"></span></div>
+          </div>
+        </div>`;
+    }
+
+    // ---- cell player (MASTER_SPEC §6): play START → MID → END of one cell with the render's audio ----
+    // One shared <audio> on the render; the live view is a DuetAnimatic view built on first use, and every
+    // pose is drawn from the audio clock (silent clock fallback), so what plays matches the stills.
+    const cp = { audio: null, card: null, f: null, cell: null, view: null, raf: 0, t0: 0, clock0: 0, playing: false };
+    function cpAudio() {
+      if (!cp.audio) { cp.audio = new Audio(); cp.audio.preload = 'none'; }
+      if (cp.audio.dataset.src !== data.render) { cp.audio.src = data.render; cp.audio.dataset.src = data.render; }
+      return cp.audio;
+    }
+    function cpRange(card) {
+      const pad = card.querySelector('.cp-pad').checked ? 1.5 : 0;
+      return [Math.max(0, cp.cell.start - pad), Math.min(data.totalDuration, cp.cell.end + pad)];
+    }
+    function cpBind(card) {
+      if (cp.card === card) return;
+      cpStop();
+      cp.card = card; cp.f = visible.find((x) => x.key === card.dataset.key);
+      cp.cell = { ...cellOf(cp.f, domAnim(cp.f, animFor(cp.f))), img: cp.f.img };
+      const box = card.querySelector('.cp-view');
+      if (!box._view) { box.querySelector('img').remove(); box._view = window.DuetAnimatic.createView(box.appendChild(document.createElement('div'))); box._view.el.classList.add('cp-live'); }
+      cp.view = box._view; cp.view.cell = null;
+    }
+    function cpDraw(t) {
+      const card = cp.card, c = cp.cell;
+      const tc0 = Math.min(c.end - 0.001, Math.max(c.start, t));
+      window.DuetAnimatic.drawView(cp.view, c, tc0);
+      const [a, b] = cpRange(card);
+      card.querySelector('.cp-scrub').value = Math.round(((t - a) / Math.max(0.01, b - a)) * 1000);
+      const rel = (t - c.start) / Math.max(0.01, c.end - c.start);
+      const n = rel < 0.25 ? 0 : rel < 0.75 ? 1 : 2;
+      card.querySelector('.cp-t').textContent = `${tc(t)} · frame ${Math.round(t * FPS)} · cell ${Math.round(Math.min(1, Math.max(0, rel)) * 100)}%`;
+      card.querySelector('.cp-pose').textContent = t < c.start ? 'before the cell' : t > c.end ? 'after the cell' : ['START', 'MID', 'END'][n];
+      card.querySelectorAll('.cp-mark').forEach((m, i) => m.classList.toggle('on', t >= c.start && t <= c.end && i === n));
+      const wrap = card.parentElement.querySelector(`.poses[data-key="${card.dataset.key}"]`);
+      wrap && [...wrap.children].forEach((fig, i) => fig.classList.toggle('on', t >= c.start && t <= c.end && i === n));
+    }
+    function cpNow() { return cp.useAudio ? cp.audio.currentTime : cp.t0 + (performance.now() - cp.clock0) / 1000 * Number(cp.card.querySelector('.cp-rate').value); }
+    function cpTick() {
+      if (!cp.playing) return;
+      const t = cpNow(), [a, b] = cpRange(cp.card);
+      if (t >= b) {
+        if (cp.card.querySelector('.cp-loop').checked) { cpPlay(a); return; }
+        cpDraw(b); cpStop(); return;
+      }
+      cpDraw(t); cp.raf = requestAnimationFrame(cpTick);
+    }
+    // Hold the picture until the sound is at `from` (first play has to fetch the audio), so motion and
+    // sound start together; after 4 s without audio the silent clock starts instead.
+    async function cpPlay(from) {
+      const card = cp.card, au = cpAudio(), token = (cp.token = (cp.token || 0) + 1);
+      cp.playing = true; cp.useAudio = false; cancelAnimationFrame(cp.raf);
+      const btn = card.querySelector('.cp-go'); btn.textContent = '⏳ Loading…';
+      cpDraw(from);
+      au.playbackRate = Number(card.querySelector('.cp-rate').value);
+      const ready = new Promise((res) => {
+        const done = () => res(true);
+        if (au.readyState >= 1) { try { au.currentTime = from; } catch (e) {} }
+        else au.addEventListener('loadedmetadata', () => { try { au.currentTime = from; } catch (e) {} }, { once: true });
+        au.addEventListener('seeked', done, { once: true });
+        au.load && au.readyState === 0 && au.load();
+        setTimeout(() => res(false), 4000);
+      });
+      const ok = await ready;
+      if (token !== cp.token || !cp.playing) return;
+      let audible = false;
+      if (ok) { try { await au.play(); audible = true; } catch (e) { audible = false; } }
+      if (token !== cp.token || !cp.playing) { au.pause(); return; }
+      cp.useAudio = audible; cp.t0 = audible ? au.currentTime : from; cp.clock0 = performance.now();
+      btn.textContent = audible ? '⏸ Pause' : '⏸ Pause (no sound)';
+      cp.raf = requestAnimationFrame(cpTick);
+    }
+    function cpStop() {
+      cp.playing = false; cp.token = (cp.token || 0) + 1; cancelAnimationFrame(cp.raf);
+      if (cp.audio) cp.audio.pause();
+      if (cp.card) cp.card.querySelector('.cp-go').textContent = '▶ Play with audio';
+    }
+    document.addEventListener('click', (e) => {
+      const card = e.target.closest('.cplay');
+      if (!card || !window.DuetAnimatic) return;
+      if (e.target.closest('.cp-go')) {
+        const wasMine = cp.card === card && cp.playing;
+        cpBind(card);
+        if (wasMine) { cpStop(); return; }
+        const [a, b] = cpRange(card), cur = cp.view.cell ? a + (Number(card.querySelector('.cp-scrub').value) / 1000) * (b - a) : a;
+        cpPlay(cur >= b - 0.05 ? a : cur);
+      }
+      const mk = e.target.closest('.cp-mark');
+      if (mk) { cpBind(card); const t = cp.cell.start + POSE_AT[Number(mk.dataset.n)] * (cp.cell.end - cp.cell.start); if (cp.playing) cpPlay(t); else cpDraw(t); }
+    });
+    document.addEventListener('input', (e) => {
+      if (!e.target.classList.contains('cp-scrub')) return;
+      const card = e.target.closest('.cplay'); cpBind(card);
+      const [a, b] = cpRange(card), t = a + (Number(e.target.value) / 1000) * (b - a);
+      if (cp.playing) cpPlay(t); else cpDraw(t);
+    });
+    document.addEventListener('change', (e) => {
+      if (e.target.classList.contains('cp-rate') && cp.card && cp.playing) cpPlay(cpNow());
+    });
+    const POSE_AT = [0.04, 0.5, 0.97];
+    function drawPoses(f) {
+      const wrap = document.querySelector(`.poses[data-key="${f.key}"]`);
+      if (!wrap || !window.DuetAnimatic) return;
+      const cell = cellOf(f, domAnim(f, animFor(f)));
+      wrap.querySelectorAll('.pv').forEach((el, n) => {
+        if (!el._view) el._view = window.DuetAnimatic.createView(el);
+        el._view.cell = null;
+        window.DuetAnimatic.drawView(el._view, cell, cell.start + POSE_AT[n] * (cell.end - cell.start));
+      });
+    }
+    // START / MID / END open large in the media modal (MASTER_SPEC §5.2): a live pose view at that time.
+    const POSE_NAMES = ['START', 'MID', 'END'];
+    function openPose(f, n) {
+      if (!window.DuetAnimatic || !window.MediaModal) return;
+      const cell = { ...cellOf(f, domAnim(f, animFor(f))), img: f.img };
+      const t = cell.start + POSE_AT[n] * (cell.end - cell.start);
+      const el = document.createElement('div');
+      el.style.cssText = 'width:min(92vw,142vh);aspect-ratio:16/9;border-radius:10px;overflow:hidden;border:1px solid #1f2937;background:#0B1120';
+      window.MediaModal.openNode(el, `${POSE_NAMES[n]} · ${tc(t)} · frame ${Math.round(t * FPS)} · ${f.sceneLabel}${f.line ? ' · “' + f.line + '”' : ''}`, (d) => openPose(f, (n + d + 3) % 3));
+      const v = window.DuetAnimatic.createView(el);
+      requestAnimationFrame(() => window.DuetAnimatic.drawView(v, cell, t));
+    }
+    document.addEventListener('click', (e) => {
+      const cpBtn = e.target.closest('[data-copy-fid]');
+      if (cpBtn) {
+        navigator.clipboard.writeText(cpBtn.dataset.copyFid).then(() => {
+          const old = cpBtn.textContent;
+          cpBtn.textContent = '✓ Copied';
+          setTimeout(() => { cpBtn.textContent = old; }, 1200);
+        });
+        return;
+      }
+      const fig = e.target.closest('.poses figure');
+      if (!fig) return;
+      const wrap = fig.closest('.poses'), f = visible.find((x) => x.key === wrap.dataset.key);
+      if (f) openPose(f, [...wrap.children].indexOf(fig));
+    });
+    function refreshMotion(f) {
+      const a = domAnim(f, animFor(f));
+      const card = document.getElementById('f-' + f.key);
+      if (!card) return;
+      const mov = card.querySelector('.mov');
+      if (mov) mov.innerHTML = window.DuetAnimatic.motionSvg(cellOf(f, a));
+      const ol = card.querySelector('.moves');
+      if (ol) ol.innerHTML = movesHtml(f, a);
+      drawPoses(f);
+    }
+
+    function entryFor(key) { return fb[key] || { text: '', tags: [], severity: '', status: 'open' }; }
+    const hasFb = (e) => e && (e.text?.trim() || e.tags?.length || e.severity);
+
+    function stats() {
+      const vals = Object.values(fb).filter(hasFb);
+      const open = vals.filter((e) => e.status === 'open');
+      const p0 = open.filter((e) => e.severity === 'P0').length;
+      const added = data.frames.filter((f) => f.manual).length;
+      const chips = [
+        ['🖼️', data.frames.length, 'frames'], ['🎬', data.scenes.length, 'scenes'], ['⏱️', `${Math.floor(data.totalDuration / 60)}:${String(Math.round(data.totalDuration % 60)).padStart(2, '0')}`, 'runtime'],
+        ['💬', vals.length, 'with feedback'], ['🟠', open.length, 'open'], ['🔴', p0, 'open P0'],
+      ];
+      if (added) chips.push(['➕', added, 'added']);
+      $('stats').innerHTML = chips.map(([i, n, l]) => `<span class="stat-chip">${i} <b>${n}</b>${l}</span>`).join('');
+      buildPrompt();
+    }
+
+    function fbBlock(key, meta) {
+      const e = entryFor(key);
+      return `<div class="fbbox" data-key="${key}" data-t="${meta.t}" data-scene="${esc(meta.scene)}">
+        <div class="tags">${TAGS.map(([k, l]) => `<span class="tag ${e.tags.includes(k) ? 'on' : ''}" data-tag="${k}">${l}</span>`).join('')}</div>
+        <div class="fb-row">
+          <select data-f="severity"><option value="">Priority…</option>${['P0', 'P1', 'P2'].map((p) => `<option ${e.severity === p ? 'selected' : ''}>${p}</option>`).join('')}</select>
+          <select data-f="status">${[['open', 'Open'], ['done', 'Done'], ['wont', "Won't do"]].map(([k, l]) => `<option value="${k}" ${e.status === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+          <span class="saved"></span>
+        </div>
+        <textarea class="fb" placeholder="${esc(meta.placeholder)}">${esc(e.text)}</textarea>
+      </div>`;
+    }
+
+    // Title + thumbnail card at the top of the board (MASTER_SPEC §6 frame review covers the packaging too):
+    // the video title, the YouTube thumbnail and frame 1 side by side, with its own feedback box.
+    function packCard() {
+      const title = meta.title || document.title.split('·')[0].trim();
+      const first = data.frames[0];
+      const thumb = `/video/assets/cards/youtube-thumbnail.png?v={{APP_VERSION}}`, prev = `/video/assets/cards/youtube-thumbnail-preview.jpg?v={{APP_VERSION}}`, small = `/video/assets/cards/youtube-thumbnail-336.jpg?v={{APP_VERSION}}`;
+      return `<section class="pack" id="f-pack" data-fb-section="Title & thumbnail">
+        <div class="pack-grid" data-modal-group>
+          <div>
+            <div class="lbl">🏷️ Title</div>
+            <div class="pack-title">${esc(title)}</div>
+            <div class="stat">${title.length} characters${title.length > 70 ? ' · ⚠️ over 70, YouTube may cut it' : ''} · render ${esc(data.version)}</div>
+            ${fbBlock('pack-title-thumb', { t: 0, scene: 'Title & thumbnail', placeholder: 'Feedback on the title or the thumbnail: wording, promise, face, contrast, readability at small size…' })}
+          </div>
+          <figure><div class="lbl">🖼️ YouTube thumbnail</div><a href="${thumb}" data-modal-caption="YouTube thumbnail · ${esc(title)}"><img src="${prev}" alt="YouTube thumbnail"></a>
+            <div class="pack-small"><img src="${small}" alt="Thumbnail at search-result size"><span class="stat">at search-result size (168 px)</span></div></figure>
+          ${first ? `<figure><div class="lbl">▶ Connects to frame 1 · ${tc(first.t)}</div><a href="${first.img}" data-modal-caption="Frame 1 · ${esc(first.line || '')}"><img src="${first.thumb || first.img}" alt="Frame 1"></a><div class="stat">“${esc(first.line || '')}”</div></figure>` : ''}
+        </div>
+      </section>`;
+    }
+    // ---- online gate: Review PDF sign-off (MASTER_SPEC §6) ----
+    async function loadSignoff(v) {
+      const d = await fetch('/api/review-signoff').then((r) => r.json()).catch(() => ({ items: {} }));
+      const s = (d.items || {})[v];
+      const ok = !!(s && s.confirmed);
+      $('signoffBtn').textContent = ok ? '✅ Review PDF confirmed' : '⏳ Confirm Review PDF';
+      $('signoffBtn').dataset.ok = ok ? '1' : '';
+      $('signoffMsg').textContent = ok ? `by ${s.by} · ${new Date(s.at).toLocaleString()} · ok to go online` : '🔒 not confirmed · this render can\u2019t go online yet';
+    }
+    $('signoffBtn').onclick = async () => {
+      const v = data.version, ok = $('signoffBtn').dataset.ok === '1';
+      const msg = ok ? `Withdraw the Review PDF sign-off for ${v}? It will be blocked from going online again.` : `Confirm you have read the Review PDF for ${v} and it can go online?`;
+      if (!window.confirm(msg)) return;
+      await fetch('/api/review-signoff', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ render: v, confirmed: !ok }) });
+      loadSignoff(v);
+    };
+    function render() {
+      const fs = $('fScene').value, show = $('fShow').value, startsOnly = $('fScenesOnly').checked;
+      visible = data.frames.filter((f) => {
+        if (fs && f.sceneId !== fs) return false;
+        if (startsOnly && !(f.kind === 'scene-start' || f.first)) return false;
+        const e = fb[f.key];
+        if (show === 'fb' && !hasFb(e)) return false;
+        if (show === 'open' && !(hasFb(e) && e.status === 'open')) return false;
+        if (show === 'none' && hasFb(e)) return false;
+        return true;
+      });
+      let html = (fs || show || startsOnly) ? '' : packCard(), lastScene = null, slideGroup = 0;
+      visible.forEach((f, i) => {
+        const prevF = i > 0 ? visible[i - 1] : null;
+        const isSceneStart = !prevF || f.sceneId !== prevF.sceneId;
+        const isSlideChange = !isSceneStart && ((f.shotKey && prevF.shotKey && f.shotKey !== prevF.shotKey) || (f.slide && prevF.slide && f.slide !== prevF.slide));
+        if (isSceneStart) slideGroup = 0;
+        else if (isSlideChange) slideGroup = (slideGroup + 1) % 3;
+        const chgCls = isSceneStart ? 'chg-scene' : isSlideChange ? `chg-slide-${slideGroup}` : 'chg-same';
+        const chgPill = isSceneStart
+          ? `<span class="chg-pill scene">🎬 Scene${f.slide ? ' · ' + esc(f.slide) : ''}</span>`
+          : isSlideChange
+          ? `<span class="chg-pill slide-${slideGroup}">🔄 Visual Change · ${esc(f.slide || f.shotKey)}</span>`
+          : `<span class="chg-pill same">↪ Same${f.slide ? ' · ' + esc(f.slide) : ''}</span>`;
+        if (f.sceneId !== lastScene) {
+          lastScene = f.sceneId;
+          const s = data.scenes.find((x) => x.id === f.sceneId);
+          const n = data.frames.filter((x) => x.sceneId === s.id).length;
+          const shot = s.shot;
+          html += `<div class="scene-head" id="scene-${s.id}">
+            <h2>${esc(s.label)}</h2>
+            <div><span class="tc">${tc(s.start)} → ${tc(s.end)}</span> <span class="stat">· ${(s.end - s.start).toFixed(1)} s · ${n} frames</span></div>
+            <div style="margin-top:4px;font-weight:700">${esc(s.title)}</div>
+            ${shot ? `<div class="shot-block">
+              <div><b>🎥 ${esc(shot.framing || 'Shot')}</b>${shot.direction ? ` — ${esc(shot.direction)}` : ''}</div>
+              ${shot.visual ? `<div><b>Visual:</b> ${esc(shot.visual)}</div>` : ''}
+              ${(shot.feel || shot.motion) ? `<div class="stat">${esc(shot.feel)}${shot.motion ? ` · ${esc(shot.motion)}` : ''}</div>` : ''}
+              ${(shot.broll && shot.broll.length) ? `<div class="stat">B-roll: ${shot.broll.map((b) => esc(b.title)).join(' · ')}</div>` : ''}
+              ${(shot.broll || []).some((b) => b.img) ? `<div class="shot-strip" data-modal-group style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">${shot.broll.filter((b) => b.img).map((b) => `<a href="${esc(b.img)}" target="_blank" title="${esc(b.title)}" style="position:relative;display:block"><img src="${esc(b.img)}" alt="${esc(b.title)}" style="height:84px;border-radius:6px;border:2px solid ${b.status === 'proposed' ? '#c084fc' : 'var(--line)'}"><span style="position:absolute;left:4px;bottom:4px;font:700 10px ui-monospace,monospace;background:#000c;color:${b.status === 'proposed' ? '#c084fc' : '#34d399'};padding:1px 5px;border-radius:4px">${b.status === 'proposed' ? '🟣 PROPOSED' : '✅ IN RENDER'}${b.generator ? ' · ' + esc(b.generator) : ''}</span></a>`).join('')}</div>${shot.broll.some((b) => b.status === 'proposed') ? '<div class="stat">🟣 Proposed shots are not in the render yet. Approve or reject them in the scene feedback below; approved shots go into the next render.</div>' : ''}` : ''}
+            </div>` : ''}
+            <div style="margin-top:8px"><button class="btn-sm" type="button" data-anim-scene="${esc(s.id)}">🎞️ Play scene animatic</button></div>
+            <details><summary>Full scene voice-over (${s.vo.split(/\s+/).length} words)</summary><div class="vo">${esc(s.vo)}</div></details>
+            <details><summary>Scene-level feedback${hasFb(fb['scene-' + s.id]) ? ' 💬' : ''}</summary>${fbBlock('scene-' + s.id, { t: s.start, scene: s.label, placeholder: 'Feedback on the whole scene: pacing, story, voice-over, layout…' })}</details>
+          </div>`;
+        }
+        const e = fb[f.key];
+        const sceneFrames = data.frames.filter((x) => x.sceneId === f.sceneId && (x.kind === 'line' || x.kind === 'sentence'));
+        const li = sceneFrames.findIndex((x) => x.key === f.key);
+        const prev = li > 0 ? sceneFrames[li - 1].line : '';
+        const next = li >= 0 && li < sceneFrames.length - 1 ? sceneFrames[li + 1].line : '';
+        const kindLbl = { 'scene-start': '🎬 Scene start', sentence: '💬 Sentence', line: '💬 Caption line', manual: '🖼️ Added frame', end: '🏁 Final frame' }[f.kind];
+        const frameUid = `${data.version}:${f.key}`;
+        html += `<div data-fb-section="${esc(`${f.key} · ${tc(f.t)} · ${f.sceneLabel}`)}" class="frame ${chgCls} ${hasFb(e) ? 'has-fb ' + (e.severity || '') : ''} ${e && e.status !== 'open' && hasFb(e) ? 'done' : ''}" id="f-${f.key}">
+          <div class="fleft">${stillHtml(f, animFor(f), i)}
+            ${xsheetBlock(f, animFor(f))}</div>
+          <div>
+            <div class="fmeta"><span class="tcode">${tc(f.t)}</span><span>${f.t.toFixed(2)} s · frame ${Math.round(f.t * FPS)}</span><span class="kind">${kindLbl}</span>${chgPill}
+              <code style="font-size:11px;padding:2px 6px;border-radius:6px;background:#0b1020;border:1px solid var(--line)">${esc(frameUid)}</code>
+              <button class="btn-sm copy-fid" type="button" data-copy-fid="${esc(frameUid)}" title="Copy unique frame ID">📋 Copy</button>
+              ${f.manual ? `<button class="btn-sm" data-edit="${f.id}" title="Edit frame">✎</button><button class="btn-sm" data-del="${f.id}" title="Delete frame">🗑</button>` : ''}
+              <span style="flex:1"></span><button class="btn-sm" data-play="${i}">▶ Play line</button></div>
+            ${f.line ? `<div class="spoken"><div class="lbl">${f.manual ? '🎬 Beat' : `🎙️ Spoken now · ${tc(f.lineStart)} → ${tc(f.lineEnd)} (${(f.lineEnd - f.lineStart).toFixed(1)} s)`}</div>
+              <div class="now">“${esc(f.line)}”</div>
+              ${prev || next ? `<div class="ctx">${prev ? '… ' + esc(prev) : ''}${prev && next ? '<br>' : ''}${next ? '→ ' + esc(next) : ''}</div>` : ''}</div>` : `<div class="spoken"><div class="lbl">${f.manual ? '🖼️ Added frame — no beat note yet' : '🎙️ No voice-over here'}</div></div>`}
+            ${fbBlock(f.key, { t: f.t, scene: f.sceneLabel, placeholder: 'What do you see at this exact moment? Visual, text, timing, voice-over…' })}
+            ${posesHtml(f)}
+          </div>
+        </div>`;
+        const nf = visible[i + 1];
+        const addT = nf ? Math.min(nf.t, (f.t + nf.t) / 2) : Math.min(data.totalDuration, f.t + 1);
+        html += `<div class="insert-row"><button class="btn-sm" type="button" data-add="${addT.toFixed(2)}">＋ Add frame here</button></div>`;
+      });
+      $('board').innerHTML = html || '<p class="stat">No frames match the filters.</p>';
+      document.body.classList.toggle('no-mov', !$('fMotion').checked);
+      wire();
+      visible.forEach(drawPoses);
+      stats();
+    }
+
+    const timers = {};
+    function wire() {
+      document.querySelectorAll('.fbbox').forEach((box) => {
+        const key = box.dataset.key;
+        const save = () => {
+          clearTimeout(timers[key]);
+          timers[key] = setTimeout(async () => {
+            const body = {
+              render: data.version, key, t: Number(box.dataset.t), scene: box.dataset.scene,
+              text: box.querySelector('textarea').value,
+              tags: [...box.querySelectorAll('.tag.on')].map((x) => x.dataset.tag),
+              severity: box.querySelector('[data-f=severity]').value,
+              status: box.querySelector('[data-f=status]').value,
+            };
+            const lbl = box.querySelector('.saved');
+            lbl.textContent = 'Saving…';
+            try {
+              const r = await fetch('/api/frame-feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then((x) => x.json());
+              if (r.entry) fb[key] = r.entry; else delete fb[key];
+              lbl.textContent = 'Saved ✓';
+              const card = box.closest('.frame');
+              if (card) {
+                card.className = 'frame' + (hasFb(fb[key]) ? ' has-fb ' + (fb[key].severity || '') : '') + (hasFb(fb[key]) && fb[key].status !== 'open' ? ' done' : '');
+              }
+              stats();
+            } catch { lbl.textContent = '⚠ Not saved'; }
+          }, 500);
+        };
+        box.querySelectorAll('.tag').forEach((tg) => tg.onclick = () => { tg.classList.toggle('on'); save(); });
+        box.querySelectorAll('select').forEach((s) => s.onchange = save);
+        box.querySelector('textarea').oninput = save;
+      });
+      document.querySelectorAll('.xsheet').forEach((box) => {
+        const key = box.dataset.key;
+        const save = () => {
+          clearTimeout(timers['a' + key]);
+          timers['a' + key] = setTimeout(async () => {
+            const field = (n) => box.querySelector(`[data-af="${n}"]`);
+            const body = {
+              render: data.version, key,
+              exposure: Number(field('exposure').value),
+              layer: field('layer').value,
+              keyframe: field('keyframe').value,
+              action: field('action').value,
+              tween: field('tween').value,
+              note: field('note').value,
+              description: field('description').value,
+            };
+            const st = box.querySelector('.xstat');
+            try { body.motion = JSON.parse(field('motion').value); field('motion').classList.remove('bad'); }
+            catch { field('motion').classList.add('bad'); st.textContent = '⚠ Motion JSON is not valid: not saved'; return; }
+            // null = keep following the built plan (public/data/animation-plan.json)
+            const seed = seedPlan[key] || {};
+            if (body.description === (seed.description ?? '')) body.description = null;
+            if (JSON.stringify(body.motion) === JSON.stringify(motionOf(seed))) body.motion = null;
+            st.textContent = 'Saving…';
+            try {
+              const r = await fetch('/api/animation', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then((x) => x.json());
+              if (r.item) {
+                anim[key] = r.item;
+                st.textContent = 'Saved ✓';
+                const sum = box.querySelector('.xsum');
+                if (sum) sum.textContent = `${r.item.layer} · ${r.item.tween} · ${r.item.exposure}f`;
+              } else st.textContent = '⚠ Not saved';
+            } catch { st.textContent = '⚠ Not saved'; }
+          }, 600);
+        };
+        const f = data.frames.find((x) => x.key === key);
+        let rt;
+        const live = () => { clearTimeout(rt); rt = setTimeout(() => f && refreshMotion(f), 250); };
+        box.querySelectorAll('[data-af]').forEach((el) => { el.addEventListener('input', () => { save(); live(); }); el.addEventListener('change', save); });
+      });
+      document.querySelectorAll('.frame .still > img').forEach((img) => img.onclick = () => openLb(Number(img.dataset.i)));
+      document.querySelectorAll('[data-play]').forEach((b) => b.onclick = () => playFrame(visible[Number(b.dataset.play)]));
+    }
+
+
+    // ---- add / edit / delete manual frames between frames ----
+    function updateFaScene() {
+      const t = Number($('faT').value);
+      const s = sceneAtTime(Number.isFinite(t) ? t : 0);
+      $('faScene').textContent = s ? `${s.label}` : '';
+    }
+    function setFaPreview(url, dataUrl = '') {
+      document.querySelectorAll('#faShots .fa-shot.on').forEach((b) => b.classList.remove('on'));
+      addState.image = dataUrl;
+      $('faImg').src = url || '';
+      $('faImg').hidden = !url;
+      $('faEmpty').hidden = !!url;
+    }
+    function openAdd({ t, id = null, line = '', img = '' }) {
+      const max = Number(data.totalDuration) || 0;
+      const tt = Math.max(0, Math.min(max, Number(t) || 0));
+      addState = { id, image: '', t: tt };
+      $('faT').max = max.toFixed(2);
+      $('faT').value = tt.toFixed(2);
+      $('faLine').value = line || '';
+      $('faSave').textContent = id ? 'Save changes' : 'Insert frame';
+      $('faEmpty').textContent = id ? 'Keep the current image, or capture / upload a replacement.' : 'No image yet — capture from the video or upload a still.';
+      $('faMsg').textContent = '';
+      setFaPreview(img, '');
+      updateFaScene();
+      renderShotPicker();
+      $('addModal').hidden = false;
+      setTimeout(() => $('faT').focus(), 50);
+    }
+    function closeAdd() { $('addModal').hidden = true; }
+
+    async function captureFrame(t) {
+      const vid = document.createElement('video');
+      vid.src = data.render;
+      vid.muted = true;
+      vid.preload = 'auto';
+      vid.playsInline = true;
+      vid.style.display = 'none';
+      document.body.appendChild(vid);
+      try {
+        await new Promise((res, rej) => {
+          if (vid.readyState >= 1) return res();
+          vid.addEventListener('loadedmetadata', res, { once: true });
+          vid.addEventListener('error', () => rej(new Error('could not load the render')), { once: true });
+          setTimeout(res, 4000);
+        });
+        await new Promise((res) => {
+          let done = false;
+          const fin = () => { if (!done) { done = true; res(); } };
+          vid.addEventListener('seeked', fin, { once: true });
+          try { vid.currentTime = Math.max(0, t); } catch (e) {}
+          setTimeout(fin, 2500);
+        });
+        if (vid.readyState < 2) await new Promise((res) => { vid.addEventListener('loadeddata', res, { once: true }); setTimeout(res, 2000); });
+        const canvas = document.createElement('canvas');
+        canvas.width = 960; canvas.height = 540;
+        canvas.getContext('2d').drawImage(vid, 0, 0, 960, 540);
+        return canvas.toDataURL('image/jpeg', 0.82);
+      } finally {
+        vid.remove();
+      }
+    }
+
+    function drawCover(img) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 960; canvas.height = 540;
+      const g = canvas.getContext('2d');
+      g.fillStyle = '#0b1020'; g.fillRect(0, 0, 960, 540);
+      const scale = Math.max(960 / img.width, 540 / img.height);
+      const w = img.width * scale, h = img.height * scale;
+      g.drawImage(img, (960 - w) / 2, (540 - h) / 2, w, h);
+      return canvas.toDataURL('image/jpeg', 0.82);
+    }
+    function fileToJpeg(file) {
+      return new Promise((res, rej) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => { try { res(drawCover(img)); } catch (e) { rej(e); } finally { URL.revokeObjectURL(url); } };
+        img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('could not read the image')); };
+        img.src = url;
+      });
+    }
+    function imageUrlToJpeg(src) {
+      return new Promise((res, rej) => {
+        const img = new Image();
+        img.onload = () => { try { res(drawCover(img)); } catch (e) { rej(e); } };
+        img.onerror = () => rej(new Error('could not load the image'));
+        img.src = src;
+      });
+    }
+    let shotImages = null;
+    async function loadShotImages() {
+      if (shotImages) return shotImages;
+      const out = [];
+      try {
+        const manifest = await fetch('/storyboard/refs/manifest.json', { cache: 'no-store' }).then((r) => r.json());
+        const seen = new Set();
+        const walk = (o) => {
+          if (!o || typeof o !== 'object') return;
+          if (o.id && o.file && !seen.has(o.id)) { seen.add(o.id); out.push({ id: String(o.id), src: o.file }); }
+          Object.values(o).forEach(walk);
+        };
+        walk(manifest);
+      } catch (e) {}
+      try {
+        const previs = await fetch('/previs/manifest.json', { cache: 'no-store' }).then((r) => r.json());
+        (previs.frames || []).forEach((f) => { if (f.image && !out.some((x) => x.id === f.id)) out.push({ id: String(f.id), src: f.image }); });
+      } catch (e) {}
+      out.sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
+      shotImages = out;
+      return out;
+    }
+    async function renderShotPicker() {
+      const box = $('faShots');
+      if (!box) return;
+      const list = await loadShotImages();
+      if (!list.length) { box.innerHTML = '<span class="stat">No shot-list images found.</span>'; return; }
+      box.innerHTML = list.map((x) => `<button type="button" class="fa-shot" data-shot="${esc(x.id)}" title="Use ${esc(x.id)} from the shot list"><img loading="lazy" src="${esc(x.src)}" alt="${esc(x.id)}"><span>${esc(x.id)}</span></button>`).join('');
+    }
+
+    $('board').addEventListener('click', async (e) => {
+      const add = e.target.closest('[data-add]');
+      if (add) { openAdd({ t: Number(add.dataset.add) }); return; }
+      const edit = e.target.closest('[data-edit]');
+      if (edit) {
+        const m = manualItems.find((x) => x.id === edit.dataset.edit);
+        if (m) openAdd({ t: m.t, id: m.id, line: m.line, img: m.img });
+        return;
+      }
+      const del = e.target.closest('[data-del]');
+      if (del) {
+        if (!confirm('Delete this added frame?')) return;
+        try {
+          const r = await fetch(`/api/frames?render=${encodeURIComponent(data.version)}&id=${encodeURIComponent(del.dataset.del)}`, { method: 'DELETE' });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          await reloadManual();
+        } catch (err) { alert(`Could not delete: ${err.message}`); }
+      }
+    });
+    $('faT').addEventListener('input', updateFaScene);
+    $('faT').addEventListener('change', () => {
+      const max = Number($('faT').max) || 0;
+      const t = Math.max(0, Math.min(max, Number($('faT').value) || 0));
+      $('faT').value = t.toFixed(2);
+      updateFaScene();
+    });
+    $('faCapture').onclick = async () => {
+      const btn = $('faCapture');
+      btn.disabled = true;
+      $('faMsg').textContent = 'Capturing…';
+      try {
+        const url = await captureFrame(Number($('faT').value) || 0);
+        setFaPreview(url, url);
+        $('faMsg').textContent = 'Captured.';
+      } catch (err) {
+        $('faMsg').textContent = `Capture failed: ${err.message} — upload an image instead.`;
+      } finally { btn.disabled = false; }
+    };
+    $('faShots').addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-shot]');
+      if (!btn) return;
+      const src = btn.querySelector('img') && btn.querySelector('img').getAttribute('src');
+      if (!src) return;
+      $('faMsg').textContent = `Loading ${btn.dataset.shot}…`;
+      try {
+        const url = await imageUrlToJpeg(src);
+        setFaPreview(url, url);
+        btn.classList.add('on');
+        $('faMsg').textContent = `Using ${btn.dataset.shot} from the shot list.`;
+      } catch (err) {
+        $('faMsg').textContent = `Could not use ${btn.dataset.shot}: ${err.message}`;
+      }
+    });
+    $('faPick').onclick = () => $('faFile').click();
+    $('faFile').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      $('faMsg').textContent = 'Reading image…';
+      try {
+        const url = await fileToJpeg(file);
+        setFaPreview(url, url);
+        $('faMsg').textContent = 'Image ready.';
+      } catch (err) { $('faMsg').textContent = `Could not read image: ${err.message}`; }
+    });
+    $('faSave').onclick = async () => {
+      const t = Math.max(0, Math.min(Number(data.totalDuration) || 0, Number($('faT').value) || 0));
+      const line = $('faLine').value.trim();
+      if (!addState.image && !addState.id) { $('faMsg').textContent = 'Capture or upload a frame first.'; return; }
+      const btn = $('faSave');
+      btn.disabled = true;
+      $('faMsg').textContent = 'Saving…';
+      const body = { render: data.version, t, line, ...(addState.id ? { id: addState.id } : {}), ...(addState.image ? { image: addState.image } : {}) };
+      try {
+        const r = await fetch('/api/frames', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        closeAdd();
+        await reloadManual();
+        const saved = manualItems.find((m) => addState.id ? m.id === addState.id : Math.abs(m.t - t) < 0.02);
+        if (saved) document.getElementById('f-m-' + saved.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } catch (err) {
+        $('faMsg').textContent = `Could not save: ${err.message}`;
+      } finally { btn.disabled = false; }
+    };
+    $('faCancel').onclick = closeAdd;
+    $('addModal').addEventListener('click', (e) => { if (e.target === $('addModal')) closeAdd(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('addModal').hidden) closeAdd(); });
+
+    // ---- playback of the spoken line ----
+    function playFrame(f) {
+      if (!f) return;
+      const v = $('vid');
+      $('player').classList.add('show');
+      $('pTitle').textContent = `${f.sceneLabel} · ${tc(f.lineStart)} → ${tc(f.lineEnd)}`;
+      $('pLine').textContent = f.line ? `“${f.line}”` : '';
+      const start = f.line ? f.lineStart : Math.max(0, f.t - 1.5);
+      stopAt = f.line ? f.lineEnd + 0.15 : f.t + 1.5;
+      v.currentTime = start;
+      v.play().catch(() => {});
+      $('pReplay').onclick = () => playFrame(f);
+    }
+    $('vid').addEventListener('timeupdate', () => { if (stopAt && $('vid').currentTime >= stopAt) { $('vid').pause(); stopAt = null; } });
+    $('pClose').onclick = () => { $('vid').pause(); $('player').classList.remove('show'); };
+
+    // ---- keyboard: move between feedback boxes ----
+    // Tab / ↓ = next box, Shift+Tab / ↑ = previous box. ↓ and ↑ only jump when the caret is already
+    // on the last / first line, so they still move between lines inside a longer note.
+    // Skip boxes in collapsed scene sections (Chrome still lays out closed <details> content).
+    function boxes() { return [...document.querySelectorAll('textarea.fb')].filter((t) => t.offsetParent !== null && !t.closest('details:not([open])')); }
+    function jump(from, dir) {
+      const list = boxes();
+      const next = list[list.indexOf(from) + dir];
+      if (!next) return false;
+      next.focus();
+      const end = next.value.length;
+      next.setSelectionRange(end, end);
+      (next.closest('.frame') || next.closest('.scene-head')).scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return true;
+    }
+    document.addEventListener('keydown', (e) => {
+      const t = e.target;
+      if (!(t instanceof HTMLTextAreaElement) || !t.classList.contains('fb')) return;
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      let dir = 0;
+      if (e.key === 'Tab') dir = e.shiftKey ? -1 : 1;
+      else if (e.key === 'ArrowDown' && !e.shiftKey && !t.value.slice(t.selectionEnd).includes('\n')) dir = 1;
+      else if (e.key === 'ArrowUp' && !e.shiftKey && !t.value.slice(0, t.selectionStart).includes('\n')) dir = -1;
+      if (dir && jump(t, dir)) e.preventDefault();
+    });
+    // ↑ / ↓ anywhere on the page (not while typing or in a popup) step to the previous / next frame card
+    // and centre it; Space plays the current card in the cell player (MASTER_SPEC §6 "Keyboard").
+    let curFrame = -1;
+    function cards() { return [...document.querySelectorAll('#board .frame')]; }
+    function nearestCard() {
+      const list = cards(), mid = window.innerHeight / 2;
+      let best = 0, bd = Infinity;
+      list.forEach((c, i) => { const r = c.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - mid); if (d < bd) { bd = d; best = i; } });
+      return best;
+    }
+    function gotoCard(i) {
+      const list = cards(); if (!list.length) return;
+      curFrame = Math.max(0, Math.min(list.length - 1, i));
+      list.forEach((c) => c.classList.remove('kbd'));
+      const c = list[curFrame]; c.classList.add('kbd');
+      c.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      const t = e.target;
+      if (t.closest && t.closest('input, textarea, select, [contenteditable="true"]')) return;
+      if (document.querySelector('.mm.show, .lightbox.show, .anx:not([hidden])')) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const list = cards(), here = curFrame >= 0 && list[curFrame] && Math.abs(list[curFrame].getBoundingClientRect().top + list[curFrame].getBoundingClientRect().height / 2 - window.innerHeight / 2) < window.innerHeight / 2 ? curFrame : nearestCard();
+        gotoCard(here + (e.key === 'ArrowDown' ? 1 : -1));
+      } else if (e.key === ' ' && curFrame >= 0) {
+        const btn = cards()[curFrame]?.querySelector('.cp-go');
+        if (btn) { e.preventDefault(); btn.click(); }
+      }
+    });
+    document.addEventListener('focusin', (e) => {
+      document.querySelectorAll('.frame.focus').forEach((f) => f.classList.remove('focus'));
+      if (e.target.classList?.contains('fb')) e.target.closest('.frame')?.classList.add('focus');
+    });
+
+    // ---- animatic: the X-sheet cells played with their tweens, sound and captions ----
+    function animaticCells() {
+      return data.frames.map((f) => {
+        return cellOf(f, domAnim(f, animFor(f)));
+      });
+    }
+    function openAnimatic(from, to, title) {
+      window.DuetAnimatic.open({ title, audio: data.render, total: data.totalDuration, cells: animaticCells(), captions: data.captions || [], from, to });
+    }
+    $('fMotion').onchange = () => document.body.classList.toggle('no-mov', !$('fMotion').checked);
+    $('animaticAll').onclick = () => openAnimatic(0, data.totalDuration, `Animatic · ${data.version}`);
+    document.addEventListener('click', (e) => {
+      const one = e.target.closest('[data-anim]');
+      if (one) {
+        const c = animaticCells().find((x) => x.key === one.dataset.anim);
+        if (c) openAnimatic(c.start, Math.min(data.totalDuration, c.end), `Cell ${c.frame} · ${c.keyframe} · ${c.tween}`);
+        return;
+      }
+      const sc = e.target.closest('[data-anim-scene]');
+      if (sc) {
+        const s = data.scenes.find((x) => x.id === sc.dataset.animScene);
+        const from = sc.dataset.animFrom ? (plan.get(sc.dataset.animFrom)?.start ?? s.start) : s.start;
+        if (s) openAnimatic(from, s.end, `Animatic · ${s.label}`);
+      }
+    });
+
+    // ---- X-sheet / OpenToonz handoff ----
+    function domAnim(f, a) {
+      const box = document.querySelector(`.xsheet[data-key="${f.key}"]`);
+      if (!box) return a;
+      const val = (n) => box.querySelector(`[data-af="${n}"]`)?.value;
+      const out = { ...a };
+      if (val('exposure')) out.exposure = Math.max(1, Math.min(900, Math.round(Number(val('exposure'))) || a.exposure));
+      if (val('layer')) out.layer = val('layer');
+      if (val('keyframe') !== undefined) out.keyframe = val('keyframe');
+      if (val('action') !== undefined) out.action = val('action');
+      if (val('tween')) out.tween = val('tween');
+      if (val('note') !== undefined) out.note = val('note');
+      if (val('description') !== undefined) out.description = val('description');
+      if (val('motion')) { try { const m = JSON.parse(val('motion')); if (m && typeof m === 'object') out.motion = m; } catch {} }
+      return out;
+    }
+    function animationRows() {
+      return data.frames.slice().sort((x, y) => plan.get(x.key).order - plan.get(y.key).order).map((f) => {
+        const a = domAnim(f, animFor(f));
+        return {
+          frame: a.frame, time: Number(a.start.toFixed(2)), timecode: tc(a.start), exposure: a.exposure,
+          layer: a.layer, keyframe: a.keyframe, action: a.action, tween: a.tween,
+          vectorTween: { type: a.tween, easing: 'easeInOut', durationFrames: a.exposure },
+          note: a.note, description: a.description, motion: a.motion, scene: f.sceneLabel, key: f.key, render: data.version,
+        };
+      });
+    }
+    const csvCell = (s) => `"${String(s ?? '').replace(/"/g, '""')}"`;
+    function download(name, text, type = 'text/plain;charset=utf-8') {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([text], { type }));
+      a.download = name;
+      a.click();
+    }
+    $('xsheetCsv').onclick = () => {
+      const rows = animationRows();
+      const head = ['X-sheet frame', 'Timecode', 'Exposure (frames)', 'Layer', 'Keyframe', 'Action / dialogue', 'Tween', 'Vector tween', 'Note', 'Animation description', 'Motion (JSON)', 'Scene', 'Render'];
+      const body = rows.map((r) => [r.frame, r.timecode, r.exposure, r.layer, r.keyframe, r.action, r.tween, r.vectorTween.type, r.note, r.description, r.motion ? JSON.stringify(r.motion) : '', r.scene, r.render].map(csvCell).join(','));
+      download(`forward-deployed-engineer-xsheet-${data.version}.csv`, [head.map(csvCell).join(','), ...body].join('\n'), 'text/csv;charset=utf-8');
+      $('xsheetMsg').textContent = `${rows.length} X-sheet rows exported.`;
+    };
+    $('xsheetJson').onclick = () => {
+      const rows = animationRows();
+      const payload = {
+        render: data.version, fps: FPS, generatedAt: new Date().toISOString(),
+        columns: ['frame', 'timecode', 'exposure', 'layer', 'keyframe', 'action', 'tween', 'note', 'description', 'motion', 'scene'],
+        opentoonz: {
+          target: 'OpenToonz', vectorTween: true,
+          handoff: 'Create one cell per row at its X-sheet frame with the exposure, put it on the named layer, and apply the vector tween for the exposure length.',
+          mcp: 'No OpenToonz MCP is configured on this server; run the OT script/MCP bridge on the machine with OpenToonz.',
+        },
+        rows,
+      };
+      download(`forward-deployed-engineer-opentoonz-${data.version}.json`, JSON.stringify(payload, null, 2), 'application/json');
+      $('xsheetMsg').textContent = `${rows.length} rows exported for OpenToonz.`;
+    };
+    $('xsheetCopy').onclick = async () => {
+      const rows = animationRows();
+      const lines = [
+        `# OpenToonz handoff — ${data.version} · 30 fps`,
+        'One X-sheet row per cell; vector tween runs for the exposure length.',
+        '',
+        'Frame | Exp | Layer | Keyframe | Action | Tween | Note',
+        ...rows.map((r) => `${r.frame} | ${r.exposure} | ${r.layer} | ${r.keyframe} | ${r.action} | ${r.tween} | ${r.note} | ${r.description}`),
+      ];
+      try { await navigator.clipboard.writeText(lines.join('\n')); $('xsheetMsg').textContent = 'OT brief copied.'; }
+      catch { $('xsheetMsg').textContent = 'Clipboard blocked.'; }
+    };
+
+    // ---- lightbox ----
+    function openLb(i) {
+      lbIdx = Math.max(0, Math.min(visible.length - 1, i));
+      const f = visible[lbIdx];
+      $('lbImg').src = f.img;
+      $('lbCap').innerHTML = `<b>${tc(f.t)}</b> · ${esc(f.sceneLabel)}${f.line ? `<br>“${esc(f.line)}”` : ''}`;
+      $('lb').classList.add('show');
+    }
+    const closeLb = () => $('lb').classList.remove('show');
+    $('lbPrev').onclick = () => openLb(lbIdx - 1);
+    $('lbNext').onclick = () => openLb(lbIdx + 1);
+    $('lbClose').onclick = closeLb;
+    $('lbPlay').onclick = () => { const f = visible[lbIdx]; closeLb(); playFrame(f); document.getElementById('f-' + f.key)?.scrollIntoView({ block: 'center' }); };
+    $('lb').onclick = (e) => { if (e.target === $('lb')) closeLb(); };
+    document.addEventListener('keydown', (e) => {
+      if (!$('lb').classList.contains('show')) return;
+      if (e.key === 'ArrowLeft') openLb(lbIdx - 1);
+      if (e.key === 'ArrowRight') openLb(lbIdx + 1);
+      if (e.key === 'Escape') closeLb();
+    });
+
+    // ---- prompt export ----
+    function buildPrompt() {
+      const items = Object.entries(fb).filter(([, e]) => hasFb(e) && e.status === 'open').sort((a, b) => a[1].t - b[1].t);
+      const lines = items.map(([k, e]) => {
+        const f = data.frames.find((x) => x.key === k);
+        const where = k.startsWith('scene-') ? `Scene ${e.scene} (whole scene)` : `${tc(e.t)} · ${e.scene}`;
+        const said = f && f.line ? `\n  Spoken: "${f.line}"` : '';
+        const tags = e.tags.length ? ` [${e.tags.join(', ')}]` : '';
+        return `- ${e.severity ? '[' + e.severity + '] ' : ''}${where}${tags}${said}\n  Feedback: ${e.text.trim() || '(tags only)'}`;
+      });
+      $('prompt').value = lines.length ? [
+        `Apply this frame-by-frame review feedback to the Forward Deployed Engineer video (render ${data.version}, ${data.render}).`,
+        'Sources: tools/render/initial-format-render.py + tools/render/make-clean-assets.py for the draft render (or tools/hyperframes/build-composition.mjs for a HyperFrames render), plus the latest script version.',
+        'Rebuild, re-render as the next version, then re-extract frames with tools/hyperframes/extract-frames.mjs <version>.',
+        '',
+        ...lines,
+      ].join('\n') : '(No open feedback yet: write some on the frames above.)';
+    }
+    $('copyPrompt').onclick = async () => {
+      try { await navigator.clipboard.writeText($('prompt').value); $('copyMsg').textContent = 'Copied ✓'; }
+      catch { $('prompt').select(); $('copyMsg').textContent = 'Press ⌘C to copy'; }
+      setTimeout(() => { $('copyMsg').textContent = ''; }, 2500);
+    };
+    $('dlJson').onclick = () => {
+      const blob = new Blob([JSON.stringify({ render: data.version, feedback: fb }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `frame-feedback-${data.version}.json`; a.click();
+    };
+
+    $('fScene').onchange = render; $('fShow').onchange = render; $('fScenesOnly').onchange = render;
+
+    fetch('/video/frames/index.json?ts=' + Date.now()).then((r) => r.json()).then((idx) => {
+      versions = idx.versions || [];
+      if (!versions.length) { $('board').innerHTML = '<p class="stat">No frames extracted yet. Run <code>node tools/hyperframes/extract-frames.mjs initial-format-v1</code>.</p>'; return; }
+      const want = new URLSearchParams(location.search).get('v');
+      loadVersion(versions.some((v) => v.version === want) ? want : versions[versions.length - 1].version);
+    }).catch(() => { $('board').innerHTML = '<p class="stat">No frames extracted yet. Run <code>node tools/hyperframes/extract-frames.mjs initial-format-v1</code>.</p>'; });
+  })();
+  </script>
+</body>
+</html>

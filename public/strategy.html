@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pre-production strategy · Forward Deployed Engineer</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+</head>
+<body data-page="strategy">
+  <div id="nav"></div>
+  <main>
+    <h1>✳️ Pre-production strategy</h1>
+    <p class="stat" style="margin-top:-8px">Strategy page <b>v1.0</b> · app <b data-app-version>…</b> · <a href="/changes">changes</a></p>
+    <p class="lead">The strategic changes to settle <b>before</b> production. Edit any line, add your note, then give the go-ahead with <b>✅ Go ahead</b> per item (or approve all). The brief below is copyable and editable; saving stores everything on the server and logs it to the feedback feed.</p>
+
+    <div class="toolbar">
+      <button class="btn primary" type="button" id="saveNow">💾 Save now</button>
+      <button class="btn" type="button" id="approveAll">✅ Approve all</button>
+      <button class="btn" type="button" id="addItem">＋ Add change</button>
+      <span class="status" id="status">Loading…</span>
+      <span class="stat" id="progress"></span>
+    </div>
+
+    <div id="items"><p class="stat">Loading…</p></div>
+
+    <h2>📋 Strategy brief (copy or edit)</h2>
+    <div class="card">
+      <div class="toolbar">
+        <button class="btn primary" type="button" id="copyBrief">📋 Copy brief</button>
+        <button class="btn" type="button" id="saveBrief">💾 Save edited brief</button>
+        <button class="btn" type="button" id="regenBrief">↺ Regenerate from the list</button>
+        <span class="status" id="briefStatus"></span>
+      </div>
+      <label class="stat" style="display:block"><b>Brief text</b> — safe to edit; Copy copies exactly what is here.</label>
+      <textarea id="brief" style="width:100%;min-height:360px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px"></textarea>
+    </div>
+  </main>
+  <footer>Saved on the server (Fly volume). Approvals and edits log to the activity feed on <a href="/changes">/changes</a>.</footer>
+
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const STATUS = {
+      proposed: { icon: '🕒', label: 'Proposed', pill: '' },
+      approved: { icon: '✅', label: 'Approved', pill: 'green' },
+      hold: { icon: '⏸', label: 'On hold', pill: 'gold' },
+    };
+    let model = { items: [], brief: '' };
+    let briefEdited = false;
+    let timer = null;
+    const statusEl = document.getElementById('status');
+    const briefEl = document.getElementById('brief');
+    const briefStatus = (msg, cls = '') => { const el = document.getElementById('briefStatus'); el.textContent = msg; el.className = 'status ' + cls; };
+
+    function buildBrief() {
+      const approved = model.items.filter((x) => x.status === 'approved').length;
+      const lines = [
+        '# Pre-production strategy · Forward Deployed Engineer 3-minute explainer',
+        `Updated: ${new Date().toISOString()}`,
+        `Progress: ${approved}/${model.items.length} approved`,
+        '',
+      ];
+      model.items.forEach((x, i) => {
+        const st = STATUS[x.status] || STATUS.proposed;
+        lines.push(`## ${i + 1}. ${x.title || '(untitled)'} — ${st.icon} ${st.label}`);
+        if (x.detail) lines.push(x.detail);
+        if (x.note) lines.push(`Note: ${x.note}`);
+        lines.push('');
+      });
+      return lines.join('\n');
+    }
+
+    function refreshBrief() {
+      if (!briefEdited) briefEl.value = buildBrief();
+    }
+
+    function progress() {
+      const approved = model.items.filter((x) => x.status === 'approved').length;
+      document.getElementById('progress').textContent = `${approved} / ${model.items.length} approved`;
+    }
+
+    function render() {
+      document.getElementById('items').innerHTML = model.items.map((x, i) => {
+        const st = STATUS[x.status] || STATUS.proposed;
+        return `
+        <section class="card" style="margin-bottom:12px" data-idx="${i}">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
+            <span class="pill">${i + 1}</span>
+            <span class="pill ${st.pill}">${st.icon} ${st.label}</span>
+            <span style="flex:1"></span>
+            <button class="btn" type="button" data-act="approve" data-idx="${i}" ${x.status === 'approved' ? 'disabled' : ''}>✅ Go ahead</button>
+            <button class="btn" type="button" data-act="hold" data-idx="${i}" ${x.status === 'hold' ? 'disabled' : ''}>⏸ Hold</button>
+            <button class="btn" type="button" data-act="delete" data-idx="${i}" title="Remove this change">🗑</button>
+          </div>
+          <label class="stat" style="display:block"><b>Change</b></label>
+          <input data-field="title" data-idx="${i}" value="${esc(x.title)}" placeholder="What has to change before production?" style="width:100%">
+          <label class="stat" style="display:block;margin-top:8px"><b>Why / how</b></label>
+          <textarea data-field="detail" data-idx="${i}" style="min-height:60px" placeholder="The decision, the constraint, the evidence.">${esc(x.detail)}</textarea>
+          <label class="stat" style="display:block;margin-top:8px"><b>Your note / condition for go-ahead</b></label>
+          <input data-field="note" data-idx="${i}" value="${esc(x.note)}" placeholder="e.g. only if prices are verified on publish day">
+        </section>`;
+      }).join('') || '<p class="stat">Nothing listed. Add the first change.</p>';
+      progress();
+      refreshBrief();
+    }
+
+    function touch(note) {
+      clearTimeout(timer);
+      statusEl.textContent = 'Saving…';
+      timer = setTimeout(() => save(note), 550);
+    }
+
+    async function save(note = 'updated the pre-production strategy') {
+      const payload = { items: model.items, brief: briefEl.value, note };
+      try {
+        const res = await fetch('/api/strategy', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const saved = await res.json();
+        model = { items: saved.items || [], brief: saved.brief || '' };
+        if (!briefEdited) briefEl.value = model.brief || buildBrief();
+        progress();
+        statusEl.textContent = `✅ Saved at ${new Date().toLocaleTimeString()}`;
+      } catch (e) {
+        statusEl.textContent = `Could not save: ${e.message}`;
+      }
+    }
+
+    document.getElementById('items').addEventListener('input', (e) => {
+      const el = e.target;
+      const i = Number(el.dataset.idx);
+      const field = el.dataset.field;
+      if (!Number.isInteger(i) || !field || !model.items[i]) return;
+      model.items[i][field] = el.value;
+      refreshBrief();
+      touch();
+    });
+
+    document.getElementById('items').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-act]');
+      if (!btn) return;
+      const i = Number(btn.dataset.idx);
+      if (!model.items[i]) return;
+      if (btn.dataset.act === 'approve') model.items[i].status = 'approved';
+      else if (btn.dataset.act === 'hold') model.items[i].status = 'hold';
+      else if (btn.dataset.act === 'delete') {
+        if (!confirm(`Remove “${model.items[i].title}” from the strategy?`)) return;
+        model.items.splice(i, 1);
+      }
+      render();
+      clearTimeout(timer);
+      save(btn.dataset.act === 'delete' ? 'removed a strategy item' : btn.dataset.act === 'approve' ? `gave the go-ahead: ${btn.dataset.idx}` : 'put an item on hold');
+    });
+
+    document.getElementById('addItem').addEventListener('click', () => {
+      model.items.push({ id: `P${Date.now()}`, title: 'New pre-production change', detail: '', note: '', status: 'proposed' });
+      render();
+      const input = document.querySelector(`[data-field="title"][data-idx="${model.items.length - 1}"]`);
+      if (input) { input.focus(); input.select(); }
+      touch('added a strategy item');
+    });
+
+    document.getElementById('approveAll').addEventListener('click', () => {
+      model.items.forEach((x) => { if (x.status !== 'hold') x.status = 'approved'; });
+      render();
+      clearTimeout(timer);
+      save('approved all pre-production changes');
+    });
+
+    document.getElementById('saveNow').addEventListener('click', () => { clearTimeout(timer); save(); });
+
+    briefEl.addEventListener('input', () => {
+      briefEdited = true;
+      briefStatus('Edited — press Save edited brief.', '');
+    });
+    document.getElementById('saveBrief').addEventListener('click', async () => {
+      clearTimeout(timer);
+      await save('edited the strategy brief');
+      briefEdited = false;
+      briefStatus('✅ Brief saved.', 'ok');
+    });
+    document.getElementById('regenBrief').addEventListener('click', () => {
+      briefEdited = false;
+      briefEl.value = buildBrief();
+      briefStatus('Regenerated from the list — press Save edited brief to keep it.');
+    });
+    document.getElementById('copyBrief').addEventListener('click', async () => {
+      const text = briefEl.value.trim();
+      if (!text) { briefStatus('Nothing to copy yet.', 'err'); return; }
+      try {
+        await navigator.clipboard.writeText(briefEl.value);
+        briefStatus(`📋 Copied ${briefEl.value.length} characters.`, 'ok');
+      } catch (e) {
+        briefEl.focus();
+        briefEl.select();
+        try { document.execCommand('copy'); briefStatus('📋 Copied (fallback).', 'ok'); }
+        catch { briefStatus('Clipboard blocked — text selected.', 'err'); }
+      }
+    });
+
+    (async () => {
+      try {
+        const res = await fetch('/api/strategy', { cache: 'no-store' });
+        const d = await res.json();
+        model = { items: Array.isArray(d.items) ? d.items : [], brief: d.brief || '' };
+      } catch (e) {
+        model = { items: [], brief: '' };
+      }
+      render();
+      if (model.brief) { briefEl.value = model.brief; briefEdited = false; }
+      statusEl.textContent = 'Ready — changes save automatically.';
+    })();
+  </script>
+</body>
+</html>

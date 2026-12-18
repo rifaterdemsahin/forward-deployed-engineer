@@ -1,0 +1,19 @@
+{
+  "_about": "Editorial plan for a vertical Short cut from a finished render (MASTER_SPEC §6.1). Segments are source-render seconds; make-short.mjs snaps them to word boundaries from <render>.captions.json. Keep it under 60 s, one idea, hook first, payoff last.",
+  "id": "claude-duet-short-v1",
+  "render": "initial-format-v13",
+  "source": "public/video/renders/initial-format-v13-animated.mp4",
+  "hook": "🤖 Claude Duet messages YOU first",
+  "cta": "▶️ Full breakdown on the channel",
+  "title": "Claude Duet messages you first 🤖 #shorts",
+  "description": "Anthropic's Claude Duet doesn't wait for your prompt: it messages you first, runs in its own cloud computer and asks before anything sensitive. Full breakdown: https://youtu.be/ZFz_SbOAjIw\n\n#ClaudeDuet #Anthropic #AIAgents #shorts",
+  "fullVideo": "https://youtu.be/ZFz_SbOAjIw",
+  "segments": [
+    { "from": 12.88, "to": 15.62, "why": "News line: it is out for everyone" },
+    { "from": 70.54, "to": 96.31, "why": "What it is: messages you first, watches your tools, own cloud computer, asks before sensitive" },
+    { "from": 121.19, "to": 126.7, "why": "The laugh: send or edit = my whole IT career in one button" },
+    { "from": 171.26, "to": 179.49, "why": "Price comparison with the other agents" },
+    { "from": 52.5, "to": 54.91, "why": "Punchline setup: you cannot out-memorise the change" },
+    { "from": 65.58, "to": 70.1, "why": "Payoff: it does the first pass, I do the judgement" }
+  ]
+}

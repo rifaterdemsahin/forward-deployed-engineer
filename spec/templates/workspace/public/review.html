@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>📝 Review · Forward Deployed Engineer video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .rev-grid { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 18px; align-items: start; }
+    .rev-left { display: flex; flex-direction: column; gap: 12px; }
+    .rev-left video { width: 100%; max-width: none; border-radius: 14px; border: 1px solid var(--line); background: #000; }
+    .tl { position: relative; height: 44px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; overflow: hidden; }
+    .tl .seg { position: absolute; top: 0; bottom: 0; border-right: 1px solid rgba(255,255,255,.08); font: 600 10px ui-monospace, monospace; color: var(--muted); padding: 4px 5px; overflow: hidden; white-space: nowrap; }
+    .tl .seg:nth-child(odd) { background: rgba(255,255,255,.025); }
+    .tl .head { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--brand); pointer-events: none; }
+    .tl .mk { position: absolute; bottom: 4px; width: 11px; height: 11px; margin-left: -5px; border-radius: 50%; border: 2px solid #070b14; cursor: pointer; }
+    .tc { font: 700 20px ui-monospace, monospace; color: var(--brand); }
+    .stamp { font: 700 13px ui-monospace, monospace; color: #111; background: var(--brand); border-radius: 6px; padding: 4px 9px; cursor: pointer; }
+    .stamp.indep { background: #1a2440; color: var(--ink); border: 1px dashed var(--accent); }
+    .note-card { background: #0d1426; border: 1px solid var(--line); border-left: 4px solid var(--brand); border-radius: 10px; padding: 10px 12px; cursor: pointer; }
+    .note-card.active { box-shadow: 0 0 0 2px var(--accent); }
+    .note-meta { display: flex; gap: 8px; align-items: center; font: 600 11px ui-monospace, monospace; color: var(--muted); margin-bottom: 5px; }
+    .note-meta .t { color: var(--brand); }
+    .note-meta .x { margin-left: auto; display: flex; gap: 6px; }
+    .note-meta .x button { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 13px; }
+    .imgrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .imgdrop { border: 1px dashed var(--line); border-radius: 10px; padding: 5px 10px; font-size: 12.5px; color: var(--muted); cursor: pointer; user-select: none; }
+    .imgdrop.over, aside.card.drag { border-color: var(--accent); background: rgba(56,189,248,.07); }
+    .thumbs { display: flex; gap: 7px; flex-wrap: wrap; }
+    .thumb { position: relative; width: 66px; height: 42px; border-radius: 7px; overflow: hidden; border: 1px solid var(--line); background: #070b14; }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
+    .thumb .rm { position: absolute; top: 2px; right: 2px; width: 17px; height: 17px; padding: 0; border: 0; border-radius: 50%; background: rgba(5,8,16,.88); color: var(--ink); font-size: 10px; line-height: 17px; cursor: pointer; }
+    .note-imgs { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .note-imgs img { width: 78px; height: 50px; object-fit: cover; border-radius: 7px; border: 1px solid var(--line); cursor: zoom-in; }
+    .lightbox { position: fixed; inset: 0; z-index: 60; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 20px; background: rgba(0,0,0,.92); }
+    .lightbox.show { display: flex; }
+    .lightbox img { max-width: 94vw; max-height: 78vh; border-radius: 10px; background: #070b14; }
+    .lightbox .lcap { max-width: 900px; text-align: center; font-size: 14px; color: var(--ink); white-space: pre-wrap; }
+    @media (max-width: 960px) { .rev-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body data-page="review">
+  <div id="nav"></div>
+  <main>
+    <h1>📝 Video Review Tool</h1>
+    <p class="lead">Watch the newest render, jump by scene, and leave timecoded feedback notes. Notes are stored per render version. Attach screenshots or reference images to a note — pick, drop or paste them — to show the fix you want.</p>
+
+    <section class="card" style="margin:0 0 14px;padding:14px 16px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span class="pill gold">🎬 YouTube Thumbnail · 1280×720</span>
+          <span class="muted" style="font-size:13px">PROMPTS ❌ → AGENTS + MCP ✅ · PASSED 92% · Erdem’s face (built by <code>tools/render/compose-thumbnail.py</code>) · <a href="/video/assets/cards/youtube-thumbnail-full.jpg?v={{APP_VERSION}}" target="_blank">full size</a></span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <a class="btn" href="/video/assets/cards/youtube-thumbnail.png?v={{APP_VERSION}}" download="forward-deployed-engineer-youtube-thumbnail.png">⬇ Download PNG</a>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:minmax(260px,460px) minmax(200px,320px);gap:12px;align-items:center">
+        <a href="/video/assets/cards/youtube-thumbnail.png?v={{APP_VERSION}}" target="_blank" style="display:block;border-radius:12px;overflow:hidden;border:2px solid var(--brand)">
+          <img src="/video/assets/cards/youtube-thumbnail.png?v={{APP_VERSION}}" alt="YouTube thumbnail: Prompts crossed out, Agents + MCP, Passed 92%, with Erdem on the left" style="width:100%;display:block;aspect-ratio:16/9;object-fit:cover">
+        </a>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Connects directly to Frame 1</div>
+          <img src="/video/frames/initial-format-v1/s1-1.jpg?v={{APP_VERSION}}" alt="Frame 1: AI just raised the bar again" style="width:100%;border-radius:10px;border:1px solid var(--line);aspect-ratio:16/9;object-fit:cover">
+        </div>
+      </div>
+    </section>
+
+    <div class="toolbar" style="margin:0 0 12px">
+      <label class="stat">Render version
+        <select id="vsel" style="width:auto;min-width:220px">
+          <option value="format-v12" data-src="/video/renders/initial-format-v12.mp4" data-json="/video/renders/initial-format-v12.json" selected>format-v12 · Tighter S1 + S7 Skool lab + clean S9 CTA (voice clone) + caption fixes · 12:13</option>
+          <option value="format-v11" data-src="/video/renders/initial-format-v11.mp4" data-json="/video/renders/initial-format-v11.json">format-v11 · v10 + Age 46 in S1 + centered animated no-face end card · 12:50 · superseded by v12</option>
+          <option value="format-v10" data-src="/video/renders/initial-format-v10-web.mp4" data-json="/video/renders/initial-format-v10.json">format-v10 · Your 13 v9 notes: clean-plate key (full head and hair), marked cuts and silences out, cruise ship clip, real Skool pages, dissolves · 12:50 · superseded by v11</option>
+          <option value="format-v9" data-src="/video/renders/initial-format-v9.mp4" data-json="/video/renders/initial-format-v9.json">format-v9 · Publish candidate: no watermark, 10 Mbps H.264 + 192 kbps AAC (−14 LUFS / −1 dBTP), 1-line keyword captions, punch-in screens, 12s end card · 14:46</option>
+          <option value="format-v8" data-src="/video/renders/initial-format-v8.mp4" data-json="/video/renders/initial-format-v8.json">format-v8 · A-roll v5: crispier unsharp A-roll, tightened silences, S1/S2/S6/S8 visual &amp; timing fixes · 14:38 · superseded by v9</option>
+          <option value="format-v7" data-src="/video/renders/initial-format-v7.mp4" data-json="/video/renders/initial-format-v7.json">format-v7 · A-roll v4: v6 + generated fal.ai comic/sketch B-roll (T-Rex, University attempts 1 &amp; 2, S3 overhead sketch) · 14:53 · superseded by v8</option>
+          <option value="format-v6" data-src="/video/renders/initial-format-v6.mp4" data-json="/video/renders/initial-format-v6.json">format-v6 · A-roll v3: 1.1x pace, silence-trimmed, last-take-only, zero-stretch + hands-out-of-box, clean SFX, script-fixed non-overlapping red-in-white captions · 14:53 · superseded by v7</option>
+          <option value="format-v5" data-src="/video/renders/initial-format-v5.mp4" data-json="/video/renders/initial-format-v5.json">format-v5 · A-roll v2: zoomed MCU crop + fixed head key, fal.ai music &amp; SFX (−14 LUFS), animated red-in-white captions · 17:45 · superseded by v6</option>
+          <option value="format-v4" data-src="/video/renders/initial-format-v4.mp4" data-json="/video/renders/initial-format-v4.json">format-v4 · A-roll v1: first green-screen + Zoom WAV composite · 17:45 · superseded by v5</option>
+          <option value="format-v1" data-src="/video/renders/initial-format-v1.mp4" data-json="/video/renders/initial-format-v1.json">format-v1 · Initial draft from the screenplay: Kokoro bm_daniel VO, A-roll placeholders, comic panels, diagrams, 8–12-word captions · 10:09 (current)</option>
+          <option value="format-v3" data-src="/video/renders/initial-format-v3.mp4" data-json="/video/renders/initial-format-v3.json">format-v3 · Frames candidate: v2 + prompter script edits (S1 “which”, S2 “AI”, S9 upcoming video), S1/S2/S9 re-voiced · 10:06 · 🔒 awaiting frames approval (review /frames?v=initial-format-v3 first)</option>
+          <option value="format-v2" data-src="/video/renders/initial-format-v2.mp4" data-json="/video/renders/initial-format-v2.json">format-v2 · Frames candidate: shot-list screens in S1, S3, S5, S7 · 10:09 · superseded by v3</option>
+        </select>
+      </label>
+      <button class="btn" id="implementedBtn" title="Archive current notes as implemented and clear active notes">✅ Mark Implemented &amp; Clear Notes</button>
+      <a class="btn" id="framesLink" href="/frames?v=initial-format-v10">🖼️ Frames →</a>
+      <a class="btn" href="/videos">📺 YouTube Publish</a>
+      <a class="btn" href="/generations">✨ Generations</a>
+    </div>
+    <div class="toolbar" style="margin:0 0 12px;gap:10px;flex-wrap:wrap">
+      <label class="stat">Subtitle cue
+        <select id="subSel" style="width:auto;max-width:440px"><option value="">Loading subtitles…</option></select>
+      </label>
+      <label class="stat">Sound effect
+        <select id="sfxSel" style="width:auto">
+          <option value="/video/assets/audio/sfx/whoosh.wav">whoosh.wav (scene cut)</option>
+          <option value="/video/assets/audio/sfx/pop.wav">pop.wav (card/screen pop)</option>
+          <option value="/video/assets/audio/sfx/hit.wav">hit.wav (endscreen chime)</option>
+          <option value="/video/assets/audio/music/bed.wav">music/bed.wav (ambient bed)</option>
+        </select>
+      </label>
+      <button class="btn" id="sfxPlayBtn" type="button">🔊 Play SFX</button>
+      <audio id="sfxAud" preload="none"></audio>
+    </div>
+    <div class="card" id="genUsedBox" style="margin:0 0 12px;padding:10px 14px;font-size:13px">Loading generated assets used…</div>
+
+    <div class="rev-grid">
+      <div class="rev-left">
+        <video id="vid" controls preload="metadata" playsinline src="/video/renders/initial-format-v12.mp4?v={{APP_VERSION}}"></video>
+        <div class="toolbar" style="margin:0">
+          <button class="btn" data-k="j">⏪ J −5s</button>
+          <button class="btn primary" data-k="k">⏯ K / Space</button>
+          <button class="btn" data-k="l">L +5s ⏩</button>
+          <button class="btn" data-k=",">◀︎ 1 frame</button>
+          <button class="btn" data-k=".">1 frame ▶︎</button>
+          <span class="tc" id="nowTc" style="margin-left:auto">00:00.0</span>
+        </div>
+        <div class="toolbar" style="margin:0;gap:8px;flex-wrap:wrap;background:#0d1426;padding:8px 10px;border-radius:10px;border:1px solid var(--line)">
+          <button class="btn" id="cutInBtn" type="button" title="Mark start of section to cut ([)">✂️ Set In</button>
+          <button class="btn" id="cutOutBtn" type="button" title="Mark end of section to cut (])">✂️ Set Out</button>
+          <span class="tc" id="cutRange" style="font-size:13px;color:var(--bad)">In: — → Out: —</span>
+          <input id="cutReason" placeholder="Optional reason (e.g. silence / retake)" style="flex:1;min-width:160px;padding:6px 10px;font-size:13px">
+          <button class="btn" id="addCutBtn" type="button" style="background:rgba(248,113,113,0.18);border-color:var(--bad);color:#fecaca">➕ Add Cutout</button>
+        </div>
+        <div class="tl" id="tl" title="Click to seek · dots are your notes"></div>
+        <div class="card">
+          <div style="font-weight:700" id="nowScene">Loading scenes…</div>
+          <p class="stat" id="nowLine" style="margin:6px 0 0"></p>
+        </div>
+        <div class="card" id="expectedCard" style="border-left:4px solid var(--bad)">
+          <div style="font-weight:700;margin-bottom:8px">🎯 Expected for This Scene &amp; Production Gaps</div>
+          <div class="grid cols-2" style="gap:10px">
+            <div style="background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.45);border-radius:10px;padding:10px">
+              <div style="font-size:11px;text-transform:uppercase;color:var(--bad);font-weight:800">🔴 GAP · Voiceover Needed</div>
+              <div id="expVo" style="font-size:13px;margin-top:4px"></div>
+            </div>
+            <div id="expArollBox" style="background:rgba(248,113,113,0.08);border:1px solid rgba(248,113,113,0.45);border-radius:10px;padding:10px">
+              <div id="expArollTitle" style="font-size:11px;text-transform:uppercase;color:var(--bad);font-weight:800">🔴 GAP · A-Roll Needed (Face-Cam)</div>
+              <div id="expAroll" style="font-size:13px;margin-top:4px"></div>
+            </div>
+            <div style="background:#0d1426;border:1px solid var(--line);border-radius:10px;padding:10px">
+              <div class="stat" style="font-size:11px;text-transform:uppercase">🎞️ Expected B-Roll / Visual</div>
+              <div id="expBroll" style="font-size:13px;margin-top:4px"></div>
+            </div>
+            <div style="background:#0d1426;border:1px solid var(--line);border-radius:10px;padding:10px">
+              <div class="stat" style="font-size:11px;text-transform:uppercase">✨ Feeling &amp; Audio Bed</div>
+              <div id="expFeel" style="font-size:13px;margin-top:4px"></div>
+            </div>
+          </div>
+        </div>
+        <p class="stat">Shortcuts: <b>N</b> new note · <b>G</b> general note · <b>Space/K</b> play/pause · <b>J/L</b> ±5s · <b>,/.</b> ±1 frame · <b>⌘/Ctrl+Enter</b> save</p>
+        <details class="card" id="histBox">
+          <summary style="cursor:pointer;font-weight:700">🕘 Implemented Review History</summary>
+          <div id="histList" style="margin-top:10px;display:flex;flex-direction:column;gap:8px"></div>
+        </details>
+      </div>
+
+      <aside class="card" id="formCard" style="display:flex;flex-direction:column;gap:12px">
+        <div class="toolbar" style="margin:0">
+          <span class="stamp" id="formTc" title="Click to stamp current time">00:00.0</span>
+          <label class="stat" style="cursor:pointer"><input type="checkbox" id="noTc"> 🌐 General note</label>
+        </div>
+        <div class="grid cols-2" style="gap:8px">
+          <select id="cat">
+            <option value="visual">🎨 Visual</option>
+            <option value="cutout">✂️ Cut out</option>
+            <option value="visual effects">✨ Visual effects</option>
+            <option value="sound effects">🔊 Sound effects</option>
+            <option value="subtitle">📝 Subtitle</option>
+            <option value="voice">🎙️ Voice</option>
+            <option value="script">✍️ Script</option>
+            <option value="timing">⏱️ Timing</option>
+            <option value="other">💬 Other</option>
+          </select>
+          <select id="prio">
+            <option value="must">Must fix</option>
+            <option value="should" selected>Should</option>
+            <option value="nice">Nice to have</option>
+          </select>
+        </div>
+        <textarea id="txt" rows="3" placeholder="What should change at this timestamp?"></textarea>
+        <div class="imgrow">
+          <button class="btn" type="button" id="imgPick">🖼️ Add image</button>
+          <span class="stat" style="font-size:12px">or drop / paste a screenshot or reference · saved with this note</span>
+          <input type="file" id="imgFile" accept="image/*" multiple hidden>
+        </div>
+        <div class="thumbs" id="pendingThumbs"></div>
+        <div class="toolbar" style="margin:0">
+          <button class="btn primary" id="saveBtn">＋ Add note</button>
+          <button class="btn" id="cancelBtn" hidden>Cancel</button>
+          <button class="btn" id="copyBtn" style="margin-left:auto">📋 Copy</button>
+          <button class="btn" id="downloadBtn">⬇ Download</button>
+          <button class="btn danger" id="clearAllBtn">🗑️ Clear all</button>
+        </div>
+        <div class="stat" id="count">0 NOTES</div>
+        <div id="list" style="display:flex;flex-direction:column;gap:8px;max-height:380px;overflow:auto"></div>
+      </aside>
+    </div>
+  </main>
+  <footer>Notes and their guide images are saved locally in your browser (<code>dp-review-notes-v1</code>).</footer>
+
+  <div class="lightbox" id="lb">
+    <img id="lbImg" alt="Review reference image">
+    <div class="lcap" id="lbCap"></div>
+    <div class="toolbar" style="margin:0">
+      <button class="btn" id="lbPrev">◀ Prev</button>
+      <button class="btn" id="lbNext">Next ▶</button>
+      <button class="btn" id="lbDl">⬇ Save image</button>
+      <button class="btn" id="lbClose">✕ Close (Esc)</button>
+    </div>
+  </div>
+
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const KEY_PREFIX = 'dp-review-notes-';
+    const HIST_KEY = 'dp-review-history-v1';
+    const vsel = document.getElementById('vsel');
+    const urlV = new URLSearchParams(location.search).get('v');
+    if (urlV) {
+      const normV = urlV.replace(/^initial-/, '');
+      if ([...vsel.options].some(o => o.value === normV)) vsel.value = normV;
+    }
+    let VERSION = vsel.value;
+    const notesKey = () => KEY_PREFIX + VERSION;
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fmt = (s) => {
+      const m = Math.floor(s / 60);
+      const r = (s % 60).toFixed(1).padStart(4, '0');
+      return `${String(m).padStart(2, '0')}:${r}`;
+    };
+
+    const vid = document.getElementById('vid');
+    vid.src = `${vsel.selectedOptions[0].dataset.src}?v={{APP_VERSION}}`;
+    const tl = document.getElementById('tl');
+    let scenes = [];
+    let framesById = {};
+    let lines = {};
+    let total = 262;
+    let stampT = 0;
+    let editingId = null;
+    let notes = JSON.parse(localStorage.getItem(notesKey()) || localStorage.getItem('dp-review-notes-v1') || '[]');
+    let history = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
+    let pending = [];
+    let lbList = [];
+    let lbIdx = 0;
+    const MAX_IMGS = 4;
+    const IMG_MAX_W = 1280;
+    const IMG_MAX_BYTES = 320 * 1024;
+    const save = () => {
+      try { localStorage.setItem(notesKey(), JSON.stringify(notes)); return true; }
+      catch { alert('Browser storage is full — remove a note or some images, then save again.'); return false; }
+    };
+    const saveHist = () => {
+      try { localStorage.setItem(HIST_KEY, JSON.stringify(history)); }
+      catch { alert('Browser storage is full — clear some history images, then try again.'); }
+    };
+    const noteCaption = (n) => `${n.noTc ? 'GENERAL' : fmt(n.t)} · ${String(n.scene || '').toUpperCase()} · ${n.text || '(image only)'}`;
+    const lbItems = (imgs, cap) => (imgs || []).map(im => ({ src: im.data || im.src, name: im.name || 'review-image.jpg', cap }));
+    function openLb(items, i) {
+      if (!items || !items.length) return;
+      lbList = items;
+      lbIdx = Math.max(0, Math.min(items.length - 1, Number(i) || 0));
+      const it = lbList[lbIdx];
+      document.getElementById('lbImg').src = it.src;
+      document.getElementById('lbCap').textContent = `${it.name}${it.cap ? ' · ' + it.cap : ''}${lbList.length > 1 ? ` (${lbIdx + 1}/${lbList.length})` : ''}`;
+      document.getElementById('lb').classList.add('show');
+    }
+    const closeLb = () => document.getElementById('lb').classList.remove('show');
+
+    function renderHistory() {
+      const box = document.getElementById('histList');
+      if (!history.length) {
+        box.innerHTML = '<div class="stat">No implemented review rounds archived yet.</div>';
+        return;
+      }
+      box.innerHTML = history.map((h, hi) => `
+        <div style="background:#0d1426;border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:8px;padding:10px">
+          <div class="stat"><b>${esc(h.version)}</b> · implemented ${new Date(h.at).toLocaleString()} · ${h.count} notes</div>
+          <ul style="margin:6px 0 0 18px;font-size:13px">${(h.items || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+          ${(h.imgs && h.imgs.length) ? `<div class="note-imgs">${h.imgs.map((im, i) => `<img src="${im.src}" alt="${esc(im.name || '')}" data-h="${hi}" data-i="${i}" title="${esc(im.name || '')}">`).join('')}</div>` : ''}
+        </div>`).join('');
+    }
+
+    vsel.addEventListener('change', () => {
+      VERSION = vsel.value;
+      const opt = vsel.selectedOptions[0];
+      vid.src = `${opt.dataset.src}?v={{APP_VERSION}}`;
+      notes = JSON.parse(localStorage.getItem(notesKey()) || '[]');
+      renderList();
+      drawTimeline();
+      updateNow();
+    });
+
+    document.getElementById('implementedBtn').addEventListener('click', () => {
+      const items = notes.map(n => `[${n.noTc ? 'GENERAL' : fmt(n.t)}] ${String(n.scene || '').toUpperCase()}: ${n.text}`);
+      history.unshift({ version: VERSION, at: new Date().toISOString(), count: notes.length, items, imgs: notes.flatMap(n => lbItems(n.imgs, noteCaption(n))) });
+      saveHist();
+      fetch('/api/activity', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'review implemented', detail: `${VERSION}: ${notes.length} notes implemented & cleared` }),
+      }).catch(() => {});
+      notes = [];
+      localStorage.removeItem('dp-review-notes-v1');
+      save();
+      renderList();
+      drawTimeline();
+      renderHistory();
+    });
+
+    function sceneAt(t) {
+      let cur = scenes[0] || { id: 's1', label: 'S1', start: 0 };
+      for (const s of scenes) if (t >= s.start) cur = s;
+      return cur;
+    }
+    function syncStamp() {
+      const indep = document.getElementById('noTc').checked;
+      const el = document.getElementById('formTc');
+      el.textContent = indep ? '🌐 GENERAL' : fmt(stampT);
+      el.classList.toggle('indep', indep);
+    }
+    function drawTimeline() {
+      tl.innerHTML = '';
+      scenes.forEach((s, i) => {
+        const end = i + 1 < scenes.length ? scenes[i + 1].start : total;
+        const d = document.createElement('div');
+        d.className = 'seg';
+        d.style.left = (s.start / total * 100) + '%';
+        d.style.width = ((end - s.start) / total * 100) + '%';
+        d.textContent = s.id.toUpperCase();
+        d.title = s.label;
+        tl.appendChild(d);
+      });
+      notes.filter(n => !n.noTc && n.t != null).forEach(n => {
+        if (n.cutEnd != null && n.cutEnd > n.t) {
+          const r = document.createElement('div');
+          r.style.cssText = `position:absolute;top:0;bottom:0;left:${n.t / total * 100}%;width:${(n.cutEnd - n.t) / total * 100}%;background:rgba(248,113,113,0.38);border-left:2px solid #f87171;border-right:2px solid #f87171;cursor:pointer;z-index:2`;
+          r.title = `✂️ Cut ${fmt(n.t)} → ${fmt(n.cutEnd)} · ${n.text}`;
+          r.onclick = (e) => { e.stopPropagation(); vid.currentTime = n.t; };
+          tl.appendChild(r);
+        }
+        const m = document.createElement('div');
+        m.className = 'mk';
+        m.style.left = (n.t / total * 100) + '%';
+        m.style.background = n.cat === 'cutout' ? '#f87171' : '#38bdf8';
+        m.title = `${fmt(n.t)} · ${n.text}`;
+        m.onclick = (e) => { e.stopPropagation(); vid.currentTime = n.t; };
+        tl.appendChild(m);
+      });
+      const h = document.createElement('div');
+      h.className = 'head'; h.id = 'head';
+      tl.appendChild(h);
+      moveHead();
+    }
+    function moveHead() {
+      const h = document.getElementById('head');
+      if (h && total) h.style.left = (vid.currentTime / total * 100) + '%';
+    }
+    function updateNow() {
+      const t = vid.currentTime;
+      const s = sceneAt(t);
+      const id = s.id.toUpperCase();
+      const f = framesById[id] || {};
+      document.getElementById('nowTc').textContent = fmt(t);
+      document.getElementById('nowScene').textContent = s.label || '';
+      document.getElementById('nowLine').textContent = lines[id] || '';
+      const words = (f.vo || '').trim().split(/\s+/).filter(Boolean).length;
+      document.getElementById('expVo').innerHTML = `<b style="color:var(--bad)">Own Voiceover Needed</b> · ${words} words (${esc(f.time || '')})<br><span class="stat">Currently Kokoro draft (<code>bm_daniel</code>)</span>`;
+      const isEnd = /end card/i.test(f.framing || '');
+      const aBox = document.getElementById('expArollBox');
+      const aTitle = document.getElementById('expArollTitle');
+      if (isEnd) {
+        aBox.style.background = '#0d1426';
+        aBox.style.borderColor = 'var(--line)';
+        aTitle.style.color = 'var(--ok)';
+        aTitle.textContent = '✓ A-Roll Not Required (End Card)';
+        document.getElementById('expAroll').innerHTML = `<span class="pill blue">End Card</span><br><span class="stat">Logo + Skool link only</span>`;
+      } else {
+        aBox.style.background = 'rgba(248,113,113,0.08)';
+        aBox.style.borderColor = 'rgba(248,113,113,0.45)';
+        aTitle.style.color = 'var(--bad)';
+        aTitle.textContent = '🔴 GAP · A-Roll Needed (Face-Cam)';
+        document.getElementById('expAroll').innerHTML = `<span class="pill" style="background:rgba(248,113,113,0.2);color:var(--bad)">${esc(f.framing || 'Face cam')}</span> <b style="color:var(--bad)">Face-cam shot missing</b><br><span class="stat">Record real presenter A-roll</span>`;
+      }
+      document.getElementById('expBroll').innerHTML = `${esc(f.visual || '—')}<br><span class="stat">Previs asset: <code>${esc(f.image || 'none')}</code></span>`;
+      document.getElementById('expFeel').innerHTML = `<b>${esc(f.feel || '—')}</b><br><span class="stat">Audio: ${esc(f.audio || '—')}</span>`;
+      if (!editingId && document.activeElement !== document.getElementById('txt')) {
+        stampT = t; syncStamp();
+      }
+      moveHead();
+    }
+    function renderList() {
+      notes.sort((a, b) => (a.noTc ? -1 : a.t) - (b.noTc ? -1 : b.t));
+      document.getElementById('count').textContent = `${notes.length} ${notes.length === 1 ? 'NOTE' : 'NOTES'}`;
+      const list = document.getElementById('list');
+      if (!notes.length) {
+        list.innerHTML = '<div class="stat">No notes yet. Play the video, press <b>N</b>, type, and save.</div>';
+        return;
+      }
+      list.innerHTML = notes.map(n => `
+        <div class="note-card" data-id="${n.id}" ${n.cat === 'cutout' ? 'style="border-left:4px solid var(--bad)"' : ''}>
+          <div class="note-meta">
+            <span class="t" ${n.cat === 'cutout' ? 'style="color:var(--bad)"' : ''}>${n.noTc ? '🌐 GENERAL' : (n.cutEnd != null ? `✂️ ${fmt(n.t)} → ${fmt(n.cutEnd)}` : fmt(n.t))}</span>
+            <span>${esc((n.scene || '').toUpperCase())}</span>
+            <span>${esc(n.cat)} · ${esc(n.prio)}</span>
+            <span class="x"><button data-act="edit">✎</button><button data-act="del">✕</button></span>
+          </div>
+          <div style="font-size:14px;white-space:pre-wrap">${n.text ? esc(n.text) : '<span class="stat">(image only)</span>'}</div>
+          ${(n.imgs && n.imgs.length) ? `<div class="note-imgs">${n.imgs.map((im, i) => `<img src="${im.data}" alt="${esc(im.name)}" data-note="${n.id}" data-i="${i}" title="${esc(im.name)}">`).join('')}</div>` : ''}
+        </div>`).join('');
+    }
+    function fileToImage(file) {
+      return new Promise((resolve, reject) => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('unreadable image')); };
+        img.src = url;
+      });
+    }
+    async function compressImage(file) {
+      const img = await fileToImage(file);
+      let w = Math.min(img.naturalWidth, IMG_MAX_W);
+      let h = Math.max(1, Math.round(img.naturalHeight * (w / img.naturalWidth)));
+      let data = '';
+      for (let pass = 0; pass < 4 && !data; pass++) {
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#0b1020'; ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        for (let q = 0.82; q >= 0.48; q -= 0.08) {
+          const out = canvas.toDataURL('image/jpeg', q);
+          if (out.length * 0.75 <= IMG_MAX_BYTES) { data = out; break; }
+        }
+        if (!data) { w = Math.round(w * 0.78); h = Math.round(h * 0.78); }
+      }
+      return { name: (file.name || 'clipboard-image').replace(/\.[a-z0-9]+$/i, '') + '.jpg', data, w, h };
+    }
+    async function addFiles(files) {
+      const imgs = [...files].filter(f => /^image\//.test(f.type || ''));
+      for (const f of imgs) {
+        if (pending.length >= MAX_IMGS) { alert(`Up to ${MAX_IMGS} images per note.`); break; }
+        if (f.size > 15 * 1024 * 1024) { alert(`${f.name || 'That image'} is larger than 15 MB.`); continue; }
+        try {
+          const im = await compressImage(f);
+          if (im.data) pending.push(im); else alert(`Could not compress ${f.name || 'that image'}.`);
+        } catch { alert(`Could not read ${f.name || 'that image'}.`); }
+      }
+      renderPending();
+    }
+    function renderPending() {
+      document.getElementById('pendingThumbs').innerHTML = pending.map((im, i) => `
+        <div class="thumb" title="${esc(im.name)}">
+          <img src="${im.data}" alt="${esc(im.name)}" data-lb="${i}">
+          <button class="rm" data-rm="${i}" title="Remove image">✕</button>
+        </div>`).join('');
+    }
+    function saveNote() {
+      const txt = document.getElementById('txt');
+      const text = txt.value.trim();
+      const imgs = pending.slice();
+      if (!text && !imgs.length) { txt.focus(); return; }
+      const noTc = document.getElementById('noTc').checked;
+      const s = noTc ? { id: 'all', label: 'General' } : sceneAt(stampT);
+      if (editingId) {
+        const n = notes.find(x => x.id === editingId);
+        Object.assign(n, { noTc, t: noTc ? null : +stampT.toFixed(2), scene: s.id, cat: document.getElementById('cat').value, prio: document.getElementById('prio').value, text, imgs });
+        editingId = null;
+        document.getElementById('cancelBtn').hidden = true;
+        document.getElementById('saveBtn').textContent = '＋ Add note';
+      } else {
+        notes.push({ id: Date.now().toString(36), noTc, t: noTc ? null : +stampT.toFixed(2), scene: s.id, cat: document.getElementById('cat').value, prio: document.getElementById('prio').value, text, imgs });
+      }
+      pending = []; renderPending();
+      txt.value = ''; document.getElementById('noTc').checked = false;
+      save(); renderList(); drawTimeline(); syncStamp();
+    }
+
+    tl.addEventListener('click', (e) => {
+      const r = tl.getBoundingClientRect();
+      vid.currentTime = Math.max(0, Math.min(total, ((e.clientX - r.left) / r.width) * total));
+    });
+    vid.addEventListener('timeupdate', updateNow);
+    vid.addEventListener('seeked', updateNow);
+    document.getElementById('noTc').addEventListener('change', syncStamp);
+    document.getElementById('formTc').onclick = () => { document.getElementById('noTc').checked = false; stampT = vid.currentTime; syncStamp(); };
+    document.getElementById('saveBtn').onclick = saveNote;
+    document.getElementById('cancelBtn').onclick = () => { editingId = null; pending = []; renderPending(); document.getElementById('txt').value = ''; document.getElementById('cancelBtn').hidden = true; document.getElementById('saveBtn').textContent = '＋ Add note'; };
+    document.getElementById('list').addEventListener('click', (e) => {
+      const img = e.target.closest('img[data-note]');
+      if (img) {
+        const n = notes.find(x => x.id === img.dataset.note);
+        if (n) openLb(lbItems(n.imgs, noteCaption(n)), img.dataset.i);
+        return;
+      }
+      const card = e.target.closest('.note-card'); if (!card) return;
+      const n = notes.find(x => x.id === card.dataset.id); if (!n) return;
+      if (e.target.dataset.act === 'del') {
+        if (editingId === n.id) { editingId = null; pending = []; renderPending(); document.getElementById('cancelBtn').hidden = true; document.getElementById('saveBtn').textContent = '＋ Add note'; }
+        notes = notes.filter(x => x !== n); save(); renderList(); drawTimeline(); return;
+      }
+      if (e.target.dataset.act === 'edit') {
+        editingId = n.id; document.getElementById('noTc').checked = !!n.noTc; stampT = n.t || vid.currentTime; syncStamp();
+        document.getElementById('cat').value = n.cat; document.getElementById('prio').value = n.prio; document.getElementById('txt').value = n.text;
+        pending = (n.imgs || []).slice(); renderPending();
+        document.getElementById('cancelBtn').hidden = false; document.getElementById('saveBtn').textContent = '✔ Update';
+        vid.pause(); document.getElementById('txt').focus(); return;
+      }
+      if (!n.noTc && n.t != null) vid.currentTime = n.t;
+    });
+    document.getElementById('imgPick').onclick = () => document.getElementById('imgFile').click();
+    document.getElementById('imgFile').addEventListener('change', (e) => { addFiles(e.target.files); e.target.value = ''; });
+    document.getElementById('txt').addEventListener('paste', (e) => {
+      const files = [...(e.clipboardData?.files || [])];
+      if (files.length) { e.preventDefault(); addFiles(files); }
+    });
+    const formCard = document.getElementById('formCard');
+    ['dragenter', 'dragover'].forEach(t => formCard.addEventListener(t, (e) => {
+      if ([...(e.dataTransfer?.types || [])].includes('Files')) { e.preventDefault(); formCard.classList.add('drag'); }
+    }));
+    ['dragleave', 'dragend'].forEach(t => formCard.addEventListener(t, () => formCard.classList.remove('drag')));
+    formCard.addEventListener('drop', (e) => {
+      if (e.dataTransfer?.files?.length) { e.preventDefault(); formCard.classList.remove('drag'); addFiles(e.dataTransfer.files); }
+    });
+    document.getElementById('pendingThumbs').addEventListener('click', (e) => {
+      const rm = e.target.closest('[data-rm]');
+      if (rm) { pending.splice(Number(rm.dataset.rm), 1); renderPending(); return; }
+      const img = e.target.closest('img[data-lb]');
+      if (img) openLb(pending.map(im => ({ src: im.data, name: im.name })), img.dataset.lb);
+    });
+    document.getElementById('histList').addEventListener('click', (e) => {
+      const img = e.target.closest('img[data-h]');
+      if (!img) return;
+      const h = history[Number(img.dataset.h)];
+      if (h) openLb(h.imgs || [], img.dataset.i);
+    });
+    document.getElementById('lbPrev').onclick = () => openLb(lbList, lbIdx - 1);
+    document.getElementById('lbNext').onclick = () => openLb(lbList, lbIdx + 1);
+    document.getElementById('lbClose').onclick = closeLb;
+    document.getElementById('lbDl').onclick = () => {
+      const it = lbList[lbIdx]; if (!it) return;
+      const a = document.createElement('a');
+      a.href = it.src; a.download = it.name || 'review-image.jpg'; a.click();
+    };
+    document.getElementById('lb').onclick = (e) => { if (e.target.id === 'lb') closeLb(); };
+    document.addEventListener('keydown', (e) => {
+      if (!document.getElementById('lb').classList.contains('show')) return;
+      if (e.key === 'ArrowLeft') openLb(lbList, lbIdx - 1);
+      if (e.key === 'ArrowRight') openLb(lbList, lbIdx + 1);
+      if (e.key === 'Escape') closeLb();
+    });
+    function feedbackMarkdown() {
+      return [
+        `# Video Review Feedback (${VERSION})`,
+        '',
+        ...notes.map((n, i) => {
+          const tc = n.noTc ? 'GENERAL' : (n.cutEnd != null ? `${fmt(n.t)} → ${fmt(n.cutEnd)}` : fmt(n.t));
+          return `${i + 1}. **[${tc}] ${String(n.scene).toUpperCase()} · ${n.cat} · ${n.prio}**: ${n.text || '(image only)'}${(n.imgs && n.imgs.length) ? `\n   🖼️ images: ${n.imgs.map(im => im.name).join(', ')}` : ''}`;
+        })
+      ].join('\n');
+    }
+
+    let cutIn = null, cutOut = null;
+    function syncCutRange() {
+      const el = document.getElementById('cutRange');
+      if (cutIn == null && cutOut == null) { el.textContent = 'In: — → Out: —'; return; }
+      const dur = (cutIn != null && cutOut != null && cutOut > cutIn) ? ` (${(cutOut - cutIn).toFixed(1)}s)` : '';
+      el.textContent = `In: ${cutIn != null ? fmt(cutIn) : '—'} → Out: ${cutOut != null ? fmt(cutOut) : '—'}${dur}`;
+    }
+    document.getElementById('cutInBtn').onclick = () => { cutIn = +vid.currentTime.toFixed(2); syncCutRange(); };
+    document.getElementById('cutOutBtn').onclick = () => { cutOut = +vid.currentTime.toFixed(2); syncCutRange(); };
+    document.getElementById('addCutBtn').onclick = () => {
+      if (cutIn == null || cutOut == null || cutOut <= cutIn) {
+        alert('Set Cut In before Cut Out (play or scrub to start → Set In, then end → Set Out).');
+        return;
+      }
+      const s = sceneAt(cutIn);
+      const reason = document.getElementById('cutReason').value.trim();
+      const dur = (cutOut - cutIn).toFixed(1);
+      const text = `CUT OUT [${fmt(cutIn)} → ${fmt(cutOut)}] (${dur}s)${reason ? ' — ' + reason : ''}`;
+      notes.push({ id: Date.now().toString(36), noTc: false, t: cutIn, cutEnd: cutOut, scene: s.id, cat: 'cutout', prio: 'must', text, imgs: [] });
+      cutIn = null; cutOut = null; document.getElementById('cutReason').value = '';
+      syncCutRange(); save(); renderList(); drawTimeline();
+    };
+    document.getElementById('copyBtn').onclick = async () => {
+      if (!notes.length) return;
+      try {
+        await navigator.clipboard.writeText(feedbackMarkdown());
+        document.getElementById('copyBtn').textContent = '✓ Copied!';
+        setTimeout(() => { document.getElementById('copyBtn').textContent = '📋 Copy'; }, 1500);
+      } catch {}
+    };
+    document.getElementById('downloadBtn').onclick = () => {
+      if (!notes.length) return;
+      const blob = new Blob([feedbackMarkdown() + '\n'], { type: 'text/markdown;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `review-feedback-${VERSION}.md`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    };
+    document.getElementById('clearAllBtn').onclick = () => {
+      if (!notes.length) return;
+      if (!confirm(`Are you sure you want to clear all ${notes.length} feedback note${notes.length === 1 ? '' : 's'} for ${VERSION}?`)) return;
+      notes = [];
+      localStorage.removeItem('dp-review-notes-v1');
+      save();
+      renderList();
+      drawTimeline();
+    };
+    document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => {
+      const k = b.dataset.k;
+      if (k === 'k') vid.paused ? vid.play() : vid.pause();
+      if (k === 'j') vid.currentTime = Math.max(0, vid.currentTime - 5);
+      if (k === 'l') vid.currentTime = Math.min(total, vid.currentTime + 5);
+      if (k === ',') vid.currentTime = Math.max(0, vid.currentTime - 1 / 30);
+      if (k === '.') vid.currentTime = Math.min(total, vid.currentTime + 1 / 30);
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.target.closest('textarea, input, select')) {
+        if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); saveNote(); }
+        return;
+      }
+      if (e.key === ' ' || e.key === 'k') { e.preventDefault(); vid.paused ? vid.play() : vid.pause(); }
+      else if (e.key === 'j') vid.currentTime = Math.max(0, vid.currentTime - 5);
+      else if (e.key === 'l') vid.currentTime = Math.min(total, vid.currentTime + 5);
+      else if (e.key === 'n') { e.preventDefault(); vid.pause(); document.getElementById('noTc').checked = false; stampT = vid.currentTime; syncStamp(); document.getElementById('txt').focus(); }
+      else if (e.key === 'g') { e.preventDefault(); vid.pause(); document.getElementById('noTc').checked = true; syncStamp(); document.getElementById('txt').focus(); }
+      else if (e.key === '[') { e.preventDefault(); document.getElementById('cutInBtn').click(); }
+      else if (e.key === ']') { e.preventDefault(); document.getElementById('cutOutBtn').click(); }
+    });
+
+    Promise.all([
+      fetch(vsel.selectedOptions[0].dataset.json || vsel.selectedOptions[0].dataset.src.replace(/(-web)?\.mp4$/, '.json')).then(r => r.json()),
+      fetch('/api/scripts?doc=ours').then(r => r.json()),
+      fetch('/previs/manifest.json').then(r => r.json())
+    ]).then(([render, script, mf]) => {
+      const latest = script.versions[script.versions.length - 1];
+      const byId = Object.fromEntries((latest.scenes || []).map((s) => [s.id, s]));
+      let start = 0;
+      scenes = (render.scenes || []).map((r) => {
+        const src = byId[r.scene] || {};
+        const dur = Number(r.video_s) || 0;
+        const scene = {
+          id: r.scene.toLowerCase(),
+          label: `${r.scene} · ${src.name || ''}`,
+          start,
+          duration: dur,
+          audioDur: Number(r.audio_s) || 0,
+          vo: String(src.vo || '').replace(/\[[^\]]*\]/g, '').trim(),
+          onscreen: src.onscreen || '',
+          layout: r.layout,
+        };
+        start += dur;
+        return scene;
+      });
+      total = Number(render.total) || start;
+      (mf.frames || []).forEach(f => {
+        const key = f.id.toUpperCase();
+        lines[key] = f.vo;
+        framesById[key] = f;
+      });
+      document.getElementById('nowScene').textContent = `${latest.label} · ${render.total.toFixed(1)} s · ${scenes.length} scenes`;
+      drawTimeline();
+      renderList();
+      renderHistory();
+      updateNow();
+    }).catch((err) => {
+      document.getElementById('nowLine').textContent = `Could not load the render metadata: ${err.message}`;
+    });
+
+    function loadSubtitles() {
+      const opt = vsel.selectedOptions[0];
+      const capUrl = (opt.dataset.src || '').replace(/(-web)?\.mp4$/, '.captions.json');
+      const renderId = (opt.dataset.src || '').split('/').pop().replace(/(-web)?\.mp4$/, '');
+      const fLink = document.getElementById('framesLink');
+      if (fLink) fLink.href = `/frames?v=${encodeURIComponent(renderId)}`;
+      const subSel = document.getElementById('subSel');
+      fetch(capUrl).then(r => r.json()).then(d => {
+        const cues = d.cues || [];
+        subSel.innerHTML = `<option value="">Jump to subtitle (${cues.length} cues)…</option>` +
+          cues.map(c => `<option value="${c.start}">[${fmt(c.start)}] ${esc(c.scene)} · ${esc(c.text)}</option>`).join('');
+      }).catch(() => { subSel.innerHTML = '<option value="">No captions JSON for this render</option>'; });
+      fetch('/data/generations.json?v={{APP_VERSION}}').then(r => r.json()).then(g => {
+        const used = (g.items || []).filter(x => Array.isArray(x.usedIn) && x.usedIn.includes(renderId));
+        const box = document.getElementById('genUsedBox');
+        if (!used.length) {
+          box.innerHTML = `<b>✨ Generations:</b> none used in <code>${esc(renderId)}</code> · <a href="/generations">View all ${g.count || 0} on /generations</a>`;
+        } else {
+          box.innerHTML = `<b>✨ Generations used in <code>${esc(renderId)}</code> (${used.length}/${g.count || used.length}):</b> ` +
+            used.map(x => `<span class="pill green" style="margin:2px 4px">${x.kind === 'music' ? '🎵' : x.kind === 'sfx' ? '🔊' : '🖼️'} ${esc(x.file.split('/').pop())}</span>`).join(' ') +
+            ` · <a href="/generations">Manage on /generations →</a>`;
+        }
+      }).catch(() => {});
+    }
+    loadSubtitles();
+    vsel.addEventListener('change', loadSubtitles);
+    document.getElementById('subSel').addEventListener('change', (e) => {
+      if (!e.target.value) return;
+      vid.currentTime = Number(e.target.value) || 0;
+      vid.play().catch(() => {});
+    });
+    document.getElementById('sfxPlayBtn').addEventListener('click', () => {
+      const a = document.getElementById('sfxAud');
+      a.src = document.getElementById('sfxSel').value + '?v={{APP_VERSION}}';
+      a.currentTime = 0;
+      a.play().catch(() => {});
+    });
+  </script>
+</body>
+</html>

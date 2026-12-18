@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Questions · Forward Deployed Engineer video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    main.wide { max-width: none; padding: 14px 14px 30px; }
+    .q3 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1.05fr); gap: 12px; align-items: start; }
+    .col { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; height: calc(100vh - 150px); min-height: 520px; display: flex; flex-direction: column; overflow: hidden; }
+    .col > header { padding: 10px 12px; border-bottom: 1px solid var(--line); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .col > header h2 { margin: 0; font-size: 16px; flex: 1; }
+    .col > .body { overflow-y: auto; padding: 10px 12px; flex: 1; }
+    @media (max-width: 820px) { .q3 { grid-template-columns: 1fr; } .col { height: auto; max-height: none; } }
+    input, select, textarea { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font: inherit; font-size: 13px; }
+    textarea { width: 100%; resize: vertical; }
+    .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 6px 0; }
+    .chip { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; background: var(--bg); }
+    .chip:hover, .chip.on { color: #111; background: var(--brand); border-color: var(--brand); }
+    .starter { display: block; width: 100%; text-align: left; background: var(--bg); color: var(--text); border: 1px dashed var(--line); border-radius: 8px; padding: 6px 8px; margin: 4px 0; font: inherit; font-size: 13px; cursor: pointer; }
+    .starter:hover { border-color: var(--brand); }
+    .starter small { color: var(--muted); }
+    .qi { border: 1px solid var(--line); border-radius: 10px; padding: 8px; margin: 8px 0; background: var(--bg); }
+    .qi.answered { border-left: 3px solid var(--ok); }
+    .qi.open { border-left: 3px solid var(--brand); }
+    .qi.parked { opacity: .65; }
+    .qi .qt { font-weight: 700; font-size: 14px; margin: 4px 0; }
+    .qi textarea { min-height: 44px; margin-top: 4px; }
+    .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .tile { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+    .tile .n { font-size: 24px; font-weight: 800; line-height: 1.1; }
+    .tile .l { font-size: 12px; color: var(--muted); }
+    .ig { margin: 14px 0 4px; }
+    .ig h3 { margin: 0 0 2px; font-size: 14px; }
+    .ig .sub { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .timeline { display: flex; gap: 2px; height: 34px; }
+    .timeline div { background: var(--brand); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; color: #111; cursor: pointer; min-width: 14px; overflow: hidden; }
+    .timeline div:nth-child(even) { background: #c97f08; }
+    .timeline div:hover, .bar .fill:hover { outline: 2px solid var(--text); }
+    .bars { display: flex; flex-direction: column; gap: 3px; }
+    .bar { display: grid; grid-template-columns: 34px 1fr 54px; gap: 6px; align-items: center; font-size: 12px; cursor: pointer; }
+    .bar .track { position: relative; height: 14px; }
+    .bar .fill { height: 100%; background: var(--accent); border-radius: 0 4px 4px 0; }
+    .bar .fill.hot { background: var(--bad); }
+    .bar .mark { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--text); opacity: .7; }
+    .bar .v { color: var(--muted); text-align: right; }
+    .heat { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 2px; }
+    .heat div { border-radius: 4px; text-align: center; padding: 5px 0; font-size: 11px; font-weight: 800; cursor: pointer; border: 1px solid var(--line); }
+    .facts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .fact { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px; font-size: 12px; }
+    .fact .big { font-size: 20px; font-weight: 800; color: var(--brand); }
+    .fact .src { color: var(--muted); font-size: 11px; }
+    .scene { border-bottom: 1px solid var(--line); padding: 10px 2px; scroll-margin-top: 8px; border-radius: 8px; transition: background .3s; }
+    .scene.flash { background: rgba(245, 158, 11, .14); }
+    .scene .sh { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+    .scene .sh b { font-size: 14px; }
+    .scene .t { color: var(--muted); font-size: 12px; }
+    .scene .vo { margin: 6px 0; line-height: 1.55; font-size: 14px; }
+    .scene .os, .scene .vis { font-size: 12px; color: var(--muted); margin: 2px 0; }
+    .hidevis .scene .vis { display: none; }
+    .qcount { background: var(--brand); color: #111; border-radius: 999px; padding: 0 7px; font-size: 11px; font-weight: 800; }
+    .tagw { color: var(--bad); font-weight: 700; }
+  </style>
+</head>
+<body data-page="questions">
+  <div id="nav"></div>
+  <main class="wide">
+    <div class="toolbar" style="margin:0 0 10px">
+      <b>❔ Questions about the current script</b>
+      <span class="stat">Ask on the left, see the shape of the script in the middle, read it on the right. Click any scene chip, bar or tile to jump to that scene.</span>
+      <span id="status"></span>
+    </div>
+    <div class="q3">
+      <!-- Left: questions -->
+      <section class="col" id="colQ">
+        <header><h2>❔ Questions</h2>
+          <button class="btn" type="button" id="copyPrompt" title="Script + open questions as one prompt for an AI">🤖 Copy AI prompt</button>
+          <button class="btn" type="button" id="copyMd">📋 Markdown</button>
+        </header>
+        <div class="body">
+          <div class="row">
+            <select id="askScene" title="Which scene the question is about"></select>
+            <select id="askKind" title="What kind of question">
+              <option value="own">✍️ My question</option><option value="claim">🔎 Claim / source</option><option value="viewer">👀 Viewer</option>
+              <option value="story">🧵 Story</option><option value="honesty">🏷️ Honesty</option><option value="visual">🎨 Visual</option>
+            </select>
+          </div>
+          <textarea id="askText" rows="3" placeholder="Ask something about the script… (Ctrl/⌘+Enter to add)"></textarea>
+          <div class="row"><button class="btn primary" type="button" id="askBtn">➕ Ask</button><span class="stat" id="starterHint"></span></div>
+          <details open><summary class="stat" style="cursor:pointer">💡 Question starters <span id="starterScope"></span></summary><div id="starters"></div></details>
+          <div class="row" style="margin-top:12px" id="filters"></div>
+          <div id="qlist"></div>
+        </div>
+      </section>
+
+      <!-- Center: infographics -->
+      <section class="col" id="colI">
+        <header><h2>📊 Infographics</h2><span class="stat" id="verLabel"></span></header>
+        <div class="body" id="info"><span class="stat">Loading…</span></div>
+      </section>
+
+      <!-- Right: the script -->
+      <section class="col" id="colS">
+        <header><h2>✍️ Script</h2>
+          <label class="stat"><input type="checkbox" id="showVis"> 🎨 visuals</label>
+          <a class="btn" href="/script?view=focus" style="text-decoration:none">🖤 Focus view</a>
+        </header>
+        <div class="body hidevis" id="script" data-feedback="Questions · script"><span class="stat">Loading…</span></div>
+      </section>
+    </div>
+  </main>
+  <footer>Script from <code>/api/scripts?doc=ours</code> (latest version, read-only); questions saved to <code>/api/questions</code> (store key <code>questions</code>); research numbers read from <code>/research</code>. Spec §16.1.</footer>
+
+  <script src="/assets/save-status.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const KIND = { own: '✍️', claim: '🔎', viewer: '👀', story: '🧵', honesty: '🏷️', visual: '🎨' };
+    const WPM = 150;
+    let scenes = [], version = null, facts = [], Q = { items: [] }, filter = 'open', focusScene = 'all';
+    const wc = (t) => (String(t || '').match(/\S+/g) || []).length;
+    const secs = (t) => { const m = String(t || '').match(/(\d+):(\d+)\s*[-–]\s*(\d+):(\d+)/); return m ? (+m[3] * 60 + +m[4]) - (+m[1] * 60 + +m[2]) : null; };
+    const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+    const short = (t, n = 7) => { const w = String(t).split(/\s+/); return w.slice(0, n).join(' ') + (w.length > n ? '…' : ''); };
+
+    // ---------- save (quiet autosave, verified) ----------
+    const pill = SaveStatus.pill($('status'));
+    let saveTimer = null;
+    function save() {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
+        const saved = await SaveStatus.quiet({
+          save: () => fetch('/api/questions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Q) }),
+          verify: async (s) => (await (await fetch('/api/questions')).json()).updatedAt === s.updatedAt,
+        });
+        if (saved) { Q.updatedAt = saved.updatedAt; pill.saved(`questions · ${Q.items.filter((q) => q.status === 'open').length} open`); } else pill.failed();
+      }, 600);
+    }
+
+    // ---------- question starters, generated from the script ----------
+    function starters(scope) {
+      const out = [];
+      const list = scope === 'all' ? scenes : scenes.filter((s) => s.id === scope);
+      for (const s of list) {
+        const nums = (s.vo.match(/[^.?!]*\d[\d,.]*\s*(%|percent|x|×|million|billion|M\b|in \d)[^.?!]*/gi) || []).slice(0, 2);
+        nums.forEach((n) => out.push({ scene: s.id, kind: 'claim', text: `Where does “${short(n.trim(), 9)}” come from, and is it on /research with a label?` }));
+        (s.vo.match(/\[(CONFIRM|PROOF)[^\]]*\]/g) || []).forEach((t) => out.push({ scene: s.id, kind: 'honesty', text: `What would settle ${t} in ${s.id} before recording?` }));
+        if (/OPINION|I think|hunch/i.test(s.vo)) out.push({ scene: s.id, kind: 'honesty', text: `Is the opinion in ${s.id} clearly labelled as opinion, on screen too?` });
+        if (wc(s.vo) > 110) out.push({ scene: s.id, kind: 'story', text: `${s.id} has ${wc(s.vo)} words: which 30 could go without losing the point?` });
+        const sec = secs(s.time);
+        if (sec && wc(s.vo) / sec * 60 > 170) out.push({ scene: s.id, kind: 'story', text: `${s.id} needs ${Math.round(wc(s.vo) / sec * 60)} wpm to fit ${s.time}: cut words or give it more time?` });
+        if (!s.visual) out.push({ scene: s.id, kind: 'visual', text: `What is on screen in ${s.id} while the voice says “${short(s.vo, 6)}”?` });
+        out.push({ scene: s.id, kind: 'viewer', text: `After ${s.id} (${s.name}), what would a stranger who never heard of me ask next?` });
+        out.push({ scene: s.id, kind: 'story', text: `What is the one sentence a viewer should remember from ${s.id}?` });
+      }
+      if (scope === 'all') {
+        out.unshift(
+          { scene: 'all', kind: 'story', text: 'Does the ending deliver what the hook (S1) promises?' },
+          { scene: 'all', kind: 'story', text: 'Which scene could be cut without losing the argument?' },
+          { scene: 'all', kind: 'claim', text: 'Which headline number on /research is not used in the script, and should it be?' },
+          { scene: 'all', kind: 'viewer', text: 'Where would a viewer stop watching, and why?' },
+          { scene: 'all', kind: 'viewer', text: 'What can a viewer do in the next 10 minutes after watching?' },
+        );
+      }
+      const asked = new Set(Q.items.map((q) => q.text));
+      return out.filter((x) => !asked.has(x.text)).slice(0, scope === 'all' ? 14 : 10);
+    }
+    function paintStarters() {
+      $('starterScope').textContent = focusScene === 'all' ? '· whole script' : `· ${focusScene}`;
+      $('starters').innerHTML = starters(focusScene).map((x, i) =>
+        `<button type="button" class="starter" data-i="${i}">${KIND[x.kind]} ${esc(x.text)} <small>${x.scene}</small></button>`).join('') || '<span class="stat">All starters asked. Write your own.</span>';
+      const list = starters(focusScene);
+      $('starters').querySelectorAll('.starter').forEach((b) => { b.onclick = () => {
+        const x = list[+b.dataset.i];
+        $('askScene').value = x.scene; $('askKind').value = x.kind; $('askText').value = x.text; $('askText').focus();
+        $('starterHint').textContent = 'Edit it, then ➕ Ask.';
+      }; });
+    }
+
+    // ---------- question list ----------
+    function paintFilters() {
+      const n = (st) => Q.items.filter((q) => st === 'all' || q.status === st).length;
+      $('filters').innerHTML = ['open', 'answered', 'parked', 'all'].map((st) =>
+        `<span class="chip ${filter === st ? 'on' : ''}" data-f="${st}">${{ open: '🟠 open', answered: '✅ answered', parked: '💤 parked', all: '📚 all' }[st]} ${n(st)}</span>`).join('') +
+        (focusScene !== 'all' ? ` <span class="chip on" data-clear="1">${focusScene} ✕</span>` : '');
+      $('filters').querySelectorAll('[data-f]').forEach((c) => { c.onclick = () => { filter = c.dataset.f; paintList(); }; });
+      $('filters').querySelector('[data-clear]')?.addEventListener('click', () => setFocus('all'));
+    }
+    function paintList() {
+      paintFilters();
+      const items = Q.items.filter((q) => (filter === 'all' || q.status === filter) && (focusScene === 'all' || q.scene === focusScene));
+      $('qlist').innerHTML = items.length ? items.map((q) => `<div class="qi ${q.status}" data-id="${q.id}">
+          <div class="row" style="margin:0"><span class="chip" data-go="${q.scene}">${q.scene}</span><span class="stat">${KIND[q.kind] || '✍️'}</span>
+            <select data-k="status"><option value="open" ${q.status === 'open' ? 'selected' : ''}>🟠 open</option><option value="answered" ${q.status === 'answered' ? 'selected' : ''}>✅ answered</option><option value="parked" ${q.status === 'parked' ? 'selected' : ''}>💤 parked</option></select>
+            <button class="btn" type="button" data-del="1" title="Delete" style="margin-left:auto;padding:2px 8px">🗑️</button></div>
+          <div class="qt">${esc(q.text)}</div>
+          <textarea data-k="answer" placeholder="Answer (yours, or pasted back from the AI)…">${esc(q.answer)}</textarea></div>`).join('')
+        : '<p class="stat">No questions here yet. Pick a starter or write one.</p>';
+      paintCounts();
+    }
+    $('qlist').addEventListener('input', (e) => {
+      const box = e.target.closest('.qi'); if (!box || !e.target.dataset.k) return;
+      const q = Q.items.find((x) => x.id === box.dataset.id);
+      q[e.target.dataset.k] = e.target.value;
+      if (e.target.dataset.k === 'answer' && e.target.value.trim() && q.status === 'open') { q.status = 'answered'; box.querySelector('select').value = 'answered'; box.className = 'qi answered'; }
+      if (e.target.dataset.k === 'status') { box.className = `qi ${q.status}`; paintFilters(); }
+      paintCounts(); renderInfo(); save();
+    });
+    $('qlist').addEventListener('click', (e) => {
+      if (e.target.dataset.go) return goScene(e.target.dataset.go);
+      if (e.target.dataset.del) { const id = e.target.closest('.qi').dataset.id; Q.items = Q.items.filter((q) => q.id !== id); paintList(); renderInfo(); paintStarters(); save(); }
+    });
+    function ask() {
+      const text = $('askText').value.trim(); if (!text) return;
+      Q.items.unshift({ id: Math.random().toString(36).slice(2, 10), scene: $('askScene').value, kind: $('askKind').value, text, answer: '', status: 'open', createdAt: new Date().toISOString() });
+      $('askText').value = ''; $('starterHint').textContent = '';
+      filter = 'open'; paintList(); paintStarters(); renderInfo(); save();
+    }
+    $('askBtn').onclick = ask;
+    $('askText').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) ask(); });
+    $('askScene').onchange = () => setFocus($('askScene').value);
+
+    // ---------- script (right) ----------
+    function renderScript() {
+      $('script').innerHTML = scenes.map((s) => `<div class="scene" id="sc-${s.id}" data-fb-section="❔ Questions · ${esc(s.id)} ${esc(s.name)}">
+        <div class="sh"><b>${esc(s.id)} · ${esc(s.name)}</b><span class="t">${esc(s.time)} · ${wc(s.vo)} words</span><span class="qcount" data-qc="${s.id}"></span>
+          <button class="btn" type="button" data-ask="${s.id}" style="margin-left:auto;padding:2px 8px">❔ Ask</button></div>
+        <div class="vo">${esc(s.vo).replace(/\[(CONFIRM|PROOF)[^\]]*\]/g, (m) => `<span class="tagw">${m}</span>`)}</div>
+        ${s.onscreen ? `<div class="os">🔤 ${esc(s.onscreen)}</div>` : ''}${s.visual ? `<div class="vis">🎨 ${esc(s.visual)}</div>` : ''}</div>`).join('');
+      $('script').querySelectorAll('[data-ask]').forEach((b) => { b.onclick = () => { setFocus(b.dataset.ask); $('askText').focus(); }; });
+      paintCounts();
+    }
+    function paintCounts() {
+      document.querySelectorAll('[data-qc]').forEach((el) => {
+        const n = Q.items.filter((q) => q.scene === el.dataset.qc && q.status === 'open').length;
+        el.textContent = n ? `❔ ${n}` : ''; el.style.display = n ? '' : 'none';
+      });
+    }
+    $('showVis').onchange = () => $('script').classList.toggle('hidevis', !$('showVis').checked);
+    function goScene(id) {
+      if (id === 'all') return;
+      const el = $(`sc-${id}`); if (!el) return;
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1200);
+    }
+    function setFocus(id) {
+      focusScene = id; $('askScene').value = id; goScene(id); paintStarters(); paintList();
+    }
+
+    // ---------- infographics (center) ----------
+    function renderInfo() {
+      const words = scenes.reduce((a, s) => a + wc(s.vo), 0);
+      const planned = scenes.reduce((a, s) => a + (secs(s.time) || 0), 0);
+      const open = Q.items.filter((q) => q.status === 'open').length, answered = Q.items.filter((q) => q.status === 'answered').length;
+      const tags = { CONFIRM: 0, PROOF: 0, OPINION: 0 };
+      scenes.forEach((s) => { for (const k of Object.keys(tags)) tags[k] += (s.vo.match(new RegExp(k === 'OPINION' ? 'OPINION' : `\\[${k}`, 'g')) || []).length; });
+      const maxW = Math.max(...scenes.map((s) => wc(s.vo)), 1);
+      const paces = scenes.map((s) => { const sec = secs(s.time); return sec ? Math.round(wc(s.vo) / sec * 60) : null; });
+      const maxP = Math.max(200, ...paces.filter(Boolean));
+      const maxQ = Math.max(1, ...scenes.map((s) => Q.items.filter((q) => q.scene === s.id).length));
+      const cited = {}; facts.forEach((f) => f.scenes.forEach((id) => { cited[id] = (cited[id] || 0) + 1; }));
+      $('info').innerHTML = `
+        <div class="tiles">
+          <div class="tile"><div class="n">${words.toLocaleString()}</div><div class="l">📝 words in the voice-over</div></div>
+          <div class="tile"><div class="n">${mmss(words / WPM * 60)}</div><div class="l">⏱️ spoken at ${WPM} wpm · planned ${mmss(planned)}</div></div>
+          <div class="tile"><div class="n">${scenes.length}</div><div class="l">🎬 scenes</div></div>
+          <div class="tile"><div class="n">${open} <span style="font-size:14px;color:var(--muted)">/ ${answered} ✅</span></div><div class="l">❔ open questions / answered</div></div>
+        </div>
+
+        <div class="ig"><h3>🕒 Scene timeline</h3><div class="sub">Width = planned time per scene. Hover for the scene, click to read it.</div>
+          <div class="timeline">${scenes.map((s) => `<div style="flex:${secs(s.time) || 1}" data-go="${s.id}" title="${esc(s.id)} · ${esc(s.name)} · ${esc(s.time)} · ${wc(s.vo)} words">${s.id}</div>`).join('')}</div></div>
+
+        <div class="ig"><h3>🗣️ Speaking pace per scene</h3><div class="sub">Words ÷ planned seconds. The line is ${WPM} wpm; red bars run faster than 170 wpm (too dense to follow), short bars leave room for visuals.</div>
+          <div class="bars">${scenes.map((s, i) => `<div class="bar" data-go="${s.id}" title="${esc(s.id)} · ${paces[i] ?? '–'} wpm (${wc(s.vo)} words in ${secs(s.time) ?? '–'} s)">
+            <b>${s.id}</b><div class="track"><div class="fill ${paces[i] > 170 ? 'hot' : ''}" style="width:${paces[i] ? paces[i] / maxP * 100 : 0}%"></div><div class="mark" style="left:${WPM / maxP * 100}%"></div></div><span class="v">${paces[i] ?? '–'} wpm</span></div>`).join('')}</div></div>
+
+        <div class="ig"><h3>📏 Words per scene</h3><div class="sub">Longest scenes are where cuts pay off first.</div>
+          <div class="bars">${scenes.map((s) => `<div class="bar" data-go="${s.id}" title="${esc(s.id)} · ${esc(s.name)} · ${wc(s.vo)} words"><b>${s.id}</b><div class="track"><div class="fill" style="width:${wc(s.vo) / maxW * 100}%;background:var(--brand)"></div></div><span class="v">${wc(s.vo)}</span></div>`).join('')}</div></div>
+
+        <div class="ig"><h3>❔ Questions per scene</h3><div class="sub">Darker = more questions asked. Empty scenes have not been questioned yet.</div>
+          <div class="heat">${scenes.map((s) => { const n = Q.items.filter((q) => q.scene === s.id).length; return `<div data-go="${s.id}" title="${esc(s.id)} · ${n} question(s)" style="background:rgba(245,158,11,${n ? 0.2 + 0.8 * n / maxQ : 0});color:${n / maxQ > 0.5 ? '#111' : 'var(--text)'}">${s.id}<br>${n}</div>`; }).join('')}</div></div>
+
+        <div class="ig"><h3>🏷️ Honesty tags in the voice-over</h3><div class="sub">Every [CONFIRM] and [PROOF] must be settled before recording.</div>
+          <div class="tiles">
+            <div class="tile"><div class="n">${tags.CONFIRM}</div><div class="l">⚠️ [CONFIRM] still open</div></div>
+            <div class="tile"><div class="n">${tags.PROOF}</div><div class="l">📸 [PROOF] still needed</div></div>
+          </div></div>
+
+        <div class="ig"><h3>🔎 Research numbers behind the script</h3><div class="sub">The headline numbers from <a href="/research">/research</a> and the scenes that use them (click a chip). Scenes citing research: ${Object.keys(cited).sort((a, b) => +a.slice(1) - +b.slice(1)).join(', ') || '–'}.</div>
+          <div class="facts">${facts.map((f) => `<div class="fact"><div class="big">${esc(f.big)}</div>${esc(f.label)} <span class="stat">${esc(f.tag)}</span><div class="src">${esc(f.src)}</div><div class="row" style="margin:4px 0 0">${f.scenes.map((id) => `<span class="chip" data-go="${id}">${id}</span>`).join('') || '<span class="stat">not in the script</span>'}</div></div>`).join('') || '<span class="stat">Research numbers unavailable.</span>'}</div></div>`;
+    }
+    $('info').addEventListener('click', (e) => { const g = e.target.closest('[data-go]'); if (g) setFocus(g.dataset.go); });
+
+    // ---------- copy ----------
+    function scriptText() { return scenes.map((s) => `## ${s.id} · ${s.name} (${s.time})\n${s.vo}`).join('\n\n'); }
+    function qText(items) { return items.map((q, i) => `${i + 1}. [${q.scene}] ${q.text}${q.answer ? `\n   → ${q.answer}` : ''}`).join('\n'); }
+    async function copy(btn, text) {
+      const label = btn.textContent;
+      try { await navigator.clipboard.writeText(text); btn.textContent = '✅ Copied'; } catch { btn.textContent = '⚠️ Blocked'; }
+      setTimeout(() => { btn.textContent = label; }, 1500);
+    }
+    $('copyPrompt').onclick = () => copy($('copyPrompt'), `You are helping a creator improve the script of a 3D explainer video, "Forward Deployed Engineer".
+Answer each open question below about the script. Quote the scene ID you mean. Use only the script and well-known public sources; label every claim SOURCED, ESTIMATED or OPINION, and say "don't know" rather than invent numbers or personal facts. Keep each answer under 80 words and end with one concrete edit (scene ID + new line).
+
+# Open questions
+${qText(Q.items.filter((q) => q.status === 'open')) || '(none yet)'}
+
+# Script (${version?.label || 'latest'})
+${scriptText()}`);
+    $('copyMd').onclick = () => copy($('copyMd'), `# ❔ Script questions · ${version?.label || 'latest'}\n\n${['open', 'answered', 'parked'].map((st) => `## ${st}\n${qText(Q.items.filter((q) => q.status === st)) || '_none_'}`).join('\n\n')}`);
+
+    // ---------- load ----------
+    (async () => {
+      const [d, q] = await Promise.all([
+        fetch('/api/scripts?doc=ours').then((r) => r.json()).catch(() => null),
+        fetch('/api/questions').then((r) => r.json()).catch(() => ({ items: [] })),
+      ]);
+      Q = { items: [], ...q };
+      version = d && d.versions && d.versions[d.versions.length - 1];
+      scenes = (version && version.scenes || []).map((s) => ({ ...s, vo: s.vo || '' }));
+      $('verLabel').textContent = version ? `script: ${version.label}` : 'no script';
+      $('askScene').innerHTML = `<option value="all">📚 Whole script</option>` + scenes.map((s) => `<option value="${s.id}">${esc(s.id)} · ${esc(short(s.name, 5))}</option>`).join('');
+      try {
+        const html = await (await fetch('/research')).text();
+        const docR = new DOMParser().parseFromString(html, 'text/html');
+        facts = [...docR.querySelectorAll('section.card')].filter((c) => c.querySelector(':scope > .big')).map((c) => {
+          const p = c.querySelector(':scope > p');
+          const tag = p?.querySelector('.tag')?.textContent || '';
+          const label = (p?.textContent || '').replace(tag, '').trim();
+          const take = c.querySelector('.take a')?.textContent || '';
+          return { big: c.querySelector('.big').textContent.trim(), tag, label: short(label, 16), src: c.querySelector('p.src')?.textContent || '', scenes: take.match(/S\d+/g) || [] };
+        });
+      } catch { facts = []; }
+      renderScript(); renderInfo(); paintStarters(); paintList();
+    })();
+  </script>
+</body>
+</html>

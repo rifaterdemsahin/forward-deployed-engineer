@@ -1,0 +1,3059 @@
+// Skool intro video workspace: static site + versioned script store.
+// Zero dependencies. Runs on Fly.io (see fly.toml) or locally with `npm start`.
+import { createServer } from 'node:http';
+import { readFile, writeFile, mkdir, stat, readdir, rm } from 'node:fs/promises';
+import { existsSync, readFileSync, createReadStream } from 'node:fs';
+import { extname, join, normalize, resolve, sep } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { randomUUID } from 'node:crypto';
+import { execFile } from 'node:child_process';
+import { cellPlan } from './public/assets/xsheet-plan.mjs';
+
+const ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)));
+const PUBLIC = join(ROOT, 'public');
+const SPEC = join(ROOT, 'spec');
+const SKILLS = join(SPEC, 'skills');
+const SEED_DIR = join(SKILLS, 'claude-duet-video', 'example');
+const DATA_DIR = process.env.DATA_DIR || join(ROOT, 'data');
+const DATA_FILE = join(DATA_DIR, 'scripts.json');
+const CANVA_DIR = join(DATA_DIR, 'canva');
+const CANVA_PDF = join(CANVA_DIR, 'source.pdf');
+const FRAMES_DIR = join(DATA_DIR, 'frames');
+const PORT = Number(process.env.PORT || 8080);
+const DOCS_KEYS = ['ours', 'competitor', 'competitor2'];
+const KOKORO_BASE = (process.env.KOKORO_BASE || 'http://localhost:8880').replace(/\/$/, '');
+const APP_VERSION = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
+const SERVER_STARTED_AT = new Date().toISOString();
+let DEPLOY = null;
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.md': 'text/markdown; charset=utf-8',
+  '.pdf': 'application/pdf',
+  '.txt': 'text/plain; charset=utf-8',
+  '.jpg': 'image/jpeg',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.mp3': 'audio/mpeg',
+  '.wav': 'audio/wav',
+  '.mp4': 'video/mp4',
+  '.ico': 'image/x-icon',
+  '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  '.pptx': 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  '.csv': 'text/csv; charset=utf-8',
+  '.jpeg': 'image/jpeg',
+};
+
+const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'pinned-comment', 'framework', 'ads', 'ads-runbook', 'retro', 'questions', 'emojis', 'notes', 'prompter', 'dependencies', 'studio', 'production', 'generations', 'lessons', 'checkpoints', 'spec-updates']);
+
+
+// ---------- Auto-favorite: a render starting pins /render in ⭐ Favorites (spec §6) ----------
+function addMenuFavorite(store, key, reason) {
+  const prev = store.menu || defaultMenu();
+  const favorites = Array.isArray(prev.favorites) ? prev.favorites : ['frames'];
+  if (favorites.includes(key)) return { added: false, favorites };
+  const at = new Date().toISOString();
+  store.menu = { ...prev, order: prev.order || {}, favorites: [...favorites, key], updatedAt: at };
+  store.activity = store.activity || [];
+  store.activity.push({ id: randomUUID(), at, action: 'menu', detail: `⭐ ${key} auto-favorited: ${reason}` });
+  store.activity = store.activity.slice(-300);
+  return { added: true, favorites: store.menu.favorites };
+}
+async function autoFavorite(key, reason) {
+  const store = await readStore();
+  const res = addMenuFavorite(store, key, reason);
+  if (res.added) await writeStore(store);
+  return res;
+}
+// Any server that serves this repo notices a render that has just started (a fresh *.progress.json from
+// initial-format-render.py or capture-animatic.mjs) and favorites /render once per run. No-op on Fly.
+const seenRenderRuns = new Set();
+async function watchRenderStarts() {
+  const dir = join(PUBLIC, 'video/renders');
+  let names = [];
+  try { names = (await readdir(dir)).filter((n) => n.endsWith('.progress.json')); } catch { return; }
+  for (const n of names) {
+    try {
+      const p = JSON.parse(await readFile(join(dir, n), 'utf8'));
+      const run = `${n}@${p.startedAt}`;
+      if (seenRenderRuns.has(run)) continue;
+      seenRenderRuns.add(run);
+      const live = ['rendering', 'capturing', 'encoding'].includes(p.state) && Date.now() - Date.parse(p.updatedAt) < 120000;
+      if (live) await autoFavorite('render', `${p.state === 'rendering' ? 'draft render' : 'capture'} of ${p.render} started`);
+    } catch { /* half-written status file: next tick */ }
+  }
+}
+setInterval(() => { watchRenderStarts().catch(() => {}); }, 5000).unref();
+
+// ---------- Render status (/render) ----------
+// Every render in public/video/renders grouped by id: draft MP4, animated MP4, script/scene report, captions,
+// storyboard frames + plates, and a live capture (<id>-animated.progress.json written by capture-animatic.mjs).
+async function rendersStatus() {
+  const dir = join(PUBLIC, 'video/renders');
+  const readJson = async (f) => { try { return JSON.parse(await readFile(f, 'utf8')); } catch { return null; } };
+  const info = async (f) => { try { const s = await stat(f); return { url: '/' + f.slice(PUBLIC.length + 1).split(sep).join('/'), bytes: s.size, at: s.mtime.toISOString() }; } catch { return null; } };
+  let names = [];
+  try { names = await readdir(dir); } catch { /* no renders yet */ }
+  const ids = [...new Set(names.filter((n) => /\.(mp4|json|ass)$/.test(n))
+    .map((n) => n.replace(/(-animated|-web)?(\.captions|\.progress)?\.(mp4|json|ass)$/, '')))].filter((id) => /^[\w.-]+$/.test(id));
+  const plan = await readJson(join(PUBLIC, 'data/animation-plan.json'));
+  const critique = await readJson(join(PUBLIC, 'data/critique.json'));
+  let current = null;
+  try { current = ((await readFile(join(PUBLIC, 'review.html'), 'utf8')).match(/data-src="\/video\/renders\/([\w.-]+?)(?:-animated)?\.mp4"[^>]*>[^<]*\(current\)/) || [])[1] || null; } catch { /* no review page */ }
+  const renders = [];
+  for (const id of ids) {
+    const draft = (await info(join(dir, `${id}.mp4`))) || (await info(join(dir, `${id}-web.mp4`))), animated = await info(join(dir, `${id}-animated.mp4`));
+    const meta = await readJson(join(dir, `${id}.json`)), anim = await readJson(join(dir, `${id}-animated.json`));
+    const caps = await readJson(join(dir, `${id}.captions.json`));
+    const fr = await readJson(join(PUBLIC, 'video/frames', id, 'frames.json'));
+    let plates = 0;
+    try { plates = (await readdir(join(PUBLIC, 'video/frames', id))).filter((n) => /-plate\.jpg$/.test(n)).length; } catch { /* none */ }
+    let progress = await readJson(join(dir, `${id}-animated.progress.json`));
+    const draftRun = await readJson(join(dir, `${id}.progress.json`));
+    if (draftRun && (!progress || draftRun.state === 'rendering' || Date.parse(draftRun.updatedAt) > Date.parse(progress.updatedAt))) progress = draftRun;
+    if (progress && ['rendering', 'capturing', 'encoding'].includes(progress.state) && Date.now() - Date.parse(progress.updatedAt) > 120000) progress = { ...progress, state: 'stalled' };
+    const capturing = progress && ['rendering', 'capturing', 'encoding'].includes(progress.state);
+    const state = capturing ? progress.state : animated && anim && anim.frames ? 'animated' : draft ? 'draft' : progress?.state === 'failed' ? 'failed' : 'partial';
+    renders.push({
+      id, state, current: id === current, progress: progress || null,
+      script: meta?.script || null, duration: meta?.total ?? fr?.totalDuration ?? null,
+      scenes: (meta?.scenes || []).map((s) => ({ scene: s.scene, layout: s.layout, seconds: s.video_s, onscreen: s.onscreen })),
+      draft, animated,
+      files: { ass: await info(join(dir, `${id}.ass`)), captions: await info(join(dir, `${id}.captions.json`)), report: await info(join(dir, `${id}.json`)) },
+      animatedInfo: anim ? { frames: anim.frames, seconds: anim.seconds, builtAt: anim.builtAt } : null,
+      captions: Array.isArray(caps?.cues) ? caps.cues.length : Array.isArray(caps) ? caps.length : null,
+      frames: fr?.frames?.length || 0, plates,
+      plan: plan?.render === id, critique: critique?.render === id,
+      updatedAt: [draft?.at, animated?.at, progress?.updatedAt].filter(Boolean).sort().pop() || null,
+    });
+  }
+  renders.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+  return { now: new Date().toISOString(), current, planRender: plan?.render || null, critiqueRender: critique?.render || null, renders };
+}
+
+// ---------- Kokoro local controls ----------
+function runCmd(cmd, args, timeout = 120000) {
+  return new Promise((resolve) => {
+    execFile(cmd, args, { timeout, maxBuffer: 2 * 1024 * 1024 }, (err, stdout, stderr) => {
+      resolve({ ok: !err, stdout: String(stdout || '').trim().slice(0, 4000), stderr: String(stderr || '').trim().slice(0, 4000), error: err ? (err.message || 'failed') : null });
+    });
+  });
+}
+async function waitForKokoro(limitMs = 60000) {
+  const started = Date.now();
+  while (Date.now() - started < limitMs) {
+    try {
+      const r = await fetch(`${KOKORO_BASE}/health`, { signal: AbortSignal.timeout(1500) });
+      if (r.ok) return true;
+    } catch (e) {}
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+  return false;
+}
+
+// ---------- script store ----------
+async function loadSeed(key) {
+  const raw = await readFile(join(SEED_DIR, `script-${key}.json`), 'utf8');
+  return JSON.parse(raw);
+}
+
+function defaultWorkflow() {
+  return { current: 'script', done: {}, note: '', updatedAt: new Date().toISOString() };
+}
+
+
+function defaultStrategy() {
+  const item = (id, title, detail) => ({ id, title, detail, note: '', status: 'proposed' });
+  return {
+    items: [
+      item('P1', 'Lock script v1 (What will you do in the future with AI?)', 'Approve the 10 scenes, the ~9:00 runtime and the real-problem-solved-with-AI structure before recording.'),
+      item('P2', 'Verify every statistic on publish day', 'WEF 170M/92M and 39%, ILO 1-in-4, Stanford ~19% (latest revision), Yale stability, PwC 56%, McKinsey 57%, LinkedIn 70%. Source line under each on screen.'),
+      item('P3', 'Rifat signs off his career facts', 'Role list with years, one broke-and-fixed moment, his real /framework result. Every [CONFIRM] in S3 and S8.'),
+      item('P4', 'Run the five-agent interview for real and record it', 'Interviewer, Researcher, Career Designer, Skeptic, Reviewer. Capture the terminal; note run time and cost for S4.'),
+      item('P5', 'Capture the /framework walkthrough', 'Sliders, score dial, archetype chips, copy prompt, paste into a chat. One clean take.'),
+      item('P6', 'Draw the boards', 'Career timeline + Build -> Fix -> Adapt ring (S3), four source cards (S5), five-layer stack (S6), six-archetype scoreboard (S7), caveat stamps (S9).'),
+      item('P7', 'Voiceover pass and timing', 'Kokoro draft for timing first, then own voice. ~150 wpm.'),
+      item('P8', 'End card and CTA', '/framework link, comment prompt (which archetype did you get?), next-video tease.'),
+      item('P9', 'QA gate before the final cut', 'Captions 8-12 words, -14 LUFS, every number labelled SOURCED/ESTIMATED/DESCRIPTIVE/SELF-REPORTED, no promise of jobs or income.'),
+    ],
+    brief: '',
+    updatedAt: null,
+  };
+}
+
+
+// ---------- Why page: the rationale and a weighted go/no-go score (spec §18) ----------
+// Story-specific seed: rewrite the rationale and the criterion notes for each new video. Keep the
+// shape: criteria carry a weight (sums to 100) and two 0–5 scores, planned (before building) and
+// actual (after publishing), so every video is judged on the same scale twice.
+function defaultWhy() {
+  return {
+    question: 'Why build this video?',
+    video: '',
+    inspiration: 'https://www.youtube.com/watch?v=3fHMwRqD8Mo',
+    rationale: 'Inspiration: Fatih Demirel\'s Trafiksiz Istanbul video, where a small channel used AI to solve a popular, real problem (Istanbul bridge traffic) and drew about 50x more visitors than the channel\'s usual response. That response inspired this one: a 3D video that solves a real problem with AI. The problem we pick is careers: what will you do in the future with AI? We are moving towards helping people with their careers. I learn 3D video production along the way, and the Skool community, which is focused on adapting their careers, gets a video on how to fix their career using AI.',
+    criteria: [
+      { id: 'reverse-response', emoji: '🔁', name: 'Reverse response marketing', weight: 25, planned: 4, actual: null, note: 'Inspiration video got ~50x more visitors than the channel\'s usual response. A useful career tool pulls people in; they respond instead of being pitched.' },
+      { id: 'small-channel', emoji: '📈', name: 'Performs for a small channel', weight: 20, planned: 4, actual: null, note: 'Proven: a small channel did this with the popular Istanbul traffic problem. Careers in the AI age is an equally popular, real problem.' },
+      { id: 'self-learning', emoji: '🧠', name: 'Self-learning journey', weight: 20, planned: 5, actual: null, note: 'Learn 3D video production: scenes, motion and rendering, on top of the AI video pipeline.' },
+      { id: 'community', emoji: '🏫', name: 'Content for the Skool community', weight: 20, planned: 5, actual: null, note: 'The Skool community is focused on adapting their careers: the video, /framework and /research become lessons for them.' },
+      { id: 'multi-purpose', emoji: '♻️', name: 'Multi-purpose & reusable', weight: 15, planned: 5, actual: null, note: 'I learn 3D; the community gets a video on how to fix their career using AI; the framework, research and spec are reused.' },
+    ],
+    bands: [
+      { min: 80, label: '🟢 Build it', detail: 'Strong on most reasons. Go.' },
+      { min: 60, label: '🟡 Build only if it reuses the kit', detail: 'Worth it when the spec and tools carry most of the work.' },
+      { min: 0, label: '🔴 Skip or reshape', detail: 'Change the angle until more reasons hold.' },
+    ],
+    updatedAt: null,
+  };
+}
+function sanitizeWhy(body) {
+  const base = defaultWhy();
+  const score = (v) => (v === null || v === '' || v === undefined ? null : Math.max(0, Math.min(5, Math.round(Number(v) * 2) / 2)));
+  const criteria = (Array.isArray(body && body.criteria) ? body.criteria : base.criteria).slice(0, 12).map((c, i) => ({
+    id: String((c && c.id) || `c${i + 1}`).replace(/[^\w-]/g, '').slice(0, 40) || `c${i + 1}`,
+    emoji: String((c && c.emoji) || '⭐').slice(0, 8),
+    name: String((c && c.name) || '').slice(0, 80),
+    weight: Math.max(0, Math.min(100, Math.round(Number(c && c.weight) || 0))),
+    planned: score(c && c.planned),
+    actual: score(c && c.actual),
+    note: String((c && c.note) || '').slice(0, 400),
+  })).filter((c) => c.name.trim());
+  return {
+    question: String((body && body.question) || base.question).slice(0, 160),
+    video: /^https:\/\/[\w.-]+\/\S*$/.test(String(body && body.video)) ? String(body.video).slice(0, 200) : base.video,
+    inspiration: /^https:\/\/[\w.-]+\/\S*$/.test(String(body && body.inspiration)) ? String(body.inspiration).slice(0, 200) : base.inspiration,
+    rationale: String((body && body.rationale) || '').slice(0, 4000),
+    criteria,
+    bands: base.bands,
+    updatedAt: new Date().toISOString(),
+  };
+}
+// Weighted total on a 0–100 scale; null when no criterion has that score yet.
+function whyTotal(criteria, key) {
+  const scored = criteria.filter((c) => c[key] !== null);
+  if (!scored.length) return null;
+  const w = scored.reduce((a, c) => a + c.weight, 0) || 1;
+  return Math.round(scored.reduce((a, c) => a + (c[key] / 5) * c.weight, 0) / w * 100);
+}
+
+
+// ---------- YouTube ads at minimum spend (/ads, spec §6.2) ----------
+// The workspace never spends money: it plans a capped campaign, estimates reach, and generates a
+// Google Ads Script ("spend guard") that the owner pastes into Google Ads to pause the campaign the
+// moment its spend reaches the cap. Story-specific seed: rewrite copy, keywords and links per video.
+function defaultAds() {
+  return {
+    route: 'ads', // 'ads' = Google Ads video campaign + spend guard (can exclude your own audience); 'promote' = YouTube Studio → Promote
+    video: 'https://www.youtube.com/watch?v=0MnWa7aAZFs',
+    campaignName: 'forward-deployed-engineer · min-spend',
+    currency: 'GBP', // the owner's Google Ads account bills in GBP (lesson from the first launch)
+    totalCap: 3.9, // ≤ $5 at GBP/USD 1.25–1.35
+    dailyBudget: 0.65, // 6 days
+    format: 'infeed',
+    goal: 'test', // cold-audience test: do strangers (not subscribers, not past viewers) watch and react?
+    excludeOwnAudience: true,
+    cpvLow: 0.01,
+    cpvHigh: 0.04,
+    maxCpv: 0.03,
+    countries: ['GB', 'US', 'IE', 'CA', 'AU'],
+    languages: ['en'],
+    ages: '25-54',
+    keywords: ['claude architect exam', 'anthropic certification', 'claude certified architect', 'ai agent architecture', 'mcp server', 'production ai agents'],
+    excludeKids: true,
+    headline: 'I Passed the Claude Architect Exam — It’s Not Prompting',
+    line1: 'Clever prompts fail this exam —',
+    line2: 'see what it actually tests next.',
+    alertEmail: '',
+    results: { spend: null, views: null, subscribers: null, clicks: null, avgViewPct: null, likes: null },
+    updatedAt: null,
+  };
+}
+function sanitizeAds(body) {
+  const base = defaultAds();
+  const b = body && typeof body === 'object' ? body : {};
+  const num = (v, lo, hi, d, step = 0.01) => { const n = Number(v); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, Math.round(n / step) * step)) : d; };
+  const opt = (v, lo, hi) => (v === null || v === '' || v === undefined || !Number.isFinite(Number(v)) ? null : num(v, lo, hi, null));
+  const str = (v, max, d = '') => String(v ?? d).replace(/[\u0000-\u001f]/g, ' ').slice(0, max);
+  const list = (v, max, len, re) => (Array.isArray(v) ? v : String(v || '').split(','))
+    .map((x) => String(x).trim()).filter((x) => x && (!re || re.test(x))).slice(0, max).map((x) => x.slice(0, len));
+  const totalCap = num(b.totalCap, 1, 100000, base.totalCap); // account currency (TRY, USD…), so wide
+  const cpvLow = num(b.cpvLow, 0.001, 1000, base.cpvLow, 0.001);
+  const r = b.results || {};
+  return {
+    route: b.route === 'promote' ? 'promote' : 'ads',
+    video: /^https:\/\/[\w.-]+\/\S*$/.test(String(b.video)) ? String(b.video).slice(0, 200) : base.video,
+    campaignName: str(b.campaignName, 80, base.campaignName).replace(/['"\\]/g, '').trim() || base.campaignName,
+    currency: /^[A-Z]{3}$/.test(String(b.currency)) ? b.currency : base.currency,
+    totalCap,
+    dailyBudget: Math.min(totalCap, num(b.dailyBudget, 0.5, 100000, base.dailyBudget)),
+    format: ['infeed', 'instream', 'shorts'].includes(b.format) ? b.format : base.format,
+    goal: ['test', 'views', 'subscribers'].includes(b.goal) ? b.goal : base.goal,
+    excludeOwnAudience: b.excludeOwnAudience !== false,
+    cpvLow,
+    cpvHigh: Math.max(cpvLow, num(b.cpvHigh, 0.001, 1000, base.cpvHigh, 0.001)),
+    maxCpv: num(b.maxCpv, 0.005, 1000, base.maxCpv, 0.001),
+    countries: list(b.countries, 30, 2, /^[A-Za-z]{2}$/).map((c) => c.toUpperCase()),
+    languages: list(b.languages, 10, 5, /^[a-zA-Z-]{2,5}$/),
+    ages: str(b.ages, 20, base.ages),
+    keywords: list(b.keywords, 30, 60),
+    excludeKids: b.excludeKids !== false,
+    headline: str(b.headline, 100),
+    line1: str(b.line1, 35),
+    line2: str(b.line2, 35),
+    alertEmail: /^[^\s@'"\\]+@[^\s@'"\\]+\.[^\s@'"\\]+$/.test(String(b.alertEmail || '')) ? String(b.alertEmail).slice(0, 120) : '',
+    results: { spend: opt(r.spend, 0, 100000), views: opt(r.views, 0, 1e9), subscribers: opt(r.subscribers, 0, 1e7), clicks: opt(r.clicks, 0, 1e9), avgViewPct: opt(r.avgViewPct, 0, 100), likes: opt(r.likes, 0, 1e9) },
+    updatedAt: new Date().toISOString(),
+  };
+}
+// Plan maths shared by the API and the page: days the cap lasts, view range, and actual unit costs.
+function adsEstimate(a) {
+  const days = Math.max(1, Math.ceil(a.totalCap / a.dailyBudget));
+  const r = a.results || {};
+  const per = (n) => (r.spend !== null && n ? Math.round((r.spend / n) * 1000) / 1000 : null);
+  return {
+    days,
+    viewsLow: Math.floor(a.totalCap / a.cpvHigh),
+    viewsHigh: Math.floor(a.totalCap / a.cpvLow),
+    capUsedPct: r.spend !== null ? Math.min(100, Math.round((r.spend / a.totalCap) * 100)) : null,
+    costPerView: per(r.views),
+    costPerSubscriber: per(r.subscribers),
+    costPerLike: per(r.likes),
+  };
+}
+// Ads readiness (spec §6.2): what must be true before the $5 test can run. Auto checks read the saved
+// plan and ask YouTube's public oEmbed endpoint whether the video is public (fail-soft, 4 s timeout);
+// manual checks are account steps only the owner can do, ticked on /ads or /prerequisites.
+const ADS_MANUAL = [
+  { id: 'account', label: '🧾 Google Ads account created (Expert mode, not Smart campaign)', link: 'https://ads.google.com' },
+  { id: 'billing', label: '💳 Payment method added in Google Ads billing' },
+  { id: 'link', label: '🔗 YouTube channel linked in Google Ads (Tools → Data manager → YouTube)' },
+  { id: 'campaign', label: '🏷️ Video campaign created with the exact campaign name' },
+  { id: 'exclusion', label: '🚫 Subscribers + channel viewers excluded in the campaign audience' },
+  { id: 'budget', label: '💵 Budget = the cap (campaign total or daily × end date) and an end date set' },
+  { id: 'guard', label: '🛡️ Spend guard pasted, authorized and previewed (Tools → Scripts)' },
+  { id: 'hourly', label: '⏰ Spend guard frequency set to Hourly' },
+];
+async function adsStatus(store) {
+  const a = store.ads || defaultAds();
+  const ticks = store.adsPrereqs || {};
+  const checks = [];
+  const add = (c) => checks.push({ required: true, kind: 'auto', ...c });
+  add({ id: 'plan', label: '💾 Ads plan saved on /ads', ok: Boolean(store.ads && store.ads.updatedAt), detail: store.ads && store.ads.updatedAt ? `saved ${store.ads.updatedAt.slice(0, 16).replace('T', ' ')}` : 'using defaults: open /ads and save' });
+  add({ id: 'cap', label: '🔒 Hard cap set, daily ≤ cap', ok: a.totalCap > 0 && a.dailyBudget <= a.totalCap, detail: `${a.totalCap} ${a.currency} total · ${a.dailyBudget}/day` });
+  add({ id: 'cold', label: '🧊 Own audience excluded in the plan', ok: a.excludeOwnAudience !== false, detail: a.excludeOwnAudience !== false ? 'on' : 'off: the test mixes in people who know you' });
+  add({ id: 'targeting', label: '🎯 3+ keywords and at least one country', ok: (a.keywords || []).length >= 3 && (a.countries || []).length > 0, detail: `${(a.keywords || []).length} keywords · ${(a.countries || []).join(', ') || 'no country'}` });
+  if (a.format === 'infeed') add({ id: 'copy', label: '📰 In-feed headline and two lines', ok: Boolean(a.headline && a.line1 && a.line2), detail: a.headline ? 'set' : 'missing headline' });
+  let video = { ok: false, detail: 'not checked' };
+  try {
+    const r = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(a.video)}`, { signal: AbortSignal.timeout(4000) });
+    if (r.ok) { const j = await r.json(); video = { ok: true, detail: `public: “${String(j.title || '').slice(0, 80)}”` }; }
+    else video = { ok: false, detail: r.status === 401 || r.status === 403 ? `YouTube refused the public lookup (HTTP ${r.status}): the video is private, or embedding is off. YouTube Studio → video → Visibility: Public, and Show more → Allow embedding` : r.status === 404 ? 'not found or private' : `HTTP ${r.status}` };
+  } catch { video = { ok: null, detail: 'YouTube unreachable from this server: check by hand' }; }
+  add({ id: 'video', label: '▶️ Video is public and embeddable on YouTube', ok: video.ok, detail: video.detail, required: video.ok !== null });
+  for (const m of ADS_MANUAL) {
+    const t = ticks[m.id];
+    checks.push({ ...m, kind: 'manual', required: true, ok: Boolean(t && t.done), detail: t && t.done ? `ticked ${String(t.at || '').slice(0, 10)}` : 'not yet' });
+  }
+  const req = checks.filter((c) => c.required);
+  return { ok: req.every((c) => c.ok), done: req.filter((c) => c.ok).length, total: req.length, campaignName: a.campaignName, checks };
+}
+
+// A Google Ads Script (Tools → Bulk actions → Scripts) that pauses the matching video campaigns once
+// lifetime spend reaches the cap or today's spend passes the daily budget. Values are JSON-encoded.
+function buildAdsGuardScript(a) {
+  const J = JSON.stringify;
+  return `/**
+ * YouTube ads spend guard · ${a.campaignName}
+ * Generated by the video workspace (/ads) on ${new Date().toISOString().slice(0, 10)}.
+ *
+ * Install: Google Ads → Tools → Bulk actions → Scripts → + New script → paste → Authorize →
+ * Preview (dry run, changes nothing) → Run → set Frequency: Hourly.
+ * It only ever PAUSES campaigns; it never raises a budget or enables anything.
+ */
+var CONFIG = {
+  campaignNameContains: ${J(a.campaignName)},
+  totalCap: ${J(a.totalCap)},      // ${a.currency}, lifetime spend at which campaigns pause
+  dailyCap: ${J(a.dailyBudget)},   // ${a.currency}, today's spend at which campaigns pause
+  alertEmail: ${J(a.alertEmail)}   // optional: who gets an email when the guard pauses something
+};
+
+function main() {
+  var lifetime = 0, today = 0, matched = [];
+  var iterators = [AdsApp.videoCampaigns().get()];
+  for (var k = 0; k < iterators.length; k++) {
+    var it = iterators[k];
+    while (it.hasNext()) {
+      var c = it.next();
+      if (c.getName().indexOf(CONFIG.campaignNameContains) === -1) continue;
+      matched.push(c);
+      lifetime += c.getStatsFor('ALL_TIME').getCost();
+      today += c.getStatsFor('TODAY').getCost();
+    }
+  }
+  Logger.log('Matched ' + matched.length + ' campaign(s). Lifetime ' + lifetime.toFixed(2) + ' / ' + CONFIG.totalCap + ', today ' + today.toFixed(2) + ' / ' + CONFIG.dailyCap);
+  if (!matched.length) { Logger.log('No video campaign name contains "' + CONFIG.campaignNameContains + '". Nothing to guard.'); return; }
+
+  var reason = lifetime >= CONFIG.totalCap ? 'lifetime cap reached' : (today >= CONFIG.dailyCap ? 'daily cap reached' : '');
+  if (!reason) { Logger.log('Under both caps. Nothing paused.'); return; }
+
+  var paused = [];
+  for (var i = 0; i < matched.length; i++) {
+    if (matched[i].isEnabled()) { matched[i].pause(); paused.push(matched[i].getName()); }
+  }
+  Logger.log('Paused (' + reason + '): ' + (paused.join(', ') || 'already paused'));
+  if (paused.length && CONFIG.alertEmail) {
+    MailApp.sendEmail(CONFIG.alertEmail, 'YouTube ads paused: ' + reason,
+      'Spend guard paused ' + paused.join(', ') + '.\\nLifetime spend: ' + lifetime.toFixed(2) + ' of ' + CONFIG.totalCap +
+      '\\nToday: ' + today.toFixed(2) + ' of ' + CONFIG.dailyCap + '\\nRe-enable by hand only if you mean to spend more.');
+  }
+}
+`;
+}
+
+
+// ---------- Retro (/retro, spec §6.3) ----------
+// After the ad test ends: the owner records how the video did (organic + paid, read from YouTube
+// Studio by hand) and what they learned. Nothing is fetched from YouTube; every number is typed in.
+// The ad results come live from the saved /api/ads plan so they are never entered twice.
+const RETRO_METRICS = ['views', 'watchHours', 'avgViewPct', 'avgViewSec', 'impressions', 'ctrPct', 'subscribers', 'likes', 'comments', 'shares', 'communityJoins', 'communityPosts', 'baselineViews'];
+const RETRO_QUESTIONS = [
+  { id: 'goal', q: '🎯 What did I set out to prove? (copy from /why)' },
+  { id: 'worked', q: '✅ What worked? (with the number that shows it)' },
+  { id: 'didnt', q: '❌ What did not work? (with the number that shows it)' },
+  { id: 'surprise', q: '😮 What surprised me?' },
+  { id: 'hook', q: '🪝 Retention: where did people leave, and why do I think so?' },
+  { id: 'ads', q: '📣 What did the ad test teach me about strangers vs my own audience?' },
+  { id: 'learn3d', q: '🧊 What did I learn about 3D video production?' },
+  { id: 'learnAi', q: '🤖 What did I learn about making videos with AI (agents, TTS, previs)?' },
+  { id: 'career', q: '🧭 Career: does this stack up? What did it add to my build-fix-adapt story?' },
+  { id: 'community', q: '👥 Community: what did members say or do because of the video?' },
+  { id: 'next', q: '🔬 Next experiment (one change, one metric, one date)' },
+];
+function defaultRetro() {
+  return {
+    video: '',
+    publishedAt: '',
+    adStart: '',
+    adEnd: '',
+    reviewedAt: '',
+    metrics: Object.fromEntries(RETRO_METRICS.map((k) => [k, null])),
+    answers: Object.fromEntries(RETRO_QUESTIONS.map((x) => [x.id, ''])),
+    learnings: [],
+    verdict: '', // scale | iterate | stop
+    updatedAt: null,
+  };
+}
+function sanitizeRetro(body) {
+  const b = body && typeof body === 'object' ? body : {};
+  const str = (v, max) => String(v ?? '').replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').slice(0, max);
+  const date = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : '');
+  const m = b.metrics || {};
+  const a = b.answers || {};
+  const TAGS = ['3d', 'ai', 'story', 'ads', 'career', 'community', 'process'];
+  return {
+    video: /^https:\/\/[\w.-]+\/\S*$/.test(String(b.video || '')) ? String(b.video).slice(0, 200) : '',
+    publishedAt: date(b.publishedAt),
+    adStart: date(b.adStart),
+    adEnd: date(b.adEnd),
+    reviewedAt: date(b.reviewedAt),
+    metrics: Object.fromEntries(RETRO_METRICS.map((k) => {
+      const n = Number(m[k]);
+      return [k, m[k] === null || m[k] === '' || m[k] === undefined || !Number.isFinite(n) ? null : Math.max(0, Math.min(1e10, Math.round(n * 100) / 100))];
+    })),
+    answers: Object.fromEntries(RETRO_QUESTIONS.map((x) => [x.id, str(a[x.id], 4000)])),
+    learnings: (Array.isArray(b.learnings) ? b.learnings : []).slice(0, 60).map((l) => ({
+      id: l && l.id && /^[\w-]{1,40}$/.test(String(l.id)) ? String(l.id) : randomUUID().slice(0, 8),
+      text: str(l && l.text, 600).trim(),
+      tag: TAGS.includes(l && l.tag) ? l.tag : 'process',
+      keep: Boolean(l && l.keep),
+    })).filter((l) => l.text),
+    verdict: ['scale', 'iterate', 'stop'].includes(b.verdict) ? b.verdict : '',
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+// ---------- Script questions (/questions, spec §16.1) ----------
+// Questions the owner asks about the current script, pinned to a scene. The page suggests starters
+// from the script itself; answers are typed by the owner (or pasted back from an AI).
+// ---------- Cost ledger (/cost, spec §18.1) ----------
+// Five categories: ad (live from /api/ads, never typed twice), time (hours × hourly rate),
+// AI generation (per-run API spend), AI subscriptions (monthly price × months × share used for this video)
+// and infrastructure (hosting, storage, domains). Unknown amounts stay 0 with a [CONFIRM] note; nothing is invented.
+const COST_CATS = ['time', 'aigen', 'subs', 'infra'];
+function defaultCost() {
+  const L = (cat, name, o = {}) => ({ id: randomUUID().slice(0, 8), cat, name, qty: 1, amount: 0, currency: 'USD', share: 100, status: 'estimate', note: '', ...o });
+  return {
+    hourlyRate: 0,
+    gbpToUsd: 1.27,
+    lines: [
+      L('time', '🔎 Research & script', { qty: 0, note: 'Your hours [CONFIRM]' }),
+      L('time', '🎞️ Storyboard & previs', { qty: 0, note: 'Your hours [CONFIRM]' }),
+      L('time', '🔊 Voice, render & edit', { qty: 0, note: 'Your hours [CONFIRM]' }),
+      L('time', '🚀 Publish, ads & retro', { qty: 0, note: 'Your hours [CONFIRM]' }),
+      L('aigen', '🖼️ DeepInfra FLUX-1-schnell previs stills', { qty: 6, amount: 0.01, status: 'actual', note: '6 stills ≈ $0.01 each (previs.py ledger)' }),
+      L('aigen', '🎧 fal.ai ElevenLabs voice-over (multilingual-v2)', { qty: 1, amount: 1.01, note: '≈10,100 chars × $0.10/1k (tools/fal/elevenlabs-vo.mjs); see manifest spentUsd [CONFIRM]' }),
+      L('aigen', '🎨 fal.ai reference images', { qty: 0, amount: 0, note: 'tools/fal — enter runs [CONFIRM]' }),
+      L('aigen', '💻 Local mflux + Kokoro TTS', { qty: 1, amount: 0, status: 'actual', note: 'Runs on the Mac: $0' }),
+      L('subs', '🤖 Claude subscription', { qty: 1, share: 25, note: 'Monthly price [CONFIRM] · share of the month used for this video' }),
+      L('subs', '🧩 Other AI tools (Canva, etc.)', { qty: 1, share: 0, note: 'Monthly price [CONFIRM]' }),
+      L('infra', '🛫 Fly.io app forward-deployed-engineer', { qty: 1, amount: 0, note: 'Auto-stops when idle; check the Fly bill [CONFIRM]' }),
+      L('infra', '💾 Fly volume (1 GB)', { qty: 1, amount: 0, note: '[CONFIRM] on the Fly bill' }),
+      L('infra', '🐙 GitHub repo', { qty: 1, amount: 0, status: 'actual', note: 'Free plan' }),
+    ],
+    updatedAt: null,
+  };
+}
+
+function sanitizeCost(body) {
+  const b = body && typeof body === 'object' ? body : {};
+  const str = (v, max) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max);
+  const num = (v, min, max, d) => { const n = Number(v); return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n * 1000) / 1000)) : d; };
+  return {
+    hourlyRate: num(b.hourlyRate, 0, 10000, 0),
+    gbpToUsd: num(b.gbpToUsd, 0.1, 10, 1.27),
+    lines: (Array.isArray(b.lines) ? b.lines : []).slice(0, 200).map((l) => ({
+      id: l && l.id && /^[\w-]{1,40}$/.test(String(l.id)) ? String(l.id) : randomUUID().slice(0, 8),
+      cat: COST_CATS.includes(l && l.cat) ? l.cat : 'aigen',
+      name: str(l && l.name, 120),
+      qty: num(l && l.qty, 0, 100000, 0),
+      amount: num(l && l.amount, 0, 100000, 0),
+      currency: (l && l.currency) === 'GBP' ? 'GBP' : 'USD',
+      share: num(l && l.share, 0, 100, 100),
+      status: (l && l.status) === 'actual' ? 'actual' : 'estimate',
+      note: str(l && l.note, 300),
+    })).filter((l) => l.name),
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+// ---------- Emoji dictionary (/emojis, spec §16.2) ----------
+// One concept = one emoji across slides, Shorts, thumbnails and the menu (show, not tell).
+function defaultEmojis() {
+  const rows = [
+    ['🤖', 'AI', 'any AI system or model'], ['💼', 'job', 'a job or role'], ['🧠', 'skill', 'a learnable skill'],
+    ['🧬', 'trait', 'a personal trait (not trained)'], ['📈', 'growth', 'demand rising'], ['📉', 'decline', 'demand falling'],
+    ['🎓', 'reskilling', 'learning a new skill'], ['🛠️', 'tool', 'a tool you use'], ['🎯', 'goal', 'an aim or target'],
+    ['⚠️', 'risk', 'a job at risk'], ['🧑‍🤝‍🧑', 'people', 'humans, teams, community'], ['💸', 'money', 'pay or cost'],
+    ['⏳', 'time', 'time or timeline'], ['🔎', 'research', 'a sourced fact'], ['✅', 'check', 'done / verified'],
+  ];
+  return { items: rows.map(([emoji, word, note], i) => ({ id: `e${i + 1}`, emoji, word, note })), updatedAt: null };
+}
+
+function sanitizeEmojis(body) {
+  const b = body && typeof body === 'object' ? body : {};
+  const str = (v, max) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, max);
+  return {
+    items: (Array.isArray(b.items) ? b.items : []).slice(0, 200).map((e) => ({
+      id: e && e.id && /^[\w-]{1,40}$/.test(String(e.id)) ? String(e.id) : randomUUID().slice(0, 8),
+      emoji: str(e && e.emoji, 16),
+      word: str(e && e.word, 40),
+      note: str(e && e.note, 200),
+    })).filter((e) => e.emoji && e.word),
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+function sanitizeQuestions(body) {
+  const b = body && typeof body === 'object' ? body : {};
+  const str = (v, max) => String(v ?? '').replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').slice(0, max);
+  const now = new Date().toISOString();
+  const iso = (v) => (/^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(String(v || '')) ? String(v) : now);
+  return {
+    items: (Array.isArray(b.items) ? b.items : []).slice(0, 300).map((q) => ({
+      id: q && q.id && /^[\w-]{1,40}$/.test(String(q.id)) ? String(q.id) : randomUUID().slice(0, 8),
+      scene: /^(S\d{1,3}|all)$/.test(String(q && q.scene)) ? String(q.scene) : 'all',
+      kind: ['claim', 'viewer', 'story', 'honesty', 'visual', 'own'].includes(q && q.kind) ? q.kind : 'own',
+      text: str(q && q.text, 800).trim(),
+      answer: str(q && q.answer, 4000),
+      status: ['open', 'answered', 'parked'].includes(q && q.status) ? q.status : 'open',
+      createdAt: iso(q && q.createdAt),
+    })).filter((q) => q.text),
+    updatedAt: now,
+  };
+}
+
+function defaultKanban() {
+  const now = new Date().toISOString();
+  const card = (id, title, status, note = '', order = 0) => ({ id, title, status, note, order, updatedAt: now });
+  return { cards: [
+    card('K1', 'Rifat: confirm role list and /framework result', 'todo', 'All [CONFIRM] in S3 and S8.', 0),
+    card('K2', 'Run and record the five-agent interview', 'todo', 'Note run time and cost for S4.', 1),
+    card('K3', 'Re-verify the research numbers on publish day', 'todo', 'See /research sources.', 2),
+    card('K4', 'Capture the /framework walkthrough', 'todo', 'One clean take.', 3),
+    card('K5', 'Draw the S3/S5/S6/S7 boards', 'todo', 'Text in the layout layer, not the art.', 4),
+    card('K6', 'Kokoro timing pass', 'todo', '~150 wpm, ~9:00.', 5),
+    card('K7', 'Publish to YouTube + deploy + log the change', 'todo', 'After the final capture pass.', 6),
+    card('K8', 'Create the workspace from the video kit', 'done', 'claude-duet spec kit, new-video.', 0),
+    card('K9', 'Research page + framework + script v1', 'done', '/research, /framework, spec/FRAMEWORK.md, /script.', 1),
+  ], updatedAt: now };
+}
+
+// MASTER_SPEC §27: public/data/kanban.json is the board every agent keeps in sync with the work.
+// Merged by id into the saved board: columns only move forward, creator cards stay, deleted repo cards stay deleted.
+const KANBAN_RANK = { todo: 0, doing: 1, done: 2 };
+const KANBAN_OWNERS = ['erdem', 'claude', 'both'];
+async function repoKanban() {
+  try { return JSON.parse(await readFile(join(PUBLIC, 'data', 'kanban.json'), 'utf8')); } catch { return { cards: [] }; }
+}
+async function mergeKanban(saved) {
+  const board = saved || defaultKanban();
+  const repo = await repoKanban();
+  const removed = new Set(board.removed || []);
+  const cards = (board.cards || []).map((c) => ({ ...c }));
+  const byId = new Map(cards.map((c) => [c.id, c]));
+  let synced = 0;
+  (repo.cards || []).forEach((r, i) => {
+    if (!r || !r.id || removed.has(r.id)) return;
+    const st = KANBAN_RANK[r.status] !== undefined ? r.status : 'todo';
+    const meta = { source: 'repo', owner: KANBAN_OWNERS.includes(r.owner) ? r.owner : '', prs: (Array.isArray(r.prs) ? r.prs : []).map(Number).filter(Number.isFinite).slice(0, 20) };
+    const have = byId.get(r.id);
+    if (!have) {
+      const c = { id: r.id, title: String(r.title || ''), note: String(r.note || ''), status: st, repoStatus: st, order: 1000 + i, ...meta, updatedAt: repo.updatedAt || null };
+      cards.push(c); byId.set(c.id, c); synced++;
+      return;
+    }
+    // apply the repo's column only when the repo changed it since the last sync, and only forward: a move you made stays
+    if (have.repoStatus !== st && KANBAN_RANK[st] > (KANBAN_RANK[have.status] ?? 0)) { have.status = st; have.order = 1000 + i; synced++; }
+    have.repoStatus = st;
+    if (!have.edited) { have.title = String(r.title || have.title); have.note = String(r.note ?? have.note); }
+    Object.assign(have, meta);
+  });
+  return { cards, removed: [...removed], updatedAt: board.updatedAt || null, repoUpdatedAt: repo.updatedAt || null, synced };
+}
+
+function defaultCanva() {
+  return { file: null, notes: '', directions: {}, updatedAt: null };
+}
+
+function defaultMenu() {
+  return { order: {}, favorites: ['research', 'script'], hidden: [], updatedAt: null }; // start of a project: research and script
+}
+
+// Minimal, dependency-free PDF writer for the Canva direction brief (text-only, Helvetica).
+const PDF_ASCII = { '“': '"', '”': '"', '‘': "'", '’': "'", '—': '-', '–': '-', '→': '->', '←': '<-', '↑': '^', '↓': 'v', '…': '...', '·': '-', '⚠': '!', '×': 'x', ' ': ' ' };
+const pdfEscape = (s) => String(s).replace(/[“”‘’—–→←↑↓…·⚠× ]/g, (c) => PDF_ASCII[c]).replace(/[\\()]/g, (m) => '\\' + m).replace(/[\r\n]+/g, ' ').replace(/[^\x20-\x7E]/g, '?');
+function pdfWrap(text, size, maxWidth, bold = false) {
+  const max = Math.max(8, Math.floor(maxWidth / (size * (bold ? 0.54 : 0.5))));
+  const lines = [];
+  let line = '';
+  for (let word of String(text).split(/\s+/).filter(Boolean)) {
+    while (word.length > max) {
+      if (line) { lines.push(line); line = ''; }
+      lines.push(word.slice(0, max)); word = word.slice(max);
+    }
+    if (!line) line = word;
+    else if ((line + ' ' + word).length <= max) line += ' ' + word;
+    else { lines.push(line); line = word; }
+  }
+  if (line) lines.push(line);
+  return lines.length ? lines : [''];
+}
+function serializePdfPages(pages, W, H, images = []) {
+  const objs = [];
+  const setObj = (id, body) => { objs[id - 1] = body; };
+  setObj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  setObj(3, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+  setObj(4, '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  const imgBase = 5;
+  let next = 5 + images.length;
+  const kids = [];
+  const xobj = images.length ? ` /XObject << ${images.map((_, i) => `/Im${i} ${imgBase + i} 0 R`).join(' ')} >>` : '';
+  for (const page of pages) {
+    const pageId = next++, contentId = next++;
+    kids.push(`${pageId} 0 R`);
+    const stream = page.join('\n');
+    setObj(pageId, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >>${xobj} >> /Contents ${contentId} 0 R >>`);
+    setObj(contentId, `<< /Length ${Buffer.byteLength(stream, 'latin1')} >>\nstream\n${stream}\nendstream`);
+  }
+  setObj(2, `<< /Type /Pages /Kids [${kids.join(' ')}] /Count ${kids.length} >>`);
+  images.forEach((im, i) => {
+    setObj(imgBase + i, `<< /Type /XObject /Subtype /Image /Width ${im.width} /Height ${im.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.data.length} >>\nstream\n${im.data.toString('latin1')}\nendstream`);
+  });
+
+  let out = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';
+  const offsets = [];
+  for (let i = 0; i < objs.length; i++) { offsets[i] = out.length; out += `${i + 1} 0 obj\n${objs[i]}\nendobj\n`; }
+  const xref = out.length;
+  out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
+  for (const off of offsets) out += `${String(off).padStart(10, '0')} 00000 n \n`;
+  out += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return Buffer.from(out, 'latin1');
+}
+
+function buildDirectionPdf(canva, scenes, scriptLabel) {
+  const W = 612, H = 792, M = 54, maxW = W - M * 2;
+  const pages = [];
+  let ops = [];
+  let y = H - M;
+  const newPage = () => { if (ops.length) pages.push(ops); ops = []; y = H - M; };
+  const text = (str, { size = 11, bold = false, gap = 4 } = {}) => {
+    for (const line of pdfWrap(str, size, maxW, bold)) {
+      if (y < M + size) newPage();
+      ops.push(`BT ${bold ? '/F2' : '/F1'} ${size} Tf ${M} ${y.toFixed(1)} Td (${pdfEscape(line)}) Tj ET`);
+      y -= size * 1.5 + gap;
+    }
+  };
+  const when = (iso) => (iso ? new Date(iso).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : '—');
+  text('Forward Deployed Engineer · Canva direction', { size: 19, bold: true, gap: 8 });
+  text(`Script: ${scriptLabel || 'latest'} · exported ${when(new Date().toISOString())}`, { size: 9, gap: 14 });
+  text('Source PDF', { size: 12, bold: true, gap: 3 });
+  text(canva.file ? `${canva.file.name} · ${Math.round(canva.file.size / 1024)} KB · imported ${when(canva.file.updatedAt)}` : 'No PDF imported yet.', { size: 10, gap: 12 });
+  text('Direction notes', { size: 12, bold: true, gap: 3 });
+  text(canva.notes?.trim() || '—', { size: 11, gap: 12 });
+  text('Scene direction', { size: 12, bold: true, gap: 3 });
+  if (!scenes.length) text('No script scenes found.', { size: 10 });
+  for (const s of scenes) {
+    text(`${String(s.id).toUpperCase()} · ${s.name || ''}`, { size: 10, bold: true, gap: 2 });
+    text(canva.directions?.[String(s.id).toLowerCase()]?.trim() || '—', { size: 11, gap: 9 });
+  }
+  newPage();
+  if (!pages.length) pages.push([]);
+  return serializePdfPages(pages, W, H);
+}
+
+// 16:9 stage deck for Canva: status, script, one slide per scene, review state, open fixes and
+// the direction notes. Text-and-shape drawing only, so it stays dependency-free.
+const DECK_ASCII = { '·': ' - ', '—': ' - ', '–': '-', '→': '->', '←': '<-', '↑': '^', '↓': 'v', '✓': 'ok', '•': '-', '’': "'", '‘': "'", '“': '"', '”': '"', '…': '...', '≈': '~', '×': 'x' };
+const deckAscii = (s) => String(s ?? '').replace(/[·—–→←↑↓✓•’‘“”…≈×]/g, (c) => DECK_ASCII[c]).replace(/[^\x20-\x7E]/g, '?');
+const wordCut = (s, max) => { const w = String(s ?? '').split(/\s+/).filter(Boolean); return w.slice(0, max).join(' ') + (w.length > max ? ' ...' : ''); };
+
+function jpegSize(buf) {
+  let i = 2;
+  while (i + 9 < buf.length) {
+    if (buf[i] !== 0xFF) { i++; continue; }
+    const marker = buf[i + 1];
+    i += 2;
+    if (marker === 0xD8 || marker === 0xD9 || (marker >= 0xD0 && marker <= 0xD7)) continue;
+    const len = buf.readUInt16BE(i);
+    if (marker >= 0xC0 && marker <= 0xCF && marker !== 0xC4 && marker !== 0xC8 && marker !== 0xCC) {
+      return { height: buf.readUInt16BE(i + 3), width: buf.readUInt16BE(i + 5) };
+    }
+    i += len;
+  }
+  return { width: 960, height: 540 };
+}
+
+const deckClock = (t) => { const m = Math.floor(t / 60), s = t % 60; return `${String(m).padStart(2, '0')}:${s.toFixed(1).padStart(4, '0')}`; };
+
+// 5-word karaoke cues distributed across the scene's VO span (estimated; the ASS exporter makes
+// frame-exact timings). Shared by the scene slides and the subtitle appendix.
+function makeCues(text, start, end, size = 5) {
+  const words = String(text || '').replace(/\[[^\]]*\]/g, '').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+  if (!words.length) return [];
+  const span = Math.max(0.5, end - start);
+  const weights = words.map((w) => w.length + 2);
+  const total = weights.reduce((a, b) => a + b, 0) || 1;
+  const cues = [];
+  let t = start;
+  for (let i = 0; i < words.length; i += size) {
+    const group = words.slice(i, i + size);
+    const share = weights.slice(i, i + size).reduce((a, b) => a + b, 0);
+    const d = span * (share / total);
+    cues.push({ text: group.join(' '), start: t, end: t + d });
+    t += d;
+  }
+  if (cues.length) cues[cues.length - 1].end = end;
+  return cues;
+}
+
+function buildStageDeckPdf(ctx) {
+  const { wf, latest, render, frames, kanban, direction, images = [] } = ctx;
+  const W = 720, H = 405, M = 48;
+  const COL = {
+    bg: '0.043 0.063 0.125', ink: '0.91 0.93 0.97', dim: '0.56 0.64 0.77',
+    amber: '0.96 0.62 0.04', cyan: '0.22 0.74 0.97', green: '0.2 0.83 0.6',
+  };
+  const pages = [];
+  let ops = [];
+  let y = 0;
+  const flush = () => {
+    if (!ops.length) return;
+    ops.push(`${COL.dim} rg BT /F1 7.5 Tf ${M} 18 Td (${pdfEscape(`Forward Deployed Engineer stage deck · v${APP_VERSION}`)}) Tj ET`);
+    ops.push(`${COL.dim} rg BT /F1 7.5 Tf ${W - M - 18} 18 Td (${pages.length + 1}) Tj ET`);
+    pages.push(ops); ops = [];
+  };
+  const bg = () => { flush(); ops = [`${COL.bg} rg 0 0 ${W} ${H} re f`]; };
+  const rect = (x, yy, w, h, color) => { ops.push(`${color} rg ${x} ${yy} ${w} ${h} re f`); };
+  const txt = (s, { x = M, y: yy = null, size = 10.5, bold = false, color = COL.ink, maxW = W - 2 * M, gap = 3 } = {}) => {
+    let cur = yy === null ? y : yy;
+    for (const line of pdfWrap(deckAscii(s), size, maxW, bold)) {
+      ops.push(`${color} rg BT ${bold ? '/F2' : '/F1'} ${size} Tf ${x.toFixed(1)} ${cur.toFixed(1)} Td (${pdfEscape(line)}) Tj ET`);
+      cur -= size * 1.55 + gap;
+    }
+    if (yy === null) y = cur;
+    return cur;
+  };
+  const slide = (kicker, title, accent = COL.amber) => {
+    bg();
+    rect(0, H - 5, W, 5, accent);
+    rect(M, H - 88, 4, 62, accent);
+    txt(kicker, { x: M + 16, y: H - 48, size: 8.5, bold: true, color: accent, gap: 0 });
+    txt(title, { x: M + 16, y: H - 74, size: 21, bold: true, gap: 4 });
+    y = H - 112;
+  };
+  const cur = wf.stages.find((s) => s.id === wf.current) || wf.stages[0];
+  const imageIndex = new Map(images.map((im, i) => [im.sceneId, i]));
+  const drawImage = (idx, x, yy, w, h) => { ops.push(`q ${w.toFixed(1)} 0 0 ${h.toFixed(1)} ${x.toFixed(1)} ${yy.toFixed(1)} cm /Im${idx} Do Q`); };
+  const deployed = DEPLOY && DEPLOY.at ? new Date(DEPLOY.at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : 'not recorded';
+  const machine = DEPLOY && DEPLOY.machine && DEPLOY.machine !== 'local' ? ` · machine ${String(DEPLOY.machine).slice(-6)}` : '';
+
+  // Cover
+  bg();
+  rect(M, H - 110, 6, 76, COL.amber);
+  txt('CLAUDE DUET · VIDEO WORKSPACE', { x: M + 20, y: H - 62, size: 9, bold: true, color: COL.amber, gap: 0 });
+  txt('Stage deck', { x: M + 20, y: H - 100, size: 36, bold: true, gap: 0 });
+  txt(`Current stage: ${cur.emoji} ${cur.name}`, { x: M + 20, y: H - 146, size: 14, color: COL.cyan, gap: 2 });
+  txt(cur.goal, { x: M + 20, y: H - 172, size: 9.5, color: COL.dim, maxW: W - M * 2 - 20 });
+  txt(`App v${APP_VERSION} · last deployment ${deployed}${machine}`, { x: M + 20, y: H - 226, size: 8.5, color: COL.dim });
+  txt('Download this PDF, art-direct it in Canva, then import it back on /canva and work the fixes.', { x: M + 20, y: H - 256, size: 10, color: COL.ink, maxW: W - M * 2 - 20 });
+  txt('/canva · /frames · /review · /workflow', { x: M + 20, y: H - 300, size: 8, color: COL.dim });
+
+  // Where we are
+  slide('WHERE WE ARE', `${cur.name} · ${cur.progress}/${cur.tasks.length} tasks`, COL.cyan);
+  for (const st of wf.stages) {
+    const mark = st.status === 'done' ? '[done]' : st.status === 'now' ? '[now] ' : '[    ]';
+    const color = st.status === 'done' ? COL.green : st.status === 'now' ? COL.amber : COL.dim;
+    txt(`${mark} ${st.name}  ${st.progress}/${st.tasks.length}`, { size: 10.5, bold: st.status === 'now', color, gap: 2 });
+  }
+  y -= 6;
+  txt(`Next: ${(wf.next && wf.next.t) || 'all tasks done'}`, { size: 10.5, bold: true, color: COL.amber, gap: 4 });
+  txt(`Note: ${wf.note || '-'}`, { size: 9, color: COL.dim });
+
+  // Script, 4 scenes per page
+  const scenes = latest.scenes || [];
+  for (let i = 0; i < scenes.length; i += 4) {
+    slide(`SCRIPT · ${latest.label}`, i ? 'Storyboard (continued)' : 'Storyboard at a glance');
+    scenes.slice(i, i + 4).forEach((sc) => {
+      const words = String(sc.vo || '').split(/\s+/).filter(Boolean).length;
+      txt(`${String(sc.id).toUpperCase()} · ${sc.name || ''}`, { size: 11, bold: true, gap: 1 });
+      txt(`${sc.onscreen || '-'}`, { size: 8.5, color: COL.dim, gap: 1 });
+      txt(`${words} words · ${sc.time || ''}`, { size: 8, color: COL.dim, gap: 7 });
+    });
+  }
+
+  // One slide per rendered scene, with its frame and the animated-subtitle cues
+  const renderScenes = (render && render.scenes) || [];
+  const byId = Object.fromEntries(scenes.map((s) => [String(s.id).toUpperCase(), s]));
+  let rt = 0;
+  const rendered = renderScenes.map((rs) => {
+    const start = rt; rt += Number(rs.video_s) || 0;
+    const lineStart = start + 0.3;
+    const audio = Number(rs.audio_s) || Math.max(1, (Number(rs.video_s) || 1) - 1);
+    const lineEnd = Math.min(start + (Number(rs.video_s) || 0) - 0.1, lineStart + audio);
+    const src = byId[rs.scene] || {};
+    const cues = makeCues(src.vo, lineStart, lineEnd);
+    const frame = ((frames && frames.frames) || []).find((f) => String(f.sceneId).toLowerCase() === String(rs.scene).toLowerCase() && (f.first || f.kind === 'scene-start'));
+    return { ...rs, start, src, cues, frame };
+  });
+  const cueGroups = rendered.map((rs) => ({ id: rs.scene, start: rs.start + 0.3, end: rs.start + (Number(rs.video_s) || 0), cues: rs.cues })).filter((g) => g.cues.length);
+  for (const rs of rendered) {
+    const dir = (direction.directions || {})[String(rs.scene).toLowerCase()];
+    slide(`SCENE ${rs.scene} · ${Math.round(Number(rs.video_s) || 0)} s · layout ${rs.layout || '-'}`, rs.src.name || rs.scene, COL.cyan);
+    const fi = imageIndex.get(String(rs.scene).toLowerCase());
+    const iw = 300, ih = 169, ix = 372, iy = 126;
+    if (fi !== undefined) {
+      rect(ix - 5, iy - 5, iw + 10, ih + 10, '0.086 0.11 0.18');
+      drawImage(fi, ix, iy, iw, ih);
+      txt(`FRAME ${deckClock(rs.frame ? rs.frame.t : rs.start)}`, { x: ix, y: iy - 17, size: 7.5, color: COL.dim, gap: 0 });
+    }
+    const left = 300;
+    txt('ON SCREEN', { size: 7.5, bold: true, color: COL.dim, gap: 1, maxW: left });
+    txt(rs.src.onscreen || '-', { size: 10.5, bold: true, gap: 6, maxW: left });
+    txt('ANIMATED SUBTITLES · 5-word cues', { size: 7.5, bold: true, color: COL.dim, gap: 1, maxW: left });
+    rs.cues.slice(0, 2).forEach((c) => txt(`${deckClock(c.start)}  ${c.text}`, { size: 8.5, gap: 1, maxW: left }));
+    if (rs.cues.length > 2) txt(`+${rs.cues.length - 2} more cues`, { size: 7.5, color: COL.dim, gap: 5, maxW: left });
+    txt('DIRECTION', { size: 7.5, bold: true, color: COL.dim, gap: 1, maxW: left });
+    txt(dir ? wordCut(dir, 22) : 'Add the direction on /canva before sending this deck to Canva.', { size: 9, color: dir ? COL.ink : COL.dim, maxW: left });
+  }
+
+  // Review state, with the end-card frame
+  slide('REVIEW', 'What is on screen now', COL.green);
+  txt(`Render: ${(frames && frames.version) || 'none'} · ${((render && render.total) || 0).toFixed(1)} s · ${renderScenes.length} scenes`, { size: 10.5, gap: 4, maxW: 330 });
+  txt(`Frames: ${(frames && frames.frames && frames.frames.length) || 0} images extracted for /frames`, { size: 10.5, gap: 4, maxW: 330 });
+  txt(`Latest script: ${latest.label}`, { size: 10.5, gap: 4, maxW: 330 });
+  y -= 4;
+  txt('Watch the cut on /review for timecoded notes and guide images. Use /frames to comment on an exact moment.', { size: 9.5, color: COL.dim, maxW: 330 });
+  const endIdx = imageIndex.get('end');
+  if (endIdx !== undefined) {
+    rect(412 - 5, 150 - 5, 260 + 10, 146 + 10, '0.086 0.11 0.18');
+    drawImage(endIdx, 412, 150, 260, 146);
+    txt('END FRAME', { x: 412, y: 137, size: 7.5, color: COL.dim, gap: 0 });
+  }
+
+  // Fixes
+  slide('WHAT TO FIX NEXT', 'Open cards and next task', COL.amber);
+  txt(`Workflow next: ${(wf.next && wf.next.t) || 'all tasks done'}`, { size: 10.5, bold: true, color: COL.amber, gap: 8 });
+  const open = ((kanban && kanban.cards) || []).filter((c) => c.status !== 'done')
+    .sort((a, b) => (a.status === 'doing' ? 0 : 1) - (b.status === 'doing' ? 0 : 1) || (a.order || 0) - (b.order || 0)).slice(0, 8);
+  open.forEach((c) => txt(`- [${c.status}] ${c.title}`, { size: 9.5, gap: 1 }));
+  if (!open.length) txt('No open kanban cards.', { size: 10, color: COL.dim });
+
+  // Direction notes
+  slide('DIRECTION', 'Notes for the editor', COL.cyan);
+  txt(wordCut(direction.notes, 110) || 'No global note yet. Add it on /canva.', { size: 10, gap: 10 });
+  const filled = Object.values(direction.directions || {}).filter((v) => String(v || '').trim()).length;
+  txt(`Per-scene direction filled: ${filled}/${scenes.length}`, { size: 9, color: COL.dim });
+
+  // Animated subtitles treatment + full cue script
+  slide('ANIMATED SUBTITLES', 'Treatment for Canva', COL.cyan);
+  txt('5-word cues, 8–12 words per beat. Amber #F59E0B fills word by word over white; lower third.', { size: 10.5, gap: 4 });
+  txt('Arial Bold 66 px at 1920×1080 · 90 px side margins · 74 px from the bottom · all inside title-safe.', { size: 10, gap: 4 });
+  txt('Fade 70 ms in / 40 ms out, 110 ms pop to 107% and back, 10% dark plate behind the line.', { size: 10, gap: 4 });
+  txt('Cue times below are estimated from each scene VO span. Run tools/render/add-animated-subs.py for frame-exact karaoke timing.', { size: 9, color: COL.dim, gap: 4 });
+  y -= 6;
+  txt('Example cue', { size: 7.5, bold: true, color: COL.dim, gap: 1 });
+  txt('00:12.4  It found a lead I had forgotten', { size: 12, bold: true, color: COL.amber, gap: 2 });
+
+  const totalCues = cueGroups.reduce((n, g) => n + g.cues.length, 0);
+  slide('SUBTITLE SCRIPT', `${totalCues} cues · 5 words each · estimated timing`, COL.amber);
+  for (const g of cueGroups) {
+    if (y < 62) slide('SUBTITLE SCRIPT (continued)', `${totalCues} cues · 5 words each`, COL.amber);
+    txt(`${String(g.id).toUpperCase()} · ${deckClock(g.start)} - ${deckClock(g.end)}`, { size: 9, bold: true, color: COL.cyan, gap: 2 });
+    for (const c of g.cues) {
+      if (y < 38) slide('SUBTITLE SCRIPT (continued)', `${totalCues} cues · 5 words each`, COL.amber);
+      txt(`${deckClock(c.start)}  ${c.text}`, { size: 8, gap: 0.5 });
+    }
+    y -= 4;
+  }
+
+  // Loop
+  slide('THE LOOP', 'Canva and back', COL.amber);
+  txt('1. Download this deck (or the source PDF) from /canva.', { size: 11, gap: 5 });
+  txt('2. Import it into Canva and add the art direction, slides and notes.', { size: 11, gap: 5 });
+  txt('3. Export the PDF and drop it back on /canva. Save the direction, then work the fixes.', { size: 11, gap: 12 });
+  txt('The new PDF becomes the source of truth for this stage, and the fixes feed the next render.', { size: 9, color: COL.dim });
+
+  flush();
+  return { pdf: serializePdfPages(pages, W, H, images.map((im) => ({ data: im.data, width: im.width, height: im.height }))), pages: pages.length };
+}
+
+async function stageDeckData(store) {
+  const wf = await workflowView(store);
+  const latest = store.ours.versions[store.ours.versions.length - 1];
+  let frames = null, render = null;
+  try {
+    const idx = JSON.parse(await readFile(join(PUBLIC, 'video', 'frames', 'index.json'), 'utf8'));
+    const v = (idx.versions || []).slice(-1)[0];
+    if (v) {
+      frames = JSON.parse(await readFile(join(PUBLIC, 'video', 'frames', v.version, 'frames.json'), 'utf8'));
+      const rp = join(PUBLIC, 'video', 'renders', `${v.version}.json`);
+      if (existsSync(rp)) render = JSON.parse(await readFile(rp, 'utf8'));
+    }
+  } catch {}
+  const images = [];
+  for (const f of (frames && frames.frames) || []) {
+    if (f.kind !== 'end' && !f.first && f.kind !== 'scene-start') continue;
+    const p = join(PUBLIC, String(f.img || '').replace(/^\//, ''));
+    if (!existsSync(p)) continue;
+    const data = await readFile(p);
+    const { width, height } = jpegSize(data);
+    images.push({ sceneId: f.kind === 'end' ? 'end' : String(f.sceneId).toLowerCase(), data, width, height });
+  }
+  return { wf, latest, frames, render, kanban: await mergeKanban(store.kanban), direction: store.canva || defaultCanva(), images };
+}
+
+
+// Animation motion spec (see public/assets/animatic.js): camera [[x,y,s],[x,y,s]] + up to 16 fx.
+function sanitizeMotion(m) {
+  if (!m || typeof m !== 'object') return null;
+  const n = (v, a = 0, b = 1) => Math.min(b, Math.max(a, Number(v) || 0));
+  const r = (v) => Number(v.toFixed(3));
+  const pt = (p) => Array.isArray(p) && p.length >= 2 ? [r(n(p[0])), r(n(p[1]))] : null;
+  const FX = ['reveal', 'pop', 'highlight', 'dim', 'arrow', 'label', 'fadeout', 'bars', 'curve', 'chips', 'inset', 'counter', 'fill', 'flywheel', 'bubble', 'cover', 'link', 'clip', 'race', 'burn'];
+  const strs = (a, max = 8) => (Array.isArray(a) ? a.slice(0, max).map((x) => String(x).slice(0, 40)) : undefined);
+  const cam = Array.isArray(m.camera) && m.camera.length === 2 && m.camera.every((c) => Array.isArray(c) && c.length === 3)
+    ? m.camera.map((c) => { const sc = n(c[2], 0.2, 1); return [r(n(c[0], 0, 1 - sc)), r(n(c[1], 0, 1 - sc)), r(sc)]; }) : null;
+  const fx = (Array.isArray(m.fx) ? m.fx : []).filter((f) => f && FX.includes(f.type)).slice(0, 20).map((f) => {
+    const o = { type: f.type, at: r(n(f.at)), dur: r(n(f.dur ?? 0.5, 0.05, 10)) };
+    if (Array.isArray(f.box) && f.box.length === 4) o.box = f.box.map((v) => r(n(v)));
+    if (pt(f.from)) o.from = pt(f.from);
+    if (pt(f.to)) o.to = pt(f.to);
+    if (pt(f.pos)) o.pos = pt(f.pos);
+    if (f.text) o.text = String(f.text).slice(0, 60);
+    if (['left', 'right', 'up', 'down'].includes(f.dir)) o.dir = f.dir;
+    if (strs(f.labels)) o.labels = strs(f.labels);
+    if (strs(f.items)) o.items = strs(f.items);
+    if (Array.isArray(f.values)) o.values = f.values.slice(0, 12).map((v) => r(n(v)));
+    if (Array.isArray(f.crop) && f.crop.length === 4) o.crop = f.crop.map((v) => r(n(v)));
+    if (typeof f.src === 'string' && /^\/(video|storyboard|previs|shotlist)\/[\w./-]{1,180}\.(jpe?g|png|webp|mp4)$/.test(f.src) && !f.src.includes('..')) o.src = f.src;
+    if (f.until !== undefined) o.until = r(n(f.until));
+    if (f.bare === true) o.bare = true;
+    if (f.flat === true) o.flat = true;
+    if (f.mat === true) o.mat = true;
+    if (typeof f.from === 'number') o.from = r(n(f.from, 0, 600));
+    if (f.rate !== undefined) o.rate = r(n(f.rate, 0.1, 4));
+    if (f.n0 !== undefined) o.n0 = Math.round(n(f.n0, -1e6, 1e6));
+    if (f.n1 !== undefined) o.n1 = Math.round(n(f.n1, -1e6, 1e6));
+    if (f.who) o.who = String(f.who).slice(0, 30);
+    if (f.alpha !== undefined) o.alpha = r(n(f.alpha));
+    if (f.size === 'lg') o.size = 'lg';
+    return o;
+  });
+  return { camera: cam, fx };
+}
+
+async function readAnimationPlan() {
+  const p = join(PUBLIC, 'data', 'animation-plan.json');
+  try { return existsSync(p) ? JSON.parse(await readFile(p, 'utf8')).frames || {} : {}; } catch { return {}; }
+}
+
+async function xsheetData(render) {
+  const fp = join(PUBLIC, 'video', 'frames', render, 'frames.json');
+  if (!render || !existsSync(fp)) return null;
+  const frameData = JSON.parse(await readFile(fp, 'utf8'));
+  const store = await readStore();
+  const saved = ((store.animations || {})[render]) || {};
+  const scenes = frameData.scenes || [];
+  const lastScene = scenes[scenes.length - 1] || { id: 'all', label: 'All', title: '' };
+  const manual = ((store.manualFrames || {})[render] || []).map((m) => {
+    const sc = scenes.find((x) => m.t >= x.start && m.t < x.end) || lastScene;
+    return { key: `m-${m.id}`, id: m.id, t: m.t, line: m.line || '', manual: true, kind: 'manual', sceneId: sc.id, sceneLabel: sc.label, sceneTitle: sc.title || sc.label };
+  });
+  const all = [...(frameData.frames || []), ...manual].sort((a, b) => a.t - b.t || (a.manual ? 1 : 0) - (b.manual ? 1 : 0));
+  const plan = cellPlan(all, frameData.totalDuration);
+  const seedPlan = await readAnimationPlan();
+  const rows = all.map((f) => {
+    const c = plan.get(f.key);
+    const seed = seedPlan[f.key] || {};
+    const a = { ...saved[f.key] };
+    if (!a.layer && seed.layer) a.layer = seed.layer;
+    if (!a.tween && seed.tween) a.tween = seed.tween;
+    return {
+      frame: c.frame,
+      time: Number(c.start.toFixed(2)),
+      exposure: a.exposure || c.exposure,
+      layer: a.layer || (f.manual ? 'B-roll' : f.kind === 'end' ? 'FX' : 'Graphics'),
+      keyframe: a.keyframe || (f.manual ? 'Added beat' : f.key),
+      action: a.action ?? (f.line || f.sceneTitle || ''),
+      tween: a.tween || (f.kind === 'sentence' && f.first ? 'Push in' : 'Hold'),
+      note: a.note || '',
+      description: a.description ?? seed.description ?? '',
+      motion: a.motion || (seed.camera || seed.fx ? { camera: seed.camera || null, fx: seed.fx || [] } : null),
+      scene: f.sceneLabel, key: f.key, line: f.line || '',
+    };
+  });
+  const imagePath = new Map();
+  all.forEach((f) => {
+    if (f.manual) imagePath.set(f.key, join(FRAMES_DIR, render, `${f.id}.jpg`));
+    else if (f.img) imagePath.set(f.key, join(PUBLIC, String(f.img).replace(/^\//, '')));
+  });
+  return { render, frameData, scenes, all, rows, imagePath };
+}
+
+
+// Simple review print (MASTER_SPEC §6 "Frames print"): A4 portrait, white, large type, four frames a page,
+// grouped by scene. Each row: the light frame copy, timecode, the spoken line, the creator's note (if any),
+// and a blank line to write on. No X-sheet jargon; the detailed deck stays at ?layout=xsheet.
+// MASTER_SPEC §5.3 Prompter PDF: the FULL latest script as a big-type A4 reading copy: scene headings,
+// optional framing notes, and every sentence with its delivery cue (emoji image + words) from
+// spec/render/emotions.json. Emoji are JPEGs from tools/script/render-emoji.mjs (Helvetica has no emoji).
+const emojiFile = (e) => [...e].map((c) => c.codePointAt(0).toString(16)).filter((h) => h !== 'fe0f').join('-') + '.jpg';
+const normWords = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9 ]+/g, '').replace(/\s+/g, ' ').trim();
+async function loadEmotions() {
+  try { return JSON.parse(await readFile(join(ROOT, 'spec/render/emotions.json'), 'utf8')).scenes || {}; } catch { return {}; }
+}
+// Pair each sentence with its cue: the entry whose `at` starts the sentence; otherwise the previous cue.
+function cuesFor(sentences, list = []) {
+  let prev = null;
+  return sentences.map((p) => { const hit = list.find((x) => normWords(p).startsWith(normWords(x.at))); if (hit) prev = hit; return hit || prev; });
+}
+const splitSentences = (t) => String(t || '').replace(/\s+/g, ' ').trim().split(/(?<=[.!?…])\s+(?=[A-Z“"‘'(0-9])/).filter(Boolean);
+async function buildPrompterPdf(version, { dirs = true, only = '', emotions = true } = {}) {
+  const W = 595, H = 842, M = 50, IND = 30, maxW = W - M * 2 - IND, SIZE = 16;
+  const INK = '0.07 0.09 0.15', MUT = '0.38 0.42 0.5', AMBER = '0.75 0.45 0.0';
+  const emo = emotions ? await loadEmotions() : {};
+  const scenes = (version?.scenes || []).filter((s) => !only || s.id === only);
+  const images = []; const imgIdx = new Map();
+  const imgFor = async (e) => {
+    if (imgIdx.has(e)) return imgIdx.get(e);
+    const f = join(PUBLIC, 'assets/emoji', emojiFile(e));
+    let i = -1;
+    if (existsSync(f)) { const data = await readFile(f); images.push({ data, ...jpegSize(data) }); i = images.length - 1; }
+    imgIdx.set(e, i); return i;
+  };
+  const pages = []; let ops = []; let y = 0; let pageNo = 0;
+  const label = version?.label || 'latest';
+  const flush = () => { if (!ops.length) return; ops.push(`${MUT} rg BT /F1 8 Tf ${M} 24 Td (${pdfEscape(deckAscii(`Prompter - script ${label}`))}) Tj ET`); ops.push(`${MUT} rg BT /F1 8 Tf ${W - M - 16} 24 Td (${pageNo}) Tj ET`); pages.push(ops); ops = []; };
+  const newPage = () => { flush(); pageNo++; ops = []; y = H - M; };
+  const text = (str, { size = SIZE, bold = false, color = INK, gap = 6, lead = 1.38, x = M, width = maxW + IND } = {}) => {
+    for (const line of pdfWrap(deckAscii(str), size, width, bold)) {
+      if (y < M + size + 10) newPage();
+      ops.push(`${color} rg BT ${bold ? '/F2' : '/F1'} ${size} Tf ${x} ${y.toFixed(1)} Td (${pdfEscape(line)}) Tj ET`);
+      y -= size * lead;
+    }
+    y -= gap;
+  };
+  newPage();
+  text('Forward Deployed Engineer', { size: 20, bold: true, gap: 4 });
+  const words = scenes.reduce((n, s) => n + String(s.vo || '').split(/\s+/).filter(Boolean).length, 0);
+  text(`Prompter copy - script ${label} - ${scenes.length} scenes, ${words} words, full text - ~${Math.round(words / 150)} min at 150 wpm${emotions ? ' - emoji = delivery cue' : ''}`, { size: 9, color: MUT, gap: 18 });
+  for (const s of scenes) {
+    if (y < M + 120) newPage();
+    text(`${s.id} - ${s.name || ''}`, { size: 13, bold: true, color: AMBER, gap: 4 });
+    if (dirs && s.framing) text(`Framing: ${s.framing}`, { size: 10, color: MUT, gap: 8 });
+    const sents = splitSentences(s.vo);
+    const cues = emotions ? cuesFor(sents, emo[s.id] || emo[String(s.id).toUpperCase()]) : [];
+    for (let k = 0; k < sents.length; k++) {
+      const c = cues[k];
+      if (c && (k === 0 || c !== cues[k - 1])) {
+        if (y < M + 60) newPage();
+        const i = await imgFor(c.e);
+        if (i >= 0) ops.push(`q 18 0 0 18 ${M} ${(y - 5).toFixed(1)} cm /Im${i} Do Q`);
+        ops.push(`${MUT} rg BT /F1 9 Tf ${M + IND} ${(y + 1).toFixed(1)} Td (${pdfEscape(deckAscii(c.cue))}) Tj ET`);
+        y -= 12;
+        if (c.face || c.hands) {
+          // How to show it on camera (MASTER_SPEC §5.3): [face ... | hands ...]
+          ops.push(`${MUT} rg BT /F1 8 Tf ${M + IND} ${(y + 1).toFixed(1)} Td (${pdfEscape(deckAscii(`[face: ${c.face || '-'}  |  hands: ${c.hands || '-'}]`))}) Tj ET`);
+          y -= 13;
+        } else y -= 3;
+      }
+      text(sents[k], { gap: 9, x: M + IND, width: maxW });
+    }
+    y -= 14;
+  }
+  flush();
+  if (!pages.length) pages.push([]);
+  return serializePdfPages(pages, W, H, images);
+}
+
+async function buildReviewPdf(data, feedback = {}) {
+  const { render, frameData, rows, imagePath } = data;
+  const W = 595, H = 842, M = 40;
+  const INK = '0.07 0.09 0.15', MUT = '0.38 0.42 0.5', AMBER = '0.85 0.52 0.0', LINE = '0.82 0.85 0.9';
+  const light = (p) => { const sm = p.replace(/\.jpg$/, '-sm.jpg'); return existsSync(sm) ? sm : p; };
+  const thumbPath = join(PUBLIC, 'video/assets/cards/youtube-thumbnail-preview.jpg');
+  const paths = [...new Set([...imagePath.values()].map(light))];
+  if (existsSync(thumbPath)) paths.push(thumbPath);
+  const byPath = new Map();
+  for (const p of paths) { if (!existsSync(p)) continue; const buf = await readFile(p); byPath.set(p, { data: buf, ...jpegSize(buf) }); }
+  const imageList = [...byPath.values()];
+  const idxByPath = new Map([...byPath.keys()].map((p, i) => [p, i]));
+  const pages = []; let ops = []; let pageNo = 0;
+  const title = (await readFile(join(PUBLIC, 'video/renders', `${render}.json`), 'utf8').then((s) => JSON.parse(s).title).catch(() => '')) || 'Video';
+  const flush = () => { if (!ops.length) return; ops.push(`${MUT} rg BT /F1 8 Tf ${M} 22 Td (${pdfEscape(deckAscii(`${title} - frames review - ${render}`))}) Tj ET`); ops.push(`${MUT} rg BT /F1 8 Tf ${W - M - 16} 22 Td (${pageNo}) Tj ET`); pages.push(ops); ops = []; };
+  const newPage = () => { flush(); pageNo++; ops = ['1 1 1 rg 0 0 595 842 re f']; };
+  const rect = (x, y, w, h, c) => ops.push(`${c} rg ${x} ${y} ${w} ${h} re f`);
+  const hline = (x, y, w, c = LINE) => ops.push(`${c} RG 0.8 w ${x} ${y} m ${x + w} ${y} l S`);
+  const text = (str, { x = M, y, size = 11, bold = false, color = INK, maxW = W - 2 * M, lh = 1.35, max = 99 } = {}) => {
+    let cur = y; let n = 0;
+    for (const line of pdfWrap(deckAscii(str), size, maxW, bold)) { if (n++ >= max) break; ops.push(`${color} rg BT ${bold ? '/F2' : '/F1'} ${size} Tf ${x.toFixed(1)} ${cur.toFixed(1)} Td (${pdfEscape(line)}) Tj ET`); cur -= size * lh; }
+    return cur;
+  };
+  const image = (p, x, y, w, h) => { const i = p && idxByPath.get(p); if (i === undefined) { rect(x, y, w, h, '0.93 0.94 0.96'); return; } ops.push(`0.8 0.83 0.88 rg ${x - 0.8} ${y - 0.8} ${w + 1.6} ${h + 1.6} re f`); ops.push(`q ${w} 0 0 ${h} ${x} ${y} cm /Im${i} Do Q`); };
+  const tc = (t) => `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+
+  // Cover: title, thumbnail, how to use
+  newPage();
+  rect(0, H - 8, W, 8, AMBER);
+  let y = text('FRAMES REVIEW', { y: H - 70, size: 11, bold: true, color: AMBER });
+  y = text(title, { y: y - 6, size: 24, bold: true, lh: 1.2 });
+  y = text(`Render ${render}  -  ${rows.length} frames  -  ${tc(Number(frameData.totalDuration) || 0)} long  -  printed ${new Date().toISOString().slice(0, 10)}`, { y: y - 4, size: 11, color: MUT });
+  if (idxByPath.has(thumbPath)) { image(thumbPath, M, y - 300, 515, 290); y -= 320; }
+  y = text('How to use', { y: y - 10, size: 13, bold: true });
+  y = text('One row per spoken sentence, in order. Look at the picture, read the line, and write what should change on the line under it. Tick the box when a frame is fine.', { y: y - 2, size: 11, maxW: 515 });
+
+  // Frames: 4 per page, grouped by scene
+  const ROW = 172, IW = 220, IH = 124;
+  let scene = null, slots = 0;
+  for (const r of rows) {
+    if (slots === 0 || slots === 4) { newPage(); y = H - 50; slots = 0; scene = null; }
+    if (r.scene !== scene) {
+      if (slots === 3) { newPage(); y = H - 50; slots = 0; }
+      rect(M, y - 6, W - 2 * M, 24, '0.99 0.95 0.86');
+      text(r.scene || '', { x: M + 8, y: y + 1, size: 12, bold: true, maxW: W - 2 * M - 16, max: 1 });
+      y -= 34; scene = r.scene;
+    }
+    const top = y;
+    image(light(imagePath.get(r.key) || ''), M, top - IH, IW, IH);
+    const RX = M + IW + 16, RW = W - RX - M;
+    let ty = text(tc(r.time), { x: RX, y: top - 12, size: 14, bold: true, color: AMBER });
+    ty = text(r.line ? `"${r.line}"` : (r.action || '-'), { x: RX, y: ty - 2, size: 11.5, maxW: RW, max: 5 });
+    const fb = feedback[r.key];
+    if (fb && String(fb.text || '').trim()) ty = text(`Note: ${fb.text}`, { x: RX, y: ty - 4, size: 10, color: '0.62 0.25 0.05', maxW: RW, max: 3 });
+    ops.push(`${MUT} RG 0.8 w ${RX} ${top - IH + 2} 9 9 re S`);
+    text('OK', { x: RX + 13, y: top - IH + 3, size: 9, color: MUT });
+    hline(RX + 34, top - IH + 3, RW - 34);
+    y = top - ROW + 22; slots++;
+    hline(M, y + 8, W - 2 * M, '0.92 0.93 0.95');
+  }
+  flush();
+  return { pdf: serializePdfPages(pages, W, H, imageList), pages: pages.length };
+}
+
+async function buildStoryboardPdf(data) {
+  const { render, frameData, rows, imagePath } = data;
+  const W = 720, H = 405, M = 48;
+  const INK = '0.09 0.12 0.2', MUT = '0.42 0.47 0.56', AMBER = '0.96 0.62 0.04', BG = '1 1 1';
+  const byPath = new Map();
+  for (const p of new Set(imagePath.values())) {
+    if (!existsSync(p)) continue;
+    const buf = await readFile(p);
+    byPath.set(p, { data: buf, ...jpegSize(buf) });
+  }
+  const imageList = [...byPath.values()];
+  const idxByPath = new Map([...byPath.keys()].map((p, i) => [p, i]));
+  const pages = [];
+  let ops = [];
+  let pageNo = 0;
+  const flush = () => {
+    if (!ops.length) return;
+    ops.push(`${MUT} rg BT /F1 7.5 Tf ${M} 18 Td (${pdfEscape(`Forward Deployed Engineer · storyboard & X-sheet · ${render}`)}) Tj ET`);
+    ops.push(`${MUT} rg BT /F1 7.5 Tf ${W - M - 14} 18 Td (${pageNo}) Tj ET`);
+    pages.push(ops); ops = [];
+  };
+  const bg = () => { flush(); pageNo++; ops = [`${BG} rg 0 0 ${W} ${H} re f`]; };
+  const rect = (x, y, w, h, color) => { ops.push(`${color} rg ${x} ${y} ${w} ${h} re f`); };
+  const text = (str, { x = M, y, size = 10, bold = false, color = INK, maxW = W - 2 * M, gap = 2 } = {}) => {
+    let cur = y;
+    for (const line of pdfWrap(deckAscii(str), size, maxW, bold)) {
+      ops.push(`${color} rg BT ${bold ? '/F2' : '/F1'} ${size} Tf ${x.toFixed(1)} ${cur.toFixed(1)} Td (${pdfEscape(line)}) Tj ET`);
+      cur -= size * 1.45 + gap;
+    }
+    return cur;
+  };
+  const image = (key, x, y, w, h) => {
+    const p = imagePath.get(key);
+    const i = p !== undefined ? idxByPath.get(p) : undefined;
+    if (i === undefined) {
+      rect(x, y, w, h, '0.93 0.94 0.96');
+      text('no image', { x: x + 8, y: y + h / 2 - 3, size: 8, color: MUT });
+      return;
+    }
+    ops.push(`q ${w.toFixed(1)} 0 0 ${h.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)} cm /Im${i} Do Q`);
+  };
+  const tc = (t) => { const m = Math.floor(t / 60), s = Math.floor(t % 60), f = Math.round((t % 1) * 30) % 30; return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}:${String(f).padStart(2, '0')}`; };
+
+  // Cover
+  bg();
+  rect(0, H - 6, W, 6, AMBER);
+  rect(M, H - 112, 6, 78, AMBER);
+  text('CLAUDE DUET · VIDEO WORKSPACE', { x: M + 20, y: H - 62, size: 9, bold: true, color: AMBER });
+  text('Storyboard & X-sheet', { x: M + 20, y: H - 100, size: 30, bold: true });
+  text(`Render ${render} · ${rows.length} frames · 30 fps · ${Math.round(Number(frameData.totalDuration) || 0)} s`, { x: M + 20, y: H - 142, size: 10.5, color: MUT });
+  text(`Exported ${new Date().toISOString()}`, { x: M + 20, y: H - 160, size: 9, color: MUT });
+  let cy = H - 200;
+  cy = text('Each page carries the frame, the spoken sentence or beat, and its animation keyframe:', { x: M + 20, y: cy, size: 9.5, maxW: 320 });
+  cy = text('frame number · exposure · layer · keyframe · action · tween · note.', { x: M + 20, y: cy - 3, size: 9.5, maxW: 320 });
+  text('OpenToonz handoff: export the CSV/JSON from /frames or GET /api/animation/xsheet.', { x: M + 20, y: 92, size: 8.5, color: MUT, maxW: 330 });
+  if (rows.length) image(rows[0].key, 400, 110, 272, 153);
+
+  // One page per frame
+  for (const r of rows) {
+    bg();
+    rect(0, H - 4, W, 4, AMBER);
+    text(`SCENE ${String(r.scene || '')} · ${tc(r.time)} · X-SHEET FRAME ${r.frame}`, { x: M, y: H - 36, size: 8.5, bold: true, color: AMBER });
+    text(r.scene || '', { x: M, y: H - 58, size: 16, bold: true, gap: 4 });
+    rect(M - 2, 116, 344, 197, '0.86 0.88 0.92');
+    image(r.key, M, 118, 340, 191);
+    text(`FRAME ${tc(r.time)}`, { x: M, y: 104, size: 8, color: MUT });
+
+    const RX = 412, RW = W - RX - M;
+    let yy = text('SPOKEN / BEAT', { x: RX, y: H - 84, size: 7.5, bold: true, color: MUT });
+    yy = text(r.line || r.action || '—', { x: RX, y: yy - 2, size: 10.5, maxW: RW, gap: 8 });
+    yy = text(`FRAME ${r.frame} · EXPOSURE ${r.exposure}f`, { x: RX, y: yy - 2, size: 9, bold: true });
+    yy = text(`LAYER ${r.layer} · TWEEN ${r.tween}`, { x: RX, y: yy - 1, size: 9 });
+    yy = text(`KEYFRAME ${r.keyframe}`, { x: RX, y: yy - 1, size: 8.5, color: MUT });
+    if (r.description) {
+      yy = text('ANIMATION', { x: RX, y: yy - 8, size: 7.5, bold: true, color: AMBER });
+      yy = text(r.description, { x: RX, y: yy - 1, size: 8.5, maxW: RW, gap: 6 });
+    }
+    if (r.action && r.action !== r.line) { // the default action repeats the spoken line above
+      yy = text('ACTION', { x: RX, y: yy - 8, size: 7.5, bold: true, color: MUT });
+      yy = text(r.action, { x: RX, y: yy - 1, size: 8.5, maxW: RW, gap: 6 });
+    }
+    if (r.note) {
+      yy = text('NOTE', { x: RX, y: yy - 2, size: 7.5, bold: true, color: MUT });
+      text(r.note, { x: RX, y: yy - 1, size: 8, color: MUT, maxW: RW });
+    }
+  }
+  flush();
+  return { pdf: serializePdfPages(pages, W, H, imageList), pages: pages.length };
+}
+
+async function readStore() {
+  if (existsSync(DATA_FILE)) {
+    const existing = JSON.parse(await readFile(DATA_FILE, 'utf8'));
+    existing.activity = existing.activity || [];
+    existing.currentPage = existing.currentPage || { path: '/review', label: '📝 Review', note: '', updatedAt: new Date().toISOString() };
+    existing.workflow = existing.workflow || defaultWorkflow();
+    existing.menu = existing.menu || { order: {}, updatedAt: null };
+    existing.menu.favorites = Array.isArray(existing.menu.favorites) ? existing.menu.favorites : ['frames'];
+    // Menu layout 2 (v0.7.23, MASTER_SPEC §5): groups were rebuilt by usage, so an order saved for the old groups is dropped once (favorites and hidden pages stay).
+    if (existing.menu.layout !== 2) { existing.menu.order = {}; existing.menu.layout = 2; }
+    existing.okrHidden = existing.okrHidden || [];
+    existing.pageFeedback = existing.pageFeedback || [];
+    existing.manualFrames = existing.manualFrames || {};
+    existing.animations = existing.animations || {};
+    existing.strategy = existing.strategy || defaultStrategy();
+    existing.kanban = existing.kanban || defaultKanban();
+    existing.canva = existing.canva || defaultCanva();
+    existing.production = existing.production || { day: {}, gear: {}, scenes: {}, updatedAt: null };
+    // One-time privacy migration (MASTER_SPEC §21 lesson L17): the shoot-day location is public, so it becomes the generic "Home studio".
+    existing.migrations = existing.migrations || {};
+    if (!existing.migrations.homeStudio) {
+      if (existing.production.day && existing.production.day.location) existing.production.day.location = 'Home studio';
+      existing.migrations.homeStudio = new Date().toISOString();
+    }
+    // Migrate: add newly introduced docs (e.g. competitor2) without wiping the store.
+    for (const key of DOCS_KEYS) {
+      if (existing[key] && Array.isArray(existing[key].versions)) continue;
+      const seed = await loadSeed(key);
+      existing[key] = { versions: [{ id: randomUUID(), label: 'v1 (seed)', notes: `Initial ${key} from spec/skills/claude-duet-video/example`, createdAt: new Date().toISOString(), scenes: seed.scenes }] };
+    }
+    return existing;
+  }
+  const store = {
+    activity: [],
+    currentPage: { path: '/review', label: '📝 Review', note: '', updatedAt: new Date().toISOString() },
+    workflow: defaultWorkflow(),
+    menu: defaultMenu(),
+    okrHidden: [],
+    pageFeedback: [],
+    manualFrames: {},
+    animations: {},
+    strategy: defaultStrategy(),
+    kanban: defaultKanban(),
+    canva: defaultCanva(),
+  };
+  for (const key of DOCS_KEYS) {
+    const seed = await loadSeed(key);
+    store[key] = {
+      versions: [{ id: randomUUID(), label: 'v1 (seed)', notes: 'Initial script from skills/claude-duet-video/example', createdAt: new Date().toISOString(), scenes: seed.scenes }],
+    };
+  }
+  await writeStore(store);
+  return store;
+}
+
+async function writeStore(store) {
+  await mkdir(DATA_DIR, { recursive: true });
+  await writeFile(DATA_FILE, JSON.stringify(store, null, 2));
+}
+
+// A deployment stamp that survives machine stop/start: it changes only when the app version or
+// the Fly machine version changes, so auto-restarts keep the real "last deployment" time.
+async function recordDeployment() {
+  const machine = process.env.FLY_MACHINE_VERSION || 'local';
+  const host = process.env.FLY_APP_NAME ? `${process.env.FLY_APP_NAME}.fly.dev` : 'localhost';
+  try {
+    const store = await readStore();
+    if (!store.deploy || store.deploy.version !== APP_VERSION || store.deploy.machine !== machine) {
+      store.deploy = { version: APP_VERSION, machine, host, at: new Date().toISOString() };
+      await writeStore(store);
+    }
+    DEPLOY = store.deploy;
+  } catch {
+    DEPLOY = { version: APP_VERSION, machine, host, at: SERVER_STARTED_AT };
+  }
+}
+
+function sanitizeScenes(scenes) {
+  if (!Array.isArray(scenes) || scenes.length === 0 || scenes.length > 60) return null;
+  const clean = [];
+  for (const s of scenes) {
+    if (!s || typeof s !== 'object') return null;
+    clean.push({
+      id: String(s.id ?? '').slice(0, 20),
+      time: String(s.time ?? '').slice(0, 20),
+      name: String(s.name ?? '').slice(0, 80),
+      path: String(s.path ?? 'Core').slice(0, 80),
+      framing: String(s.framing ?? '').slice(0, 60),
+      vo: String(s.vo ?? '').slice(0, 8000),
+      onscreen: String(s.onscreen ?? '').slice(0, 400),
+      visual: String(s.visual ?? '').slice(0, 600),
+      inspired: String(s.inspired ?? '').slice(0, 40),
+      researchRefs: Array.isArray(s.researchRefs)
+        ? s.researchRefs.slice(0, 12).map((r) => ({
+            anchor: String(r?.anchor ?? r ?? '').slice(0, 60),
+            label: String(r?.label ?? r?.anchor ?? r ?? '').slice(0, 100),
+          })).filter((r) => r.anchor)
+        : [],
+    });
+  }
+  return clean;
+}
+
+// ---------- http helpers ----------
+// Where saves really land: the Fly.io volume in production, data/scripts.json locally.
+function storageInfo(bytes) {
+  const fly = process.env.FLY_APP_NAME;
+  return {
+    where: fly ? `Fly.io volume ${DATA_DIR} · ${process.env.FLY_REGION || 'ams'}` : `this Mac · ${DATA_FILE.replace(ROOT + sep, '')}`,
+    host: fly ? `${fly}.fly.dev` : 'localhost',
+    bytes,
+  };
+}
+
+function send(res, status, body, type = 'application/json; charset=utf-8') {
+  res.writeHead(status, { 'content-type': type, 'cache-control': 'no-store' });
+  res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body));
+}
+
+async function readBody(req, limit = 512 * 1024) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > limit) throw new Error('payload too large');
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks).toString('utf8');
+}
+
+async function serveFile(res, baseDir, relPath) {
+  const target = normalize(join(baseDir, relPath));
+  if (target !== baseDir && !target.startsWith(baseDir + sep)) return false;
+  let info;
+  try {
+    info = await stat(target);
+  } catch {
+    return false;
+  }
+  if (!info.isFile()) return false;
+  const ext = extname(target).toLowerCase();
+  const type = MIME[ext] || 'application/octet-stream';
+  // Caching (MASTER_SPEC §13 "Static caching"): every file gets an ETag + Last-Modified so a repeat visit
+  // revalidates with a tiny 304 instead of re-downloading. Images, audio and video may also be reused for
+  // a day without asking (their names change when they change, or the page links them with ?v=).
+  // Pages, scripts and JSON keep `no-cache` (always revalidated) so a deploy shows up at once.
+  const etag = `"${info.size.toString(36)}-${Math.floor(info.mtimeMs).toString(36)}${ext === '.html' ? '-' + APP_VERSION : ''}"`;
+  const MEDIA = /^\.(jpe?g|png|gif|webp|avif|svg|ico|mp4|webm|mp3|wav|woff2?|ttf|otf)$/;
+  const cache = MEDIA.test(ext) ? 'public, max-age=86400, stale-while-revalidate=604800' : 'no-cache';
+  const validators = { etag, 'last-modified': info.mtime.toUTCString(), 'cache-control': cache };
+  const inm = res.req?.headers?.['if-none-match'];
+  if (inm && inm.split(/\s*,\s*/).includes(etag)) { res.writeHead(304, validators); res.end(); return true; }
+  // Byte ranges for media so <video>/<audio> can seek (e.g. the /frames "play from here" button).
+  const range = res.req?.headers?.range;
+  if (range && /^(\.mp4|\.mp3|\.wav)$/.test(ext)) {
+    const m = /bytes=(\d*)-(\d*)/.exec(range);
+    let startB = m && m[1] ? Number(m[1]) : 0;
+    let endB = m && m[2] ? Number(m[2]) : info.size - 1;
+    if (!m || startB > endB || endB >= info.size) {
+      res.writeHead(416, { 'content-range': `bytes */${info.size}` });
+      res.end();
+      return true;
+    }
+    res.writeHead(206, { 'content-type': type, 'accept-ranges': 'bytes', 'content-range': `bytes ${startB}-${endB}/${info.size}`, 'content-length': endB - startB + 1, ...validators });
+    createReadStream(target, { start: startB, end: endB }).pipe(res);
+    return true;
+  }
+  let body = await readFile(target);
+  // Stamp the app version into pages automatically (meta tag and ?v= asset links).
+  if (ext === '.html') body = Buffer.from(body.toString('utf8').replaceAll('{{APP_VERSION}}', APP_VERSION));
+  res.writeHead(200, { 'content-type': type, ...validators, ...(ext === '.mp4' ? { 'accept-ranges': 'bytes' } : {}) });
+  res.end(body);
+  return true;
+}
+
+// Local prerequisites: Docker daemon, the Kokoro container and Kokoro TTS (port 8880).
+// All checks time out fast and fail soft (they fail on Fly.io by design).
+async function prereqStatus() {
+    const run = (args) => new Promise((done) => execFile('docker', args, { timeout: 4000 }, (err, out) => done(err ? null : out.trim())));
+    const ver = await run(['info', '--format', '{{.ServerVersion}}']);
+    const docker = ver ? { ok: true, detail: `Docker ${ver}` } : { ok: false, detail: 'not running (start Colima: bash tools/kokoro/start.sh)' };
+    // Find the Kokoro container by name or image (kokoro, kokoro-tts, …). KOKORO_CONTAINER overrides.
+    const rows = ver ? ((await run(['ps', '-a', '--format', '{{.Names}}|{{.Image}}|{{.State}}'])) || '').split('\n').filter(Boolean).map((l) => l.split('|')) : [];
+    const want = process.env.KOKORO_CONTAINER;
+    const matches = rows.filter(([n, img]) => want ? n === want : /kokoro/i.test(n) || /kokoro/i.test(img));
+    const hit = matches.find((r) => r[2] === 'running') || matches[0]; // prefer a running one
+    const container = !ver ? { ok: false, detail: 'needs Docker first' }
+      : !hit ? { ok: false, detail: 'no Kokoro container (bash tools/kokoro/start.sh)' }
+      : hit[2] === 'running' ? { ok: true, detail: `${hit[0]} running`, name: hit[0] }
+      : { ok: false, detail: `${hit[0]} is ${hit[2]} (docker start ${hit[0]})`, name: hit[0] };
+    let kokoro, voices = { ok: false, detail: 'needs Kokoro first', list: [] };
+    try {
+      const r = await fetch(`${KOKORO_BASE}/health`, { signal: AbortSignal.timeout(3000) });
+      const j = await r.json().catch(() => ({}));
+      kokoro = r.ok ? { ok: true, detail: `${j.status || 'healthy'} on ${KOKORO_BASE}` } : { ok: false, detail: `HTTP ${r.status}` };
+    } catch { kokoro = { ok: false, detail: `unreachable on ${KOKORO_BASE}` }; }
+    if (kokoro.ok) {
+      try {
+        const r = await fetch(`${KOKORO_BASE}/v1/audio/voices`, { signal: AbortSignal.timeout(3000) });
+        const list = (await r.json()).voices || [];
+        voices = list.length ? { ok: true, detail: `${list.length} voices loaded`, list } : { ok: false, detail: 'no voices returned', list };
+      } catch { voices = { ok: false, detail: 'voice list unavailable', list: [] }; }
+    }
+  return { docker, container, kokoro, voices, tools: await doctorReport(), checkedAt: new Date().toISOString() };
+}
+
+// Machine prerequisites from tools/setup/doctor.sh (the same report as `npm run doctor`).
+// Runs offline (--no-network; Kokoro is checked above), times out fast and fails soft.
+function doctorReport() {
+  const script = join(ROOT, 'tools', 'setup', 'doctor.sh');
+  return new Promise((done) => execFile('sh', [script, '--json', '--no-network'], { timeout: 5000 }, (err, out) => {
+    try { done(JSON.parse(out)); } catch { done({ ok: false, error: err ? 'doctor unavailable' : 'unreadable report', checks: [] }); }
+  }));
+}
+
+// ---------- workflow (stages from spec/workflow.json, progress in the store) ----------
+const WORKFLOW_FILE = join(SPEC, 'workflow.json');
+const GAP_RE = /\[(CONFIRM|PROOF)[^\]]*\]/g;
+
+async function workflowChecks(store, need) {
+  const out = {};
+  const latest = store.ours.versions[store.ours.versions.length - 1];
+  if (need.has('script-gaps')) {
+    const gaps = latest.scenes.reduce((n, sc) => n + (Object.values(sc).join(' ').match(GAP_RE) || []).length, 0);
+    out['script-gaps'] = { ok: gaps === 0, detail: gaps ? `${gaps} [CONFIRM]/[PROOF] markers left in ${latest.label}` : `no markers left in ${latest.label}` };
+  }
+  if (need.has('script-named')) {
+    out['script-named'] = latest.autosave ? { ok: false, detail: `latest is ${latest.label}: press 💾 Save` } : { ok: true, detail: `latest is ${latest.label}` };
+  }
+  if (need.has('kokoro')) {
+    const p = await prereqStatus();
+    out.kokoro = p.kokoro.ok ? { ok: true, detail: p.kokoro.detail } : { ok: false, detail: `${p.kokoro.detail} (see /kokoro)` };
+  }
+  if (need.has('vo-audio')) {
+    // Normalized mixes land in audio/vo (git-ignored, local only); the raw Kokoro MP3s in audio/ ship to Fly.io.
+    const count = async (d) => existsSync(d) ? (await readdir(d)).filter((f) => /^S\d+\.mp3$/.test(f)).length : 0;
+    const have = Math.max(await count(join(PUBLIC, 'video', 'assets', 'audio', 'vo')), await count(join(PUBLIC, 'video', 'assets', 'audio')));
+    const want = latest.scenes.length;
+    out['vo-audio'] = { ok: have >= want, detail: `${have} / ${want} scene MP3s in public/video/assets/audio` };
+  }
+  if (need.has('render')) {
+    const dir = join(PUBLIC, 'video', 'renders');
+    const names = existsSync(dir) ? (await readdir(dir)).filter((f) => f.endsWith('.mp4')) : [];
+    const files = (await Promise.all(names.map(async (f) => ({ f, m: (await stat(join(dir, f))).mtimeMs })))).sort((x, y) => x.m - y.m).map((x) => x.f);
+    out.render = files.length ? { ok: true, detail: `${files.length} render(s), latest ${files[files.length - 1]}` } : { ok: false, detail: 'no render in public/video/renders' };
+  }
+  return out;
+}
+
+async function workflowView(store) {
+  const seed = JSON.parse(await readFile(WORKFLOW_FILE, 'utf8'));
+  const wf = store.workflow;
+  const need = new Set(seed.stages.flatMap((st) => st.tasks.map((t) => t.check).filter(Boolean)));
+  const checks = await workflowChecks(store, need);
+  const curIdx = Math.max(0, seed.stages.findIndex((st) => st.id === wf.current));
+  const stages = seed.stages.map((st, i) => {
+    const tasks = st.tasks.map((t) => {
+      const c = t.check ? checks[t.check] : null;
+      const done = c ? c.ok : !!wf.done[`${st.id}.${t.id}`];
+      return { ...t, done, auto: !!c, detail: c ? c.detail : '' };
+    });
+    const status = i < curIdx ? 'done' : i === curIdx ? 'now' : 'todo';
+    return { ...st, tasks, status, progress: tasks.filter((t) => t.done).length };
+  });
+  const cur = stages[curIdx];
+  const nextTask = cur.tasks.find((t) => !t.done) || null;
+  return { stages, current: cur.id, next: nextTask, note: wf.note, updatedAt: wf.updatedAt, afterEveryChange: seed.afterEveryChange, checkedAt: new Date().toISOString() };
+}
+
+// ---------- sync with the shared copy on Fly.io ----------
+// Fly.io holds the shared copy. A local server pulls from it on read and pushes to it on save, so
+// localhost and the live site show the same versions. Fly can't reach your Mac, so sync starts locally.
+// SYNC_URL=off disables it; on Fly itself (FLY_APP_NAME set) it is off.
+const SYNC_URL = process.env.FLY_APP_NAME ? '' : (process.env.SYNC_URL ?? 'https://forward-deployed-engineer.fly.dev').replace(/\/$/, '').replace(/^off$/, '');
+const stamp = (v) => v.updatedAt || v.createdAt || '';
+
+function cleanVersion(v) {
+  if (!v || typeof v !== 'object' || typeof v.id !== 'string') return null;
+  const scenes = sanitizeScenes(v.scenes);
+  if (!scenes) return null;
+  const iso = (x) => (typeof x === 'string' && !Number.isNaN(Date.parse(x)) ? x : undefined);
+  return {
+    id: v.id.slice(0, 40), label: String(v.label ?? '').slice(0, 80), notes: String(v.notes ?? '').slice(0, 2000),
+    createdAt: iso(v.createdAt) || new Date().toISOString(), ...(iso(v.updatedAt) ? { updatedAt: iso(v.updatedAt) } : {}),
+    ...(v.autosave ? { autosave: true } : {}), scenes,
+  };
+}
+
+// Union by id (newest edit wins), one seed per identical content, ordered by creation time.
+function mergeVersions(a, b) {
+  const byId = new Map();
+  for (const v of [...a, ...b]) {
+    const have = byId.get(v.id);
+    if (!have || stamp(v) > stamp(have)) byId.set(v.id, v);
+  }
+  const sorted = [...byId.values()].sort((x, y) => (x.createdAt < y.createdAt ? -1 : x.createdAt > y.createdAt ? 1 : x.id < y.id ? -1 : 1));
+  const seen = new Set();
+  return sorted.filter((v) => {
+    if (!/\(seed\)/.test(v.label)) return true;
+    const key = JSON.stringify(sanitizeScenes(v.scenes)); // compare in normalised form (raw seeds keep file key order)
+    if (seen.has(key)) return false;
+    seen.add(key); return true;
+  });
+}
+
+const sameVersions = (a, b) => a.length === b.length && a.every((v, i) => v.id === b[i].id && stamp(v) === stamp(b[i]));
+const lastPull = {};
+
+// Pull the shared copy, merge it into the local store, and push back anything Fly is missing.
+async function syncDoc(doc, { force = false } = {}) {
+  if (!SYNC_URL) return { ok: false, mode: 'off' };
+  if (!force && Date.now() - (lastPull[doc] || 0) < 5000) return { ok: true, mode: 'cached', remote: SYNC_URL };
+  lastPull[doc] = Date.now();
+  try {
+    const r = await fetch(`${SYNC_URL}/api/scripts?doc=${doc}`, { signal: AbortSignal.timeout(4000) });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const remote = ((await r.json()).versions || []).map(cleanVersion).filter(Boolean);
+    const store = await readStore();
+    const merged = mergeVersions(store[doc].versions, remote);
+    if (!sameVersions(merged, store[doc].versions)) { store[doc].versions = merged; await writeStore(store); }
+    if (!sameVersions(merged, remote)) { // Fly differs (missing, older or duplicate versions): send the merged list
+      const p = await fetch(`${SYNC_URL}/api/sync?doc=${doc}`, {
+        method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(6000),
+        body: JSON.stringify({ versions: merged }),
+      });
+      if (!p.ok) throw new Error(`push HTTP ${p.status}`);
+    }
+    return { ok: true, mode: 'synced', remote: SYNC_URL, at: new Date().toISOString() };
+  } catch (err) {
+    lastPull[doc] = 0;
+    return { ok: false, mode: 'offline', remote: SYNC_URL, error: err.message };
+  }
+}
+
+// ---------- router ----------
+const server = createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url, 'http://localhost');
+    const path = decodeURIComponent(url.pathname);
+
+    if (path === '/healthz') return send(res, 200, { ok: true, version: APP_VERSION });
+
+    // Local prerequisites: Docker daemon, the kokoro container and Kokoro TTS (port 8880).
+    // Used by /prerequisites and /kokoro. All checks time out fast and fail soft (they fail on Fly.io by design).
+    if (path === '/api/prereq-status' && req.method === 'GET') return send(res, 200, await prereqStatus());
+    if (path === '/api/renders' && req.method === 'GET') return send(res, 200, await rendersStatus());
+
+    if (path === '/api/generations.zip' && req.method === 'GET') {
+      const { crc32 } = await import('node:zlib');
+      const urlObj = new URL(req.url, 'http://localhost');
+      const kindFilter = urlObj.searchParams.get('kind') || 'all';
+      const usedFilter = urlObj.searchParams.get('used') || 'all';
+      const qFilter = (urlObj.searchParams.get('q') || '').trim().toLowerCase();
+      const genData = await readFile(join(PUBLIC, 'data/generations.json'), 'utf8').then((s) => JSON.parse(s)).catch(() => ({ items: [] }));
+      const items = (genData.items || []).filter((x) => {
+        if (kindFilter !== 'all' && x.kind !== kindFilter) return false;
+        const isUsed = Array.isArray(x.usedIn) && x.usedIn.length > 0;
+        if (usedFilter === 'used' && !isUsed) return false;
+        if (usedFilter === 'unused' && isUsed) return false;
+        if (qFilter && ![x.id, x.scene, x.model, x.rationale, x.prompt, ...(x.usedIn || [])].join(' ').toLowerCase().includes(qFilter)) return false;
+        return true;
+      });
+      const entries = [];
+      for (const it of items) {
+        const rel = String(it.file || '').replace(/^\/+/, '');
+        const abs = resolve(PUBLIC, rel);
+        if (!abs.startsWith(PUBLIC + '/') && abs !== PUBLIC) continue;
+        try {
+          const data = await readFile(abs);
+          entries.push({ name: `${it.kind || 'asset'}/${rel.split('/').pop()}`, data });
+        } catch { /* skip missing */ }
+      }
+      entries.push({ name: 'generations-manifest.json', data: Buffer.from(JSON.stringify({ exportedAt: new Date().toISOString(), count: items.length, items }, null, 2) + '\n') });
+
+      // Pure-Node STORE ZIP builder (zero dependencies, universal compatibility)
+      const locals = [];
+      const centrals = [];
+      let offset = 0;
+      for (const e of entries) {
+        const nameBuf = Buffer.from(e.name, 'utf8');
+        const crc = crc32(e.data) >>> 0;
+        const size = e.data.length;
+        const lh = Buffer.alloc(30);
+        lh.writeUInt32LE(0x04034b50, 0); lh.writeUInt16LE(20, 4); lh.writeUInt16LE(0x0800, 6);
+        lh.writeUInt32LE(crc, 14); lh.writeUInt32LE(size, 18); lh.writeUInt32LE(size, 22);
+        lh.writeUInt16LE(nameBuf.length, 26);
+        locals.push(lh, nameBuf, e.data);
+
+        const ch = Buffer.alloc(46);
+        ch.writeUInt32LE(0x02014b50, 0); ch.writeUInt16LE(20, 4); ch.writeUInt16LE(20, 6); ch.writeUInt16LE(0x0800, 8);
+        ch.writeUInt32LE(crc, 16); ch.writeUInt32LE(size, 20); ch.writeUInt32LE(size, 24);
+        ch.writeUInt16LE(nameBuf.length, 28); ch.writeUInt32LE(offset, 42);
+        centrals.push(ch, nameBuf);
+        offset += lh.length + nameBuf.length + size;
+      }
+      const cdBuf = Buffer.concat(centrals);
+      const eocd = Buffer.alloc(22);
+      eocd.writeUInt32LE(0x06054b50, 0);
+      eocd.writeUInt16LE(entries.length, 8); eocd.writeUInt16LE(entries.length, 10);
+      eocd.writeUInt32LE(cdBuf.length, 12); eocd.writeUInt32LE(offset, 16);
+      const zipBuf = Buffer.concat([...locals, cdBuf, eocd]);
+      res.writeHead(200, {
+        'Content-Type': 'application/zip',
+        'Content-Disposition': 'attachment; filename="generations-assets.zip"',
+        'Content-Length': zipBuf.length,
+        'Cache-Control': 'no-store',
+      });
+      res.end(zipBuf);
+      return;
+    }
+
+    if (path === '/api/workflow' && req.method === 'GET') return send(res, 200, await workflowView(await readStore()));
+
+    // Review PDF sign-off (MASTER_SPEC §6 "Online gate"): the creator confirms the 🖨️ Review PDF of a render
+    // on /frames. Publishing pages read this and stay blocked until the render they publish is confirmed.
+    if (path === '/api/review-signoff' && req.method === 'GET') {
+      const s = (await readStore()).reviewSignoff || {};
+      return send(res, 200, { items: s, latest: Object.values(s).filter((x) => x.confirmed).sort((a, b) => (b.at || '').localeCompare(a.at || ''))[0] || null });
+    }
+    if (path === '/api/review-signoff' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 4 * 1024)); } catch { return send(res, 400, { error: 'bad json' }); }
+      const render = String(body.render || '').replace(/[^\w.-]/g, '').slice(0, 40);
+      if (!render) return send(res, 400, { error: 'render required' });
+      const store = await readStore();
+      store.reviewSignoff = store.reviewSignoff || {};
+      const at = new Date().toISOString();
+      store.reviewSignoff[render] = { render, confirmed: !!body.confirmed, by: String(body.by || 'Erdem').slice(0, 60), at };
+      store.workflow = store.workflow || {}; store.workflow.done = store.workflow.done || {};
+      store.workflow.done['publish.review-pdf-ok'] = !!body.confirmed;
+      store.lessons = store.lessons || { checks: {}, notes: {}, inbox: [] };
+      store.lessons.checks = store.lessons.checks || {};
+      store.lessons.checks['g3-pdf'] = !!body.confirmed;
+      store.activity = store.activity || [];
+      store.activity.push({ id: randomUUID(), at, action: 'review-signoff', detail: `${body.confirmed ? '✅ Review PDF confirmed' : '↩️ Review PDF sign-off withdrawn'} · ${render}` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, { ok: true, item: store.reviewSignoff[render] });
+    }
+
+    // Curiosity packaging package (MASTER_SPEC §6.4): computes default title + chaptered description from
+    // spec/render/packaging.json + latest render JSON, overlaid with creator edits in store.publishPackage.
+    const defaultPublishPackage = async () => {
+      const idx = await readFile(join(PUBLIC, 'video/frames/index.json'), 'utf8').then((s) => JSON.parse(s)).catch(() => ({ renders: [] }));
+      const render = (idx.renders && idx.renders[0] && idx.renders[0].id) || 'initial-format-v12';
+      const pkg = await readFile(join(SPEC, 'render/packaging.json'), 'utf8').then((s) => JSON.parse(s)).catch(() => ({}));
+      const rj = await readFile(join(PUBLIC, `video/renders/${render}.json`), 'utf8').then((s) => JSON.parse(s)).catch(() => ({}));
+      const fmt = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+      const chMap = pkg.chapterCuriosity || {};
+      const chapters = (rj.scenes || []).map((s) => `${fmt(Number(s.start) || 0)} ${chMap[s.scene] || s.name}`).join('\n');
+      const description = [
+        pkg.hookTop || '',
+        '',
+        pkg.topCta || '',
+        '',
+        pkg.storyBridge || '',
+        chapters ? `\n⏱️ Chapters\n${chapters}` : '',
+        '',
+        pkg.nextVideoTeaser || '',
+        '',
+        pkg.connectLine || '',
+        '',
+        pkg.hashtags || '',
+      ].filter((x) => x !== undefined).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+      return {
+        render,
+        title: pkg.title || rj.title || APP_VERSION,
+        description,
+        curiosityRule: pkg.curiosityRule || '',
+        youtubeUrl: '',
+        thumbnailUrl: `/video/assets/cards/youtube-thumbnail.png?v=${APP_VERSION}`,
+        previewUrl: `/video/assets/cards/youtube-thumbnail-preview.jpg?v=${APP_VERSION}`,
+        smallUrl: `/video/assets/cards/youtube-thumbnail-336.jpg?v=${APP_VERSION}`,
+        videoUrl: `/video/renders/${render}.mp4`,
+        duration: rj.total || 0,
+      };
+    };
+    if (path === '/api/publish' && req.method === 'GET') {
+      const base = await defaultPublishPackage();
+      const saved = (await readStore()).publishPackage || {};
+      return send(res, 200, { ...base, ...saved, thumbnailUrl: base.thumbnailUrl, previewUrl: base.previewUrl, smallUrl: base.smallUrl, render: base.render, videoUrl: base.videoUrl, duration: base.duration });
+    }
+    if (path === '/api/publish' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 32 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
+      const store = await readStore();
+      if (body.reset) {
+        delete store.publishPackage;
+        store.activity = store.activity || [];
+        store.activity.push({ id: randomUUID(), at: new Date().toISOString(), action: 'publish', detail: '↺ Reset YouTube curiosity package to spec/render/packaging.json' });
+        await writeStore(store);
+        return send(res, 200, await defaultPublishPackage());
+      }
+      const ytRaw = String(body.youtubeUrl || '').trim().slice(0, 300);
+      const yt = /^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(ytRaw) ? ytRaw : '';
+      store.publishPackage = {
+        title: String(body.title || '').slice(0, 140),
+        description: String(body.description || '').slice(0, 5000),
+        youtubeUrl: yt,
+        updatedAt: new Date().toISOString(),
+      };
+      store.activity = store.activity || [];
+      store.activity.push({ id: randomUUID(), at: store.publishPackage.updatedAt, action: 'publish', detail: `📺 Saved curiosity title & description (${store.publishPackage.title.length} chars)` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      const base = await defaultPublishPackage();
+      return send(res, 200, { ...base, ...store.publishPackage });
+    }
+
+    // Pinned comments plan & checklist (MASTER_SPEC §6.6): prepares pinned comments pointing to the community URL
+    // for both the main YouTube video and built Shorts, tracks posted/pinned status, and syncs G3 checkpoint g3-pinned-comment.
+    const ytIdFromUrl = (u) => {
+      const m = String(u || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/))([\w-]{6,20})/);
+      return m ? m[1] : '';
+    };
+    const defaultPinnedComment = async (store) => {
+      const pkg = await readFile(join(SPEC, 'render/packaging.json'), 'utf8').then((s) => JSON.parse(s)).catch(() => ({}));
+      const topLink = String(pkg.topCta || '').match(/https:\/\/\S+/);
+      const communityUrl = (topLink && topLink[0]) || 'https://www.skool.com/delivery-pilot';
+      const mainUrl = store?.publishPackage?.youtubeUrl || store?.ads?.video || defaultAds().video || '';
+      const mainId = ytIdFromUrl(mainUrl);
+      const items = [];
+      if (mainId || mainUrl) {
+        items.push({
+          id: 'main',
+          kind: 'video',
+          label: '📺 Main YouTube Video',
+          videoId: mainId,
+          url: mainUrl || (mainId ? `https://youtu.be/${mainId}` : ''),
+          studioCommentsUrl: mainId ? `https://studio.youtube.com/video/${mainId}/comments` : '',
+          text: `🎓 Practice the exact scenario checklists, paper-first architecture blueprints & working lab in Delivery Pilot on Skool:\n${communityUrl}\n\n💬 Drop the architecture scenario you want broken down next below!`,
+          posted: false,
+          pinned: false,
+          commentId: '',
+          note: '',
+        });
+      }
+      const sIdx = await readFile(join(PUBLIC, 'video/shorts/index.json'), 'utf8').then((s) => JSON.parse(s)).catch(() => ({ shorts: [] }));
+      for (const s of (sIdx.shorts || []).slice(0, 5)) {
+        const meta = await readFile(join(PUBLIC, String(s.json || '').replace(/^\/+/, '')), 'utf8').then((x) => JSON.parse(x)).catch(() => ({}));
+        const sid = meta.youtubeId || ytIdFromUrl(meta.youtubeUrl);
+        const sUrl = meta.youtubeUrl || (sid ? `https://youtube.com/shorts/${sid}` : '');
+        const fullRef = meta.fullVideo || mainUrl;
+        items.push({
+          id: s.id || 'short',
+          kind: 'short',
+          label: `📱 Short · ${s.id || 'v1'}`,
+          videoId: sid,
+          url: sUrl,
+          studioCommentsUrl: sid ? `https://studio.youtube.com/video/${sid}/comments` : '',
+          text: `🎓 Want the checklists & working lab? Join the Delivery Pilot community on Skool:\n${communityUrl}${fullRef ? `\n\n▶ Full breakdown: ${fullRef}` : ''}`,
+          posted: false,
+          pinned: false,
+          commentId: '',
+          note: '',
+        });
+      }
+      return {
+        communityName: 'Delivery Pilot (Skool)',
+        communityUrl,
+        items,
+        updatedAt: null,
+      };
+    };
+    const sanitizePinnedComment = (body, base) => {
+      const b = body && typeof body === 'object' ? body : {};
+      const str = (v, max, d = '') => String(v ?? d).replace(/[\u0000-\u0008\u000b-\u001f]/g, '').slice(0, max);
+      const urlOk = (u, d = '') => (/^https:\/\/[\w.-]+\/\S*$/.test(String(u || '').trim()) ? String(u).trim().slice(0, 300) : d);
+      const communityUrl = urlOk(b.communityUrl, base.communityUrl);
+      const rawItems = Array.isArray(b.items) ? b.items : base.items;
+      const items = rawItems.slice(0, 20).map((it, idx) => {
+        const def = base.items.find((x) => x.id === it?.id) || {};
+        const url = urlOk(it?.url, def.url || '');
+        const vid = str(it?.videoId, 32, '').replace(/[^\w-]/g, '') || ytIdFromUrl(url) || def.videoId || '';
+        return {
+          id: str(it?.id, 40, `item-${idx + 1}`).replace(/[^\w.-]/g, '') || `item-${idx + 1}`,
+          kind: it?.kind === 'short' ? 'short' : 'video',
+          label: str(it?.label, 80, def.label || 'YouTube Upload'),
+          videoId: vid,
+          url: url || (vid ? (it?.kind === 'short' ? `https://youtube.com/shorts/${vid}` : `https://youtu.be/${vid}`) : ''),
+          studioCommentsUrl: vid ? `https://studio.youtube.com/video/${vid}/comments` : urlOk(it?.studioCommentsUrl, ''),
+          text: String(it?.text ?? def.text ?? '').replace(/\r\n/g, '\n').slice(0, 2000),
+          posted: !!(it?.posted || it?.pinned),
+          pinned: !!it?.pinned,
+          commentId: str(it?.commentId, 80, ''),
+          note: str(it?.note, 300, ''),
+        };
+      });
+      return {
+        communityName: str(b.communityName, 80, base.communityName),
+        communityUrl,
+        items,
+        updatedAt: new Date().toISOString(),
+      };
+    };
+    if (path === '/api/pinned-comment' && req.method === 'GET') {
+      const store = await readStore();
+      const base = await defaultPinnedComment(store);
+      const saved = store.pinnedComments;
+      if (!saved) return send(res, 200, base);
+      const mergedItems = [...(saved.items || [])];
+      for (const d of base.items) {
+        const hit = mergedItems.find((x) => x.id === d.id);
+        if (!hit) mergedItems.push(d);
+        else {
+          if (!hit.videoId && d.videoId) hit.videoId = d.videoId;
+          if (!hit.url && d.url) hit.url = d.url;
+          if (!hit.studioCommentsUrl && d.studioCommentsUrl) hit.studioCommentsUrl = d.studioCommentsUrl;
+        }
+      }
+      return send(res, 200, { ...base, ...saved, items: mergedItems });
+    }
+    if (path === '/api/pinned-comment' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 32 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
+      const store = await readStore();
+      const base = await defaultPinnedComment(store);
+      if (body.reset) {
+        delete store.pinnedComments;
+        store.activity = store.activity || [];
+        store.activity.push({ id: randomUUID(), at: new Date().toISOString(), action: 'pinned-comment', detail: '↺ Reset pinned comments to community defaults' });
+        store.activity = store.activity.slice(-300);
+        await writeStore(store);
+        return send(res, 200, base);
+      }
+      const next = sanitizePinnedComment(body, base);
+      store.pinnedComments = next;
+      const allPinned = next.items.length > 0 && next.items.every((x) => x.pinned && (!next.communityUrl || x.text.includes(next.communityUrl.replace(/^https?:\/\/(www\.)?/, ''))));
+      store.lessons = store.lessons || { checks: {}, notes: {}, inbox: [] };
+      store.lessons.checks = store.lessons.checks || {};
+      if (allPinned) store.lessons.checks['g3-pinned-comment'] = true;
+      store.activity = store.activity || [];
+      store.activity.push({ id: randomUUID(), at: next.updatedAt, action: 'pinned-comment', detail: `📌 Saved pinned comments (${next.items.filter((x) => x.pinned).length}/${next.items.length} pinned)` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, next);
+    }
+
+    // Azure Blob Storage release backup (MASTER_SPEC §25): saves store, packaging, checkpoints, Review PDF & thumbnail.
+    if (path === '/api/azure/backup' && req.method === 'GET') {
+      const store = await readStore();
+      const disk = await readFile(join(PUBLIC, 'data/azure-release.json'), 'utf8').then((s) => JSON.parse(s)).catch(() => null);
+      return send(res, 200, store.azureBackup || disk || { ok: false, count: 0, blobs: [] });
+    }
+    if (path === '/api/azure/backup' && req.method === 'POST') {
+      let body = {};
+      try { const raw = await readBody(req, 8 * 1024); if (raw) body = JSON.parse(raw); } catch {}
+      const idx = await readFile(join(PUBLIC, 'video/frames/index.json'), 'utf8').then((s) => JSON.parse(s)).catch(() => ({ renders: [] }));
+      const render = String(body.render || idx.renders?.[0]?.id || '').replace(/[^\w.-]/g, '').slice(0, 40);
+      if (!render) return send(res, 400, { error: 'no render found' });
+      const stageDir = join(DATA_DIR, 'azure-stage', render);
+      await mkdir(stageDir, { recursive: true });
+      const pdfPath = join(stageDir, `frames-review-${render}.pdf`);
+      const data = await xsheetData(render);
+      if (data) {
+        const fb = ((await readStore()).frameFeedback || {})[render] || {};
+        const { pdf } = await buildReviewPdf(data, fb);
+        await writeFile(pdfPath, pdf);
+      }
+      try {
+        const { promisify } = await import('node:util');
+        const execFileP = promisify(execFile);
+        const args = [join(ROOT, 'tools/azure/save-release.mjs'), '--render', render, '--stage', stageDir];
+        if (existsSync(pdfPath)) args.push('--pdf', pdfPath);
+        const { stdout } = await execFileP('node', args, { cwd: ROOT, env: { ...process.env, DATA_DIR }, timeout: 60000 });
+        const result = JSON.parse(stdout.trim().split('\n').pop());
+        const store = await readStore();
+        store.azureBackup = { ok: true, ...result };
+        store.lessons = store.lessons || { checks: {}, notes: {}, inbox: [] };
+        store.lessons.checks = store.lessons.checks || {};
+        store.lessons.checks['g3-azure'] = true;
+        store.activity = store.activity || [];
+        store.activity.push({ id: randomUUID(), at: result.savedAt, action: 'azure-backup', detail: `☁️ Saved ${result.count} release blobs to ${result.account}/${result.container}/${result.prefix}` });
+        store.activity = store.activity.slice(-300);
+        await writeStore(store);
+        return send(res, 200, store.azureBackup);
+      } catch (err) {
+        return send(res, 503, { ok: false, error: err.stderr || err.message || 'Azure upload requires az login on Mac or AZURE_SAS_URL' });
+      }
+    }
+
+    // Update progress: { current?: stageId, task?: { stage, id, done }, note? }
+    if (path === '/api/workflow' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 8 * 1024)); } catch { return send(res, 400, { error: 'bad json' }); }
+      const seed = JSON.parse(await readFile(WORKFLOW_FILE, 'utf8'));
+      const store = await readStore();
+      const wf = store.workflow;
+      const log = [];
+      if (body.current) {
+        const st = seed.stages.find((x) => x.id === body.current);
+        if (!st) return send(res, 400, { error: 'unknown stage' });
+        if (wf.current !== st.id) {
+          wf.current = st.id; log.push(`stage → ${st.emoji} ${st.name}`);
+          if (st.id === 'publish') addMenuFavorite(store, 'videos', 'publish stage active');
+        }
+      }
+      if (body.task) {
+        const st = seed.stages.find((x) => x.id === body.task.stage);
+        const t = st && st.tasks.find((x) => x.id === body.task.id);
+        if (!t || t.check) return send(res, 400, { error: 'unknown or auto-checked task' });
+        wf.done[`${st.id}.${t.id}`] = !!body.task.done;
+        log.push(`${body.task.done ? '✅' : '↩️'} ${t.t}`);
+      }
+      if (typeof body.note === 'string') { wf.note = body.note.slice(0, 500); log.push('note updated'); }
+      wf.updatedAt = new Date().toISOString();
+      for (const l of log) store.activity.push({ id: randomUUID(), at: wf.updatedAt, action: 'workflow', detail: l });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, await workflowView(store));
+    }
+
+    // Test-speak proxy so the browser can try Kokoro without CORS. Local use only; text is capped.
+
+    // Local-only: start or restart the Kokoro container, and test the exact call the Chrome extension makes.
+    if (path === '/api/kokoro/start' && req.method === 'POST') {
+      if (process.env.FLY_APP_NAME) {
+        return send(res, 501, { error: 'Kokoro runs on your Mac only. Open the local workspace (http://localhost:8080/kokoro) to start it, or use the Chrome extension.' });
+      }
+      const steps = [];
+      const before = await prereqStatus();
+      if (before.kokoro.ok) {
+        steps.push({ step: 'already healthy', detail: before.kokoro.detail });
+        return send(res, 200, { ok: true, already: true, steps, detail: 'Kokoro is already healthy.' });
+      }
+      if (!before.docker.ok) {
+        steps.push({ step: 'docker', detail: 'not running — running tools/kokoro/start.sh' });
+        steps.push({ step: 'start.sh', ...(await runCmd('bash', [join(ROOT, 'tools/kokoro/start.sh')], 180000)) });
+      } else if (before.container.name) {
+        steps.push({ step: 'docker start', detail: before.container.name, ...(await runCmd('docker', ['start', before.container.name], 60000)) });
+      } else {
+        steps.push({ step: 'start.sh', ...(await runCmd('bash', [join(ROOT, 'tools/kokoro/start.sh')], 180000)) });
+      }
+      const healthy = await waitForKokoro(60000);
+      const after = await prereqStatus();
+      const store = await readStore();
+      store.activity.push({ id: randomUUID(), at: new Date().toISOString(), action: 'kokoro', detail: healthy ? `started ${after.container.name || 'Kokoro'}` : 'start failed' });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, healthy ? 200 : 503, { ok: healthy, steps, detail: after.kokoro.detail, container: after.container, voices: after.voices.ok });
+    }
+
+    if (path === '/api/kokoro/restart' && req.method === 'POST') {
+      if (process.env.FLY_APP_NAME) return send(res, 501, { error: 'Local only.' });
+      const p = await prereqStatus();
+      const name = (p.container && p.container.name) || 'kokoro-tts';
+      const r = await runCmd('docker', ['restart', name], 90000);
+      const healthy = await waitForKokoro(60000);
+      const after = await prereqStatus();
+      return send(res, healthy ? 200 : 503, { ok: healthy, steps: [{ step: 'docker restart', name, ...r }], detail: after.kokoro.detail });
+    }
+
+    if (path === '/api/kokoro/ext-test' && req.method === 'POST') {
+      let body = {};
+      try { body = JSON.parse(await readBody(req, 8 * 1024)); } catch (e) {}
+      const voice = String(body.voice || 'af_heart').slice(0, 40);
+      const input = String(body.text || 'Extension test: this is the exact call the Send to Kokoro TTS extension makes.').slice(0, 500);
+      const t0 = Date.now();
+      try {
+        const r = await fetch(`${KOKORO_BASE}/v1/audio/speech`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ model: 'kokoro', input, voice, response_format: 'mp3' }),
+          signal: AbortSignal.timeout(60000),
+        });
+        const buf = Buffer.from(await r.arrayBuffer());
+        return send(res, 200, { ok: r.ok, status: r.status, bytes: buf.length, ms: Date.now() - t0, voice, url: `${KOKORO_BASE}/v1/audio/speech` });
+      } catch (e) {
+        return send(res, 502, { ok: false, error: `Kokoro unreachable on ${KOKORO_BASE} — start it on /kokoro`, detail: e.message, ms: Date.now() - t0, url: `${KOKORO_BASE}/v1/audio/speech` });
+      }
+    }
+    if (path === '/api/kokoro/speak' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 8 * 1024)); } catch { return send(res, 400, { error: 'bad json' }); }
+      const input = String(body.text ?? '').trim().slice(0, 1000);
+      const voice = /^[a-z]{2}_[a-z0-9]+$/.test(String(body.voice)) ? body.voice : 'af_heart';
+      const speed = Math.min(2, Math.max(0.5, Number(body.speed) || 1));
+      if (!input) return send(res, 400, { error: 'text required' });
+      try {
+        const r = await fetch(`${KOKORO_BASE}/v1/audio/speech`, {
+          method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(60000),
+          body: JSON.stringify({ model: 'kokoro', input, voice, speed, response_format: 'mp3' }),
+        });
+        if (!r.ok) return send(res, 502, { error: `Kokoro HTTP ${r.status}` });
+        const audio = Buffer.from(await r.arrayBuffer());
+        res.writeHead(200, { 'content-type': 'audio/mpeg', 'content-length': audio.length, 'cache-control': 'no-store' });
+        return res.end(audio);
+      } catch { return send(res, 503, { error: `Kokoro unreachable on ${KOKORO_BASE}` }); }
+    }
+
+    if (path === '/api/scripts' && req.method === 'GET') {
+      const doc = url.searchParams.get('doc') || 'ours';
+      if (!DOCS_KEYS.includes(doc)) return send(res, 400, { error: 'unknown doc' });
+      const sync = await syncDoc(doc);
+      const store = await readStore();
+      return send(res, 200, { doc, versions: store[doc].versions, sync });
+    }
+
+    // Receive versions from a local workspace and merge them into this (shared) copy.
+    if (path === '/api/sync' && req.method === 'POST') {
+      const doc = url.searchParams.get('doc') || 'ours';
+      if (!DOCS_KEYS.includes(doc)) return send(res, 400, { error: 'unknown doc' });
+      let body;
+      try { body = JSON.parse(await readBody(req, 4 * 1024 * 1024)); } catch { return send(res, 400, { error: 'bad json' }); }
+      if (!Array.isArray(body.versions) || body.versions.length > 1000) return send(res, 400, { error: 'versions must be an array (max 1000)' });
+      const incoming = body.versions.map(cleanVersion).filter(Boolean);
+      const store = await readStore();
+      const before = store[doc].versions.length;
+      store[doc].versions = mergeVersions(store[doc].versions, incoming); // also collapses duplicate seeds
+      const added = store[doc].versions.length - before;
+      store.activity.push({ id: randomUUID(), at: new Date().toISOString(), action: 'synced', detail: `${doc}: ${store[doc].versions.length} versions${added > 0 ? `, +${added} from local` : ''}` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, { doc, count: store[doc].versions.length });
+    }
+
+    if (path === '/api/activity' && req.method === 'GET') {
+      const store = await readStore();
+      return send(res, 200, { activity: [...store.activity].reverse().slice(0, 150) });
+    }
+
+    if (path === '/api/current-page' && req.method === 'GET') {
+      const store = await readStore();
+      return send(res, 200, store.currentPage);
+    }
+
+    if (path === '/api/current-page' && req.method === 'POST') {
+      let body;
+      try {
+        body = JSON.parse(await readBody(req, 16 * 1024));
+      } catch (err) {
+        return send(res, 400, { error: err.message });
+      }
+      const p = String(body.path || '/').slice(0, 120);
+      const label = String(body.label || p).slice(0, 80);
+      const note = String(body.note || '').slice(0, 240);
+      const store = await readStore();
+      store.currentPage = { path: p, label, note, updatedAt: new Date().toISOString() };
+      store.activity.push({ id: randomUUID(), at: store.currentPage.updatedAt, action: 'current page', detail: `${label} (${p})` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, store.currentPage);
+    }
+
+
+    // ---------- kanban board (/kanban) ----------
+    if (path === '/api/kanban' && req.method === 'GET') {
+      const store = await readStore();
+      return send(res, 200, await mergeKanban(store.kanban));
+    }
+    if (path === '/api/kanban' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 128 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
+      const statuses = ['todo', 'doing', 'done'];
+      const cards = (Array.isArray(body.cards) ? body.cards : []).slice(0, 200).map((c, i) => ({
+        id: String(c && c.id ? c.id : `K${Date.now()}${i}`).replace(/[^\w.-]/g, '').slice(0, 30),
+        title: String((c && c.title) || '').slice(0, 160),
+        note: String((c && c.note) || '').slice(0, 600),
+        status: statuses.includes(c && c.status) ? c.status : 'todo',
+        order: Number.isFinite(Number(c && c.order)) ? Number(c.order) : i,
+        ...(c && c.source === 'repo' ? { source: 'repo', edited: !!c.edited, ...(statuses.includes(c.repoStatus) ? { repoStatus: c.repoStatus } : {}) } : {}),
+        updatedAt: new Date().toISOString(),
+      })).filter((c) => c.title.trim());
+      const store = await readStore();
+      // a repo card (§27) missing from the posted board was deleted by the creator: remember it so the sync doesn't bring it back
+      const repoIds = new Set(((await repoKanban()).cards || []).map((c) => c && c.id).filter(Boolean));
+      const posted = new Set(cards.map((c) => c.id));
+      const removed = new Set(((store.kanban && store.kanban.removed) || []).filter((id) => !posted.has(id)));
+      (Array.isArray(body.deleted) ? body.deleted : []).map(String).forEach((id) => { if (repoIds.has(id) && !posted.has(id)) removed.add(id); });
+      store.kanban = { cards, removed: [...removed].slice(0, 500), updatedAt: new Date().toISOString() };
+      const count = (s) => cards.filter((c) => c.status === s).length;
+      store.activity.push({ id: randomUUID(), at: store.kanban.updatedAt, action: 'kanban', detail: `${count('todo')} todo · ${count('doing')} doing · ${count('done')} done` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, await mergeKanban(store.kanban));
+    }
+
+    // ---------- Canva direction board (/canva) ----------
+    if (path === '/api/canva' && req.method === 'GET') {
+      const store = await readStore();
+      const c = store.canva || defaultCanva();
+      return send(res, 200, {
+        ...c,
+        pdfUrl: c.file ? `/api/canva/file?v=${encodeURIComponent(c.file.updatedAt || '')}` : null,
+        directionPdfUrl: '/api/canva/direction.pdf',
+      });
+    }
+    if (path === '/api/canva' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 20 * 1024 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
+      const store = await readStore();
+      const c = store.canva || defaultCanva();
+      let changed = false;
+      if (typeof body.notes === 'string') { c.notes = body.notes.slice(0, 4000); changed = true; }
+      if (body.directions && typeof body.directions === 'object' && !Array.isArray(body.directions)) {
+        const dirs = {};
+        for (const [k, v] of Object.entries(body.directions).slice(0, 60)) {
+          const key = String(k).toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 20);
+          if (key) dirs[key] = String(v ?? '').slice(0, 1200);
+        }
+        c.directions = dirs;
+        changed = true;
+      }
+      if (typeof body.pdf === 'string' && body.pdf) {
+        const raw = body.pdf.replace(/^data:application\/pdf;base64,/, '').replace(/\s+/g, '');
+        if (!/^[A-Za-z0-9+/=]+$/.test(raw)) return send(res, 400, { error: 'pdf must be base64' });
+        const buf = Buffer.from(raw, 'base64');
+        if (!buf.length || buf.length > 12 * 1024 * 1024) return send(res, 413, { error: 'PDF must be under 12 MB' });
+        if (buf.subarray(0, 5).toString('latin1') !== '%PDF-') return send(res, 400, { error: 'not a PDF' });
+        await mkdir(CANVA_DIR, { recursive: true });
+        await writeFile(CANVA_PDF, buf);
+        c.file = {
+          name: String(body.name || 'canva.pdf').replace(/[\\/\r\n"]/g, ' ').slice(0, 120).trim() || 'canva.pdf',
+          size: buf.length,
+          updatedAt: new Date().toISOString(),
+        };
+        changed = true;
+      }
+      if (!changed) return send(res, 400, { error: 'nothing to update' });
+      c.updatedAt = new Date().toISOString();
+      store.canva = c;
+      store.activity.push({ id: randomUUID(), at: c.updatedAt, action: 'canva', detail: c.file ? `PDF ${c.file.name} (${Math.round(c.file.size / 1024)} KB)` : 'direction saved' });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, { ok: true, canva: c, sync: { mode: 'off' }, pdfUrl: c.file ? `/api/canva/file?v=${encodeURIComponent(c.file.updatedAt || '')}` : null });
+    }
+    if (path === '/api/canva/file' && req.method === 'GET') {
+      const store = await readStore();
+      const c = store.canva || defaultCanva();
+      if (!c.file || !existsSync(CANVA_PDF)) return send(res, 404, { error: 'no PDF imported' });
+      const buf = await readFile(CANVA_PDF);
+      const download = url.searchParams.get('download') === '1';
+      res.writeHead(200, {
+        'content-type': 'application/pdf',
+        'content-length': buf.length,
+        'cache-control': 'no-store',
+        'content-disposition': `${download ? 'attachment' : 'inline'}; filename="${c.file.name.replace(/"/g, '')}"`,
+      });
+      return res.end(buf);
+    }
+    if (path === '/api/canva/file' && req.method === 'DELETE') {
+      const store = await readStore();
+      if (existsSync(CANVA_PDF)) await rm(CANVA_PDF, { force: true });
+      store.canva = { ...(store.canva || defaultCanva()), file: null, updatedAt: new Date().toISOString() };
+      store.activity.push({ id: randomUUID(), at: store.canva.updatedAt, action: 'canva', detail: 'PDF removed' });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, { ok: true, canva: store.canva });
+    }
+    if (path === '/api/canva/direction.pdf' && req.method === 'GET') {
+      const store = await readStore();
+      const c = store.canva || defaultCanva();
+      const latest = (store.ours?.versions || []).slice(-1)[0];
+      const scenes = (latest?.scenes || []).map((s) => ({ id: s.id, name: s.name }));
+      const pdf = buildDirectionPdf(c, scenes, latest?.label || '');
+      res.writeHead(200, {
+        'content-type': 'application/pdf',
+        'content-length': pdf.length,
+        'content-disposition': 'attachment; filename="forward-deployed-engineer-canva-direction.pdf"',
+        'cache-control': 'no-store',
+      });
+      return res.end(pdf);
+    }
+    if (path === '/api/canva/stage-deck' && req.method === 'GET') {
+      const store = await readStore();
+      const { pdf } = buildStageDeckPdf(await stageDeckData(store));
+      res.writeHead(200, {
+        'content-type': 'application/pdf',
+        'content-length': pdf.length,
+        'content-disposition': 'attachment; filename="forward-deployed-engineer-stage-deck.pdf"',
+        'cache-control': 'no-store',
+      });
+      return res.end(pdf);
+    }
+    if (path === '/api/canva/stage-deck' && req.method === 'POST') {
+      const store = await readStore();
+      const { pdf, pages } = buildStageDeckPdf(await stageDeckData(store));
+      await mkdir(CANVA_DIR, { recursive: true });
+      await writeFile(CANVA_PDF, pdf);
+      const at = new Date().toISOString();
+      store.canva = {
+        ...(store.canva || defaultCanva()),
+        file: { name: `forward-deployed-engineer-stage-${at.slice(0, 10)}.pdf`, size: pdf.length, updatedAt: at },
+        updatedAt: at,
+      };
+      store.activity.push({ id: randomUUID(), at, action: 'canva', detail: `stage deck generated (${pages} pages) and placed as the source PDF` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, { ok: true, canva: store.canva, pages, sync: { mode: 'off' }, pdfUrl: `/api/canva/file?v=${encodeURIComponent(at)}` });
+    }
+
+    // ---------- pre-production strategy (/strategy) ----------
+    // ---------- Why page (/why, spec §18) ----------
+    if (path === '/api/why' && req.method === 'GET') {
+      const store = await readStore();
+      const why = store.why || defaultWhy();
+      return send(res, 200, { ...why, totals: { planned: whyTotal(why.criteria, 'planned'), actual: whyTotal(why.criteria, 'actual') } });
+    }
+
+    if (path === '/api/why' && req.method === 'POST') {
+      let body;
+      try {
+        body = JSON.parse(await readBody(req, 32 * 1024));
+      } catch (err) {
+        return send(res, 400, { error: err.message });
+      }
+      const store = await readStore();
+      store.why = sanitizeWhy(body);
+      const totals = { planned: whyTotal(store.why.criteria, 'planned'), actual: whyTotal(store.why.criteria, 'actual') };
+      store.activity.push({ id: randomUUID(), at: store.why.updatedAt, action: 'why', detail: `why score: planned ${totals.planned ?? '–'}/100 · actual ${totals.actual ?? '–'}/100` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, { ...store.why, totals, label: 'why score' });
+    }
+
+    // ---------- YouTube ads at minimum spend (/ads, spec §6.2) ----------
+    if (path === '/api/ads' && req.method === 'GET') {
+      const store = await readStore();
+      const ads = store.ads || defaultAds();
+      return send(res, 200, { ...ads, estimate: adsEstimate(ads) });
+    }
+
+    if (path === '/api/ads' && req.method === 'POST') {
+      let body;
+      try {
+        body = JSON.parse(await readBody(req, 16 * 1024));
+      } catch (err) {
+        return send(res, 400, { error: err.message });
+      }
+      const store = await readStore();
+      store.ads = sanitizeAds(body);
+      const est = adsEstimate(store.ads);
+      store.activity.push({ id: randomUUID(), at: store.ads.updatedAt, action: 'ads', detail: `ads plan: cap ${store.ads.totalCap} ${store.ads.currency} · ${store.ads.dailyBudget}/day · ${est.days} days` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, { ...store.ads, estimate: est, label: 'ads plan' });
+    }
+
+    if (path === '/api/ads/status' && req.method === 'GET') {
+      return send(res, 200, await adsStatus(await readStore()));
+    }
+
+    if (path === '/api/ads/prereqs' && req.method === 'POST') {
+      let body;
+      try {
+        body = JSON.parse(await readBody(req, 4 * 1024));
+      } catch (err) {
+        return send(res, 400, { error: err.message });
+      }
+      const id = String(body && body.id || '');
+      if (!ADS_MANUAL.some((m) => m.id === id)) return send(res, 400, { error: 'unknown ads prerequisite' });
+      const store = await readStore();
+      store.adsPrereqs = store.adsPrereqs || {};
+      const at = new Date().toISOString();
+      store.adsPrereqs[id] = { done: body.done === true, at };
+      store.activity.push({ id: randomUUID(), at, action: 'ads', detail: `ads prerequisite ${id}: ${body.done === true ? 'done' : 'not done'}` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, await adsStatus(store));
+    }
+
+    if (path === '/api/ads/guard.js' && req.method === 'GET') {
+      const store = await readStore();
+      return send(res, 200, buildAdsGuardScript(store.ads || defaultAds()), 'text/javascript; charset=utf-8');
+    }
+
+    // ---------- Script questions (/questions, spec §16.1) ----------
+    if (path === '/api/questions' && req.method === 'GET') {
+      const store = await readStore();
+      return send(res, 200, store.questions || { items: [], updatedAt: null });
+    }
+
+    if (path === '/api/questions' && req.method === 'POST') {
+      let body;
+      try {
+        body = JSON.parse(await readBody(req, 256 * 1024));
+      } catch (err) {
+        return send(res, 400, { error: err.message });
+      }
+      const store = await readStore();
+      store.questions = sanitizeQuestions(body);
+      const open = store.questions.items.filter((q) => q.status === 'open').length;
+      store.activity.push({ id: randomUUID(), at: store.questions.updatedAt, action: 'questions', detail: `script questions: ${store.questions.items.length} total · ${open} open` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, { ...store.questions, label: 'questions' });
+    }
+
+    // ---------- Cost ledger (/cost, spec §18.1) ----------
+    if (path === '/api/cost' && req.method === 'GET') {
+      const store = await readStore();
+      const ads = store.ads || defaultAds();
+      return send(res, 200, { ...(store.cost || defaultCost()), ads: { currency: ads.currency, totalCap: ads.totalCap, spend: ads.results ? ads.results.spend : null, campaignName: ads.campaignName } });
+    }
+
+    if (path === '/api/cost' && req.method === 'POST') {
+      let body;
+      try {
+        body = JSON.parse(await readBody(req, 128 * 1024));
+      } catch (err) {
+        return send(res, 400, { error: err.message });
+      }
+      const store = await readStore();
+      store.cost = sanitizeCost(body);
+      store.activity.push({ id: randomUUID(), at: store.cost.updatedAt, action: 'cost', detail: `cost ledger: ${store.cost.lines.length} lines` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, { ...store.cost, label: 'cost ledger' });
+    }
+
+    // ---------- Emoji dictionary (/emojis, spec §16.2) ----------
+    if (path === '/api/emojis' && req.method === 'GET') {
+      const store = await readStore();
+      return send(res, 200, store.emojis || defaultEmojis());
+    }
+
+    if (path === '/api/emojis' && req.method === 'POST') {
+      let body;
+      try {
+        body = JSON.parse(await readBody(req, 64 * 1024));
+      } catch (err) {
+        return send(res, 400, { error: err.message });
+      }
+      const store = await readStore();
+      store.emojis = sanitizeEmojis(body);
+      store.activity.push({ id: randomUUID(), at: store.emojis.updatedAt, action: 'emojis', detail: `emoji dictionary: ${store.emojis.items.length} entries` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, { ...store.emojis, label: 'emoji dictionary' });
+    }
+
+    // ---------- Retro (/retro, spec §6.3) ----------
+    if (path === '/api/retro' && req.method === 'GET') {
+      const store = await readStore();
+      const ads = store.ads || defaultAds();
+      const why = store.why || defaultWhy();
+      return send(res, 200, { ...(store.retro || defaultRetro()), questions: RETRO_QUESTIONS, ads: { ...ads, estimate: adsEstimate(ads) }, why: { planned: whyTotal(why.criteria, 'planned'), actual: whyTotal(why.criteria, 'actual') } });
+    }
+
+    if (path === '/api/retro' && req.method === 'POST') {
+      let body;
+      try {
+        body = JSON.parse(await readBody(req, 96 * 1024));
+      } catch (err) {
+        return send(res, 400, { error: err.message });
+      }
+      const store = await readStore();
+      store.retro = sanitizeRetro(body);
+      const filled = Object.values(store.retro.answers).filter(Boolean).length;
+      store.activity.push({ id: randomUUID(), at: store.retro.updatedAt, action: 'retro', detail: `retro: ${filled}/${RETRO_QUESTIONS.length} answers · ${store.retro.learnings.length} learnings · verdict ${store.retro.verdict || '–'}` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, { ...store.retro, questions: RETRO_QUESTIONS, label: 'retro' });
+    }
+
+    if (path === '/api/strategy' && req.method === 'GET') {
+      const store = await readStore();
+      return send(res, 200, store.strategy || defaultStrategy());
+    }
+
+    if (path === '/api/strategy' && req.method === 'POST') {
+      let body;
+      try {
+        body = JSON.parse(await readBody(req, 128 * 1024));
+      } catch (err) {
+        return send(res, 400, { error: err.message });
+      }
+      const items = (Array.isArray(body.items) ? body.items : []).slice(0, 40).map((x, i) => ({
+        id: String(x && x.id ? x.id : `P${i + 1}`).replace(/[^\w.-]/g, '').slice(0, 20) || `P${i + 1}`,
+        title: String((x && x.title) || '').slice(0, 160),
+        detail: String((x && x.detail) || '').slice(0, 800),
+        note: String((x && x.note) || '').slice(0, 400),
+        status: ['proposed', 'approved', 'hold'].includes(x && x.status) ? x.status : 'proposed',
+      })).filter((x) => x.title.trim());
+      const brief = String(body.brief || '').slice(0, 20000);
+      const note = String(body.note || '').slice(0, 200);
+      const store = await readStore();
+      const approved = items.filter((x) => x.status === 'approved').length;
+      store.strategy = { items, brief, updatedAt: new Date().toISOString() };
+      const detail = note
+        ? `${note} · ${approved}/${items.length} approved`
+        : `${approved}/${items.length} pre-production items approved`;
+      store.activity.push({ id: randomUUID(), at: store.strategy.updatedAt, action: 'strategy', detail });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, store.strategy);
+    }
+
+    // ---------- OKR line deletions (/okr) ----------
+    if (path === '/api/okr' && req.method === 'GET') {
+      const store = await readStore();
+      return send(res, 200, { hidden: store.okrHidden || [] });
+    }
+
+    if (path === '/api/okr' && req.method === 'POST') {
+      let body;
+      try {
+        body = JSON.parse(await readBody(req, 16 * 1024));
+      } catch (err) {
+        return send(res, 400, { error: err.message });
+      }
+      const hidden = (Array.isArray(body.hidden) ? body.hidden : [])
+        .map((id) => String(id).replace(/[^\w.-]/g, '').slice(0, 40))
+        .filter(Boolean)
+        .slice(0, 200);
+      const store = await readStore();
+      store.okrHidden = hidden;
+      await writeStore(store);
+      return send(res, 200, { hidden });
+    }
+
+    // ---------- menu manager (/menu) ----------
+    if (path === '/api/version' && req.method === 'GET') {
+      return send(res, 200, {
+        version: APP_VERSION,
+        deployedAt: (DEPLOY && DEPLOY.at) || SERVER_STARTED_AT,
+        machine: (DEPLOY && DEPLOY.machine) || process.env.FLY_MACHINE_VERSION || 'local',
+        host: (DEPLOY && DEPLOY.host) || (process.env.FLY_APP_NAME ? `${process.env.FLY_APP_NAME}.fly.dev` : 'localhost'),
+        startedAt: SERVER_STARTED_AT,
+        fly: !!process.env.FLY_APP_NAME,
+      });
+    }
+
+    // MASTER_SPEC §5.6 🎬 Production: the A-roll shoot-day board (day details, gear check, per-scene status/takes).
+    if (path === '/api/production' && req.method === 'GET') {
+      const store = await readStore();
+      return send(res, 200, store.production || { day: {}, gear: {}, scenes: {}, updatedAt: null });
+    }
+    if (path === '/api/production' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 64 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
+      const store = await readStore();
+      const prev = store.production || { day: {}, gear: {}, scenes: {} };
+      const STATUS = ['todo', 'shot', 'good', 'reshoot'];
+      const str = (v, n) => String(v ?? '').slice(0, n);
+      const day = body.day && typeof body.day === 'object' ? { date: str(body.day.date, 20), call: str(body.day.call, 10), location: str(body.day.location, 120), notes: str(body.day.notes, 2000) } : prev.day;
+      const gear = {};
+      if (body.gear && typeof body.gear === 'object') for (const [k, v] of Object.entries(body.gear).slice(0, 60)) gear[str(k, 40).replace(/[^\w-]/g, '')] = !!v;
+      const scenes = {};
+      if (body.scenes && typeof body.scenes === 'object') {
+        for (const [k, v] of Object.entries(body.scenes).slice(0, 60)) {
+          const id = str(k, 20).replace(/[^\w-]/g, '');
+          if (!id || !v || typeof v !== 'object') continue;
+          scenes[id] = { status: STATUS.includes(v.status) ? v.status : 'todo', takes: Math.max(0, Math.min(99, Number(v.takes) || 0)), best: str(v.best, 40), note: str(v.note, 600) };
+        }
+      }
+      store.production = { day, gear: body.gear ? gear : prev.gear, scenes: body.scenes ? scenes : prev.scenes, updatedAt: new Date().toISOString() };
+      if (body.note && !/^flush/.test(String(body.note))) { store.activity.push({ id: randomUUID(), at: store.production.updatedAt, action: 'production', detail: str(body.note, 160) }); store.activity = store.activity.slice(-300); }
+      await writeStore(store);
+      return send(res, 200, store.production);
+    }
+
+    // MASTER_SPEC §21 🧠 Lessons & prevention: gate ticks + the issue inbox. Lessons themselves live in public/data/lessons.json.
+    if (path === '/api/lessons' && req.method === 'GET') {
+      const store = await readStore();
+      return send(res, 200, store.lessons || { checks: {}, notes: {}, inbox: [], updatedAt: null });
+    }
+    if (path === '/api/lessons' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 64 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
+      const store = await readStore();
+      const prev = store.lessons || { checks: {}, notes: {}, inbox: [] };
+      const str = (v, n) => String(v ?? '').slice(0, n);
+      const key = (k) => str(k, 40).replace(/[^\w-]/g, '');
+      const checks = {}, notes = {};
+      if (body.checks && typeof body.checks === 'object') for (const [k, v] of Object.entries(body.checks).slice(0, 120)) if (key(k)) checks[key(k)] = !!v;
+      if (body.notes && typeof body.notes === 'object') for (const [k, v] of Object.entries(body.notes).slice(0, 120)) if (key(k) && String(v).trim()) notes[key(k)] = str(v, 400);
+      const inbox = Array.isArray(body.inbox) ? body.inbox.slice(0, 200).map((x) => ({
+        id: key(x && x.id) || randomUUID().slice(0, 8),
+        at: str(x && x.at, 30) || new Date().toISOString(),
+        area: str(x && x.area, 40),
+        text: str(x && x.text, 600),
+        done: !!(x && x.done),
+      })).filter((x) => x.text.trim()) : prev.inbox;
+      store.lessons = { checks: body.checks ? checks : prev.checks, notes: body.notes ? notes : prev.notes, inbox, updatedAt: new Date().toISOString() };
+      if (body.note && !/^flush/.test(String(body.note))) { store.activity.push({ id: randomUUID(), at: store.lessons.updatedAt, action: 'lessons', detail: str(body.note, 160) }); store.activity = store.activity.slice(-300); }
+      await writeStore(store);
+      return send(res, 200, store.lessons);
+    }
+
+    if (path === '/api/menu' && req.method === 'GET') {
+      const store = await readStore();
+      return send(res, 200, store.menu || defaultMenu());
+    }
+
+    // ⭐ add one page to the menu favorites (idempotent): render tools call it when a render starts
+    if (path === '/api/menu/favorite' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 4 * 1024)); } catch { return send(res, 400, { error: 'bad json' }); }
+      const key = String((body && body.key) || '').replace(/[^\w-]/g, '').slice(0, 40);
+      if (!CLEAN_PAGES.has(key)) return send(res, 400, { error: 'unknown page key' });
+      return send(res, 200, await autoFavorite(key, String((body && body.reason) || 'requested').slice(0, 120)));
+    }
+
+    if (path === '/api/menu' && req.method === 'POST') {
+      let body;
+      try {
+        body = JSON.parse(await readBody(req, 32 * 1024));
+      } catch (err) {
+        return send(res, 400, { error: err.message });
+      }
+      const hasOrder = !!(body && typeof body.order === 'object' && body.order);
+      const raw = hasOrder ? body.order : {};
+      const note = String((body && body.note) || '').slice(0, 200);
+      const order = {};
+      let count = 0;
+      for (const [group, keys] of Object.entries(raw)) {
+        const g = String(group).replace(/[^\w-]/g, '').slice(0, 24);
+        if (!g || !Array.isArray(keys)) continue;
+        order[g] = keys.map((k) => String(k).replace(/[^\w-]/g, '').slice(0, 40)).filter(Boolean).slice(0, 60);
+        count += order[g].length;
+      }
+      const store = await readStore();
+      const prev = store.menu || defaultMenu();
+      let favorites = Array.isArray(prev.favorites) ? prev.favorites : ['frames'];
+      if (Array.isArray(body && body.favorites)) {
+        favorites = [...new Set(body.favorites.map((k) => String(k).replace(/[^\w-]/g, '').slice(0, 40)).filter(Boolean))].slice(0, 60);
+      }
+      // 👁 page visibility (MASTER_SPEC §5): keys hidden from both menus. /menu itself can never be hidden.
+      let hidden = Array.isArray(prev.hidden) ? prev.hidden : [];
+      if (Array.isArray(body && body.hidden)) {
+        hidden = [...new Set(body.hidden.map((k) => String(k).replace(/[^\w-]/g, '').slice(0, 40)).filter((k) => k && k !== 'menu'))].slice(0, 120);
+      }
+      store.menu = { layout: 2, order: hasOrder ? order : (prev.order || {}), favorites, hidden, updatedAt: new Date().toISOString() };
+      const groupsN = Object.keys(store.menu.order).length;
+      const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+      const favText = `${favorites.length} favorite${favorites.length === 1 ? '' : 's'}`;
+      const detail = note
+        ? `${note} · ${plural(count, 'item')} across ${plural(groupsN, 'group')} · ${favText}`
+        : hasOrder ? `order saved (${plural(count, 'item')}, ${plural(groupsN, 'group')}) · ${favText}` : `favorites saved (${favorites.join(', ') || 'none'})`;
+      store.activity.push({ id: randomUUID(), at: store.menu.updatedAt, action: 'menu', detail });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, store.menu);
+    }
+
+    // ---------- frame-by-frame feedback (/frames) ----------
+    if (path === '/api/frame-feedback' && req.method === 'GET') {
+      const render = String(url.searchParams.get('render') || '').slice(0, 40);
+      const store = await readStore();
+      const all = store.frameFeedback || {};
+      return send(res, 200, { render, items: render ? all[render] || {} : {}, renders: Object.keys(all) });
+    }
+
+    if (path === '/api/frame-feedback' && req.method === 'POST') {
+      let body;
+      try {
+        body = JSON.parse(await readBody(req, 64 * 1024));
+      } catch (err) {
+        return send(res, 400, { error: err.message });
+      }
+      const render = String(body.render || '').replace(/[^\w.-]/g, '').slice(0, 40);
+      const key = String(body.key || '').replace(/[^\w.-]/g, '').slice(0, 20);
+      if (!render || !key) return send(res, 400, { error: 'render and key required' });
+      const TAGS = ['visual', 'text', 'timing', 'voice', 'captions', 'audio', 'keep'];
+      const entry = {
+        text: String(body.text || '').slice(0, 2000),
+        tags: (Array.isArray(body.tags) ? body.tags : []).map(String).filter((t) => TAGS.includes(t)),
+        severity: ['P0', 'P1', 'P2', ''].includes(body.severity) ? body.severity : '',
+        status: ['open', 'done', 'wont'].includes(body.status) ? body.status : 'open',
+        t: Number(body.t) || 0,
+        scene: String(body.scene || '').slice(0, 60),
+        updatedAt: new Date().toISOString(),
+      };
+      const store = await readStore();
+      store.frameFeedback = store.frameFeedback || {};
+      store.frameFeedback[render] = store.frameFeedback[render] || {};
+      const empty = !entry.text.trim() && !entry.tags.length && !entry.severity;
+      if (empty) delete store.frameFeedback[render][key];
+      else store.frameFeedback[render][key] = entry;
+      if (!empty) {
+        store.activity.push({ id: randomUUID(), at: entry.updatedAt, action: 'frame feedback', detail: `${render} @${entry.t.toFixed(2)}s ${entry.severity} ${entry.text.slice(0, 120)}` });
+        store.activity = store.activity.slice(-300);
+      }
+      await writeStore(store);
+      return send(res, 200, { ok: true, key, entry: empty ? null : entry });
+    }
+
+    // ---------- page feedback annotations (select text → prompt) ----------
+    if (path === '/api/page-feedback' && req.method === 'GET') {
+      const store = await readStore();
+      return send(res, 200, { items: store.pageFeedback || [] });
+    }
+    if (path === '/api/page-feedback' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 256 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
+      const store = await readStore();
+      store.pageFeedback = store.pageFeedback || [];
+      const now = new Date().toISOString();
+      const STATUS = ['open', 'done', 'wont'];
+      const PRI = ['P0', 'P1', 'P2', ''];
+      if (body.id) {
+        const item = store.pageFeedback.find((x) => x.id === body.id);
+        if (!item) return send(res, 404, { error: 'unknown feedback id' });
+        if (typeof body.note === 'string') item.note = body.note.slice(0, 2000);
+        if (STATUS.includes(body.status)) item.status = body.status;
+        if (PRI.includes(body.priority)) item.priority = body.priority;
+        item.updatedAt = now;
+        await writeStore(store);
+        return send(res, 200, { ok: true, item });
+      }
+      const page = String(body.page || '/').slice(0, 160);
+      if (!page.startsWith('/')) return send(res, 400, { error: 'page must be a path' });
+      const quote = String(body.quote || '').trim().slice(0, 600);
+      const note = String(body.note || '').trim().slice(0, 2000);
+      if (!quote && !note) return send(res, 400, { error: 'quote or note required' });
+      if (store.pageFeedback.length >= 500) return send(res, 429, { error: 'feedback limit reached (500)' });
+      const item = {
+        id: randomUUID(),
+        page,
+        pageLabel: String(body.pageLabel || page).slice(0, 80),
+        section: String(body.section || '').slice(0, 160),
+        quote,
+        note,
+        priority: PRI.includes(body.priority) ? body.priority : '',
+        status: 'open',
+        createdAt: now,
+        updatedAt: now,
+      };
+      store.pageFeedback.unshift(item);
+      store.activity.push({ id: randomUUID(), at: now, action: 'page feedback', detail: `${page}: ${(note || quote).replace(/\s+/g, ' ').slice(0, 160)}` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 201, { ok: true, item });
+    }
+    if (path === '/api/page-feedback' && req.method === 'DELETE') {
+      const id = String(url.searchParams.get('id') || '');
+      const store = await readStore();
+      const before = (store.pageFeedback || []).length;
+      store.pageFeedback = (store.pageFeedback || []).filter((x) => x.id !== id);
+      if (store.pageFeedback.length === before) return send(res, 404, { error: 'unknown feedback id' });
+      await writeStore(store);
+      return send(res, 200, { ok: true, removed: id });
+    }
+
+
+    // MASTER_SPEC §5.4 Script dependency map: every place the script text feeds, with a live
+    // in-sync / stale check against the source (spec/render/screenplay.mjs) and the command that updates it.
+    if (path === '/api/dependencies' && req.method === 'GET') {
+      const norm = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+      const readJson = (f) => readFile(f, 'utf8').then(JSON.parse).catch(() => null);
+      let src = [];
+      try { src = (await import(pathToFileURL(join(ROOT, 'spec/render/screenplay.mjs')).href)).scenes || []; } catch { src = []; }
+      const srcText = new Map(src.map((s) => [s.id, norm((s.vo || []).join(' '))]));
+      const all = src.map((s) => srcText.get(s.id)).join('');
+      const perScene = (get) => src.map((s) => ({ id: s.id, ok: norm(get(s.id)) === srcText.get(s.id) }));
+      const status = (scenes) => (!scenes ? 'missing' : scenes.every((x) => x.ok) ? 'ok' : 'stale');
+      const stale = (scenes) => (scenes || []).filter((x) => !x.ok).map((x) => x.id);
+      const emo = await loadEmotions();
+      const emoScenes = src.map((s) => ({ id: s.id, ok: (s.vo || []).every((v) => (emo[s.id] || []).some((x) => normWords(v).startsWith(normWords(x.at)))) }));
+      const seed = await readJson(join(ROOT, 'spec/skills/claude-duet-video/example/script-ours.json'));
+      const seedScenes = seed ? perScene((id) => seed.scenes.find((x) => x.id === id)?.vo) : null;
+      const store = await readStore();
+      const live = (store.ours?.versions || []).at(-1);
+      const liveScenes = live ? perScene((id) => live.scenes.find((x) => x.id === id)?.vo) : null;
+      const audio = {};
+      for (const s of src) audio[s.id] = (await readJson(join(PUBLIC, 'video/assets/audio', `${s.id}.words.json`)))?.text;
+      const audioScenes = perScene((id) => audio[id]);
+      const renders = [];
+      for (const f of (await readdir(join(PUBLIC, 'video/renders')).catch(() => [])).filter((f) => /^initial-format-v\d+\.json$/.test(f))) {
+        const id = f.replace(/\.json$/, '');
+        const rep = await readJson(join(PUBLIC, 'video/renders', f));
+        const cap = await readJson(join(PUBLIC, 'video/renders', `${id}.captions.json`));
+        const fr = await readJson(join(PUBLIC, 'video/frames', id, 'frames.json'));
+        renders.push({ id, builtAt: rep?.builtAt || '', captionsOk: !!cap && norm((cap.cues || []).map((c) => c.text).join(' ')) === all,
+          frames: fr ? perScene((sid) => fr.scenes?.find((x) => String(x.id).toUpperCase() === sid)?.vo) : null, signoff: (store.reviewSignoff || {})[id] || null });
+      }
+      renders.sort((a, b) => Number(a.id.match(/\d+$/)[0]) - Number(b.id.match(/\d+$/)[0]));
+      const latest = renders.at(-1);
+      const el = await readJson(join(PUBLIC, 'video/assets/audio/elevenlabs/manifest.json'));
+      const elScenes = el ? perScene((id) => el.scenes?.find((x) => x.id === id)?.text) : null;
+      const nodes = [
+        { key: 'screenplay', label: 'Screenplay (source of truth)', file: 'spec/render/screenplay.mjs', status: src.length ? 'ok' : 'missing', note: `${src.length} scenes`, update: 'Edit the vo sentences here first (keep beat `at` phrases matching).', pages: ['/script?view=play'] },
+        { key: 'emotions', label: 'Delivery cues (emoji per sentence)', file: 'spec/render/emotions.json', status: status(emoScenes), stale: stale(emoScenes), update: 'Give every new or changed sentence an {at, e, cue} entry; then node tools/script/render-emoji.mjs for new emoji.', pages: ['/prompter', '/api/prompter.pdf'] },
+        { key: 'seed', label: 'Script seed JSON', file: 'spec/skills/claude-duet-video/example/script-ours.json', status: status(seedScenes), stale: stale(seedScenes), update: 'Written by the render script; edit by hand for text-only rounds.', pages: [] },
+        { key: 'live', label: 'Live script versions (store)', file: 'GET /api/scripts?doc=ours', status: status(liveScenes), stale: stale(liveScenes), note: live ? `latest ${live.label}` : 'none', update: 'node tools/script/push-script-version.mjs [baseUrl] --notes "why"', pages: ['/script', '/prompter', '/api/prompter.pdf'] },
+        { key: 'audio', label: 'Voice-over (Kokoro bm_daniel)', file: 'public/video/assets/audio/<ID>.mp3 + .words.json', status: status(audioScenes), stale: stale(audioScenes), update: 'python3 tools/kokoro/kokoro-onnx-vo.py job.json out --model … --voices … (only the stale scenes)', pages: ['/kokoro'] },
+        { key: 'elevenlabs', label: 'ElevenLabs voice-over (listening copy)', file: 'public/video/assets/audio/elevenlabs/<ID>.mp3 + manifest.json', status: status(elScenes), stale: stale(elScenes), note: el ? `${el.voice} · ${String(el.generatedAt || '').slice(0, 10)}` : 'not generated yet', update: 'FAL_KEY=… node tools/fal/elevenlabs-vo.mjs [--scenes S1,S2] (fal-ai/elevenlabs/tts/multilingual-v2; runs on the Mac, key from Key Vault FAL-API-KEY)', pages: ['/prompter'] },
+        { key: 'prompter', label: 'Prompter + Prompter PDF', file: '/prompter, /api/prompter.pdf', status: [status(liveScenes), status(emoScenes)].every((x) => x === 'ok') ? 'ok' : 'stale', note: 'reads the live script + cues + voice-over', update: 'Nothing to run: it reads the live script, the cues and the voice-over files.', pages: ['/prompter', '/api/prompter.pdf'] },
+        { key: 'render', label: 'Latest draft render', file: latest ? `public/video/renders/${latest.id}.mp4` : '—', status: !latest ? 'missing' : latest.captionsOk ? 'ok' : 'stale', note: latest?.id || '', update: 'node tools/render/initial-format-render.mjs initial-format-vN (new N; never overwrite a reviewed render)', pages: ['/review', '/render', '/player'] },
+        { key: 'frames', label: 'Frames + Review PDF', file: latest ? `public/video/frames/${latest.id}/frames.json` : '—', status: !latest ? 'missing' : status(latest.frames), stale: stale(latest?.frames), update: 'node tools/hyperframes/extract-frames.mjs <render> --script spec/skills/claude-duet-video/example/script-ours.json', pages: latest ? [`/frames?v=${latest.id}`, `/api/frames.pdf?render=${latest.id}`] : [] },
+        { key: 'signoff', label: 'Review PDF sign-off (online gate)', file: 'POST /api/review-signoff (Erdem only)', status: latest?.signoff?.confirmed ? 'ok' : 'waiting', note: latest?.signoff?.confirmed ? `confirmed ${latest.signoff.at}` : 'not confirmed for the latest render', update: 'Erdem presses “Confirm Review PDF” on /frames. A new render needs a new sign-off.', pages: ['/frames'] },
+        { key: 'publish', label: 'Publish (YouTube, Short, Skool, ads)', file: 'public/videos.html, short.html, ads.html', status: latest?.signoff?.confirmed ? 'ok' : 'blocked', note: 'blocked until the sign-off', update: 'Copy titles/descriptions from the signed-off render only.', pages: ['/videos', '/short', '/ads'] },
+      ];
+      // UML edges (MASTER_SPEC §5.4): from → to with the step that carries the text. Feedback per edge goes to
+      // /api/page-feedback with section "connection: <from> → <to>".
+      const edges = [
+        { from: 'screenplay', to: 'emotions', label: 'cue per sentence (at = first words)' },
+        { from: 'screenplay', to: 'seed', label: 'render writes / hand edit' },
+        { from: 'seed', to: 'live', label: 'push-script-version.mjs' },
+        { from: 'live', to: 'prompter', label: 'latest version' },
+        { from: 'emotions', to: 'prompter', label: 'emoji + cue' },
+        { from: 'screenplay', to: 'audio', label: 'Kokoro bm_daniel' },
+        { from: 'screenplay', to: 'elevenlabs', label: 'fal.ai ElevenLabs' },
+        { from: 'elevenlabs', to: 'prompter', label: 'MP3 player' },
+        { from: 'audio', to: 'render', label: 'ffmpeg + captions' },
+        { from: 'render', to: 'frames', label: 'extract-frames.mjs' },
+        { from: 'frames', to: 'signoff', label: 'Review PDF' },
+        { from: 'signoff', to: 'publish', label: 'online gate' },
+      ];
+      return send(res, 200, { checkedAt: new Date().toISOString(), nodes, edges, renders: renders.map(({ frames, ...r }) => ({ ...r, framesOk: frames ? frames.every((x) => x.ok) : null })) });
+    }
+
+    if (path === '/api/prompter.pdf' && req.method === 'GET') {
+      const store = await readStore();
+      const versions = store.ours?.versions || [];
+      const version = versions[versions.length - 1];
+      if (!version) return send(res, 404, { error: 'no script yet' });
+      const only = String(url.searchParams.get('scene') || '').replace(/[^\w-]/g, '').slice(0, 20);
+      const pdf = await buildPrompterPdf(version, { dirs: url.searchParams.get('dirs') !== '0', only, emotions: url.searchParams.get('emo') !== '0' });
+      res.writeHead(200, {
+        'content-type': 'application/pdf',
+        'content-length': pdf.length,
+        'content-disposition': `${url.searchParams.get('download') === '0' ? 'inline' : 'attachment'}; filename="prompter-${String(version.label || 'latest').replace(/[^\w.-]+/g, '-')}${only ? '-' + only : ''}.pdf"`,
+        'cache-control': 'no-store',
+      });
+      return res.end(pdf);
+    }
+
+    if (path === '/api/frames.pdf' && req.method === 'GET') {
+      const render = String(url.searchParams.get('render') || '').replace(/[^\w.-]/g, '').slice(0, 40);
+      const data = await xsheetData(render);
+      if (!data) return send(res, 404, { error: 'no frames for render' });
+      const detailed = url.searchParams.get('layout') === 'xsheet';
+      const fb = ((await readStore()).frameFeedback || {})[render] || {};
+      const { pdf } = detailed ? await buildStoryboardPdf(data) : await buildReviewPdf(data, fb);
+      res.writeHead(200, {
+        'content-type': 'application/pdf',
+        'content-length': pdf.length,
+        'content-disposition': `${url.searchParams.get('download') === '1' ? 'attachment' : 'inline'}; filename="${detailed ? 'storyboard' : 'frames-review'}-${render}.pdf"`,
+        'cache-control': 'no-store',
+      });
+      return res.end(pdf);
+    }
+
+    // ---------- manually added storyboard frames (/frames) ----------
+    if (path === '/api/frames' && req.method === 'GET') {
+      const render = String(url.searchParams.get('render') || '').replace(/[^\w.-]/g, '').slice(0, 40);
+      const store = await readStore();
+      const list = ((store.manualFrames || {})[render] || []).slice().sort((a, b) => a.t - b.t);
+      return send(res, 200, { render, items: list.map((m) => ({ ...m, img: `/api/frame-image?render=${encodeURIComponent(render)}&id=${m.id}&v=${encodeURIComponent(m.updatedAt)}` })) });
+    }
+    if (path === '/api/frames' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 8 * 1024 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
+      const render = String(body.render || '').replace(/[^\w.-]/g, '').slice(0, 40);
+      if (!render) return send(res, 400, { error: 'render required' });
+      const t = Math.max(0, Math.min(36000, Number(body.t)));
+      if (!Number.isFinite(t)) return send(res, 400, { error: 'valid t required' });
+      const line = String(body.line || '').slice(0, 300);
+      const store = await readStore();
+      store.manualFrames = store.manualFrames || {};
+      const list = store.manualFrames[render] = store.manualFrames[render] || [];
+      const now = new Date().toISOString();
+      let item = body.id ? list.find((x) => x.id === String(body.id)) : null;
+      if (body.id && !item) return send(res, 404, { error: 'unknown frame id' });
+      let wroteImage = false;
+      if (typeof body.image === 'string' && body.image) {
+        const raw = body.image.replace(/^data:image\/jpeg;base64,/, '').replace(/\s+/g, '');
+        if (!/^[A-Za-z0-9+/=]+$/.test(raw)) return send(res, 400, { error: 'image must be base64 JPEG' });
+        const buf = Buffer.from(raw, 'base64');
+        if (!buf.length || buf.length > 2.5 * 1024 * 1024) return send(res, 413, { error: 'image must be under 2.5 MB' });
+        if (buf[0] !== 0xFF || buf[1] !== 0xD8) return send(res, 400, { error: 'image must be JPEG' });
+        if (!item) item = { id: randomUUID(), createdAt: now };
+        await mkdir(join(FRAMES_DIR, render), { recursive: true });
+        await writeFile(join(FRAMES_DIR, render, `${item.id}.jpg`), buf);
+        item.size = buf.length;
+        wroteImage = true;
+      }
+      if (!item) item = { id: randomUUID(), createdAt: now };
+      if (!item.size && !wroteImage) return send(res, 400, { error: 'image required' });
+      item.t = Math.round(t * 100) / 100;
+      item.line = line;
+      item.updatedAt = now;
+      if (!list.includes(item)) list.push(item);
+      list.sort((a, b) => a.t - b.t);
+      store.activity.push({ id: randomUUID(), at: now, action: 'frames', detail: `${body.id ? 'frame updated' : 'frame added'} ${render} @${item.t.toFixed(2)}s` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, { ok: true, item: { ...item, img: `/api/frame-image?render=${encodeURIComponent(render)}&id=${item.id}&v=${encodeURIComponent(item.updatedAt)}` } });
+    }
+    if (path === '/api/frames' && req.method === 'DELETE') {
+      const render = String(url.searchParams.get('render') || '').replace(/[^\w.-]/g, '').slice(0, 40);
+      const id = String(url.searchParams.get('id') || '').replace(/[^\w-]/g, '');
+      const store = await readStore();
+      const list = ((store.manualFrames || {})[render] || []);
+      const item = list.find((x) => x.id === id);
+      if (!item) return send(res, 404, { error: 'unknown frame id' });
+      store.manualFrames[render] = list.filter((x) => x.id !== id);
+      await rm(join(FRAMES_DIR, render, `${id}.jpg`), { force: true });
+      store.activity.push({ id: randomUUID(), at: new Date().toISOString(), action: 'frames', detail: `frame removed ${render} @${Number(item.t || 0).toFixed(2)}s` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, { ok: true, removed: id });
+    }
+    if (path === '/api/frame-image' && req.method === 'GET') {
+      const render = String(url.searchParams.get('render') || '').replace(/[^\w.-]/g, '').slice(0, 40);
+      const id = String(url.searchParams.get('id') || '').replace(/[^\w-]/g, '');
+      const file = join(FRAMES_DIR, render, `${id}.jpg`);
+      if (!render || !id || !existsSync(file)) return send(res, 404, { error: 'no image' });
+      const buf = await readFile(file);
+      res.writeHead(200, { 'content-type': 'image/jpeg', 'content-length': buf.length, 'cache-control': 'no-store' });
+      return res.end(buf);
+    }
+
+
+    // ---------- animation X-sheet keyframes (/frames) ----------
+    if (path === '/api/animation' && req.method === 'GET') {
+      const render = String(url.searchParams.get('render') || '').replace(/[^\w.-]/g, '').slice(0, 40);
+      const store = await readStore();
+      const items = ((store.animations || {})[render]) || {};
+      return send(res, 200, { render, items });
+    }
+    if (path === '/api/animation' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 64 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
+      const render = String(body.render || '').replace(/[^\w.-]/g, '').slice(0, 40);
+      const key = String(body.key || '').replace(/[^\w.-]/g, '').slice(0, 40);
+      if (!render || !key) return send(res, 400, { error: 'render and key required' });
+      const LAYERS = ['Graphics', 'Captions', 'A-roll', 'B-roll', 'FX'];
+      const TWEENS = ['Hold', 'Push in', 'Pull out', 'Pan left', 'Pan right', 'Pop', 'Fade'];
+      const store = await readStore();
+      store.animations = store.animations || {};
+      const items = store.animations[render] = store.animations[render] || {};
+      const prev = items[key] || {};
+      const item = {
+        key,
+        exposure: Math.max(1, Math.min(900, Math.round(Number(body.exposure ?? prev.exposure ?? 1)) || 1)),
+        layer: LAYERS.includes(body.layer) ? body.layer : (prev.layer || 'Graphics'),
+        keyframe: String(body.keyframe ?? prev.keyframe ?? '').slice(0, 80),
+        action: String(body.action ?? prev.action ?? '').slice(0, 300),
+        tween: TWEENS.includes(body.tween) ? body.tween : (prev.tween || 'Hold'),
+        note: String(body.note ?? prev.note ?? '').slice(0, 300),
+        updatedAt: new Date().toISOString(),
+      };
+      // description / motion: null = follow the built plan (public/data/animation-plan.json)
+      const desc = body.description === undefined ? prev.description : body.description;
+      if (desc !== null && desc !== undefined) item.description = String(desc).slice(0, 800);
+      const motion = body.motion === undefined ? prev.motion : sanitizeMotion(body.motion);
+      if (motion) item.motion = motion;
+      items[key] = item;
+      await writeStore(store);
+      return send(res, 200, { ok: true, item });
+    }
+
+
+    if (path === '/api/animation/xsheet' && req.method === 'GET') {
+      const render = String(url.searchParams.get('render') || '').replace(/[^\w.-]/g, '').slice(0, 40);
+      const data = await xsheetData(render);
+      if (!data) return send(res, 404, { error: 'no frames for render' });
+      return send(res, 200, {
+        render, fps: 30, generatedAt: new Date().toISOString(),
+        columns: ['frame', 'time', 'exposure', 'layer', 'keyframe', 'action', 'tween', 'note', 'description', 'motion', 'scene'],
+        opentoonz: { target: 'OpenToonz', vectorTween: true, handoff: 'Create one cell per row at its X-sheet frame with the exposure, on the named layer, and apply the vector tween for the exposure length.', mcp: 'No OpenToonz MCP is configured on this server.' },
+        rows: data.rows,
+      });
+    }
+    // ---------- shoot tracking (/shotlist) ----------
+    if (path === '/api/shotlist' && req.method === 'GET') {
+      const store = await readStore();
+      return send(res, 200, { items: store.shotlist || {} });
+    }
+
+    if (path === '/api/shotlist' && req.method === 'POST') {
+      let body;
+      try {
+        body = JSON.parse(await readBody(req, 32 * 1024));
+      } catch (err) {
+        return send(res, 400, { error: err.message });
+      }
+      const key = String(body.key || '').replace(/[^\w.-]/g, '').slice(0, 40);
+      if (!key) return send(res, 400, { error: 'key required' });
+      const entry = {
+        status: ['todo', 'shot', 'good', 'redo'].includes(body.status) ? body.status : 'todo',
+        takes: Math.max(0, Math.min(99, Math.round(Number(body.takes) || 0))),
+        note: String(body.note || '').slice(0, 1000),
+        updatedAt: new Date().toISOString(),
+      };
+      const store = await readStore();
+      store.shotlist = store.shotlist || {};
+      const empty = entry.status === 'todo' && !entry.takes && !entry.note.trim();
+      if (empty) delete store.shotlist[key];
+      else store.shotlist[key] = entry;
+      store.activity.push({ id: randomUUID(), at: entry.updatedAt, action: 'shot', detail: `${key}: ${entry.status}${entry.takes ? ` (${entry.takes} takes)` : ''}` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, { ok: true, key, entry: empty ? null : entry });
+    }
+
+    if (path === '/api/activity' && req.method === 'POST') {
+      let body;
+      try {
+        body = JSON.parse(await readBody(req, 64 * 1024));
+      } catch (err) {
+        return send(res, 400, { error: err.message });
+      }
+      const detail = String(body.detail || '').trim().slice(0, 1000);
+      if (!detail) return send(res, 400, { error: 'detail required' });
+      const store = await readStore();
+      const entry = { id: randomUUID(), at: new Date().toISOString(), action: String(body.action || 'edit').slice(0, 40), detail };
+      store.activity.push(entry);
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 201, entry);
+    }
+
+    if (path === '/api/scripts' && req.method === 'POST') {
+      const doc = url.searchParams.get('doc') || 'ours';
+      if (!DOCS_KEYS.includes(doc)) return send(res, 400, { error: 'unknown doc' });
+      let body;
+      try {
+        body = JSON.parse(await readBody(req));
+      } catch (err) {
+        return send(res, 400, { error: err.message });
+      }
+      const scenes = sanitizeScenes(body.scenes);
+      if (!scenes) return send(res, 400, { error: 'scenes must be a non-empty array (max 60)' });
+      const store = await readStore();
+      const versions = store[doc].versions;
+      // Autosave keeps ONE rolling version: if replaceId names the latest version and it is an autosave,
+      // update it in place (autosave again) or promote it to a normal version (manual save). Otherwise append.
+      const last = versions[versions.length - 1];
+      const replacing = body.replaceId && last && last.id === body.replaceId && last.autosave;
+      const autosave = body.autosave === true;
+      const n = replacing ? versions.length : versions.length + 1;
+      const version = {
+        id: replacing ? last.id : randomUUID(),
+        label: String(body.label || `v${n}${autosave ? ' (autosave)' : ''}`).slice(0, 80),
+        notes: String(body.notes || (autosave ? 'Autosaved' : '')).slice(0, 2000),
+        createdAt: replacing ? last.createdAt : new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        ...(autosave ? { autosave: true } : {}),
+        scenes,
+      };
+      if (replacing) versions[versions.length - 1] = version; else versions.push(version);
+      const action = autosave ? 'autosaved' : replacing ? 'autosave promoted' : 'version saved';
+      if (!(autosave && replacing)) store.activity.push({ id: randomUUID(), at: version.updatedAt, action, detail: `${doc}: ${version.label}` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      const bytes = (await stat(DATA_FILE)).size;
+      const sync = await syncDoc(doc, { force: true }); // push to the shared copy right away
+      return send(res, 201, { ...version, storage: storageInfo(bytes), total: store[doc].versions.length, sync });
+    }
+
+    if (path === '/' || path === '') return serveFile(res, PUBLIC, 'index.html') || send(res, 404, 'not found', 'text/plain');
+    if (path === '/about') return (await serveFile(res, PUBLIC, 'index.html')) || send(res, 404, 'not found', 'text/plain');
+    if (path.startsWith('/spec/')) {
+      if (await serveFile(res, SPEC, path.slice('/spec/'.length))) return;
+      return send(res, 404, 'not found', 'text/plain');
+    }
+    if (path.startsWith('/docs/')) {
+      const sub = path.slice('/docs/'.length).replace('MASTER_SPEC_v3.md', 'MASTER_SPEC.md');
+      if (await serveFile(res, SPEC, sub)) return;
+      return send(res, 404, 'not found', 'text/plain');
+    }
+    if (path.startsWith('/skills/')) {
+      if (await serveFile(res, SKILLS, path.slice('/skills/'.length))) return;
+      return send(res, 404, 'not found', 'text/plain');
+    }
+
+    if (path === '/player' || path === '/player/') {
+      return (await serveFile(res, PUBLIC, 'video/player.html')) || send(res, 404, 'not found', 'text/plain');
+    }
+    const clean = path.replace(/^\/+/, '').replace(/\/+$/, '');
+    if (CLEAN_PAGES.has(clean)) {
+      return (await serveFile(res, PUBLIC, `${clean}.html`)) || send(res, 404, 'not found', 'text/plain');
+    }
+
+    if (await serveFile(res, PUBLIC, clean)) return;
+    return send(res, 404, '<h1>404</h1><p><a href="/">Home</a></p>', 'text/html; charset=utf-8');
+  } catch (err) {
+    console.error(err);
+    return send(res, 500, { error: 'internal error' });
+  }
+});
+
+await recordDeployment();
+
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`forward-deployed-engineer listening on :${PORT} (data: ${DATA_DIR}; sync: ${SYNC_URL || 'off'})`);
+});

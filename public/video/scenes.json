@@ -1,0 +1,55 @@
+{
+  "totalDuration": 150,
+  "scenes": [
+    {
+      "id": "s1",
+      "name": "Hook",
+      "start": 0,
+      "voStart": 0.5,
+      "duration": 30,
+      "end": 30,
+      "onscreen": "THE QUESTION",
+      "vo": "One sentence that makes people stay: the question Forward Deployed Engineer answers. [CONFIRM: your hook]"
+    },
+    {
+      "id": "s2",
+      "name": "The problem",
+      "start": 30,
+      "voStart": 30.5,
+      "duration": 30,
+      "end": 60,
+      "onscreen": "THE PROBLEM",
+      "vo": "What goes wrong today, in your own words. [PROOF: one real example you can show]"
+    },
+    {
+      "id": "s3",
+      "name": "The plan",
+      "start": 60,
+      "voStart": 60.5,
+      "duration": 30,
+      "end": 90,
+      "onscreen": "THE PLAN",
+      "vo": "What you tried, step by step. [CONFIRM: steps you actually did]"
+    },
+    {
+      "id": "s4",
+      "name": "The result",
+      "start": 90,
+      "voStart": 90.5,
+      "duration": 30,
+      "end": 120,
+      "onscreen": "THE RESULT",
+      "vo": "What happened, with the honest catch. [PROOF: the number or screenshot]"
+    },
+    {
+      "id": "s5",
+      "name": "Call to action",
+      "start": 120,
+      "voStart": 120.5,
+      "duration": 30,
+      "end": 150,
+      "onscreen": "WHAT NEXT",
+      "vo": "One clear next step for the viewer. [CONFIRM: where they should go]"
+    }
+  ]
+}

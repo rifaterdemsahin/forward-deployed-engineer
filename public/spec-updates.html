@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spec updates · Forward Deployed Engineer</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .su { display: grid; grid-template-columns: 110px 1fr; gap: 6px 18px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .su:target { outline: 2px solid #f59e0b; outline-offset: 4px; border-radius: 6px; }
+    .su .v { font: 700 15px ui-monospace, monospace; }
+    .su .v small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }
+    .su h3 { margin: 0 0 6px; font-size: 16.5px; }
+    .su .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; font-size: 12px; }
+    .su .tags span { border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; color: var(--muted); }
+    .su .tags .branch { border-color: #f59e0b; color: #f59e0b; }
+    .su dl { display: grid; grid-template-columns: 110px 1fr; gap: 4px 12px; margin: 0; font-size: 14px; line-height: 1.5; }
+    .su dt { color: var(--muted); font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; padding-top: 2px; }
+    .su dd { margin: 0; }
+    .su dd.why { border-left: 3px solid #f59e0b; padding-left: 10px; }
+    .su code { font-size: 12.5px; }
+    .kpis { display: flex; gap: 10px; flex-wrap: wrap; margin: 8px 0 14px; }
+    .kpis button { cursor: pointer; }
+    .kpis button.on { outline: 2px solid #f59e0b; }
+    @media (max-width: 700px) { .su { grid-template-columns: 1fr; } .su dl { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body data-page="spec-updates">
+  <div id="nav"></div>
+  <main>
+    <h1>📜 Spec updates</h1>
+    <p class="lead">Every change to the reusable spec, newest first: what changed, <b>why</b>, and what prompted it. The why is what lets the next video decide whether a rule still applies. Full text: <a href="/spec">📐 Master spec</a> · <a href="/spec/CHANGELOG.md">CHANGELOG</a> · lessons behind the rules: <a href="/lessons">🧠 Lessons</a>. <span class="status" id="status">Loading…</span></p>
+    <div class="toolbar">
+      <input id="q" type="search" placeholder="Search updates, sections (§21), files…" style="max-width:340px">
+      <span style="flex:1"></span>
+      <button class="btn" id="copy" title="Copy the visible updates as markdown">📋 Copy as markdown</button>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <section class="card" id="list"></section>
+  </main>
+  <footer>Reads <code>/data/spec-updates.json</code>. Every version in <code>spec/CHANGELOG.md</code> needs an entry with its reason (<code>npm run check</code>, MASTER_SPEC §26).</footer>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+  (function () {
+    // MASTER_SPEC §26: one entry per CHANGELOG version {version,date,title,kind,sections,change,why,trigger,pr,where}.
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const md = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+    let data = { updates: [], kinds: {} }, kind = '';
+    const visible = () => {
+      const q = $('q').value.trim().toLowerCase();
+      return data.updates.filter((u) => (!kind || u.kind === kind) && (!q || JSON.stringify(u).toLowerCase().includes(q)));
+    };
+    function render() {
+      const counts = {};
+      for (const u of data.updates) counts[u.kind] = (counts[u.kind] || 0) + 1;
+      $('kpis').innerHTML = `<button class="btn ${kind ? '' : 'on'}" data-k="">All · ${data.updates.length}</button>` +
+        Object.entries(data.kinds).map(([k, l]) => `<button class="btn ${kind === k ? 'on' : ''}" data-k="${k}">${esc(l)} · ${counts[k] || 0}</button>`).join('');
+      const list = visible();
+      $('list').innerHTML = list.map((u) => `<article class="su" id="v${esc(u.version)}">
+        <div class="v"><a href="#v${esc(u.version)}">v${esc(u.version)}</a><small>${esc(u.date)}</small></div>
+        <div><h3>${esc(u.title)}</h3>
+          <div class="tags"><span>${esc(data.kinds[u.kind] || u.kind)}</span>${(u.sections || []).map((s) => `<span>${esc(s)}</span>`).join('')}
+            ${u.where && u.where !== 'main' ? `<span class="branch" title="Not on main yet">⏳ ${esc(u.where)}</span>` : ''}
+            ${u.pr ? `<span><a href="${esc(data.repo)}/pull/${u.pr}" target="_blank" rel="noopener">PR ${u.pr} ↗</a></span>` : ''}</div>
+          <dl><dt>What changed</dt><dd>${md(u.change)}</dd><dt>Why</dt><dd class="why">${md(u.why)}</dd><dt>Prompted by</dt><dd>${md(u.trigger)}</dd></dl>
+        </div></article>`).join('') || '<p class="status">No update matches.</p>';
+      $('status').textContent = `${list.length} of ${data.updates.length} updates`;
+    }
+    $('q').addEventListener('input', render);
+    $('kpis').addEventListener('click', (e) => { const b = e.target.closest('button[data-k]'); if (!b) return; kind = b.dataset.k; render(); });
+    $('copy').addEventListener('click', async (e) => {
+      const text = ['# Spec updates', '', ...visible().flatMap((u) => [`## v${u.version} · ${u.title} (${u.date})`, '', `- **Sections:** ${(u.sections || []).join(', ')}`, `- **What changed:** ${u.change}`, `- **Why:** ${u.why}`, `- **Prompted by:** ${u.trigger}`, '']) ].join('\n');
+      try { await navigator.clipboard.writeText(text); e.target.textContent = '✅ Copied'; setTimeout(() => { e.target.textContent = '📋 Copy as markdown'; }, 1500); } catch (err) { prompt('Copy:', text); }
+    });
+    fetch('/data/spec-updates.json', { cache: 'no-store' }).then((r) => r.json()).then((d) => {
+      data = d; render();
+      if (location.hash) { const el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView({ block: 'center' }); }
+    }).catch((err) => { $('status').textContent = `⚠️ ${err.message}`; });
+  })();
+  </script>
+</body>
+</html>

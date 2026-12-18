@@ -1,0 +1,109 @@
+{
+ "holdAfterFirst": 2.2,
+ "dropOut": [
+  [
+   15.9,
+   16.5,
+   "review #2 CUT OUT"
+  ],
+  [
+   31.5,
+   33.3,
+   "review #3 CUT OUT"
+  ],
+  [
+   119.0,
+   122.2,
+   "review #6 CUT OUT"
+  ],
+  [
+   198.2,
+   200.1,
+   "review #9 CUT OUT"
+  ]
+ ],
+ "dropSrc": [
+  [
+   55.4,
+   56.4,
+   "review #2: tail of the previous take left before the cut"
+  ],
+  [
+   86.0,
+   89.15,
+   "review #3: the false start 'I actually tried to work with' that the cut leaves half of"
+  ],
+  [
+   460.8,
+   464.3,
+   "review #8: first take of 'You aren't just paying one time'"
+  ],
+  [
+   478.0,
+   481.4,
+   "review #9: 'You are continuously funding' head fragment left by the cut"
+  ]
+ ],
+ "captionFixes": [
+  [
+   "few-shot shot",
+   "few-shot"
+  ],
+  [
+   "kind canoe paddle",
+   "canoe paddle"
+  ],
+  [
+   "wake make-up call",
+   "wake-up call"
+  ],
+  [
+   "one-way -way",
+   "one-way"
+  ],
+  [
+   "High-tech tech",
+   "High-tech"
+  ],
+  [
+   "high-touch touch",
+   "high-touch"
+  ],
+  [
+   "an actual pen and a and paper",
+   "an actual pen and paper"
+  ],
+  [
+   "multi-layered -layered",
+   "multi-layered"
+  ],
+  [
+   "sub-agents, -agents,",
+   "sub-agents,"
+  ],
+  [
+   "10,000 ,000",
+   "10,000"
+  ],
+  [
+   "the Dan Dunning-Kruger",
+   "the Dunning-Kruger"
+  ],
+  [
+   "forcing enforcing least-privilege privileged",
+   "enforcing least-privilege"
+  ],
+  [
+   "You've have got",
+   "You've got"
+  ],
+  [
+   "just to say, to stay",
+   "just to stay"
+  ],
+  [
+   "Delivery a Pilot.",
+   "Delivery Pilot."
+  ]
+ ]
+}

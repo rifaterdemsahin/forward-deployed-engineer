@@ -1,0 +1,20 @@
+=== 2.10m x 3.30m A-ROLL GREEN SCREEN LAYOUT ===
+Camera: Sony ZV-1 | Zoom: 35mm equiv. (54° horizontal)
+Key Distances:
+- Camera to Talent: 2.05m
+- Talent to Green Screen: 0.55m
+
+Gear Positions (X: 0-2.10m Left->Right, Y: 0-3.30m Bottom->Top):
+- 2m Green Screen: X=1.05m, Y=0.50m (180°) -> Section 1 (Entry & Camera)
+- Back Screen Light R: X=0.90m, Y=0.85m (0°) -> Section 2 (Talent Zone)
+- Talent (You): X=1.10m, Y=1.05m (180°) -> Section 2 (Talent Zone)
+- Front Key Light: X=0.60m, Y=1.75m (146°) -> Section 3 (Lighting Buffer)
+- Fill / Rim Light: X=1.85m, Y=1.40m (23°) -> Section 2 (Talent Zone)
+- Boom Mic Stand: X=1.10m, Y=1.35m (270°) -> Section 2 (Talent Zone)
+- Sony ZV-1: X=1.05m, Y=3.10m (179°) -> Section 4 (Backdrop Wall)
+- Entry Door (0.8m): X=1.70m (Bottom Wall) | Hinge: right, Swing: inward
+- C-Stand + Arm: X=0.35m, Y=2.75m (145°) -> Section 4 (Backdrop Wall)
+- Desk: X=1.50m, Y=2.85m (0°) | Length: 1.20m -> Section 4 (Backdrop Wall)
+- TV: X=0.08m, Y=1.15m (270°) | Length: 1.00m -> Section 2 (Talent Zone)
+- Pegboard: X=2.06m, Y=2.30m (270°) | Length: 0.80m -> Section 3 (Lighting Buffer)
+- Boom Bar: X=1.05m, Y=1.30m (90°) | Length: 1.50m -> Section 2 (Talent Zone)

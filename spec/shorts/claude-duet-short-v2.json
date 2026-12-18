@@ -1,0 +1,222 @@
+{
+  "_about": "Short v2 (MASTER_SPEC §6.1, cards layout): simple 9:16 cards that show only what the voice-over says, each item appearing on its word. No header, no presenter face; the CTA is the end card only. Times are source seconds in initial-format-v13 (word starts from captions.json).",
+  "id": "claude-duet-short-v2",
+  "render": "initial-format-v13",
+  "source": "public/video/renders/initial-format-v13-animated.mp4",
+  "layout": "cards",
+  "title": "Normal Claude waits. Claude Duet messages you first 📲 #shorts",
+  "description": "Normal Claude waits for a question. Claude Duet messages you first: a morning brief, email, calendar and Slack, its own cloud computer, and it asks before anything sensitive. Full breakdown: https://youtu.be/ZFz_SbOAjIw\n\n#ClaudeDuet #Anthropic #AIAgents #shorts",
+  "fullVideo": "https://youtu.be/ZFz_SbOAjIw",
+  "hook": "Normal Claude waits for a question. Duet messages you first.",
+  "beats": [
+    {
+      "why": "Hook: the old way",
+      "from": 71.74,
+      "to": 73.67,
+      "items": [
+        {
+          "at": 71.74,
+          "emoji": "💬",
+          "text": "Normal Claude"
+        },
+        {
+          "at": 72.53,
+          "emoji": "⏳",
+          "text": "waits for a question"
+        }
+      ]
+    },
+    {
+      "why": "Hook: the flip",
+      "from": 74.28,
+      "to": 79.52,
+      "items": [
+        {
+          "at": 74.28,
+          "emoji": "📲",
+          "text": "Duet messages you first"
+        },
+        {
+          "at": 76.3,
+          "emoji": "☀️",
+          "text": "Every morning: a short brief"
+        },
+        {
+          "at": 78.05,
+          "emoji": "✅",
+          "text": "What needs you"
+        },
+        {
+          "at": 78.69,
+          "emoji": "🕒",
+          "text": "What can wait"
+        }
+      ]
+    },
+    {
+      "why": "What it watches",
+      "from": 80.13,
+      "to": 82.46,
+      "title": "👀 It watches",
+      "items": [
+        {
+          "at": 80.73,
+          "emoji": "📧",
+          "text": "Email"
+        },
+        {
+          "at": 81.33,
+          "emoji": "📅",
+          "text": "Calendar"
+        },
+        {
+          "at": 82.02,
+          "emoji": "💬",
+          "text": "Slack"
+        }
+      ]
+    },
+    {
+      "why": "Its own computer + the safety line",
+      "from": 90.37,
+      "to": 96.23,
+      "items": [
+        {
+          "at": 90.37,
+          "emoji": "☁️",
+          "text": "Its own computer in the cloud"
+        },
+        {
+          "at": 92.55,
+          "emoji": "🏃",
+          "text": "Bigger jobs keep running"
+        },
+        {
+          "at": 94.17,
+          "emoji": "🛡️",
+          "text": "Asks before anything sensitive"
+        }
+      ]
+    },
+    {
+      "why": "The one-liner",
+      "from": 96.83,
+      "to": 98.8,
+      "items": [
+        {
+          "at": 96.83,
+          "emoji": "🧑‍💼",
+          "text": "A junior colleague"
+        },
+        {
+          "at": 97.8,
+          "emoji": "🎩",
+          "text": "with better manners"
+        }
+      ]
+    },
+    {
+      "why": "The laugh",
+      "from": 121.19,
+      "to": 126.62,
+      "items": [
+        {
+          "at": 121.19,
+          "emoji": "✉️",
+          "text": "It drafts an email"
+        },
+        {
+          "at": 122.83,
+          "emoji": "📤",
+          "text": "Send"
+        },
+        {
+          "at": 123.34,
+          "emoji": "✏️",
+          "text": "Edit"
+        },
+        {
+          "at": 123.98,
+          "emoji": "😅",
+          "text": "My whole IT career in one button"
+        }
+      ]
+    },
+    {
+      "why": "Price comparison",
+      "from": 171.26,
+      "to": 179.41,
+      "kind": "bars",
+      "title": "🆚 Compared with the other agents",
+      "items": [
+        {
+          "at": 172.72,
+          "emoji": "🤝",
+          "text": "Duet",
+          "value": 20,
+          "label": "$20"
+        },
+        {
+          "at": 175.27,
+          "emoji": "🤖",
+          "text": "Grok bot",
+          "value": 30,
+          "label": "$30"
+        },
+        {
+          "at": 177.31,
+          "emoji": "💬",
+          "text": "ChatGPT Dots",
+          "value": 20,
+          "label": "$20"
+        }
+      ]
+    },
+    {
+      "why": "Payoff",
+      "from": 67.35,
+      "to": 70.02,
+      "items": [
+        {
+          "at": 67.35,
+          "emoji": "🤖",
+          "text": "It does the first pass"
+        },
+        {
+          "at": 68.93,
+          "emoji": "🧠",
+          "text": "I do the judgement"
+        }
+      ]
+    }
+  ],
+  "endCard": {
+    "seconds": 3,
+    "audioFrom": 243.2,
+    "emoji": "▶️",
+    "cta": "Full breakdown on the channel",
+    "button": "🔔 Subscribe",
+    "sub": "for the next breakdown"
+  },
+  "thumbnail": {
+    "tag": "🤖 Claude Duet",
+    "emoji": "📲",
+    "lines": [
+      {
+        "text": "Normal Claude"
+      },
+      {
+        "text": "waits."
+      },
+      {
+        "text": "Duet messages",
+        "accent": true
+      },
+      {
+        "text": "YOU first",
+        "accent": true
+      }
+    ],
+    "foot": "⏱️ 40-second breakdown"
+  }
+}

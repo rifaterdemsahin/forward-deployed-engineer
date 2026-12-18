@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Generations · Forward Deployed Engineer</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .gen{display:flex;flex-direction:column;gap:8px}
+    .gen .why{border-left:3px solid var(--brand);padding:6px 10px;font-size:13px;background:rgba(245,158,11,.07);border-radius:6px}
+    .gen .prompt{font-size:12px;opacity:.78;line-height:1.45;background:#0b1020;padding:8px 10px;border-radius:8px;border:1px solid var(--line)}
+    .gen img,.gen video{width:100%;border-radius:8px;border:1px solid var(--line);aspect-ratio:16/9;object-fit:cover;background:#000}
+    .gen audio{width:100%;height:36px}
+    .type-chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+    .chip{cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:700}
+    .chip.on{border-color:var(--brand);background:rgba(245,158,11,.16);color:#fbbf24}
+  </style>
+</head>
+<body data-page="generations">
+  <div id="nav"></div>
+  <main>
+    <h1>✨ Generations · AI, Voice &amp; Media Assets</h1>
+    <p class="lead">Every completed generation across the project — voice clones, ElevenLabs &amp; Kokoro TTS, images, Canva clips, curiosity thumbnails, music, and SFX — with model, cost, prompt, rationale, and type filter. Source: <code>public/data/generations.json</code>.</p>
+    <div class="toolbar">
+      <input id="q" placeholder="🔎 Filter by id, scene, model, or rationale" style="max-width:340px">
+      <select id="kind">
+        <option value="all">All types</option>
+        <option value="voice-clone">🗣️ Voice Clone</option>
+        <option value="tts">🎙️ TTS Voice-Over</option>
+        <option value="image">🖼️ Images</option>
+        <option value="video">🎬 Video</option>
+        <option value="thumbnail">📺 Thumbnails</option>
+        <option value="music">🎵 Music</option>
+        <option value="sfx">🔊 Sound Effects</option>
+      </select>
+      <select id="used">
+        <option value="all">All usage</option>
+        <option value="used">✅ Used</option>
+        <option value="unused">⏸️ Unused</option>
+      </select>
+      <a class="btn primary" id="bulkZip" href="/api/generations.zip" download="generations-assets.zip">⬇ Download ZIP</a>
+      <span class="stat" id="summary"></span>
+    </div>
+    <div class="type-chips" id="typeChips"></div>
+    <div class="grid cols-3" id="list"></div>
+  </main>
+  <footer>Reads <code>/data/generations.json</code> · linked with <code>/cost</code> (MASTER_SPEC §6).</footer>
+
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/media-modal.js?v={{APP_VERSION}}"></script>
+  <script>
+    const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const KIND_META = {
+      'voice-clone': { icon: '🗣️', label: 'Voice Clone' },
+      tts: { icon: '🎙️', label: 'TTS Voice-Over' },
+      image: { icon: '🖼️', label: 'Images' },
+      video: { icon: '🎬', label: 'Video' },
+      thumbnail: { icon: '📺', label: 'Thumbnails' },
+      music: { icon: '🎵', label: 'Music' },
+      sfx: { icon: '🔊', label: 'Sound Effects' },
+    };
+    let data = { items: [], totalCostUsd: 0 };
+
+    function renderChips() {
+      const counts = { all: (data.items || []).length };
+      for (const it of (data.items || [])) counts[it.kind] = (counts[it.kind] || 0) + 1;
+      const cur = document.getElementById('kind').value;
+      const order = ['all', 'voice-clone', 'tts', 'image', 'video', 'thumbnail', 'music', 'sfx'];
+      document.getElementById('typeChips').innerHTML = order
+        .filter((k) => k === 'all' || counts[k])
+        .map((k) => {
+          const label = k === 'all' ? 'All types' : `${KIND_META[k]?.icon || ''} ${KIND_META[k]?.label || k}`;
+          return `<button type="button" class="chip ${cur === k ? 'on' : ''}" data-kind="${esc(k)}">${label} (${counts[k] || 0})</button>`;
+        }).join('');
+    }
+
+    function mediaHtml(x) {
+      if (x.kind === 'image' || x.kind === 'thumbnail') {
+        return `<a href="${esc(x.file)}"><img src="${esc(x.file)}?v={{APP_VERSION}}" alt="${esc(x.id)}"></a>`;
+      }
+      if (x.kind === 'video') {
+        return `<video controls preload="metadata" playsinline src="${esc(x.file)}?v={{APP_VERSION}}"></video>`;
+      }
+      return `<audio controls preload="none" src="${esc(x.file)}?v={{APP_VERSION}}"></audio>`;
+    }
+
+    function render() {
+      renderChips();
+      const q = document.getElementById('q').value.trim().toLowerCase();
+      const k = document.getElementById('kind').value;
+      const u = document.getElementById('used').value;
+      const items = (data.items || []).filter((x) => {
+        if (k !== 'all' && x.kind !== k) return false;
+        const isUsed = Array.isArray(x.usedIn) && x.usedIn.length > 0;
+        if (u === 'used' && !isUsed) return false;
+        if (u === 'unused' && isUsed) return false;
+        if (!q) return true;
+        return [x.id, x.kind, x.scene, x.model, x.rationale, x.prompt, ...(x.usedIn || [])].join(' ').toLowerCase().includes(q);
+      });
+      const shownCost = items.reduce((s, x) => s + (Number(x.costUsd) || 0), 0);
+      const usedTotal = (data.items || []).filter((x) => x.usedIn && x.usedIn.length).length;
+      document.getElementById('summary').textContent = `${items.length} asset(s) · ${usedTotal}/${(data.items || []).length} used · $${shownCost.toFixed(3)} shown · $${Number(data.totalCostUsd || 0).toFixed(3)} total`;
+      const qs = new URLSearchParams({ kind: k, used: u, q: document.getElementById('q').value.trim() });
+      const zipBtn = document.getElementById('bulkZip');
+      zipBtn.href = `/api/generations.zip?${qs.toString()}`;
+      zipBtn.textContent = `⬇ Download ZIP (${items.length})`;
+      document.getElementById('list').innerHTML = items.map((x) => {
+        const isUsed = Array.isArray(x.usedIn) && x.usedIn.length > 0;
+        const km = KIND_META[x.kind] || { icon: '📦', label: x.kind };
+        return `
+        <article class="card gen">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <strong>${km.icon} <code>${esc(x.id)}</code></strong>
+              <span class="pill">${esc(km.label)}</span>
+              <button class="btn copy-id" type="button" data-copy="${esc(x.id)}" style="padding:2px 8px;font-size:11px" title="Copy unique ID">📋 Copy</button>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center">
+              <span class="pill ${isUsed ? 'green' : ''}">${isUsed ? `✅ Used: ${esc(x.usedIn.join(', '))}` : '⏸️ Unused'}</span>
+              <span class="pill gold">$${Number(x.costUsd || 0).toFixed(3)}</span>
+              <a class="btn" href="${esc(x.file)}" download style="padding:3px 9px;font-size:12px" title="Download ${esc(x.id)}">⬇</a>
+            </div>
+          </div>
+          <div class="stat">${esc(x.scene)} · <code>${esc(x.model)}</code></div>
+          ${mediaHtml(x)}
+          <div class="why"><b>Rationale:</b> ${esc(x.rationale)}</div>
+          ${x.prompt ? `<div class="prompt"><b>Prompt:</b> ${esc(x.prompt)}</div>` : ''}
+        </article>`;
+      }).join('') || '<div class="card">No matching generations.</div>';
+    }
+
+    fetch('/data/generations.json?v={{APP_VERSION}}').then((r) => r.json()).then((d) => { data = d; render(); });
+    document.getElementById('q').addEventListener('input', render);
+    document.getElementById('kind').addEventListener('change', render);
+    document.getElementById('used').addEventListener('change', render);
+    document.getElementById('typeChips').addEventListener('click', (e) => {
+      const btn = e.target.closest('.chip');
+      if (!btn) return;
+      document.getElementById('kind').value = btn.dataset.kind;
+      render();
+    });
+    document.getElementById('list').addEventListener('click', (e) => {
+      const btn = e.target.closest('.copy-id');
+      if (!btn) return;
+      navigator.clipboard.writeText(btn.dataset.copy).then(() => {
+        const old = btn.textContent;
+        btn.textContent = '✓ Copied';
+        setTimeout(() => { btn.textContent = old; }, 1200);
+      });
+    });
+  </script>
+</body>
+</html>

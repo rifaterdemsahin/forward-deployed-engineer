@@ -1,0 +1,30 @@
+{
+  "curiosityRule": "Open an authentic information gap across thumbnail, title, and top-2 description lines without giving away the answer or any unverified metric (MASTER_SPEC §6.4).",
+  "title": "I Passed the Claude Architect Exam — It’s Not Prompting",
+  "hookTop": "Most engineers walk into Anthropic’s Claude Certified Architect exam trying to memorize clever prompts and few-shot templates — and fail for a reason nobody prepares for.",
+  "topCta": "🎓 Practice the exact scenario checklists, paper-first architecture blueprints & working lab in Skool: https://www.skool.com/delivery-pilot",
+  "storyBridge": "After two failed attempts trying to update university curriculums, I stopped memorizing static theory and rebuilt how we train for the proactive AI era — what the exam actually tests will surprise you.",
+  "nextVideoTeaser": "🔧 Coming next: What a Forward Deployed Engineer actually does (and why companies are hiring them now).\n💬 Comment below: What architecture scenario should I break down next?",
+  "connectLine": "🔗 Connect with Rifat Erdem Sahin: https://www.linkedin.com/in/rifaterdemsahin",
+  "hashtags": "#ClaudeArchitect #Anthropic #Claude #AIAgents #MCP #DeliveryPilot",
+  "chapterCuriosity": {
+    "S1": "Why clever prompts & templates fail this exam",
+    "S2": "Reactive vs. proactive AI (why the rules flipped)",
+    "S3": "How to tackle Pearson VUE without burning out",
+    "S4": "The orchestration constraint nobody prepares for",
+    "S5": "Where brittle tools break under strict rules",
+    "S6": "What fails in production after 10,000 runs",
+    "S7": "Practice without burning tokens blindly (Skool lab)",
+    "S8": "The new career ladder: Pilots & FDEs",
+    "S9": "Exact study pages & what’s coming next"
+  },
+  "thumbnail": {
+    "eyebrow": "ANTHROPIC CLAUDE ARCHITECT",
+    "statusBadge": "PASSED ✓",
+    "crossedCard": "CLEVER PROMPTS",
+    "mysteryCard": "WHAT IT ACTUALLY TESTS",
+    "headlineTop": "NOT WHAT",
+    "headlineBottom": "YOU THINK",
+    "subLine": "Why reactive habits fail here"
+  }
+}

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Notes · Forward Deployed Engineer</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .doc{display:flex;flex-direction:column;gap:8px}
+    .doc .meta{font-size:12px;opacity:.75}
+    .doc .why{border-left:3px solid var(--brand);padding:4px 10px;font-size:14px;background:rgba(245,158,11,.06);border-radius:6px}
+    .viewer{margin-top:18px}
+    .viewer iframe,.viewer pre,.viewer img,.viewer video{width:100%;border:1px solid var(--line);border-radius:10px;background:#0b1020}
+    .viewer iframe{height:78vh}
+    .viewer pre{white-space:pre-wrap;padding:16px;max-height:78vh;overflow:auto;font-size:14px;line-height:1.5}
+    .filter{width:100%;max-width:420px}
+  </style>
+</head>
+<body data-page="notes">
+  <div id="nav"></div>
+  <main>
+    <h1>🗒️ Notes · working docs</h1>
+    <p class="lead">Erdem’s own working documents for this video: drafts, study notes and exports that the script and the <a href="/research">🔎 research</a> draw on. The files live in <code>public/notes/</code>, and the list comes from <code>public/data/notes.json</code>. Click 👁️ to read one here or ⬇ to download it.</p>
+    <div class="toolbar"><input class="filter" id="q" placeholder="🔎 Filter by name, tag or note"><span class="stat" id="count"></span></div>
+    <div class="grid cols-2" id="list"></div>
+    <div class="viewer" id="viewer"></div>
+  </main>
+  <footer>Reads <code>/data/notes.json</code> → <code>/notes/&lt;file&gt;</code>. To add a doc: copy it into <code>public/notes/</code>, add an entry to <code>public/data/notes.json</code>, then commit → push → deploy (MASTER_SPEC §16.3).</footer>
+
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const icon = (f) => ({ pdf: '📕', md: '📝', txt: '📄', docx: '📘', doc: '📘', pptx: '📊', xlsx: '📗', csv: '📗', png: '🖼️', jpg: '🖼️', jpeg: '🖼️', mp4: '🎞️', html: '🌐', json: '🧾' }[(f.split('.').pop() || '').toLowerCase()] || '📎');
+    const kb = (n) => !n ? '' : n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+    let docs = [];
+    function render() {
+      const q = document.getElementById('q').value.toLowerCase();
+      const shown = docs.filter((d) => !q || JSON.stringify(d).toLowerCase().includes(q));
+      document.getElementById('count').textContent = `${shown.length} of ${docs.length} docs`;
+      document.getElementById('list').innerHTML = shown.map((d, i) => `
+        <div class="card doc">
+          <b>${icon(d.file)} ${esc(d.title || d.file)}</b>
+          <div class="meta">${esc(d.file)} · ${kb(d.bytes)} · added ${esc(d.added || '')}${(d.tags || []).map((t) => ` <span class="pill gold">${esc(t)}</span>`).join('')}</div>
+          ${d.note ? `<div class="why">${esc(d.note)}</div>` : ''}
+          ${d.usedIn ? `<div class="meta">🔗 Used in: ${esc(d.usedIn)}</div>` : ''}
+          <div class="toolbar"><button class="btn" data-view="${docs.indexOf(d)}">👁️ View</button><a class="btn" href="/notes/${encodeURIComponent(d.file)}" download>⬇ Download</a></div>
+        </div>`).join('') || '<p class="stat">No docs yet. Copy files into <code>public/notes/</code> and list them in <code>public/data/notes.json</code>.</p>';
+    }
+    async function view(d) {
+      const url = '/notes/' + encodeURIComponent(d.file), ext = (d.file.split('.').pop() || '').toLowerCase(), v = document.getElementById('viewer');
+      if (ext === 'pdf' || ext === 'html') v.innerHTML = `<h2>${esc(d.title || d.file)}</h2><iframe src="${url}"></iframe>`;
+      else if (['png', 'jpg', 'jpeg', 'svg'].includes(ext)) v.innerHTML = `<h2>${esc(d.title || d.file)}</h2><img src="${url}" alt="${esc(d.title)}">`;
+      else if (ext === 'mp4') v.innerHTML = `<h2>${esc(d.title || d.file)}</h2><video src="${url}" controls></video>`;
+      else if (['md', 'txt', 'json', 'csv'].includes(ext)) v.innerHTML = `<h2>${esc(d.title || d.file)}</h2><pre data-feedback="${esc(d.title || d.file)}" data-fb-section="notes:${esc(d.file)}">${esc(await fetch(url).then((r) => r.text()))}</pre>`;
+      else v.innerHTML = `<h2>${esc(d.title || d.file)}</h2><p class="stat">This file type has no preview in the browser. <a href="${url}" download>⬇ Download it</a> to open it.</p>`;
+      v.scrollIntoView({ behavior: 'smooth' });
+    }
+    document.getElementById('q').oninput = render;
+    document.getElementById('list').onclick = (e) => { const b = e.target.closest('[data-view]'); if (b) view(docs[+b.dataset.view]); };
+    fetch('/data/notes.json?v=' + Date.now()).then((r) => r.ok ? r.json() : { docs: [] }).then((j) => { docs = j.docs || []; render(); }).catch(() => render());
+  </script>
+</body>
+</html>

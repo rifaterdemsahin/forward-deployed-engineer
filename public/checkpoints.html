@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkpoints · Forward Deployed Engineer</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .gates { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; }
+    .gate h2 { margin: 0 0 2px; font-size: 18px; }
+    .gate .when { font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
+    .gate .bar { height: 8px; background: #1f2937; border-radius: 999px; overflow: hidden; margin: 6px 0 10px; }
+    .gate .bar > i { display: block; height: 100%; background: #22c55e; width: 0; transition: width .3s; }
+    .chk { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+    .chk input[type=checkbox] { margin-top: 3px; width: 18px; height: 18px; flex: 0 0 auto; }
+    .chk.on .t { color: var(--muted); text-decoration: line-through; }
+    .chk .refs { font: 600 11px ui-monospace, monospace; color: #64748b; }
+    .chk .refs a { color: inherit; }
+    .chk input.note { margin-top: 4px; width: 100%; font-size: 12.5px; padding: 3px 6px; }
+    .chk details summary { font-size: 12px; color: var(--muted); cursor: pointer; }
+    table.reg { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    table.reg th, table.reg td { border-bottom: 1px solid var(--line); padding: 7px 6px; text-align: left; vertical-align: top; }
+    table.reg th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+    table.reg td code { font-size: 11.5px; }
+    table.reg tr:target { outline: 2px solid #f59e0b; }
+    .inbox-row { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+    .inbox-row.done span.t { color: var(--muted); text-decoration: line-through; }
+    .inbox-row .meta { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .status { font-size: 13px; color: var(--muted); }
+    #lsFilter { max-width: 260px; }
+  </style>
+</head>
+<body data-page="checkpoints">
+  <div id="nav"></div>
+  <main>
+    <h1>🚦 Checkpoints</h1>
+    <p class="lead">🚦 Four checkpoints every video passes: <b>🧭 G0</b> before the script, <b>🟩 G1</b> before the shoot, <b>🎞️ G2</b> after the shoot, <b>🚀 G3</b> before anything goes online. Every check is a fix round an earlier video paid for; the 📚 L-number opens the lesson behind it on <a href="/lessons">🧠 Lessons</a>. The shoot day itself is on <a href="/production#checklist">🎬 Production</a>. 💾 Ticks save to the site. <span class="status" id="status">⏳ Loading…</span></p>
+
+    <div class="card" id="releaseCard" style="margin-bottom:14px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div>
+          <h2 style="margin:0 0 4px;font-size:17px">🖨️ Review PDF Sign-Off &amp; ☁️ Azure Storage Release</h2>
+          <div class="status" id="releaseMeta">Loading render &amp; Azure status…</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <a class="btn" id="cpOpenPdf" href="/api/frames.pdf" target="_blank" rel="noopener">🖨️ Open Review PDF</a>
+          <button class="btn primary" id="cpSignoffBtn">⏳ Confirm Review PDF (Sign off)</button>
+          <button class="btn" id="cpAzureBtn">☁️ Save Data to Azure Storage</button>
+          <a class="btn" href="/videos">📺 YouTube Packaging</a>
+        </div>
+      </div>
+      <div class="status" id="cpAzureMeta" style="margin-top:8px"></div>
+    </div>
+
+    <div class="toolbar" style="margin-bottom:14px">
+      <span class="status" id="total"></span><span style="flex:1"></span>
+      <button class="btn" id="copyReport" title="Copy the gate status as markdown">📋 Copy gate report</button>
+      <button class="btn" id="newVideo" title="Untick every gate and clear the notes for the next video (the inbox is kept)">🔄 New video</button>
+    </div>
+
+    <section class="gates" id="gates"></section>
+
+    <p class="status" style="margin-top:14px">🛟 Something went wrong that no check covers? Add it to the <a href="/lessons#inbox">📥 issue inbox</a>.</p>
+
+  </main>
+  <footer>🧠 Lessons and gate checks: <code>public/data/lessons.json</code> (validated by <code>npm run check</code>). 💾 Ticks, notes and the inbox: <code>/api/lessons</code>. 📐 MASTER_SPEC §21 &amp; §28.</footer>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/lessons.js?v={{APP_VERSION}}"></script>
+</body>
+</html>

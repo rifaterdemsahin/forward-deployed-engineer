@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Script dependencies · Forward Deployed Engineer</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 14px 0 22px; counter-reset: dep; }
+    .dep { position: relative; background: #111827; border: 1px solid var(--line); border-left: 5px solid #64748b; border-radius: 12px; padding: 12px 14px 12px 16px; counter-increment: dep; }
+    .dep::before { content: counter(dep); position: absolute; top: 10px; right: 12px; font: 800 12px ui-monospace, monospace; color: #64748b; }
+    .dep.ok { border-left-color: #22c55e; } .dep.stale, .dep.missing { border-left-color: #ef4444; } .dep.waiting, .dep.blocked { border-left-color: #f59e0b; }
+    .dep h3 { margin: 0 0 4px; font-size: 15px; }
+    .dep code { font-size: 11.5px; word-break: break-all; color: #cbd5e1; }
+    .dep .st { display: inline-block; font: 700 11px ui-monospace, monospace; padding: 2px 7px; border-radius: 999px; margin: 6px 0; background: #1f2937; }
+    .dep.ok .st { color: #22c55e; } .dep.stale .st, .dep.missing .st { color: #f87171; } .dep.waiting .st, .dep.blocked .st { color: #fbbf24; }
+    .dep .upd { font-size: 12.5px; color: var(--muted); margin: 4px 0; }
+    .dep .pg a { font-size: 12.5px; margin-right: 8px; }
+    .arrow { text-align: center; color: #64748b; font-size: 13px; margin: -4px 0 8px; }
+    .uml-wrap { overflow-x: auto; background: #0B1120; border: 1px solid var(--line); border-radius: 14px; padding: 8px; margin: 12px 0 8px; }
+    #uml { display: block; min-width: 1300px; width: 100%; height: auto; font-family: Inter, system-ui, sans-serif; }
+    #uml .node rect.box { fill: #111827; stroke: #334155; stroke-width: 1.5; }
+    #uml .node.ok rect.box { stroke: #22c55e; } #uml .node.stale rect.box, #uml .node.missing rect.box { stroke: #ef4444; } #uml .node.waiting rect.box, #uml .node.blocked rect.box { stroke: #f59e0b; }
+    #uml .node text { fill: #e5e7eb; font-size: 13px; } #uml .node text.stereo { fill: #94a3b8; font-size: 11px; font-style: italic; } #uml .node text.st { font: 700 11px ui-monospace, monospace; }
+    #uml .node.ok text.st { fill: #22c55e; } #uml .node.stale text.st, #uml .node.missing text.st { fill: #f87171; } #uml .node.waiting text.st, #uml .node.blocked text.st { fill: #fbbf24; }
+    #uml .edge path.line { fill: none; stroke: #64748b; stroke-width: 1.6; stroke-dasharray: 6 4; }
+    #uml .edge.ok path.line { stroke: #22c55e; } #uml .edge.bad path.line { stroke: #ef4444; } #uml .edge.wait path.line { stroke: #f59e0b; }
+    #uml .edge path.hit { fill: none; stroke: transparent; stroke-width: 16; cursor: pointer; }
+    #uml .edge .lbl rect { fill: #0B1120; stroke: #334155; rx: 6; cursor: pointer; } #uml .edge .lbl text { fill: #cbd5e1; font-size: 11px; cursor: pointer; }
+    #uml .edge:hover path.line, #uml .edge.sel path.line { stroke-width: 3; stroke: #38bdf8; } #uml .edge.sel .lbl rect { stroke: #38bdf8; }
+    #uml .edge .badge { fill: #f59e0b; font: 700 11px Inter, sans-serif; }
+    .efb { display: none; background: #111827; border: 1px solid #38bdf8; border-radius: 12px; padding: 12px 14px; margin: 8px 0 16px; }
+    .efb.open { display: block; }
+    .efb h3 { margin: 0 0 4px; } .efb textarea { width: 100%; min-height: 70px; }
+    .efb ul { margin: 6px 0; padding-left: 18px; font-size: 13px; } .efb li.done { opacity: .55; text-decoration: line-through; }
+    .legend { font-size: 12.5px; color: var(--muted); }
+    table.rd { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+    table.rd td, table.rd th { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; }
+    ol.rule li { margin: 4px 0; }
+  </style>
+</head>
+<body data-page="dependencies">
+  <div id="nav"></div>
+  <main>
+    <h1>🕸️ Script dependencies</h1>
+    <p class="lead">Every place the script text feeds, in order. When the script or the prompter text changes, walk this list top to bottom until every box is green (MASTER_SPEC §5.4). <span id="when" class="src"></span> <button class="btn" id="re">↻ Re-check</button></p>
+    <h2>UML dependency diagram</h2>
+    <p class="legend">Boxes are the places the script lives («stereotype» = what kind of thing it is); a dashed arrow is a UML dependency: the target is built from the source. Green = in sync, red = stale, amber = waiting for you. <b>Click any arrow</b> to leave feedback on that connection; 💬 shows how many open notes it has. Notes also appear on <a href="/feedback">/feedback</a>.</p>
+    <div class="uml-wrap"><svg id="uml" viewBox="0 0 1780 560" role="img" aria-label="Script dependency UML diagram"></svg></div>
+    <div class="efb" id="efb">
+      <h3 id="efbTitle"></h3>
+      <div class="src" id="efbSub"></div>
+      <ul id="efbList"></ul>
+      <textarea id="efbNote" placeholder="What is wrong or missing in this connection? e.g. the prompter should also read the B-roll notes"></textarea>
+      <div class="toolbar" style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <select id="efbPri" style="width:auto"><option value="">No priority</option><option>P0</option><option>P1</option><option>P2</option></select>
+        <button class="btn" id="efbSave">💾 Save feedback on this connection</button>
+        <button class="btn" id="efbClose">✕ Close</button>
+        <span class="src" id="efbStatus"></span>
+      </div>
+    </div>
+    <h2>Boxes in detail</h2>
+    <div class="flow" id="flow"><p>Checking…</p></div>
+    <h2>Renders</h2>
+    <p class="src">Older renders are snapshots: they keep the text they were rendered with. Only the latest one must match the script.</p>
+    <table class="rd" id="rd"></table>
+    <h2>Rule when the script changes</h2>
+    <ol class="rule">
+      <li>Edit <code>spec/render/screenplay.mjs</code> first, then the same sentences in <code>script-ours.json</code>.</li>
+      <li>Save it as a new script version on the site (<code>tools/script/push-script-version.mjs</code>), so Script, Prompter and the Prompter PDF show it.</li>
+      <li>Re-voice only the stale scenes with Kokoro (bm_daniel).</li>
+      <li>Render a <b>new</b> version (initial-format-vN+1) and extract its frames. It becomes the frames candidate; the reviewed render stays “(current)” until Erdem approves the frames (shot gate).</li>
+      <li>The new render needs its own Review PDF sign-off before anything goes online (online gate).</li>
+      <li>Mark the page feedback that asked for the change as done on <a href="/feedback">/feedback</a>.</li>
+    </ol>
+  </main>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+  (function () {
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const LABEL = { ok: '✓ in sync', stale: '✗ stale', missing: '✗ missing', waiting: '⏳ waiting for Erdem', blocked: '🔒 blocked' };
+    // ---- UML diagram (MASTER_SPEC §5.4): fixed layout, edges from /api/dependencies, feedback per edge ----
+    const POS = { screenplay: [0, 1.5], emotions: [1, 0], seed: [1, 1], audio: [1, 2], elevenlabs: [1, 3], live: [2, 1], prompter: [3, 0.5], render: [2, 2], frames: [3, 2], signoff: [4, 2], publish: [5, 2] };
+    const STEREO = { screenplay: 'source', emotions: 'data', seed: 'artifact', live: 'store', audio: 'audio', elevenlabs: 'audio', prompter: 'page', render: 'video', frames: 'artifact', signoff: 'gate', publish: 'channel' };
+    const BW = 200, BH = 78, CX = 310, RY = 130, X0 = 14, Y0 = 34;
+    const xy = (k) => { const [c, r] = POS[k] || [0, 0]; return { x: X0 + c * CX, y: Y0 + r * RY }; };
+    let data = null, fb = [], sel = null;
+    const edgeKey = (e) => `connection: ${e.from} → ${e.to}`;
+    const short = (t, n) => (String(t).length > n ? String(t).slice(0, n - 1) + '…' : String(t));
+    function drawUml() {
+      const byKey = Object.fromEntries(data.nodes.map((n) => [n.key, n]));
+      const openCount = (e) => fb.filter((f) => f.section === edgeKey(e) && f.status === 'open').length;
+      const longAt = {};
+      const edges = (data.edges || []).map((e, i) => {
+        const a = xy(e.from), b = xy(e.to);
+        const x1 = a.x + BW, y1 = a.y + BH / 2, x2 = b.x - 8, y2 = b.y + BH / 2;
+        const mx = (x1 + x2) / 2;
+        const d = `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`;
+        const st = byKey[e.to]?.status;
+        const cls = st === 'ok' ? 'ok' : st === 'waiting' || st === 'blocked' ? 'wait' : 'bad';
+        const lw = Math.min(170, 12 + e.label.length * 6.1); const long = (POS[e.to][0] - POS[e.from][0]) > 1;
+        const lx = long ? x2 - 20 - lw / 2 : mx, ly = long ? y2 - 16 - 24 * (longAt[e.to] = (longAt[e.to] ?? -1) + 1) : (y1 + y2) / 2; // long edges: label in the gap before the target
+        const n = openCount(e);
+        return `<g class="edge ${cls}${sel === i ? ' sel' : ''}" data-i="${i}" tabindex="0" role="button" aria-label="Feedback on ${esc(e.from)} to ${esc(e.to)}">
+          <path class="line" d="${d}" marker-end="url(#arr)"></path><path class="hit" d="${d}"></path>
+          <g class="lbl"><rect x="${lx - lw / 2}" y="${ly - 10}" width="${lw}" height="20"></rect><text x="${lx}" y="${ly + 4}" text-anchor="middle">${esc(short(e.label, 28))}</text></g>
+          ${n ? `<text class="badge" x="${lx + lw / 2 + 4}" y="${ly + 4}">💬${n}</text>` : ''}</g>`;
+      }).join('');
+      const nodes = data.nodes.filter((n) => POS[n.key]).map((n) => {
+        const { x, y } = xy(n.key);
+        const LBL = { ok: '✓ in sync', stale: '✗ stale', missing: '✗ missing', waiting: '⏳ waiting', blocked: '🔒 blocked' };
+        return `<g class="node ${esc(n.status)}"><rect class="box" x="${x}" y="${y}" width="${BW}" height="${BH}" rx="4"></rect>
+          <line x1="${x}" y1="${y + 40}" x2="${x + BW}" y2="${y + 40}" stroke="#334155"></line>
+          <text class="stereo" x="${x + BW / 2}" y="${y + 15}" text-anchor="middle">«${STEREO[n.key] || 'artifact'}»</text>
+          <text x="${x + BW / 2}" y="${y + 32}" text-anchor="middle" font-weight="700">${esc(short(n.label, 30))}</text>
+          <text class="st" x="${x + 10}" y="${y + 58}">${LBL[n.status] || esc(n.status)}${n.stale && n.stale.length ? ' · ' + esc(short(n.stale.join(','), 16)) : ''}</text>
+          <text class="stereo" x="${x + 10}" y="${y + 72}">${esc(short(n.note || '', 30))}</text></g>`;
+      }).join('');
+      $('uml').innerHTML = `<defs><marker id="arr" viewBox="0 0 12 12" refX="11" refY="6" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M1,1 L11,6 L1,11" fill="none" stroke="#94a3b8" stroke-width="1.6"></path></marker></defs>
+        <text x="${X0}" y="20" fill="#94a3b8" font-size="12">package: script → video · dashed arrow = «depends on» (target built from source)</text>${nodes}${edges}`;
+    }
+    function openEdge(i) {
+      sel = i; const e = data.edges[i]; drawUml();
+      const byKey = Object.fromEntries(data.nodes.map((n) => [n.key, n]));
+      $('efbTitle').textContent = `🔗 ${byKey[e.from]?.label || e.from} → ${byKey[e.to]?.label || e.to}`;
+      $('efbSub').textContent = `Carried by: ${e.label} · target is ${byKey[e.to]?.status || '?'} · ${byKey[e.to]?.update || ''}`;
+      const notes = fb.filter((f) => f.section === edgeKey(e));
+      $('efbList').innerHTML = notes.length ? notes.map((f) => `<li class="${f.status === 'open' ? '' : 'done'}">${f.priority ? `<b>${esc(f.priority)}</b> ` : ''}${esc(f.note)} <span class="src">${esc(new Date(f.createdAt).toLocaleString())}</span></li>`).join('') : '<li class="src" style="list-style:none;margin-left:-18px">No feedback on this connection yet.</li>';
+      $('efb').classList.add('open'); $('efbNote').focus({ preventScroll: true }); $('efb').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+    $('uml').addEventListener('click', (ev) => { const g = ev.target.closest('.edge'); if (g) openEdge(Number(g.dataset.i)); });
+    $('uml').addEventListener('keydown', (ev) => { const g = ev.target.closest('.edge'); if (g && (ev.key === 'Enter' || ev.key === ' ')) { ev.preventDefault(); openEdge(Number(g.dataset.i)); } });
+    $('efbClose').onclick = () => { sel = null; $('efb').classList.remove('open'); drawUml(); };
+    $('efbSave').onclick = async () => {
+      if (sel == null) return; const e = data.edges[sel]; const note = $('efbNote').value.trim();
+      if (!note) { $('efbStatus').textContent = 'Write a note first.'; return; }
+      $('efbStatus').textContent = 'Saving…';
+      try {
+        const r = await fetch('/api/page-feedback', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ page: '/dependencies', pageLabel: '🕸️ Script dependencies', section: edgeKey(e), quote: `${e.from} → ${e.to} (${e.label})`, note, priority: $('efbPri').value }) });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        $('efbNote').value = ''; await loadFb(); openEdge(sel); $('efbStatus').textContent = `✅ Saved ${new Date().toLocaleTimeString()}`;
+      } catch (err) { $('efbStatus').textContent = 'Could not save: ' + err.message; }
+    };
+    async function loadFb() { fb = ((await fetch('/api/page-feedback', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({}))).items || []).filter((f) => f.page === '/dependencies'); }
+    async function load() {
+      const d = await fetch('/api/dependencies', { cache: 'no-store' }).then((r) => r.json());
+      data = d; await loadFb(); drawUml();
+      $('when').textContent = `Checked ${new Date(d.checkedAt).toLocaleTimeString()}.`;
+      $('flow').innerHTML = d.nodes.map((n) => `<div class="dep ${esc(n.status)}"><h3>${esc(n.label)}</h3><code>${esc(n.file)}</code><br>
+        <span class="st">${LABEL[n.status] || esc(n.status)}${n.stale && n.stale.length ? ' · ' + esc(n.stale.join(', ')) : ''}</span>${n.note ? ` <span class="src">${esc(n.note)}</span>` : ''}
+        <div class="upd">${esc(n.update)}</div><div class="pg">${(n.pages || []).map((p) => `<a href="${esc(p)}">${esc(p)}</a>`).join('')}</div></div>`).join('');
+      $('rd').innerHTML = '<tr><th>Render</th><th>Built</th><th>Captions = script</th><th>Frames = script</th><th>Review PDF</th></tr>' + d.renders.slice().reverse().map((r) => `<tr><td><a href="/frames?v=${esc(r.id)}">${esc(r.id)}</a></td><td>${esc((r.builtAt || '').slice(0, 16).replace('T', ' '))}</td><td>${r.captionsOk ? '✓' : '—'}</td><td>${r.framesOk == null ? 'no frames' : r.framesOk ? '✓' : '—'}</td><td>${r.signoff?.confirmed ? '✓ confirmed' : 'not confirmed'}</td></tr>`).join('');
+    }
+    $('re').onclick = load;
+    load().catch((e) => { $('flow').textContent = 'Could not check: ' + e.message; });
+  })();
+  </script>
+</body>
+</html>

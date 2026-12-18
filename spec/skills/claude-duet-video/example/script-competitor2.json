@@ -1,0 +1,58 @@
+{
+  "doc": "competitor2",
+  "title": "Second reference beat sheet: [CONFIRM: a second reference video, or leave as a placeholder]",
+  "format": "[CONFIRM: format of the reference]",
+  "source": "[CONFIRM: URL]. Structure only: never copy wording, numbers or personal claims.",
+  "scenes": [
+    {
+      "id": "Q1",
+      "time": "0:00-0:15",
+      "name": "Hook",
+      "path": "Core",
+      "framing": "Face full",
+      "vo": "What the second reference does in its hook beat.",
+      "onscreen": "THE QUESTION",
+      "visual": "Reference visual notes."
+    },
+    {
+      "id": "Q2",
+      "time": "0:15-0:45",
+      "name": "The problem",
+      "path": "Core",
+      "framing": "Face + line-art",
+      "vo": "What the second reference does in its the problem beat.",
+      "onscreen": "THE PROBLEM",
+      "visual": "Reference visual notes."
+    },
+    {
+      "id": "Q3",
+      "time": "0:45-1:30",
+      "name": "The plan",
+      "path": "Core",
+      "framing": "Screen capture",
+      "vo": "What the second reference does in its the plan beat.",
+      "onscreen": "THE PLAN",
+      "visual": "Reference visual notes."
+    },
+    {
+      "id": "Q4",
+      "time": "1:30-2:15",
+      "name": "The result",
+      "path": "Core",
+      "framing": "Face + B-roll",
+      "vo": "What the second reference does in its the result beat.",
+      "onscreen": "THE RESULT",
+      "visual": "Reference visual notes."
+    },
+    {
+      "id": "Q5",
+      "time": "2:15-2:30",
+      "name": "Call to action",
+      "path": "Core",
+      "framing": "Face full",
+      "vo": "What the second reference does in its call to action beat.",
+      "onscreen": "WHAT NEXT",
+      "visual": "Reference visual notes."
+    }
+  ]
+}

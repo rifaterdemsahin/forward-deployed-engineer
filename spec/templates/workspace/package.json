@@ -1,0 +1,29 @@
+{
+  "name": "forward-deployed-engineer",
+  "version": "0.1.0",
+  "description": "Workspace for the \"Forward Deployed Engineer\" video. Created from the reusable video kit (kit v0.7.32).",
+  "type": "module",
+  "main": "server.mjs",
+  "private": true,
+  "scripts": {
+    "start": "node server.mjs",
+    "check": "node --check server.mjs && node -e \"for (const f of ['spec/skills/{{SKILL_DIR}}/example/script-ours.json','spec/skills/{{SKILL_DIR}}/example/script-competitor.json']) JSON.parse(require('fs').readFileSync(f,'utf8')); console.log('seed scripts: valid JSON')\" && node spec/templates/templates.mjs check && node spec/evals/prereqs/run.mjs && node tools/spec/lessons.mjs check && node tools/spec/coverage.mjs",
+    "doctor": "sh tools/setup/doctor.sh",
+    "evals": "node spec/evals/prereqs/run.mjs",
+    "build:video": "node tools/kokoro/generate-captioned.mjs && node tools/hyperframes/build-lineart.mjs && node tools/hyperframes/build-audio.mjs",
+    "templates:update": "node spec/templates/templates.mjs update",
+    "templates:check": "node spec/templates/templates.mjs check",
+    "templates:test": "node spec/templates/templates.mjs test",
+    "spec:snapshot": "node tools/spec/snapshot.mjs",
+    "lessons": "node tools/spec/lessons.mjs write",
+    "new-video": "node spec/templates/templates.mjs new",
+    "kokoro:start": "bash tools/kokoro/start.sh",
+    "kokoro:stop": "bash tools/kokoro/stop.sh",
+    "kokoro:tunnel": "bash tools/kokoro/tunnel.sh --fly"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "author": "{{AUTHOR}}",
+  "license": "MIT"
+}

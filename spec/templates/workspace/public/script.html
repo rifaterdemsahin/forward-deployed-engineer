@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Script · Forward Deployed Engineer video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+</head>
+<body data-page="script">
+  <div id="nav"></div>
+  <main>
+    <h1>✍️ Script workshop</h1>
+    <p class="lead">Edit our script on the left. The competitor reference sits on the right for comparison. Save a version at each checkpoint, restore any version, and copy feedback for review.</p>
+
+    <div class="toolbar">
+      <label class="stat">Version
+        <select id="versionSelect" style="width:auto;min-width:260px"></select>
+      </label>
+      <button class="btn" id="addScene">＋ Add scene</button>
+      <button class="btn" id="copyText">📋 Copy script text</button>
+      <button class="btn" id="downloadScreenplay" title="Plain-text screenplay for review: scene headings, dialogue, on-screen text and your notes">⬇ Download screenplay</button>
+      <button class="btn primary" id="copyFeedback">📝 Copy feedback</button>
+      <button class="btn" id="teleprompt">🎤 Teleprompter</button>
+      <label class="stat">Voice
+        <select id="ttsVoice" style="width:auto">
+          <option value="bm_daniel">bm_daniel (UK male)</option>
+          <option value="af_heart">af_heart (US female)</option>
+          <option value="am_michael">am_michael (US male)</option>
+          <option value="bf_emma">bf_emma (UK female)</option>
+        </select>
+      </label>
+      <label class="stat">Speed
+        <select id="ttsSpeed" style="width:auto">
+          <option value="0.9">0.9×</option>
+          <option value="1" selected>1×</option>
+          <option value="1.1">1.1×</option>
+        </select>
+      </label>
+      <button class="btn" id="listenAll" title="Read every scene with Kokoro">🔊 Listen to all</button>
+      <button class="btn" id="listenStop" title="Stop Kokoro playback">⏹ Stop</button>
+      <span class="pill" id="kokoroPill" title="Local Kokoro status">🔊 checking…</span>
+      <a class="btn" id="screenplayToggle" href="/script?view=play" style="text-decoration:none">🎞️ Screenplay view</a>
+      <a class="btn" href="/script?view=focus" style="text-decoration:none" title="Black-and-white script only (Esc to exit)">🖤 Focus view</a>
+      <span class="status" id="status"></span>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div class="stat"><b id="docTitle"></b></div>
+      <div class="stat" id="docFormat" style="margin-top:4px"></div>
+      <div class="toolbar">
+        <span class="stat">Scenes: <b id="sceneCount">0</b></span>
+        <span class="stat">Words: <b id="wordCount">0</b></span>
+        <span class="stat">Runtime @150 wpm: <b id="runtime">0s</b></span>
+        <span class="stat flag" id="flags"></span>
+        <span class="stat" id="notesCount"></span>
+      </div>
+      <label class="stat" style="display:block"><b>General feedback</b></label>
+      <textarea id="generalNote" placeholder="Direction, tone, pacing, anything missing…" style="min-height:48px"></textarea>
+    </div>
+
+    <div id="screenplayView" class="card" style="display:none;margin-bottom:18px"></div>
+    <div class="split">
+      <section>
+        <h2 style="margin-top:0">Ours · editable</h2>
+        <div class="card" id="sanity" style="margin-bottom:14px"><b>🔍 Sanity check</b> <span class="stat">runs on the script in the editor</span><div id="sanityList" style="margin-top:8px"></div></div>
+        <div id="scenes"></div>
+
+        <div class="card" style="margin-top:18px">
+          <h3>Save a version</h3>
+          <div class="grid cols-2">
+            <div><label class="stat">Label</label><input type="text" id="label" placeholder="e.g. v4 — shorter hook"></div>
+            <div><label class="stat">What changed / notes</label><input type="text" id="notes" placeholder="e.g. cut S4, added proof"></div>
+          </div>
+          <div class="toolbar">
+            <button class="btn primary" id="save">💾 Save version</button>
+            <button class="btn" id="reset">↺ Discard edits (reload selected version)</button>
+          </div>
+        </div>
+
+        <h2>🕘 Version history</h2>
+        <div id="versions" class="grid"></div>
+
+        <h2>🧾 Your updates on this page</h2>
+        <p class="stat">Every edit, note, copy and version you make here is logged to the server, newest first.</p>
+        <div class="card" id="activity"><p class="stat">Loading…</p></div>
+      </section>
+
+      <aside class="sticky">
+        <h2 style="margin-top:0">💡 Inspiration video · Trafiksiz İstanbul (Fatih Demirel) · reference (read only)</h2>
+        <div class="toolbar">
+          <label class="stat">Version
+            <select id="compVersion" style="width:auto;min-width:200px"></select>
+          </label>
+        </div>
+        <div class="card" style="margin-bottom:12px">
+          <div class="stat"><b id="compTitle"></b></div>
+          <div class="stat" id="compFormat" style="margin-top:4px"></div>
+        </div>
+        <div id="compScenes"></div>
+
+        <h2>🧠 AI review and ideas · vs the inspiration video</h2>
+        <div class="card md" id="review"><p class="stat">Loading review…</p></div>
+      </aside>
+    </div>
+  </main>
+  <footer>Versions are stored on the server (Fly.io volume). Notes are saved in this browser.</footer>
+
+  <div id="tp" style="display:none;position:fixed;inset:0;background:#05080f;z-index:50;flex-direction:column;align-items:center;justify-content:center;padding:40px;text-align:center">
+    <div class="stat" id="tpScene" style="font-size:20px"></div>
+    <div id="tpText" style="font-size:44px;line-height:1.35;font-weight:700;margin:28px 0;max-width:1100px"></div>
+    <div class="stat" id="tpFraming" style="font-size:18px"></div>
+    <div class="toolbar" style="margin-top:28px">
+      <button class="btn" id="tpPrev">← Prev</button>
+      <span class="stat" id="tpCount"></span>
+      <button class="btn" id="tpNext">Next →</button>
+      <button class="btn danger" id="tpClose">Close (Esc)</button>
+    </div>
+  </div>
+
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    // Focus view (/script?view=focus): black-and-white script only. Latest saved version, scene
+    // headings + voiceover (on-screen text optional), nothing else on the page. Esc returns to the editor.
+    (function () {
+      const q = new URLSearchParams(location.search);
+      if (q.get('view') !== 'focus') return;
+      const st = document.createElement('style');
+      st.textContent = `
+        html,body{background:#fff!important;color:#000!important}
+        body.focus>*:not(#focus):not([id^=duetFb]){display:none!important}
+        #focus{max-width:760px;margin:0 auto;padding:56px 28px 120px;font:20px/1.7 Georgia,"Times New Roman",serif;color:#000}
+        #focus h1{font:700 26px/1.3 Georgia,serif;margin:0 0 4px}
+        #focus .meta{font:13px/1.4 system-ui,sans-serif;color:#555;margin-bottom:40px}
+        #focus .bar{position:fixed;top:12px;right:16px;display:flex;gap:8px;font:13px system-ui,sans-serif}
+        #focus .bar a,#focus .bar button{color:#000;background:#fff;border:1px solid #000;border-radius:4px;padding:4px 10px;cursor:pointer;text-decoration:none;font:inherit}
+        #focus section{margin:0 0 44px;break-inside:avoid}
+        #focus h2{font:700 13px/1.4 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin:0 0 10px;border-bottom:1px solid #000;padding-bottom:4px}
+        #focus h2 span{font-weight:400;float:right}
+        #focus p{margin:0}
+        #focus,#focus *{color:#000!important;border-color:#000!important}#focus .meta{color:#555!important}
+        #focus .os{font:600 13px/1.4 system-ui,sans-serif;letter-spacing:.06em;margin-top:10px}
+        #focus.no-os .os{display:none}
+        #focus .end{margin-top:56px;padding-top:14px;border-top:2px solid #000;font:14px/1.7 system-ui,sans-serif}
+        #focus .end b{font-size:16px}
+        #focus .rd{float:none;margin-left:10px;background:#fff;border:1px solid #000;border-radius:4px;padding:1px 8px;font:600 11px/1.5 system-ui,sans-serif;letter-spacing:0;text-transform:none;cursor:pointer;vertical-align:1px}
+        #focus .rd:hover,#focus .bar button:hover{background:#000;color:#fff!important}
+        #focus section.reading{outline:2px solid #000;outline-offset:10px}
+        #focus .kst{font:12px/1.8 system-ui,sans-serif;color:#555!important;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        @media print{#focus .bar,#focus .rd{display:none}#focus{padding-top:0}#focus section.reading{outline:none}}`;
+      document.head.append(st);
+      document.body.classList.add('focus');
+      const root = document.createElement('div');
+      root.id = 'focus';
+      root.dataset.feedback = 'Focus view'; // opt in to 💬 select-to-annotate (feedback.js)
+      root.className = q.get('onscreen') === '1' ? '' : 'no-os';
+      root.innerHTML = '<p>Loading script…</p>';
+      document.body.append(root);
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') location.href = '/script'; });
+      fetch('/api/scripts?doc=ours').then((r) => r.json()).then((d) => {
+        const vs = (d.versions || []).slice().sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+        const v = vs[vs.length - 1];
+        if (!v) { root.innerHTML = '<p>No script saved yet.</p>'; return; }
+        const wc = (t) => String(t || '').split(/\s+/).filter(Boolean).length;
+        const words = v.scenes.reduce((a, s) => a + wc(s.vo), 0);
+        const mmss = (sec) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
+        const planned = (String((v.scenes[v.scenes.length - 1] || {}).time || '').split('-')[1] || '').trim();
+        const longest = v.scenes.map((s) => ({ id: s.id, n: wc(s.vo) })).sort((a, b) => b.n - a.n)[0] || { id: '–', n: 0 };
+        const LOCAL = 'http://localhost:8080', FLY = 'https://forward-deployed-engineer.fly.dev';
+        const here = location.pathname + location.search;
+        root.innerHTML = `
+          <div class="bar"><span class="kst" id="fKst"></span><button type="button" id="fReadAll" title="Read every scene with Kokoro">🔊 Read all</button><button type="button" id="fStop" title="Stop Kokoro">⏹ Stop</button><button type="button" id="fOs">On-screen text</button><button type="button" onclick="print()">Print</button><a href="/script">Exit (Esc)</a></div>
+          <h1>${esc(v.label || 'Script')}</h1>
+          <div class="meta">${v.scenes.length} scenes · ${words} words · ~${Math.round(words / 150)} min at 150 wpm · select any text to add a 💬 note · review all on <a href="/feedback">/feedback</a></div>
+          ${v.scenes.map((s, i) => `<section data-i="${i}" data-fb-section="✍️ Script · ${esc(s.id)} ${esc(s.name)}"><h2>${esc(s.id)} · ${esc(s.name)}${s.vo ? `<button type="button" class="rd" data-read="${i}" title="Read this scene with Kokoro">🔊 Read</button>` : ''} <span>${esc(s.time || '')}</span></h2><p>${esc(s.vo)}</p>${s.onscreen ? `<div class="os">ON SCREEN: ${esc(s.onscreen)}</div>` : ''}</section>`).join('')}
+          <div class="end" data-fb-section="✍️ Script · totals">
+            <b>${words.toLocaleString()} words · expected length ${mmss(words / 150 * 60)}</b> at 150 wpm (${mmss(words / 170 * 60)} at 170 · ${mmss(words / 130 * 60)} at 130)<br>
+            ${planned ? `Planned runtime from the scene timings: ${esc(planned)} · ` : ''}${v.scenes.length} scenes · longest voiceover: ${esc(longest.id)} (${longest.n} words)<br>
+            💻 Local: <a href="${LOCAL}${here}">${LOCAL.replace(/^https?:\/\//, '')}${here}</a> · 🌐 Fly.io: <a href="${FLY}${here}" target="_blank" rel="noopener">${FLY.replace(/^https:\/\//, '')}${here}</a>
+          </div>`;
+        document.getElementById('fOs').onclick = () => root.classList.toggle('no-os');
+        // 🔊 Kokoro read buttons (kokoro.js, loaded by nav.js): one per scene + Read all / Stop.
+        const kst = document.getElementById('fKst');
+        const say = (t) => { kst.textContent = t; kst.title = t; };
+        const mark = (i) => root.querySelectorAll('section').forEach((el) => el.classList.toggle('reading', Number(el.dataset.i) === i));
+        let run = 0;
+        const read = async (i) => {
+          const s = v.scenes[i];
+          mark(i);
+          root.querySelector(`section[data-i="${i}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          say(`🔊 ${s.id} · ${s.name}`);
+          await window.KokoroCtl.speak(s.vo, { label: s.id });
+        };
+        const fail = (err) => { mark(-1); say(`Kokoro: ${err.message}`); };
+        const ready = () => { if (window.KokoroCtl) return true; say('Kokoro helper not loaded yet.'); return false; };
+        const stopAll = () => { run += 1; if (window.KokoroCtl) window.KokoroCtl.stop(); mark(-1); say(''); };
+        root.addEventListener('click', async (e) => {
+          const b = e.target.closest('[data-read]');
+          if (!b || !ready()) return;
+          const i = Number(b.dataset.read);
+          if (window.KokoroCtl.isSpeaking(v.scenes[i].id)) { stopAll(); return; }
+          run += 1;
+          try { await read(i); mark(-1); say(''); } catch (err) { fail(err); }
+        });
+        document.getElementById('fStop').onclick = stopAll;
+        document.getElementById('fReadAll').onclick = async () => {
+          if (!ready()) return;
+          const mine = ++run;
+          for (let i = 0; i < v.scenes.length; i++) {
+            if (mine !== run) return;
+            if (!String(v.scenes[i].vo || '').trim()) continue;
+            try { await read(i); } catch (err) { fail(err); return; }
+          }
+          if (mine === run) { mark(-1); say('✅ Read all scenes'); }
+        };
+      }).catch(() => { root.innerHTML = '<p>Could not load the script.</p>'; });
+    })();
+  </script>
+  <script>
+    (function () {
+      const isPlay = new URLSearchParams(location.search).get('view') === 'play';
+      const btn = document.getElementById('screenplayToggle');
+      const box = document.getElementById('screenplayView');
+      const split = document.querySelector('.split');
+      if (!isPlay || !box || !split) return;
+      btn.textContent = '✍️ Editor view';
+      btn.href = '/script';
+      split.style.display = 'none';
+      box.style.display = 'block';
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const NOTE_KEY = 'dp-script-notes-v2';
+      const readNotes = () => {
+        try {
+          const n = JSON.parse(localStorage.getItem(NOTE_KEY) || '{"general":"","scenes":{}}');
+          n.scenes = n.scenes || {};
+          n.general = n.general || '';
+          return n;
+        } catch (e) { return { general: '', scenes: {} }; }
+      };
+      let notes = readNotes();
+      let actTimer = null;
+      let actBuf = [];
+
+      async function flushActivity() {
+        clearTimeout(actTimer);
+        actTimer = null;
+        if (!actBuf.length) return;
+        const detail = actBuf.join('; ');
+        actBuf = [];
+        try {
+          await fetch('/api/activity', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'edit', detail }), keepalive: true });
+        } catch (e) {}
+      }
+      function logNote(id, text) {
+        actBuf.push(`screenplay feedback on ${id}: "${String(text).slice(0, 120)}"`);
+        if (!actTimer) actTimer = setTimeout(flushActivity, 2500);
+      }
+      window.addEventListener('beforeunload', () => { if (actBuf.length) flushActivity(); });
+
+      const countNotes = () => Object.values(notes.scenes).filter((v) => v && v.trim()).length;
+      function updateMeta() {
+        const el = document.getElementById('playNoteCount');
+        if (el) el.textContent = `${countNotes()} scene note(s)`;
+      }
+
+      fetch('/previs/manifest.json').then((r) => r.json()).then((m) => {
+        const frames = m.frames || [];
+        box.innerHTML = `
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+            <h2 style="margin:0">🎞️ Screenplay view</h2>
+            <span class="stat" id="playNoteCount">${countNotes()} scene note(s)</span>
+            <span style="flex:1"></span>
+            <a class="btn" href="/script?view=focus" style="text-decoration:none">🖤 Focus view</a>
+            <button class="btn primary" type="button" id="playCopyFeedback">📋 Copy feedback</button>
+            <button class="btn" type="button" id="playListenAll">🔊 Listen to all</button>
+            <button class="btn" type="button" id="playStop">⏹ Stop</button>
+            <button class="btn" type="button" id="playClearNotes">🗑 Clear notes</button>
+            <span class="status" id="playStatus"></span>
+          </div>
+          <p class="stat" style="margin-top:0">Notes save in this browser and are shared with the editor on <a href="/script">/script</a>. 🔊 uses local Kokoro (start it on <a href="/kokoro">/kokoro</a>).</p>
+        ` + frames.map((f, i) => `
+          <div class="play-scene" id="scene-${esc(f.id)}" data-i="${i}" data-id="${esc(f.id)}" style="padding:14px 0;border-bottom:1px solid var(--line)">
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+              <span style="font:700 14px ui-monospace,monospace;color:var(--brand)">${esc(f.id)} · ${esc(f.time)} · ${esc(f.name)} (${esc(f.framing || '')})</span>
+              <span style="flex:1"></span>
+              <span class="pill green" data-note-flag="${esc(f.id)}" style="display:${(notes.scenes[f.id] || '').trim() ? 'inline-flex' : 'none'}">✓ note</span>
+              <button class="btn" type="button" data-play-listen="${i}" title="Listen to this scene with Kokoro">🔊 Listen</button>
+            </div>
+            <p style="font-size:18px;line-height:1.55;margin:8px 0">${esc(f.vo)}</p>
+            <div class="stat"><b>On screen:</b> ${esc(f.title || '')}</div>
+            <div class="stat"><b>Visual:</b> ${esc(f.visual || '')}</div>
+            ${(f.researchRefs && f.researchRefs.length) ? `<div class="toolbar" style="margin:6px 0 0"><span class="stat">🔎 Research:</span>${f.researchRefs.map(r => `<a class="pill green" href="/research#${esc(r.anchor)}" style="text-decoration:none">${esc(r.label || r.anchor)}</a>`).join(' ')}</div>` : ''}
+            <label class="stat" style="display:block;margin-top:10px"><b>Feedback on ${esc(f.id)}</b> <span class="stat">(${esc(f.name)})</span></label>
+            <textarea data-play-note="${esc(f.id)}" placeholder="What should change in ${esc(f.id)}? Wording, timing, visual, proof…" style="min-height:64px">${esc(notes.scenes[f.id] || '')}</textarea>
+          </div>`).join('') + '<div id="playFooter" class="stat" style="padding:12px 0"></div>';
+
+        const status = (msg, cls = '') => { const el = document.getElementById('playStatus'); el.textContent = msg; el.className = 'status ' + cls; };
+
+        box.addEventListener('input', (e) => {
+          const el = e.target.closest('[data-play-note]');
+          if (!el) return;
+          const id = el.dataset.playNote;
+          notes.scenes[id] = el.value;
+          localStorage.setItem(NOTE_KEY, JSON.stringify(notes));
+          const flag = box.querySelector(`[data-note-flag="${id}"]`);
+          if (flag) flag.style.display = el.value.trim() ? 'inline-flex' : 'none';
+          updateMeta();
+          logNote(id, el.value);
+        });
+
+        box.addEventListener('click', async (e) => {
+          const listen = e.target.closest('[data-play-listen]');
+          if (listen) {
+            const f = frames[Number(listen.dataset.playListen)];
+            if (!f || !window.KokoroCtl) { status('Kokoro helper not loaded yet.', 'err'); return; }
+            if (window.KokoroCtl.isSpeaking(f.id)) { window.KokoroCtl.stop(); status('Stopped.', ''); return; }
+            try { await window.KokoroCtl.speak(f.vo, { label: f.id }); }
+            catch (err) { status(`Kokoro: ${err.message} — start it on /kokoro`, 'err'); }
+            return;
+          }
+          if (e.target.id === 'playCopyFeedback') {
+            const lines = ['# Script feedback · screenplay view', `Scenes with notes: ${countNotes()} / ${frames.length}`, ''];
+            for (const f of frames) {
+              const note = (notes.scenes[f.id] || '').trim();
+              if (note) lines.push(`## ${f.id} · ${f.name} (${f.time})`, note, '');
+            }
+            if (lines.length <= 3) { status('No scene notes yet.', 'err'); return; }
+            try { await navigator.clipboard.writeText(lines.join('\n')); status('📋 Copied feedback.', 'ok'); }
+            catch { status('Clipboard blocked.', 'err'); }
+            return;
+          }
+          if (e.target.id === 'playListenAll') {
+            if (!window.KokoroCtl) { status('Kokoro helper not loaded yet.', 'err'); return; }
+            window.__playStop = false;
+            for (const f of frames) {
+              if (window.__playStop) break;
+              try { await window.KokoroCtl.speak(f.vo, { label: f.id }); status(`🔊 ${f.id}`, ''); }
+              catch (err) { status(`Kokoro: ${err.message} — start it on /kokoro`, 'err'); break; }
+            }
+            if (!window.__playStop) status('Finished.', 'ok');
+            return;
+          }
+          if (e.target.id === 'playStop') {
+            window.__playStop = true;
+            if (window.KokoroCtl) window.KokoroCtl.stop();
+            status('Stopped.', '');
+            return;
+          }
+          if (e.target.id === 'playClearNotes') {
+            if (!confirm('Clear every scene note in this browser?')) return;
+            notes.scenes = {};
+            localStorage.setItem(NOTE_KEY, JSON.stringify(notes));
+            box.querySelectorAll('[data-play-note]').forEach((t) => { t.value = ''; });
+            box.querySelectorAll('[data-note-flag]').forEach((f) => { f.style.display = 'none'; });
+            updateMeta();
+            status('Cleared.', 'ok');
+          }
+        });
+
+        window.addEventListener('kokoro-state', (e) => {
+          const d = e.detail || {};
+          if (d.state === 'synth' && d.label) status(`⏳ synthesizing ${d.label}…`);
+          if (d.state === 'playing' && d.label) status(`🔊 playing ${d.label}`);
+          if (d.state === 'error') status(`Kokoro: ${d.error}`, 'err');
+        });
+      }).catch((err) => { box.innerHTML = `<p class="flag">Could not load the screenplay: ${esc(err.message)}</p>`; });
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script src="/assets/script.js?v={{APP_VERSION}}"></script>
+</body>
+</html>

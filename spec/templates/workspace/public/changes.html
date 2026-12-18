@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Changes · Forward Deployed Engineer</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+</head>
+<body data-page="changes">
+  <div id="nav"></div>
+  <main>
+    <h1>🔀 Changes</h1>
+    <p class="lead">Every user-visible change to this video workspace, newest first: 📌 the curated log, ✍️ the saved script versions and 🕒 the activity feed. If it changed how the video is made, it belongs here.</p>
+
+    <h2>📌 Notable changes</h2>
+    <div id="entries"><p class="stat">Loading…</p></div>
+
+    <h2>✍️ Script versions</h2>
+    <div class="card">
+      <div class="toolbar">
+        <span class="stat">Our script</span>
+        <button class="btn" id="refresh">🔄 Refresh</button>
+        <span class="status" id="status"></span>
+      </div>
+      <div id="versions"><p class="stat">Loading…</p></div>
+    </div>
+
+    <h2>🕒 Activity</h2>
+    <div class="card" id="activity"><p class="stat">Loading…</p></div>
+
+    <h2>➕ How to log a change</h2>
+    <div class="card">
+      <ol>
+        <li>📝 Run <code>node tools/changes/sync-changes.mjs</code> after writing the CHANGELOG entry: it adds the version to <code>public/data/changes.json</code> with its release time (<code>at</code>), shown here as date · time · how long ago.</li>
+        <li>🔖 Bump <code>version</code> in <code>package.json</code> and add the matching <code>spec/CHANGELOG.md</code> entry.</li>
+        <li>✅ Run <code>npm run check</code>, commit, push, then 🌍 <code>fly deploy -a forward-deployed-engineer</code>.</li>
+      </ol>
+      <p class="stat">Script saves, restores and workflow notes appear below automatically from the API — no need to duplicate them here.</p>
+    </div>
+  </main>
+  <footer>Change log last edited <span id="updated">…</span>. Versions and activity are read live from this workspace.</footer>
+
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const when = (iso) => {
+      const d = new Date(iso);
+      return Number.isNaN(d.getTime()) ? String(iso ?? '') : d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+    };
+    // "3 min ago", "5 h ago", "2 days ago"; refreshed every minute by tickAgo()
+    const ago = (iso) => {
+      const t = new Date(iso).getTime();
+      if (Number.isNaN(t)) return '';
+      const s = Math.max(0, (Date.now() - t) / 1000);
+      if (s < 45) return 'just now';
+      const [n, u] = s < 3600 ? [Math.round(s / 60), 'min'] : s < 86400 ? [Math.round(s / 3600), 'h'] : s < 86400 * 30 ? [Math.round(s / 86400), 'day'] : [Math.round(s / (86400 * 30)), 'month'];
+      return `${n} ${u}${(u === 'day' || u === 'month') && n !== 1 ? 's' : ''} ago`;
+    };
+    // date · time · how long ago (a bare YYYY-MM-DD has no time, so it shows the date and days ago)
+    const stamp = (iso) => {
+      if (!iso) return '';
+      const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(iso);
+      const d = new Date(dateOnly ? `${iso}T12:00:00` : iso);
+      if (Number.isNaN(d.getTime())) return esc(iso);
+      const text = dateOnly ? d.toLocaleDateString(undefined, { dateStyle: 'medium' }) : when(iso);
+      return `<time datetime="${esc(iso)}" title="${esc(d.toISOString())}">${esc(text)}</time> · <span class="ago" data-at="${esc(dateOnly ? d.toISOString() : iso)}">${esc(ago(dateOnly ? d : iso))}</span>`;
+    };
+    const tickAgo = () => document.querySelectorAll('.ago[data-at]').forEach((el) => { el.textContent = ago(el.dataset.at); });
+    setInterval(tickAgo, 60000);
+
+    async function loadChanges() {
+      try {
+        const r = await fetch('/data/changes.json', { cache: 'no-store' });
+        if (!r.ok) throw new Error(`no curated log yet (${r.status})`);
+        const d = await r.json();
+        document.getElementById('updated').innerHTML = d.updatedAt ? stamp(d.updatedAt) : 'unknown';
+        document.getElementById('entries').innerHTML = (d.entries || []).map(e => `
+          <div class="card" style="margin-bottom:14px">
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+              <span class="pill green">v${esc(e.version)}</span>
+              <b>${esc(e.title)}</b>
+              <span class="stat">${stamp(e.at || e.date)}</span>
+            </div>
+            <ul style="margin:10px 0 0">${(e.items || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+          </div>`).join('') || '<p class="stat">No curated entries yet.</p>';
+      } catch (err) {
+        document.getElementById('updated').textContent = 'never';
+        document.getElementById('entries').innerHTML = `<p class="flag">Curated log not found (${esc(err.message)}). Add entries to <code>public/data/changes.json</code>.</p>`;
+      }
+    }
+
+    async function loadVersions() {
+      const r = await fetch('/api/scripts?doc=ours', { cache: 'no-store' });
+      if (!r.ok) throw new Error(`scripts ${r.status}`);
+      const d = await r.json();
+      const versions = [...(d.versions || [])].reverse();
+      const versionEmoji = (i) => (i === 0 ? '🚀' : '✍️');
+      document.getElementById('versions').innerHTML = versions.map((v, i) => `
+        <div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)">
+          <span class="pill ${i === 0 ? 'green' : ''}">${versionEmoji(i)} ${i === 0 ? 'latest' : 'v' + (versions.length - i)}</span>
+          <b>${esc(v.label)}</b>
+          <span class="stat">${stamp(v.createdAt)}</span>
+          <span class="stat">${(v.scenes || []).length} scenes</span>
+        </div>
+        ${v.notes ? `<div class="stat" style="font-size:13px;padding:4px 0 10px">${esc(v.notes)}</div>` : ''}`).join('') || '<p class="stat">No versions yet.</p>';
+    }
+
+    async function loadActivity() {
+      const r = await fetch('/api/activity', { cache: 'no-store' });
+      if (!r.ok) throw new Error(`activity ${r.status}`);
+      const d = await r.json();
+      const rows = [...(d.activity || [])].reverse().slice(0, 25);
+      const actionEmoji = { 'version saved': '💾', autosaved: '💾', 'autosave promoted': '💾', workflow: '🔄', feedback: '📝', edit: '✏️', sync: '☁️', menu: '🧭', strategy: '✳️', kanban: '🗂️', canva: '📄', 'page feedback': '🗨️', frames: '🖼️' };
+      document.getElementById('activity').innerHTML = rows.map(a => `
+        <div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:5px 0">
+          <span class="stat" style="min-width:230px">${stamp(a.at)}</span>
+          <span class="pill">${actionEmoji[a.action] || '•'} ${esc(a.action)}</span>
+          <span style="font-size:14px">${esc(a.detail)}</span>
+        </div>`).join('') || '<p class="stat">Nothing logged yet.</p>';
+    }
+
+    async function refresh() {
+      const status = document.getElementById('status');
+      status.textContent = 'Loading…';
+      try {
+        await Promise.all([loadChanges(), loadVersions(), loadActivity()]);
+        status.textContent = '';
+      } catch (err) {
+        status.textContent = `Could not load: ${err.message}`;
+      }
+    }
+
+    document.getElementById('refresh').onclick = refresh;
+    refresh();
+  </script>
+</body>
+</html>

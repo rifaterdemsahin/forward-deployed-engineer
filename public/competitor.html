@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Competitor · Forward Deployed Engineer</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+</head>
+<body data-page="competitor">
+  <div id="nav"></div>
+  <main>
+    <h1>🆚 Competitor: the reference video</h1>
+    <p class="lead">"Anthropic Just Dropped their AI Assistant (HUGE UPDATE)" runs 6–7 minutes as a talking-head release breakdown. We keep its structure and cut it to a <b>simple 3-minute explainer</b>: 8 scenes, numbers on screen, one short demo. Their beats are below as notes, not as wording to copy.</p>
+
+    <h2>🔗 Their link</h2>
+    <div class="grid cols-2" id="links"></div>
+
+    <h2>🎯 Our angle: simple 3-minute explainer</h2>
+    <div class="card" id="angle"><span class="stat">Loading…</span></div>
+
+    <h2>🎙️ Their beats, as notes</h2>
+    <div class="toolbar">
+      <button class="btn primary" id="copyScript">📋 Copy beats</button>
+      <span class="status" id="status"></span>
+    </div>
+    <div id="scenes"></div>
+
+    <h2>🧭 Where we differ</h2>
+    <div class="card">
+      <ul>
+        <li>8 scenes in about 3 minutes at ~150 wpm, not 15 beats over 6–7 minutes.</li>
+        <li>Every price, plan and country count is on screen and re-verified on publish day.</li>
+        <li>One short phone demo instead of a full app walkthrough.</li>
+        <li>No personal sponsor, client or lead data: all proof is <code>[PROOF]</code> or blurred.</li>
+        <li>One verdict by subscription and one warning about shared usage, not a 14-part ranking.</li>
+        <li>We will not copy their wording, prices, results or guarantees.</li>
+      </ul>
+    </div>
+
+    <h2>ℹ️ About this page</h2>
+    <p class="stat" id="meta"></p>
+    <h2 id="competitor2">🎥 Competitor 2 · the 23-minute walkthrough</h2>
+    <p class="lead">"Master 97% of Forward Deployed Engineer in Under 23 Minutes" is the long reference: eight chapters that tour every surface, test real work, and end on limits. We keep it as a coverage checklist and compress it to our 3 minutes. Screenshots are cropped to the content pane and saved with the <a href="/shotlist#competitor2">shot list</a>.</p>
+    <div id="comp2"><p class="stat">Loading…</p></div>
+
+  </main>
+  <footer>Checked on 2026-12-11. Their offer, prices and country list can change; check Anthropic's docs before using any number.</footer>
+
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    let data = null;
+    fetch('/skills/claude-duet-video/example/script-competitor.json')
+      .then(r => r.json())
+      .then(d => {
+        data = d;
+        const links = Array.isArray(d.links) ? d.links : [{ label: 'Their video', url: d.source }];
+        document.getElementById('links').innerHTML = links.map(l => `
+          <a class="card" href="${esc(l.url)}" target="_blank" rel="noopener" style="text-decoration:none;color:inherit">
+            🔗 <b>${esc(l.label)}</b>
+            <div class="stat" style="font-size:13px;word-break:break-all">${esc(l.url)}</div>
+          </a>`).join('');
+        const a = d.ourAngle || null;
+        document.getElementById('angle').innerHTML = a ? `
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+            <span class="pill green">Our format</span><b>${esc(a.title)}</b>
+          </div>
+          <p style="font-size:18px;line-height:1.5;margin:0 0 12px">${esc(a.summary)}</p>
+          <ul style="margin:0">${(a.deltas || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`
+          : '<span class="flag">No angle recorded yet.</span>';
+        document.getElementById('scenes').innerHTML = (d.scenes || []).map(s => `
+          <div class="card" style="margin-bottom:14px">
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+              <span class="pill">${esc(s.id)}</span><b>${esc(s.name)}</b><span class="stat">${esc(s.time)}</span>
+            </div>
+            <p style="font-size:20px;line-height:1.5;margin:12px 0">${esc(s.vo)}</p>
+            <div class="stat" style="font-size:13px">ON-SCREEN: ${esc(s.onscreen)}</div>
+            <div style="margin-top:10px;padding:10px;border-radius:10px;background:#0d1426;border:1px solid var(--line)">
+              <span class="pill green">Our answer</span>
+              <span style="font-size:14px">${esc(String(s.visual || '').replace(/^Our answer:\s*/i, ''))}</span>
+            </div>
+          </div>`).join('');
+        document.getElementById('meta').textContent = `${d.format} Source: ${d.source}`;
+      })
+      .catch(err => { document.getElementById('scenes').innerHTML = `<p class="flag">Could not load: ${esc(err.message)}</p>`; });
+
+    document.getElementById('copyScript').onclick = async () => {
+      if (!data) return;
+      const text = data.scenes.map(s => `${s.id} · ${s.time} · ${s.name}\n${s.vo}`).join('\n\n');
+      try {
+        await navigator.clipboard.writeText(`${data.title}\n\n${text}`);
+        document.getElementById('status').textContent = 'Copied.';
+      } catch (e) {
+        document.getElementById('status').textContent = 'Clipboard blocked.';
+      }
+    };
+
+    // ---- competitor 2: long walkthrough + reverse-engineered screenshots ----
+    (async () => {
+      const box = document.getElementById('comp2');
+      try {
+        const [d, shots] = await Promise.all([
+          fetch('/skills/claude-duet-video/example/script-competitor2.json').then(r => r.json()),
+          fetch('/data/competitor2-shots.json').then(r => r.json()).catch(() => ({ shots: [] })),
+        ]);
+        box.innerHTML = `
+          <div class="card" style="margin-bottom:14px">
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+              <span class="pill green">Reference</span><b>${esc(d.title)}</b>
+            </div>
+            <p style="font-size:18px;line-height:1.5;margin:10px 0">${esc(d.ourAngle ? d.ourAngle.summary : '')}</p>
+            <div class="toolbar">
+              ${(d.links || []).map(l => `<a class="btn" href="${esc(l.url)}" ${l.url.startsWith('http') ? 'target="_blank" rel="noopener"' : ''}>🔗 ${esc(l.label)}</a>`).join('')}
+              <span class="stat">${esc(d.format)}</span>
+            </div>
+            <div class="stat" style="margin-top:8px">${esc(d.source)}</div>
+          </div>
+          <div class="grid cols-2">
+            ${(d.scenes || []).map(s => `
+              <div class="card">
+                <div style="display:flex;gap:8px;align-items:baseline;flex-wrap:wrap">
+                  <span class="pill">${esc(s.id)}</span><b>${esc(s.name)}</b><span class="stat">${esc(s.time)}</span>
+                </div>
+                <p style="font-size:15px;line-height:1.5;margin:8px 0">${esc(s.vo)}</p>
+                <div class="stat" style="font-size:12px">ON-SCREEN: ${esc(s.onscreen)}</div>
+              </div>`).join('')}
+          </div>
+          <h3 style="margin-top:18px">🖼️ Reverse-engineered screenshots <span class="stat">${(shots.shots || []).length} frames · ${esc((shots.azure && shots.azure.status) || 'local')}</span></h3>
+          <div class="grid cols-3">
+            ${(shots.shots || []).map(s => `
+              <figure class="card" style="margin:0">
+                <a href="${esc(s.azureUrl || s.file)}" target="_blank" rel="noopener"><img src="${esc(s.file)}" alt="${esc(s.caption)}" loading="lazy" style="width:100%;border-radius:8px;border:1px solid var(--line)"></a>
+                <figcaption style="margin-top:8px"><span class="pill">${esc(s.time)}</span> <b>${esc(s.caption)}</b><div class="stat" style="font-size:12px">${esc(s.chapter)}</div></figcaption>
+              </figure>`).join('')}
+          </div>
+          <p class="stat" style="margin-top:10px">Azure: ${esc((shots.azure && shots.azure.status) || 'local only')} · full set on <a href="/shotlist#competitor2">/shotlist</a>.</p>`;
+      } catch (err) { box.innerHTML = `<p class="flag">Could not load competitor 2: ${esc(err.message)}</p>`; }
+    })();
+  </script>
+</body>
+</html>

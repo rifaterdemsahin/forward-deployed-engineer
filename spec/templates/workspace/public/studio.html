@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Studio · Forward Deployed Engineer</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    #planner { width: 100%; height: max(760px, calc(100vh - 230px)); border: 1px solid var(--line); border-radius: 14px; background: #0b0f19; display: block; }
+    .sbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0 12px; }
+    .src { font-size: 13px; color: var(--muted); }
+    .fix { margin: 4px 0 14px; }
+    .fix summary { cursor: pointer; font-weight: 700; font-size: 17px; padding: 4px 0; }
+    .fix table { margin: 8px 0 12px; font-size: 14px; }
+    .fix th, .fix td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+    .fix h3 { margin: 16px 0 6px; font-size: 15px; }
+    .fix ol, .fix ul { margin: 6px 0 10px 20px; padding: 0; }
+    .fix li { margin: 3px 0; }
+    @media print { #planner { height: 1100px; } }
+  </style>
+</head>
+<body data-page="studio">
+  <div id="nav"></div>
+  <main>
+    <h1>🟩 Studio</h1>
+    <p class="lead">Plan the 2.10 m × 3.30 m green screen room for the A-roll shoot: drag the gear (desk, TV, pegboards, boom bars included), rotate with the green handle, check the Sony ZV-1 field of view (24 / 35 / 50 / 70 mm) and the diagnostics, then <b>Export Feedback</b> or <b>🖼️ Export to image</b>. <b>Your Layout</b> is the room as it is now; <b>Suggested Fix</b> loads the recommended geometry. Your last layout is kept in this browser.</p>
+    <div class="sbar">
+      <button class="btn" type="button" id="exportImg" title="Save the floor plan, spacing telemetry and studio check as a PNG">🖼️ Export to image</button>
+      <a class="btn" href="/assets/studio-planner.html?v={{APP_VERSION}}" target="_blank" rel="noopener">⛶ Open full window</a>
+      <span class="src" id="exportStatus"></span>
+      <a class="btn" href="/prompter">🎙️ Prompter</a>
+      <span class="src">Shoot order: set the room here → read from the Prompter → frames on /frames.</span>
+    </div>
+    <!-- Better key with the current setup (MASTER_SPEC §5.5.1): what the creator can change on set with the gear he has. -->
+    <details class="card fix" id="better-key" open>
+      <summary>🟩 Better green-screen key with the setup you have now</summary>
+      <p>Your saved layout (<b>Your Layout</b> in the planner) has three things that caused the bad key around your head and hair in the last A-roll: you sit <b>0.55 m</b> from the screen (about 1.5 m is ideal), the only screen light sits <b>0.35 m from the screen, right behind you</b> (X 0.90, Y 0.85), so it makes a hot spot and throws green onto your hair, and at <b>35 mm</b> the ZV-1 sees about 2.7 m of wall at the screen, wider than the 2 m screen. None of this needs new gear. Here is what you can change, in order of how much it helps.</p>
+
+      <h3>1. Zoom to 50 mm (no other change needed)</h3>
+      <p>At 50 mm the frame at the screen is about <b>1.87 m</b> wide, so it fits inside the 2 m screen and the room no longer shows at the edges. At the talent it is about 1.5 m wide now, or about 1 m (chest up) after step 2. Set it in the planner's zoom picker and check the frame-width readout.</p>
+
+      <h3>2. Step forward, away from the screen</h3>
+      <p>The door stops the screen moving back, so move yourself and the gear in front of you instead. The camera can stay where it is.</p>
+      <table>
+        <thead><tr><th>Item</th><th>Now</th><th>Move to</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Talent (you)</td><td>Y 1.05 (0.55 m from screen)</td><td>Y 1.65 (about <b>1.15 m</b> from screen)</td><td>Twice the distance means much less green bouncing onto hair and shoulders, and the screen falls out of focus, so creases vanish.</td></tr>
+          <tr><td>Boom bar and mic</td><td>Y 1.30–1.35</td><td>About Y 1.75, mic just above the top of frame</td><td>They move with you and stay out of shot.</td></tr>
+          <tr><td>Front key light</td><td>X 0.60, Y 1.75</td><td>About X 0.45, Y 2.30, aimed at your face (45° from the front)</td><td>Keeps the same light on your face once you have moved forward.</td></tr>
+          <tr><td>Camera</td><td>Y 3.10 (2.05 m from you)</td><td>Stays; now 1.45 m from you</td><td>At 50 mm that is a chest-up shot, which suits the A-roll panel.</td></tr>
+        </tbody>
+      </table>
+      <p>1.15 m is about the most this room allows with the door free. It is not the full 1.5 m, so steps 3 and 4 still matter.</p>
+
+      <h3>3. Light the screen from the sides, not from behind you</h3>
+      <ul>
+        <li>Move <b>Back Screen Light R</b> off your back to one side of the screen, about <b>X 1.85, Y 0.95</b>, aimed across the screen at about 45° (as in <b>Suggested Fix</b>). From the side it spreads evenly instead of making a hot spot.</li>
+        <li>If one of your support lights is free, put it at the mirror spot, <b>X 0.25, Y 0.95</b>, so both halves of the screen get the same light. With only one light, raise it, move it as far from the screen as the space allows and add diffusion.</li>
+        <li>Pull the screen tight (clamps on the frame) so there are no creases. Every crease is a shadow the key has to fight.</li>
+      </ul>
+
+      <h3>4. Use the side light as a hair light</h3>
+      <p>Move the <b>Fill / Rim Light</b> from X 1.85, Y 1.40 to <b>behind you and high</b> (about X 1.80, Y 1.30, aimed down at the back of your head and right shoulder). A light from behind lifts the hair edge off the screen and cancels the green spill there. A small warm or magenta tint on it helps even more if you have a gel.</p>
+
+      <h3>5. Check the exposure on the Ninja before you roll</h3>
+      <ol>
+        <li>Camera in full manual: shutter 1/100 at 50 fps, fixed ISO (no Auto ISO), fixed white balance (no AWB), focus locked on your face.</li>
+        <li>On the Ninja V5 waveform the screen should be a <b>flat, thin line around 40–50 %</b>, the same height left and right. A sloping or thick line means uneven light: move the screen lights, not the camera settings.</li>
+        <li>Your face should sit higher than the screen, around 60–70 %. If the screen is brighter than you, turn the screen lights down.</li>
+        <li>Lower the ZV-1 sharpening (picture profile <b>Detail</b> to the minimum): it adds bright halos around hair that keys badly.</li>
+        <li>Record ProRes 422 HQ on the Ninja if the drive has space; it keeps more colour detail at the edges than HEVC.</li>
+        <li>Run the 🟩 key test on the test shot (shoot-day checklist on <a href="/production#checklist">/production</a>).</li>
+      </ol>
+
+      <h3>6. Clothes, hair and glasses</h3>
+      <ul>
+        <li>No green, no shiny fabric, no fine stripes. A plain mid or dark top keys cleanly.</li>
+        <li>Tame loose hairs (a little hair product). Flyaway strands are the hardest part to key.</li>
+        <li>Glasses reflect the screen: tilt them slightly down, or shoot without.</li>
+      </ul>
+
+      <h3>What a better shoot changes in the render to-do list</h3>
+      <table>
+        <thead><tr><th>To-do item</th><th>Fixed by a better shoot?</th></tr></thead>
+        <tbody>
+          <tr><td>Better green-screen key</td><td>✅ Mostly. Steps 1–4 remove the hair spill and the room at the edges at the source; the saved key preset still runs, but with far less clean-up.</td></tr>
+          <tr><td>Campus and Online uni text</td><td>❌ No, it is a graphic added in the edit.</td></tr>
+          <tr><td>Canoe and cruise ship clip</td><td>❌ No, it is a B-roll clip.</td></tr>
+          <tr><td>Transition at the silent part</td><td>🟡 Partly. Keeping to the retake rule (pause 2 s, restart the sentence) avoids long silences next time, but this render still needs the transition.</td></tr>
+          <tr><td>Skool images</td><td>❌ No, they are screen captures.</td></tr>
+          <tr><td>The render itself</td><td>❌ Needed either way.</td></tr>
+        </tbody>
+      </table>
+      <p class="src">A reshoot only pays off for the key, and new takes mean re-cutting the A-roll. So the quickest path is to finish this render with the current footage and use this setup for the next shoot or for pick-ups. Spec §5.5.1, lessons L14 and L15.</p>
+    </details>
+    <iframe id="planner" title="2.10m × 3.30m A-Roll Green Screen Studio Planner" src="/assets/studio-planner.html?v={{APP_VERSION}}"></iframe>
+  </main>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/dom-to-png.js?v={{APP_VERSION}}"></script>
+  <script>
+    // 🖼️ Export to image (MASTER_SPEC §5.5): rasterise the planner's <main> (floor plan + telemetry + check) to PNG.
+    document.getElementById('exportImg').onclick = async () => {
+      const st = document.getElementById('exportStatus');
+      st.textContent = 'Rendering…';
+      try {
+        const doc = document.getElementById('planner').contentDocument;
+        const target = doc && (doc.querySelector('main') || doc.body);
+        if (!target) throw new Error('planner not loaded yet');
+        const blob = await window.domToPng(target, { scale: 2 });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `studio-layout-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.png`;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        st.textContent = `✅ Saved ${a.download} (${Math.round(blob.size / 1024)} KB)`;
+      } catch (e) { st.textContent = 'Could not export: ' + e.message; }
+    };
+  </script>
+</body>
+</html>

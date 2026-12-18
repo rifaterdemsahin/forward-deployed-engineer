@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kanban · Forward Deployed Engineer</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .kb { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: start; }
+    @media (max-width: 900px) { .kb { grid-template-columns: 1fr; } }
+    .kb-col { background: #0d1426; border: 1px solid var(--line); border-radius: 14px; padding: 10px; min-height: 240px; }
+    .kb-col.over { outline: 2px dashed var(--brand); outline-offset: -4px; }
+    .kb-h { display: flex; gap: 8px; align-items: baseline; padding: 4px 6px 10px; }
+    .kb-h b { font-size: 16px; } .kb-h .stat { margin-left: auto; }
+    .kb-card { background: var(--panel); border: 1px solid #24345e; border-left: 4px solid var(--brand); border-radius: 10px; padding: 10px; margin-bottom: 10px; cursor: grab; }
+    .kb-card.doing { border-left-color: var(--accent); } .kb-card.done { border-left-color: var(--ok); opacity: .78; }
+    .kb-title { font-weight: 800; font-size: 14px; line-height: 1.35; }
+    .kb-note { color: var(--muted); font-size: 12px; line-height: 1.45; margin-top: 4px; }
+    .kb-actions { display: flex; gap: 4px; margin-top: 8px; flex-wrap: wrap; }
+    .kb-actions button { background: #0b1020; color: var(--text); border: 1px solid var(--line); border-radius: 7px; padding: 2px 7px; font-size: 12px; cursor: pointer; }
+    .kb-actions button:hover { border-color: var(--brand); }
+    .kb-add { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .kb-add input { min-width: 360px; }
+    #editModal[hidden] { display: none !important; } /* the inline display:flex used to override [hidden], so the modal showed on load */
+    .kb-meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; font-size: 11px; }
+    .kb-meta a { color: var(--muted); }
+    .left-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    @media (max-width: 900px) { .left-grid { grid-template-columns: 1fr; } }
+    .left-grid h3 { margin: 0 0 6px; font-size: 15px; }
+    .left-grid ol { margin: 0; padding-left: 20px; } .left-grid li { margin: 3px 0; font-size: 13px; line-height: 1.4; }
+    .kb-bar { height: 10px; background: #0b1020; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin: 8px 0 12px; }
+    .kb-bar span { display: block; height: 100%; background: var(--ok); }
+  </style>
+</head>
+<body data-page="kanban">
+  <div id="nav"></div>
+  <main>
+    <h1>🗂️ Kanban</h1>
+    <p class="stat" style="margin-top:-8px">Kanban page <b>v1.1</b> · app <b data-app-version>…</b> · <a href="/changes">changes</a></p>
+    <p class="lead">The todo list for this video: drag a card between columns, or use the arrows. Every change saves to the workspace; notes and titles are editable. Copy the board to paste it into a message or another tool.</p>
+    <p class="stat">🔗 Cards marked <b>repo</b> are kept in sync with the finished work (<code>public/data/kanban.json</code>, spec §27): every change an agent ships moves its card in the same PR, and a card only ever moves forward, so where you put a card wins.</p>
+
+    <div class="card" id="leftover" style="margin-bottom:14px">
+      <h2 style="margin-top:0">📌 What's left</h2>
+      <div class="stat" id="leftSummary">…</div>
+      <div class="kb-bar"><span id="leftBar" style="width:0%"></span></div>
+      <div class="left-grid">
+        <div><h3>👤 Only you</h3><ol id="leftErdem"></ol></div>
+        <div><h3>🤝 Claude prepares, you confirm</h3><ol id="leftBoth"></ol></div>
+        <div><h3>🤖 Claude can do</h3><ol id="leftClaude"></ol></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div class="kb-add">
+        <input id="newTitle" type="text" placeholder="New card — what needs doing?">
+        <select id="newStatus" style="width:auto"><option value="todo">Todo</option><option value="doing">Doing</option><option value="done">Done</option></select>
+        <button class="btn primary" id="addCard" type="button">＋ Add card</button>
+        <span style="flex:1"></span>
+        <button class="btn" id="copyBoard" type="button">📋 Copy board</button>
+        <button class="btn" id="reloadBoard" type="button">↻ Reload</button>
+        <span class="status" id="kbStatus"></span>
+        <span class="stat" id="kbCounts"></span>
+      </div>
+    </div>
+
+    <div class="kb" id="board">
+      <section class="kb-col" data-status="todo"><div class="kb-h"><b>🟡 Todo</b><span class="stat" data-count>0</span></div><div data-cards></div></section>
+      <section class="kb-col" data-status="doing"><div class="kb-h"><b>🔵 Doing</b><span class="stat" data-count>0</span></div><div data-cards></div></section>
+      <section class="kb-col" data-status="done"><div class="kb-h"><b>🟢 Done</b><span class="stat" data-count>0</span></div><div data-cards></div></section>
+    </div>
+
+    <div id="editModal" class="sl-modal" hidden style="position:fixed;inset:0;z-index:100;background:rgba(3,6,14,.86);display:flex;align-items:center;justify-content:center;padding:24px">
+      <div class="card" style="width:min(620px,100%);position:relative;padding:22px">
+        <button class="btn" id="editClose" type="button" style="position:absolute;top:10px;right:10px">✕</button>
+        <h2 style="margin-top:0">Edit card</h2>
+        <label class="stat" style="display:block"><b>Title</b></label>
+        <input id="editTitle" type="text" style="width:100%">
+        <label class="stat" style="display:block;margin-top:10px"><b>Note</b></label>
+        <textarea id="editNote" style="width:100%;min-height:110px"></textarea>
+        <label class="stat" style="display:block;margin-top:10px"><b>Column</b></label>
+        <select id="editStatus" style="width:auto"><option value="todo">Todo</option><option value="doing">Doing</option><option value="done">Done</option></select>
+        <div class="toolbar" style="margin-top:12px">
+          <button class="btn primary" id="editSave" type="button">💾 Save</button>
+          <button class="btn danger" id="editDelete" type="button">🗑 Delete</button>
+          <span class="status" id="editStatusMsg"></span>
+        </div>
+      </div>
+    </div>
+  </main>
+  <footer>Saved in the workspace data store · drag cards or use ← → · <a href="/strategy">/strategy</a> holds the go-ahead list.</footer>
+
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const ORDER = ['todo', 'doing', 'done'];
+    const status = (msg, cls = '') => { const el = document.getElementById('kbStatus'); el.textContent = msg; el.className = 'status ' + cls; };
+    let cards = [];
+    let deleted = [];
+    const OWNER = { erdem: '👤 you', claude: '🤖 Claude', both: '🤝 both' };
+    const REPO = 'https://github.com/{{GITHUB_OWNER}}/december-2026-video-1-long/pull/';
+    let editing = null;
+    let timer = null;
+
+    const grouped = () => ORDER.map((s) => cards.filter((c) => c.status === s).sort((a, b) => (a.order || 0) - (b.order || 0)));
+
+    function render() {
+      const groups = grouped();
+      document.querySelectorAll('#board [data-status]').forEach((col, i) => {
+        col.querySelector('[data-count]').textContent = groups[i].length;
+        col.querySelector('[data-cards]').innerHTML = groups[i].map((c) => `
+          <div class="kb-card ${c.status}" draggable="true" data-id="${esc(c.id)}">
+            <div class="kb-title">${esc(c.title)}</div>
+            ${c.note ? `<div class="kb-note">${esc(c.note)}</div>` : ''}
+            ${c.source === 'repo' || c.owner ? `<div class="kb-meta">${c.source === 'repo' ? '<span class="pill green">🔗 repo</span>' : ''}${c.owner ? `<span class="pill">${OWNER[c.owner] || esc(c.owner)}</span>` : ''}${(c.prs || []).map((n) => `<a href="${REPO}${n}" target="_blank" rel="noopener">#${n}</a>`).join(' ')}</div>` : ''}
+            <div class="kb-actions">
+              <button type="button" data-move="left" title="Move left">←</button>
+              <button type="button" data-move="right" title="Move right">→</button>
+              <button type="button" data-edit="1" title="Edit">✏️</button>
+              <button type="button" data-del="1" title="Delete">🗑</button>
+            </div>
+          </div>`).join('') || '<p class="stat" style="padding:6px">Nothing here.</p>';
+      });
+      document.getElementById('kbCounts').textContent = `${groups[0].length} todo · ${groups[1].length} doing · ${groups[2].length} done`;
+      renderLeft(groups);
+    }
+
+    function renderLeft(groups) {
+      const open = [...groups[1], ...groups[0]];
+      const total = cards.length || 1;
+      document.getElementById('leftSummary').innerHTML = `<b>${open.length}</b> left (${groups[1].length} in progress, ${groups[0].length} to do) · <b>${groups[2].length}</b> of ${cards.length} done`;
+      document.getElementById('leftBar').style.width = Math.round(groups[2].length / total * 100) + '%';
+      const li = (c) => `<li>${c.status === 'doing' ? '🔵 ' : ''}${esc(c.title)}${c.note ? ` <span class="stat">· ${esc(c.note)}</span>` : ''}</li>`;
+      const fill = (id, list) => { document.getElementById(id).innerHTML = list.map(li).join('') || '<li class="stat">Nothing left.</li>'; };
+      fill('leftErdem', open.filter((c) => c.owner === 'erdem'));
+      fill('leftBoth', open.filter((c) => c.owner === 'both' || !c.owner));
+      fill('leftClaude', open.filter((c) => c.owner === 'claude'));
+    }
+
+    function scheduleSave(msg = 'Saved') {
+      clearTimeout(timer);
+      status('Saving…');
+      timer = setTimeout(() => save(msg), 450);
+    }
+    async function save(msg) {
+      try {
+        const r = await fetch('/api/kanban', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ cards, deleted }) });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const d = await r.json();
+        cards = d.cards || cards;
+        deleted = [];
+        render();
+        status(`✅ ${msg} at ${new Date().toLocaleTimeString()}`);
+      } catch (e) { status('Not saved: ' + e.message, 'err'); }
+    }
+
+    function move(id, dir) {
+      const c = cards.find((x) => x.id === id); if (!c) return;
+      const i = ORDER.indexOf(c.status);
+      const j = Math.max(0, Math.min(ORDER.length - 1, i + dir));
+      if (i === j) return;
+      c.status = ORDER[j];
+      c.order = Math.max(-1, ...cards.filter((x) => x.status === c.status).map((x) => x.order || 0)) + 1;
+      render(); scheduleSave('Moved');
+    }
+
+    document.getElementById('board').addEventListener('click', (e) => {
+      const cardEl = e.target.closest('.kb-card'); if (!cardEl) return;
+      const c = cards.find((x) => x.id === cardEl.dataset.id); if (!c) return;
+      if (e.target.closest('[data-move]')) return move(c.id, e.target.closest('[data-move]').dataset.move === 'left' ? -1 : 1);
+      if (e.target.closest('[data-del]')) {
+        if (!confirm(`Delete “${c.title}”?`)) return;
+        deleted.push(c.id); cards = cards.filter((x) => x.id !== c.id); render(); scheduleSave('Deleted'); return;
+      }
+      if (e.target.closest('[data-edit]') || !e.target.closest('button')) openEdit(c);
+    });
+
+    function openEdit(c) {
+      editing = c;
+      document.getElementById('editTitle').value = c.title;
+      document.getElementById('editNote').value = c.note || '';
+      document.getElementById('editStatus').value = c.status;
+      document.getElementById('editStatusMsg').textContent = '';
+      document.getElementById('editModal').hidden = false;
+      document.getElementById('editTitle').focus();
+    }
+    const closeEdit = () => { document.getElementById('editModal').hidden = true; editing = null; };
+    document.getElementById('editClose').onclick = closeEdit;
+    document.getElementById('editModal').addEventListener('click', (e) => { if (e.target.id === 'editModal') closeEdit(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.getElementById('editModal').hidden) closeEdit(); });
+    document.getElementById('editSave').onclick = () => {
+      if (!editing) return;
+      const t = document.getElementById('editTitle').value.trim() || editing.title;
+      const n = document.getElementById('editNote').value;
+      if (t !== editing.title || n !== (editing.note || '')) editing.edited = true; // your wording wins over the repo's
+      editing.title = t;
+      editing.note = n;
+      editing.status = document.getElementById('editStatus').value;
+      editing.order = Math.max(-1, ...cards.filter((x) => x.status === editing.status && x.id !== editing.id).map((x) => x.order || 0)) + 1;
+      render(); closeEdit(); scheduleSave('Card updated');
+    };
+    document.getElementById('editDelete').onclick = () => {
+      if (!editing) return;
+      deleted.push(editing.id);
+      cards = cards.filter((x) => x.id !== editing.id);
+      render(); closeEdit(); scheduleSave('Card deleted');
+    };
+
+    document.getElementById('addCard').onclick = () => {
+      const title = document.getElementById('newTitle').value.trim();
+      if (!title) { status('Write a title first.', 'err'); return; }
+      const st = document.getElementById('newStatus').value;
+      cards.push({ id: 'K' + Date.now(), title, note: '', status: st, order: Math.max(-1, ...cards.filter((x) => x.status === st).map((x) => x.order || 0)) + 1 });
+      document.getElementById('newTitle').value = '';
+      render(); scheduleSave('Card added');
+    };
+    document.getElementById('newTitle').addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('addCard').click(); });
+
+    document.getElementById('reloadBoard').onclick = load;
+    document.getElementById('copyBoard').onclick = async () => {
+      const groups = grouped();
+      const lines = ['# Kanban · Forward Deployed Engineer', `At: ${new Date().toISOString()}`, ''];
+      ORDER.forEach((st, i) => {
+        lines.push(`## ${st.toUpperCase()} (${groups[i].length})`);
+        groups[i].forEach((c) => lines.push(`- ${c.title}${c.owner ? ` [${c.owner}]` : ''}${c.note ? ` — ${c.note}` : ''}`));
+        lines.push('');
+      });
+      try { await navigator.clipboard.writeText(lines.join('\n')); status('📋 Board copied'); }
+      catch { status('Clipboard blocked', 'err'); }
+    };
+
+    // drag & drop
+    document.querySelectorAll('#board [data-status]').forEach((col) => {
+      col.addEventListener('dragover', (e) => { e.preventDefault(); col.classList.add('over'); });
+      col.addEventListener('dragleave', () => col.classList.remove('over'));
+      col.addEventListener('drop', (e) => {
+        e.preventDefault(); col.classList.remove('over');
+        const id = e.dataTransfer.getData('text/plain');
+        const c = cards.find((x) => x.id === id); if (!c) return;
+        c.status = col.dataset.status;
+        c.order = Math.max(-1, ...cards.filter((x) => x.status === c.status && x.id !== c.id).map((x) => x.order || 0)) + 1;
+        render(); scheduleSave('Moved');
+      });
+    });
+    document.getElementById('board').addEventListener('dragstart', (e) => {
+      const card = e.target.closest('.kb-card');
+      if (card) e.dataTransfer.setData('text/plain', card.dataset.id);
+    });
+
+    async function load() {
+      status('Loading…');
+      try {
+        const r = await fetch('/api/kanban', { cache: 'no-store' });
+        const d = await r.json();
+        cards = d.cards || [];
+        render(); status(d.synced ? `Ready · ${d.synced} card(s) synced from the finished work.` : 'Ready.');
+      } catch (e) { status('Could not load: ' + e.message, 'err'); }
+    }
+    load();
+  </script>
+</body>
+</html>
