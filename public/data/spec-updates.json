@@ -19,7 +19,7 @@
       "change": "/artifacts gets a full-screen slideshow (text above/below, OCR and meta in a side panel, arrows, autoplay, filter-aware) and per-image feedback saved through /api/page-feedback with section 'image <id8>: <title>', so it joins the /feedback to-do list.",
       "why": "Artifacts are for inspiration, so they need to be looked at together, one after another, and reactions to them need to reach the same feedback list that drives changes instead of staying in the creator's head.",
       "trigger": "Creator asked for a slideshow and a feedback option for each image on /artifacts.",
-      "pr": null
+      "pr": 26
     },
     {
       "version": "0.7.81",

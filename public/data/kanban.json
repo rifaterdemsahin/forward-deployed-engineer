@@ -396,7 +396,9 @@
       "status": "done",
       "owner": "claude",
       "note": "Feedback goes to /feedback (section 'image <id8>: <title>').",
-      "prs": []
+      "prs": [
+        26
+      ]
     }
   ]
 }
