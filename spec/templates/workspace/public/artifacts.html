@@ -30,8 +30,23 @@
     .art textarea.ocr { min-height: 90px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
     .az-ok { color: var(--ok); } .az-no { color: #facc15; }
     pre.cmd { white-space: pre-wrap; font-size: 12px; background: #0004; border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
-    #lightbox { position: fixed; inset: 0; background: #000c; display: none; align-items: center; justify-content: center; z-index: 50; cursor: zoom-out; }
-    #lightbox img { max-width: 94vw; max-height: 90vh; border-radius: 8px; }
+    #show { position: fixed; inset: 0; background: #05080f; display: none; z-index: 2147483000; grid-template-columns: 1fr 360px; }
+    #show.open { display: grid; }
+    #show .stage { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px 64px; min-width: 0; gap: 10px; }
+    #show .stage img { max-width: 100%; max-height: 66vh; object-fit: contain; border-radius: 8px; background: #fff1; }
+    #show .txt { max-width: 900px; width: 100%; white-space: pre-wrap; text-align: center; font-size: 16px; line-height: 1.45; }
+    #show .txt.above { color: var(--text); } #show .txt.below { color: var(--muted); }
+    #show .nav-b { position: absolute; top: 50%; transform: translateY(-50%); font-size: 26px; padding: 10px 14px; }
+    #show .prev { left: 10px; } #show .next { right: 10px; }
+    #show .top { position: absolute; top: 10px; left: 16px; right: 16px; display: flex; gap: 8px; align-items: center; }
+    #show .top b { font-size: 16px; }
+    #show .side { border-left: 1px solid var(--line); background: var(--panel); padding: 14px; overflow-y: auto; display: grid; gap: 10px; align-content: start; font-size: 13px; }
+    #show .side textarea { width: 100%; box-sizing: border-box; min-height: 70px; }
+    #show .fb { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+    #show .fb.done { opacity: .5; }
+    #show .ocrbox { white-space: pre-wrap; font: 12px/1.4 ui-monospace, Menlo, monospace; max-height: 30vh; overflow: auto; border: 1px dashed var(--line); border-radius: 8px; padding: 6px 8px; }
+    #show .bar { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--brand); width: 0; }
+    @media (max-width: 900px) { #show { grid-template-columns: 1fr; grid-template-rows: 1fr auto; } #show .side { max-height: 40vh; } }
   </style>
 </head>
 <body data-page="artifacts">
@@ -80,6 +95,7 @@
       <input type="text" id="fText" placeholder="🔍 Filter by title, note or tag" style="max-width:320px">
       <label class="stat">Show <select id="fAz"><option value="all">all</option><option value="no">not in Azure</option><option value="ok">in Azure</option></select></label>
       <span style="flex:1"></span>
+      <button class="btn primary" type="button" id="playAll" title="Full-screen slideshow of the images shown, with your text, the OCR text and feedback (← → to move, space to play, Esc to close)">▶️ Slideshow</button>
       <button class="btn primary" type="button" id="dlAll" title="One zip: the images with readable names, index.md with your text and the OCR text, and artifacts.json">⬇️ Download all (zip)</button>
       <button class="btn" type="button" id="dlSel" disabled>⬇️ Download selected (0)</button>
       <button class="btn" type="button" id="copyAll" title="Text above, image link, text below and OCR text of every image shown">📋 Copy all as markdown</button>
@@ -100,7 +116,28 @@
       <p class="stat">They are references, not final footage: anything used on screen still goes through the shot gate on /frames.</p>
     </div>
   </main>
-  <div id="lightbox"><img alt=""></div>
+  <div id="show" role="dialog" aria-modal="true" aria-label="Artifact slideshow">
+    <div class="stage">
+      <div class="top"><b id="shTitle"></b><span class="stat" id="shCount"></span><span style="flex:1"></span>
+        <button class="btn" type="button" id="shPlay" title="Play / pause (space)">⏵ Play</button>
+        <label class="stat" style="display:flex;gap:4px;align-items:center;white-space:nowrap">every <select id="shSec" style="width:auto;padding:3px 6px"><option>3</option><option selected>5</option><option>8</option><option>12</option></select> s</label>
+        <button class="btn" type="button" id="shClose" title="Close (Esc)">✕</button></div>
+      <div class="txt above" id="shAbove"></div>
+      <img id="shImg" alt="">
+      <div class="txt below" id="shBelow"></div>
+      <button class="btn nav-b prev" type="button" id="shPrev" aria-label="Previous">‹</button>
+      <button class="btn nav-b next" type="button" id="shNext" aria-label="Next">›</button>
+      <div class="bar" id="shBar"></div>
+    </div>
+    <aside class="side">
+      <div><b>💬 Feedback on this image</b><div class="stat">Saved to <a href="/feedback">/feedback</a> with the image's name, so it lands in the same to-do list as page feedback.</div></div>
+      <textarea id="shFb" placeholder="What should change, or what does this inspire? (Ctrl/Cmd+Enter to save)" maxlength="2000"></textarea>
+      <div class="toolbar" style="margin:0"><button class="btn primary" type="button" id="shFbSave">💬 Add feedback</button><span class="status" id="shFbMsg"></span></div>
+      <div id="shFbList"></div>
+      <details id="shOcrWrap"><summary><b>🔤 Text in the image</b></summary><div class="ocrbox" id="shOcr"></div></details>
+      <div class="stat" id="shMeta"></div>
+    </aside>
+  </div>
   <footer>Backed by <code>/api/artifacts</code> (list, upload, note, retry, delete) and <code>/api/artifact-image</code>. Files sit in <code>DATA_DIR/artifacts/</code> and in Azure Blob Storage in this video's own folder <code>&lt;video&gt;/artifacts/&lt;date&gt;_&lt;title&gt;_&lt;id&gt;.&lt;ext&gt;</code>; <code>/api/artifacts.zip</code> downloads them in bulk. Spec §16.12.</footer>
 
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
@@ -154,7 +191,7 @@
           return !q || [x.title, x.note, x.name, x.before, x.after, (x.ocr && x.ocr.text) || '', (x.tags || []).join(' ')].join(' ').toLowerCase().includes(q);
         });
         paintSel();
-        $('dlAll').disabled = !view.items.length;
+        $('dlAll').disabled = !view.items.length; $('playAll').disabled = !items.length;
         $('dlAll').textContent = (q || fa !== 'all') ? `⬇️ Download shown (${items.length}, zip)` : '⬇️ Download all (zip)';
         if (!view.items.length) { $('gal').innerHTML = '<p class="stat">No images yet. Drop the first one above.</p>'; return; }
         if (!items.length) { $('gal').innerHTML = '<p class="stat">Nothing matches the filter.</p>'; return; }
@@ -180,12 +217,59 @@
               <div class="row">
                 <span class="${az.ok ? 'az-ok' : 'az-no'}" title="${esc(az.ok ? 'Saved in Azure ' + (az.at || '') : (az.reason || 'Not in Azure'))}">${az.ok ? '☁️ In Azure' : '⚠️ Server only'}</span>
                 ${az.ok ? '' : '<button class="btn" type="button" data-act="retry">☁️ Retry</button>'}
+                <button class="btn" type="button" data-act="play" title="Open in the slideshow">▶️</button>
+                <button class="btn" type="button" data-act="fb" title="Feedback on this image">💬${fbFor(x.id).length ? ' ' + fbFor(x.id).length : ''}</button>
                 <button class="btn" type="button" data-act="copy" title="Copy the text above, the image link, the text below and the OCR text as markdown">📋 Markdown</button>
                 <button class="btn" type="button" data-act="del">🗑️</button>
               </div>
             </div>
           </div>`;
         }).join('');
+      };
+
+      // 💬 Feedback per image goes through /api/page-feedback (section "image <id8>: <title>"), so /feedback collects it.
+      let feedback = [];
+      const fbKey = (id) => `image ${String(id).slice(0, 8)}`;
+      const fbFor = (id, all = false) => feedback.filter((f) => f.page === '/artifacts' && String(f.section || '').startsWith(fbKey(id)) && (all || f.status === 'open'));
+      const loadFb = async () => { try { feedback = (await fetch('/api/page-feedback', { cache: 'no-store' }).then((r) => r.json())).items || []; } catch { feedback = []; } };
+
+      // ▶️ Slideshow over the images shown (filter applies).
+      let deck = []; let at = 0; let timer = null; let tick = null;
+      const cur = () => deck[at];
+      const paintShow = () => {
+        const x = cur(); if (!x) return;
+        $('shTitle').textContent = x.title; $('shCount').textContent = `${at + 1} / ${deck.length}`;
+        $('shImg').src = x.img; $('shImg').alt = x.title;
+        $('shAbove').textContent = x.before || ''; $('shBelow').textContent = x.after || '';
+        const ocr = (x.ocr && x.ocr.text) || '';
+        $('shOcrWrap').hidden = !ocr; $('shOcr').textContent = ocr;
+        $('shMeta').textContent = [x.note ? `Note: ${x.note}` : '', (x.tags || []).length ? `Tags: ${x.tags.join(', ')}` : '', `📁 ${x.readable || x.name}`].filter(Boolean).join(' · ');
+        const list = fbFor(x.id, true);
+        $('shFbList').innerHTML = list.length ? list.map((f) => `<div class="fb${f.status !== 'open' ? ' done' : ''}">${esc(f.note || f.quote)}<div class="row stat" style="display:flex;gap:6px;align-items:center;margin-top:4px">${esc(new Date(f.createdAt).toLocaleString())}${f.status === 'open' ? ` <button class="btn" type="button" data-fbdone="${esc(f.id)}" style="padding:1px 6px;font-size:11.5px">✅ Done</button>` : ' · ✅ done'}</div></div>`).join('') : '<div class="stat">No feedback on this image yet.</div>';
+        [deck[at + 1], deck[at - 1]].forEach((n) => { if (n) { const i = new Image(); i.src = n.img; } });
+      };
+      const go = (d) => { if (!deck.length) return; at = (at + d + deck.length) % deck.length; paintShow(); if (timer) restartBar(); };
+      const restartBar = () => { const b = $('shBar'); b.style.transition = 'none'; b.style.width = '0'; void b.offsetWidth; b.style.transition = `width ${$('shSec').value}s linear`; b.style.width = '100%'; };
+      const stop = () => { clearInterval(timer); timer = null; $('shPlay').textContent = '⏵ Play'; const b = $('shBar'); b.style.transition = 'none'; b.style.width = '0'; };
+      const play = () => { stop(); timer = setInterval(() => go(1), Number($('shSec').value) * 1000); $('shPlay').textContent = '⏸ Pause'; restartBar(); };
+      const openShow = (startId, focusFb = false) => {
+        deck = shown(); if (!deck.length) return;
+        at = Math.max(0, deck.findIndex((x) => x.id === startId));
+        $('show').classList.add('open'); document.body.style.overflow = 'hidden';
+        paintShow();
+        if (focusFb) setTimeout(() => $('shFb').focus(), 50);
+      };
+      const closeShow = () => { stop(); $('show').classList.remove('open'); document.body.style.overflow = ''; paint(); };
+      const addFb = async () => {
+        const x = cur(); const note = $('shFb').value.trim(); if (!x || !note) return;
+        $('shFbSave').disabled = true;
+        const r = await fetch('/api/page-feedback', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ page: '/artifacts', pageLabel: '🖼️ Artifact images', section: `${fbKey(x.id)}: ${x.title}`.slice(0, 160), quote: x.title, note }) });
+        const out = await r.json().catch(() => ({}));
+        $('shFbSave').disabled = false;
+        if (!r.ok) { $('shFbMsg').textContent = `❌ ${out.error || r.status}`; $('shFbMsg').className = 'status flag'; return; }
+        feedback.unshift(out.item); $('shFb').value = ''; $('shFbMsg').textContent = '✅ Saved'; $('shFbMsg').className = 'status ok';
+        setTimeout(() => { $('shFbMsg').textContent = ''; }, 2000);
+        paintShow();
       };
 
       const md = (x) => [
@@ -199,7 +283,7 @@
       const shown = () => [...document.querySelectorAll('#gal .art')].map((c) => view.items.find((x) => x.id === c.dataset.id)).filter(Boolean);
 
       const load = async () => {
-        view = await fetch('/api/artifacts', { cache: 'no-store' }).then((r) => r.json());
+        [view] = await Promise.all([fetch('/api/artifacts', { cache: 'no-store' }).then((r) => r.json()), loadFb()]);
         paint();
       };
 
@@ -268,10 +352,12 @@
       });
       $('gal').addEventListener('click', async (e) => {
         const img = e.target.closest('.th img');
-        if (img) { $('lightbox').querySelector('img').src = img.src; $('lightbox').style.display = 'flex'; return; }
+        if (img) { openShow(img.closest('.art').dataset.id); return; }
         const b = e.target.closest('[data-act]'); if (!b) return;
         const id = b.closest('.art').dataset.id;
         const item = view.items.find((x) => x.id === id);
+        if (b.dataset.act === 'play') { openShow(id); return; }
+        if (b.dataset.act === 'fb') { openShow(id, true); return; }
         if (b.dataset.act === 'ocr') {
           b.disabled = true; b.textContent = '🔤 Reading…';
           const out = await save(id, { ocr: true });
@@ -298,8 +384,27 @@
           await load();
         }
       });
-      $('lightbox').addEventListener('click', () => { $('lightbox').style.display = 'none'; });
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('lightbox').style.display = 'none'; });
+      $('playAll').addEventListener('click', () => { openShow(null); });
+      $('shPrev').addEventListener('click', () => go(-1));
+      $('shNext').addEventListener('click', () => go(1));
+      $('shClose').addEventListener('click', closeShow);
+      $('shPlay').addEventListener('click', () => (timer ? stop() : play()));
+      $('shSec').addEventListener('change', () => { if (timer) play(); });
+      $('shFbSave').addEventListener('click', addFb);
+      $('shFb').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); addFb(); } });
+      $('shFbList').addEventListener('click', async (e) => {
+        const b = e.target.closest('[data-fbdone]'); if (!b) return;
+        const r = await fetch('/api/page-feedback', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: b.dataset.fbdone, status: 'done' }) });
+        if (r.ok) { const f = feedback.find((x) => x.id === b.dataset.fbdone); if (f) f.status = 'done'; paintShow(); }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (!$('show').classList.contains('open')) return;
+        if (e.target.closest && e.target.closest('textarea, input, select')) { if (e.key === 'Escape') e.target.blur(); return; }
+        if (e.key === 'Escape') closeShow();
+        else if (e.key === 'ArrowRight') go(1);
+        else if (e.key === 'ArrowLeft') go(-1);
+        else if (e.key === ' ') { e.preventDefault(); timer ? stop() : play(); }
+      });
       $('fText').addEventListener('input', paint);
       $('fAz').addEventListener('change', paint);
       $('dlAll').addEventListener('click', () => { const filtered = $('fText').value.trim() || $('fAz').value !== 'all'; const ids = shown().map((x) => x.id); if (filtered && !ids.length) return; download(filtered ? ids : []); });
