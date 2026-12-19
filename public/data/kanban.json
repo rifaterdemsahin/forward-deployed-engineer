@@ -456,7 +456,9 @@
       "status": "done",
       "owner": "claude",
       "note": "public/data/animations.json; /api/selected animations.",
-      "prs": []
+      "prs": [
+        30
+      ]
     }
   ]
 }
