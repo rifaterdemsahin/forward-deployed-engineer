@@ -148,8 +148,18 @@
         #focus .rd{float:none;margin-left:10px;background:#fff;border:1px solid #000;border-radius:4px;padding:1px 8px;font:600 11px/1.5 system-ui,sans-serif;letter-spacing:0;text-transform:none;cursor:pointer;vertical-align:1px}
         #focus .rd:hover,#focus .bar button:hover{background:#000;color:#fff!important}
         #focus section.reading{outline:2px solid #000;outline-offset:10px}
+        #focus .bar select{color:#000;background:#fff;border:1px solid #000;border-radius:4px;padding:3px 6px;font:inherit;width:auto;max-width:210px;flex:none;min-height:0;height:auto}
+        #focus .bar button,#focus .bar a{white-space:nowrap;flex:none}
+        #focus .vt{position:fixed;top:52px;right:16px;width:min(440px,calc(100vw - 32px));background:#fff;border:2px solid #000;border-radius:6px;padding:10px 12px;font:13px/1.5 system-ui,sans-serif;z-index:5;box-shadow:4px 4px 0 #000}
+        #focus .vt[hidden]{display:none}
+        #focus .vt b{font-size:14px}
+        #focus .vt .row{display:flex;gap:8px;align-items:baseline;border-top:1px solid #000;padding:6px 0 4px;margin-top:6px}
+        #focus .vt .row .st{font-weight:800;min-width:24px}
+        #focus .vt .row .nm{font-weight:700;min-width:150px}
+        #focus .vt .row .dt{flex:1;overflow-wrap:anywhere;color:#333!important}
+        #focus .vt .row button{border:1px solid #000;background:#fff;border-radius:4px;padding:0 6px;font:600 11px/1.6 system-ui,sans-serif;cursor:pointer}
         #focus .kst{font:12px/1.8 system-ui,sans-serif;color:#555!important;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-        @media print{#focus .bar,#focus .rd{display:none}#focus{padding-top:0}#focus section.reading{outline:none}}`;
+        @media print{#focus .bar,#focus .rd,#focus .vt{display:none}#focus{padding-top:0}#focus section.reading{outline:none}}`;
       document.head.append(st);
       document.body.classList.add('focus');
       const root = document.createElement('div');
@@ -172,10 +182,11 @@
         const LOCAL = 'http://localhost:8080', FLY = 'https://forward-deployed-engineer.fly.dev';
         const here = location.pathname + location.search;
         root.innerHTML = `
-          <div class="bar"><span class="kst" id="fKst"></span><button type="button" id="fReadAll" title="Read every scene with Kokoro">🔊 Read all</button><button type="button" id="fStop" title="Stop Kokoro">⏹ Stop</button><button type="button" id="fOs">On-screen text</button><button type="button" onclick="print()">📄 Export PDF</button><a href="/script">Exit (Esc)</a></div>
+          <div class="bar"><span class="kst" id="fKst"></span><select id="fVoice" title="Read-aloud voice (spec §17.1)"><option value="kokoro">🔊 Kokoro</option><option value="fish">🐟 Fish Audio S3 Pro (free)</option><option value="heygen">🎙️ HeyGen Voice Turbo (free)</option></select><button type="button" id="fTest" title="Check that every read-aloud voice works">🧪 Test voices</button><button type="button" id="fReadAll" title="Read every scene with the chosen voice">🔊 Read all</button><button type="button" id="fStop" title="Stop reading">⏹ Stop</button><button type="button" id="fOs">On-screen text</button><button type="button" onclick="print()">📄 Export PDF</button><a href="/script">Exit (Esc)</a></div>
+          <div class="vt" id="fVt" hidden></div>
           <h1>${esc(v.label || 'Script')}</h1>
           <div class="meta">${v.scenes.length} scenes · ${words} words · ~${Math.round(words / 150)} min at 150 wpm · select any text to add a 💬 note · review all on <a href="/feedback">/feedback</a></div>
-          ${v.scenes.map((s, i) => `<section data-i="${i}" data-fb-section="✍️ Script · ${esc(s.id)} ${esc(s.name)}"><h2>${esc(s.id)} · ${esc(s.name)}${s.vo ? `<button type="button" class="rd" data-read="${i}" title="Read this scene with Kokoro">🔊 Read</button>` : ''} <span>${esc(s.time || '')}</span></h2><p>${esc(s.vo)}</p>${s.onscreen ? `<div class="os">ON SCREEN: ${esc(s.onscreen)}</div>` : ''}</section>`).join('')}
+          ${v.scenes.map((s, i) => `<section data-i="${i}" data-fb-section="✍️ Script · ${esc(s.id)} ${esc(s.name)}"><h2>${esc(s.id)} · ${esc(s.name)}${s.vo ? `<button type="button" class="rd" data-read="${i}" title="Read this scene with the chosen voice">🔊 Read</button>` : ''} <span>${esc(s.time || '')}</span></h2><p>${esc(s.vo)}</p>${s.onscreen ? `<div class="os">ON SCREEN: ${esc(s.onscreen)}</div>` : ''}</section>`).join('')}
           <div class="end" data-fb-section="✍️ Script · totals">
             <b>${words.toLocaleString()} words · expected length ${mmss(words / 150 * 60)}</b> at 150 wpm (${mmss(words / 170 * 60)} at 170 · ${mmss(words / 130 * 60)} at 130)<br>
             ${planned ? `Planned runtime from the scene timings: ${esc(planned)} · ` : ''}${v.scenes.length} scenes · longest voiceover: ${esc(longest.id)} (${longest.n} words)<br>
@@ -192,10 +203,42 @@
           mark(i);
           root.querySelector(`section[data-i="${i}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
           say(`🔊 ${s.id} · ${s.name}`);
-          await window.KokoroCtl.speak(s.vo, { label: s.id });
+          // Highlight each word of the scene's voiceover while it is read (kokoro.js, spec §17.1).
+          const p = root.querySelector(`section[data-i="${i}"] p`);
+          let range = null;
+          if (p) { range = document.createRange(); range.selectNodeContents(p); }
+          await window.KokoroCtl.speak(s.vo, { label: s.id, range });
         };
-        const fail = (err) => { mark(-1); say(`Kokoro: ${err.message}`); };
-        const ready = () => { if (window.KokoroCtl) return true; say('Kokoro helper not loaded yet.'); return false; };
+        const voiceName = () => ((window.KokoroCtl && window.KokoroCtl.providers[window.KokoroCtl.provider]) || {}).label || '🔊 Kokoro';
+        const fail = (err) => { mark(-1); say(`${voiceName()}: ${err.message}`); };
+        // Voice picker shares the choice with the selection popup and dock (localStorage dp-tts-provider).
+        const vSel = document.getElementById('fVoice');
+        const syncV = () => { if (window.KokoroCtl) vSel.value = window.KokoroCtl.provider; };
+        syncV(); setTimeout(syncV, 400); window.addEventListener('tts-provider', syncV);
+        vSel.onchange = () => { stopAll(); window.KokoroCtl && window.KokoroCtl.setProvider(vSel.value); };
+        // 🧪 Test voices: POST /api/tts/test synthesises one short line per voice on the server and reports
+        // ok / time / size / route or the exact error; ▶ Play reads the test line in the browser too.
+        const vt = document.getElementById('fVt');
+        const runTest = async () => {
+          vt.hidden = false;
+          vt.innerHTML = '<b>🧪 Testing the read-aloud voices…</b>';
+          let d;
+          try { d = await (await fetch('/api/tts/test', { method: 'POST' })).json(); }
+          catch (err) { vt.innerHTML = `<b>🧪 Voice test</b><div class="row"><span class="st">❌</span><span class="dt">${esc(err.message)}</span></div>`; return; }
+          const kb = (n) => `${Math.round((n || 0) / 1024)} KB`;
+          const okN = d.results.filter((r) => r.ok).length;
+          vt.innerHTML = `<b>🧪 Voice test · ${okN}/${d.results.length} working</b> <button type="button" id="fVtX" style="float:right">✕</button>` + d.results.map((r) => `
+            <div class="row" data-test-provider="${esc(r.provider)}"><span class="st">${r.ok ? '✅' : '❌'}</span><span class="nm">${esc(r.label)}</span>
+            <span class="dt">${r.ok ? `${(r.ms / 1000).toFixed(1)} s · ${kb(r.bytes)} · via ${esc(r.route)}${r.timedWords ? ` · ${r.timedWords} timed words` : ''}` : esc(r.error || 'failed')}</span>
+            ${r.ok ? `<button type="button" data-play="${esc(r.provider)}">▶ Play</button>` : ''}</div>`).join('') + `<div class="row"><span class="dt">Checked ${new Date(d.checkedAt).toLocaleTimeString()} · line: “${esc(d.phrase)}”</span></div>`;
+          vt.querySelector('#fVtX').onclick = () => { vt.hidden = true; };
+          vt.querySelectorAll('[data-play]').forEach((b) => b.onclick = async () => {
+            try { await window.KokoroCtl.speak(d.phrase, { provider: b.dataset.play, label: 'voice-test' }); } catch (err) { say(err.message); }
+          });
+        };
+        document.getElementById('fTest').onclick = runTest;
+        if (q.get('test') === 'voices') runTest();
+        const ready = () => { if (window.KokoroCtl) return true; say('Read-aloud helper not loaded yet.'); return false; };
         const stopAll = () => { run += 1; if (window.KokoroCtl) window.KokoroCtl.stop(); mark(-1); say(''); };
         root.addEventListener('click', async (e) => {
           const b = e.target.closest('[data-read]');

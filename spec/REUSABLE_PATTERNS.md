@@ -22,7 +22,7 @@ next video. Section references are to [`MASTER_SPEC.md`](MASTER_SPEC.md).
 | Workflow bell | `public/assets/bell.js`, `/api/workflow`, `spec/workflow.json` | Progress, do-next, live checks, desktop reminders; stages/tasks live in `workflow.json`, never in the store spec (§12). |
 | Critic scores + strip | `public/assets/critic.js` | Page readiness registry and the per-page strip; `nav.js` paints group averages (§6, §16). |
 | Kokoro controls | `public/assets/kokoro.js`, `/api/kokoro/speak`, `/api/prereq-status` | TTS playback, queueing, readiness stages; browser-side only (§8, §17). |
-| Read-aloud voices + word highlight | `public/assets/kokoro.js` (`KokoroCtl.speak(text,{provider,range})`, `setProvider`), `public/assets/feedback.js` popup/dock, `/api/tts/speak`, `/api/tts/providers`, `tools/coproducer/env.sh` | Kokoro, Fish Audio S3 Pro (free) and HeyGen Voice Turbo (free); keys from env/Key Vault (provider key or `OPENROUTER_API_KEY`); spoken word painted with `::highlight(tts-word)` (§17.1). |
+| Read-aloud voices + word highlight | `public/assets/kokoro.js` (`KokoroCtl.speak(text,{provider,range})`, `setProvider`), `public/assets/feedback.js` popup/dock, `/api/tts/speak`, `/api/tts/providers`, `/api/tts/test` (🧪 Test voices on `/script?view=focus`), `tools/coproducer/env.sh` | Kokoro, Fish Audio S3 Pro (free) and HeyGen Voice Turbo (free); keys from env/Key Vault (provider key or `OPENROUTER_API_KEY`); spoken word painted with `::highlight(tts-word)` (§17.1). |
 | Animated verified saves | `public/assets/save-status.js` | `SaveStatus.run({save, verify})` panel, `SaveStatus.pill()`, `quiet()` autosave; use on any page that POSTs (§9). |
 
 ---

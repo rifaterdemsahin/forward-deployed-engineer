@@ -9,6 +9,19 @@
   },
   "updates": [
     {
+      "version": "0.7.75",
+      "date": "2026-12-19",
+      "title": "Test voices on the focus view",
+      "kind": "pattern",
+      "sections": [
+        "§17.1"
+      ],
+      "change": "POST /api/tts/test synthesises one short line with each read-aloud voice and reports ok, time, size, route or the error; /script?view=focus shows it under 🧪 Test voices with ▶ Play, and gets the voice picker and word highlight.",
+      "why": "Fish Audio and HeyGen depend on keys set as Fly secrets and on free quotas, so the creator needs a one-click way to see whether each voice works, and why not, on the page where they listen to the script.",
+      "trigger": "Creator asked for a test on /script?view=focus that checks whether the Fish and HeyGen reads work.",
+      "pr": null
+    },
+    {
       "version": "0.7.74",
       "date": "2026-12-19",
       "title": "Three read-aloud voices with word highlight",

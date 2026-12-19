@@ -3823,6 +3823,34 @@ const server = createServer(async (req, res) => {
     if (path === '/api/tts/providers' && req.method === 'GET') {
       return send(res, 200, { providers: ttsProviders(), local: !process.env.FLY_APP_NAME });
     }
+    // Live check of every read-aloud voice: synthesises one short line each, returns ok/ms/bytes/route or the error.
+    if (path === '/api/tts/test' && (req.method === 'POST' || req.method === 'GET')) {
+      const phrase = 'Testing the read-aloud voice: one, two, three.';
+      const want = String(url.searchParams.get('provider') || '');
+      const ids = Object.keys(TTS_PROVIDERS).filter((p) => !want || p === want);
+      const results = await Promise.all(ids.map(async (id) => {
+        const t0 = Date.now();
+        const base = { provider: id, label: TTS_PROVIDERS[id].label, model: TTS_PROVIDERS[id].model };
+        try {
+          if (id === 'kokoro') {
+            const r = await fetch(`${KOKORO_BASE}/v1/audio/speech`, {
+              method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(process.env.FLY_APP_NAME ? 3000 : 20000),
+              body: JSON.stringify({ model: 'kokoro', input: phrase, voice: 'bm_daniel', response_format: 'mp3' }),
+            });
+            if (!r.ok) throw new Error(`Kokoro HTTP ${r.status}`);
+            const b = Buffer.from(await r.arrayBuffer());
+            return { ...base, ok: b.length > 1000, ms: Date.now() - t0, bytes: b.length, route: 'local', type: 'audio/mpeg' };
+          }
+          const out = await ttsSynth(id, phrase, {});
+          return { ...base, ok: out.audio.length > 1000, ms: Date.now() - t0, bytes: out.audio.length, route: out.route, type: out.type, timedWords: out.words ? out.words.length : 0, ...(out.audio.length > 1000 ? {} : { error: 'audio too short' }) };
+        } catch (e) {
+          const msg = String(e.message || e).replace(/(sk-or-[\w-]+|Bearer\s+\S+)/g, '[redacted]');
+          const hint = id === 'kokoro' && process.env.FLY_APP_NAME ? ' (Kokoro runs on the Mac only; expected on Fly)' : '';
+          return { ...base, ok: false, ms: Date.now() - t0, route: id === 'kokoro' ? 'local' : (ttsRoute(id) || 'missing'), error: `${id === 'kokoro' ? `Kokoro unreachable on ${KOKORO_BASE}` : msg}${hint}` };
+        }
+      }));
+      return send(res, 200, { checkedAt: new Date().toISOString(), phrase, results });
+    }
     // One endpoint for all three read-aloud voices. Kokoro proxies to KOKORO_BASE; the others use the free models.
     if (path === '/api/tts/speak' && req.method === 'POST') {
       let body;
