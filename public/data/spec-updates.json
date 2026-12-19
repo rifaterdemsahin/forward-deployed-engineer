@@ -19,7 +19,7 @@
       "change": "The 🔎 Research & topic group links the creator's external Google Images slideshow tool (opens in a new tab, like the Reverse response link).",
       "why": "The creator uses the tool while researching visuals, so it belongs next to the other research pages rather than in a bookmark.",
       "trigger": "Creator asked to add https://google-images-slideshow.fly.dev/ to the research menu.",
-      "pr": null
+      "pr": 22
     },
     {
       "version": "0.7.77",

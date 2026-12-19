@@ -348,7 +348,9 @@
       "status": "done",
       "owner": "claude",
       "note": "External link, opens in a new tab.",
-      "prs": []
+      "prs": [
+        22
+      ]
     }
   ]
 }
