@@ -19,7 +19,7 @@
       "change": "/media in Shoot & Previs uploads any kind of file (raw streamed upload, type sniffed from the bytes, ≤ 200 MB, free-space guard) to DATA_DIR/media and Azure <video>/media, links each file to script scenes or lines ({scene, line, quote}, red when the line changed), shows the script line by line with its media, and serves files inline with byte ranges.",
       "why": "Footage, audio, stills and documents were scattered; tying each file to the line it serves lets the edit and the shot list find the right media for every part of the script.",
       "trigger": "Creator asked for a media page in Shoot & Previs to upload different types of files and relate them to the parts of the script.",
-      "pr": null
+      "pr": 33
     },
     {
       "version": "0.7.88",
