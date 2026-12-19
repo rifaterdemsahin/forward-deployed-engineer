@@ -130,11 +130,27 @@ if have fly || have flyctl; then add fly deploy 0 1 "Fly.io CLI installed" ""
 else add fly deploy 0 0 "Fly.io CLI is not installed" "$( [ "$OS" = Darwin ] && echo 'brew install flyctl' || echo 'curl -L https://fly.io/install.sh | sh')"
 fi
 
+# ---- agents: Co-Producer sandbox toolchain (optional; installed in the E2B template) ----
+if have e2b; then add e2b agents 0 1 "$(e2b --version 2>/dev/null | first_line)" ""
+else add e2b agents 0 0 "E2B CLI is not installed" "npm install -g @e2b/cli"
+fi
+for a in claude codex kilo agy; do
+  case "$a" in
+    claude) fix="npm install -g @anthropic-ai/claude-code" ;;
+    codex) fix="npm install -g @openai/codex" ;;
+    kilo) fix="npm install -g @kilocode/cli" ;;
+    agy) fix="curl -fsSL https://antigravity.google/cli | bash" ;;
+  esac
+  if have "$a"; then add "$a" agents 0 1 "$($a --version 2>/dev/null | first_line)" ""
+  else add "$a" agents 0 0 "$a is not installed (Co-Producer sandbox agent)" "$fix"
+  fi
+done
+
 # ---- keys: presence only, never the value ----
-for k in FAL_KEY DEEPINFRA_API_KEY; do
+for k in FAL_KEY DEEPINFRA_API_KEY E2B_API_KEY; do
   eval "val=\${$k:-}"
   if [ -n "$val" ]; then add "$k" keys 0 1 "set for this shell" ""
-  else add "$k" keys 0 0 "not set (only needed for paid image steps)" "export $k=... in this shell only; never write it to a file"
+  else add "$k" keys 0 0 "not set" "export $k=... in this shell only; never write it to a file"
   fi
 done
 val=""

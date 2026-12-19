@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.56 · Co-Producer right-hand panel + persistent E2B sandbox (§29)
+
+- 🤝 Added the right-hand collapsible **Co-Producer** panel (`public/assets/coproducer.js`, `coproducer.css`, loaded by `nav.js` on every page) with **Stage · Chat · Files · Runs · Learn** tabs: live stage/next task/open kanban, DeepSeek via DeepInfra chat (deterministic local fallback), safe workspace file CRUD (protected paths, 512 KB cap, confirm before overwrite/delete), E2B sandbox controls (create/resume/pause/snapshot/kill) and command runs, and stage self-learning checkpoints.
+- ☁️ Added `GET/POST /api/co-producer/*` routes in `server.mjs` (`state`, `chat`, `files`, `file`, `jobs`, `exec`, `sandbox`, `learn`) with a local-only gate (Fly returns 403 `localOnly` unless `COPRODUCER_TOKEN` is set), store migration for chat/jobs/learn/sandbox, and per-exec key injection with redaction.
+- 🐳 Added the persistent E2B template `fde-coproducer` (`e2b/e2b.Dockerfile`: Node 22, Python, ffmpeg, gh, jq, rg, bubblewrap, Claude Code, Codex, Kilo Code, Antigravity, public repo snapshot) plus `tools/coproducer/env.sh`, `bootstrap.sh` (`fde-bootstrap`) and `verify.sh` (`fde-verify`). Keys come from Azure Key Vault at runtime; no secrets are baked in or written to disk. Kilo Code answered through `deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1214`; Codex answered with `CODEX_API_KEY`; Claude Code authenticated with `CLAUDE_CODE_OAUTH_TOKEN`; Antigravity CLI is installed and needs a one-time Google OAuth login (`agy login --no-browser`).
+- 🩺 Added `agents` checks to `tools/setup/doctor.sh` and eval cases for missing Co-Producer tools and key non-leakage; `tools/kokoro/env.sh` + `start.sh` now fall back to Docker Desktop when the Samsung volume is absent; templates include `e2b/**`.
+- 📌 Kanban: FDE12 done (Co-Producer + E2B); FDE13 next (Kokoro VO for 6 scenes + first draft render).
+
 ## 0.7.55 · Highlight & read with Kokoro on every page (§16, §17)
 
 - 🔊 Added **🔊 Read with Kokoro** to the text-selection popup on every page: highlight any text, then listen to it through the shared `KokoroCtl` helper (click again or choose a new selection to switch, stop works from the dock).

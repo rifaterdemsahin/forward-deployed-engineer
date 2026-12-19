@@ -893,4 +893,18 @@
     ks.src = '/assets/kokoro.js?v=' + (document.querySelector('meta[name="app-version"]')?.content || '');
     document.body.appendChild(ks);
   }
+
+  // Co-Producer right-hand panel (MASTER_SPEC §29): local-only, removes itself on the public Fly site.
+  const v = document.querySelector('meta[name="app-version"]')?.content || '';
+  if (!document.querySelector('link[href*="/assets/coproducer.css"]')) {
+    const cl = document.createElement('link');
+    cl.rel = 'stylesheet';
+    cl.href = '/assets/coproducer.css?v=' + v;
+    document.head.appendChild(cl);
+  }
+  if (!document.querySelector('script[src*="/assets/coproducer.js"]')) {
+    const cs = document.createElement('script');
+    cs.src = '/assets/coproducer.js?v=' + v;
+    document.body.appendChild(cs);
+  }
 })();

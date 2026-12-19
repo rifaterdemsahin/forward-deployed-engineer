@@ -17,7 +17,7 @@ The source of truth for production rules is [`spec/MASTER_SPEC.md`](spec/MASTER_
 | Tokens | Azure Key Vault `dp-kv-deliverypilot` (`FLY-API-TOKEN`, `FAL-API-KEY`), read with the `az` login on the creator's MacBook Pro. Never ask for a key in chat. |
 | Repo on the Mac | `~/projects/december-2026-video-1-long` |
 | Deploys | **Every merge to `main` deploys** through GitHub Actions (`.github/workflows/fly-deploy.yml`, repo secret `FLY_API_TOKEN`). Don't run `fly deploy` by hand unless Actions is down; then `caffeinate -i fly deploy -a {{APP_NAME}}` on the Mac (L03). |
-| Runs only on the Mac | Live-store writes, fal.ai, Canva media, Reverse Response. |
+| Runs only on the Mac | Live-store writes, fal.ai, Canva media, Reverse Response, and the Co-Producer panel + E2B sandbox control (Fly returns 403 `localOnly`). |
 | Standing rules | Every round: update the spec → commit → push → merge (that deploys; check the Actions run) → open `/review` (or the changed page). When the script changes, update every dependent place until `/dependencies` is green. |
 
 ## Commands
@@ -33,7 +33,9 @@ npm run new-video -- <dir> --title "…"   # create a new video workspace
 npm run spec:snapshot -- --label final   # freeze spec/ into spec-releases/ when a video is final
 curl -s localhost:8080/healthz    # {"ok":true,"version":"…"}
 curl -s localhost:8080/api/prereq-status   # Docker + Kokoro readiness
-bash tools/kokoro/start.sh        # Colima + Kokoro TTS on :8880
+bash tools/kokoro/start.sh        # Docker Desktop/Colima + Kokoro TTS on :8880
+source tools/coproducer/env.sh --check   # load Co-Producer/E2B/agent keys from Key Vault into this shell (values hidden)
+e2b template create fde-coproducer -p . -d e2b/e2b.Dockerfile --cpu-count 2 --memory-mb 4096   # rebuild after e2b/ or tools/coproducer changes
 npm run build:video               # VO → line-art → audio mix
 # deploy = merge to main (GitHub Actions, .github/workflows/fly-deploy.yml); fallback on the Mac: caffeinate -i fly deploy -a {{APP_NAME}}
 node tools/spec/lessons.mjs write # regenerate spec/LESSONS.md after editing public/data/lessons.json
@@ -46,7 +48,7 @@ node tools/spec/lessons.mjs write # regenerate spec/LESSONS.md after editing pub
 - **Version stamping.** Write `{{APP_VERSION}}` in HTML for the meta tag and `?v=` asset links. The server replaces it from `package.json`. Never hard-code a version.
 - **Styling.** Use the classes in `public/assets/site.css` (`card`, `grid cols-3`, `btn`, `pill green|gold`, `stat`, `toolbar`) and the palette in MASTER_SPEC §2. No inline colour values that duplicate the palette.
 - **APIs.** Add routes in the router in `server.mjs`, return through `send(res, status, json)`, validate and clamp all input (see `sanitizeScenes`). Persist metadata only through `readStore` / `writeStore` under `DATA_DIR`; large binaries (the Canva PDF at `DATA_DIR/canva/source.pdf`) sit beside the store under `DATA_DIR`, with their name/size/date recorded in the store.
-- **Local-only services.** Docker, Kokoro (`:8880`), Ollama and mflux exist only on the developer's Mac. Checks against them must time out quickly and fail soft. They will fail on Fly.io, and that's expected.
+- **Local-only services.** Docker, Kokoro (`:8880`), Ollama and mflux exist only on the developer's Mac. Checks against them must time out quickly and fail soft. They will fail on Fly.io, and that's expected. The Co-Producer panel and E2B sandbox control are local-only too: `/api/co-producer/*` returns 403 `localOnly` on Fly unless `COPRODUCER_TOKEN` is set, and the panel removes itself on that response.
 
 ## Keep the kanban in sync (spec §27)
 
@@ -58,6 +60,7 @@ Every feature the user asks for gets written back into [`spec/MASTER_SPEC.md`](s
 
 - `/api/prereq-status` + `/kokoro` stages for local service readiness and notifications (spec §8).
 - **Machine doctor (spec §8.1):** a new tool the pipeline needs gets a check in `tools/setup/doctor.sh` (group, exact fix, never print secrets, never install) and an eval case in `spec/evals/prereqs/cases.json`; `npm run check` runs the evals.
+- **Co-Producer panel + persistent E2B sandbox (spec §29):** `public/assets/coproducer.js` + `coproducer.css` (loaded by `nav.js` on every page; right-hand collapsible Stage · Chat · Files · Runs · Learn) talk to `/api/co-producer/*` in `server.mjs`. Local-only by default (Fly returns 403 `localOnly` unless `COPRODUCER_TOKEN` is set); file CRUD clamps to `ROOT`, blocks `.git`, root `data/`, `.env*`, keys and logs, caps 512 KB, and asks before overwrite/delete (`confirm:true`). Chat uses DeepSeek over DeepInfra (`DEEPINFRA_API_KEY`), with a deterministic local fallback. `e2b/e2b.Dockerfile` builds the `fde-coproducer` template (Node 22, Python, ffmpeg, gh, jq, rg, bubblewrap, Claude Code, Codex, Kilo Code, Antigravity, public repo snapshot); `tools/coproducer/env.sh` reads keys from Key Vault into the shell only, `bootstrap.sh` (`fde-bootstrap`) pulls the repo and writes env-referencing agent configs, and `verify.sh` (`fde-verify`) checks versions and key presence. Keys are injected per `e2b sandbox exec -e` (create-time `-e` does not persist) and redacted from errors. Antigravity CLI is OAuth-only (`agy login --no-browser` once in the sandbox).
 - **Templates (spec §15):** never hand-edit `spec/templates/workspace/` or `manifest.json`; change the live workspace and run `npm run templates:update`. Generic starter files live in `spec/templates/starter/`. New pages start from `spec/templates/starter/public/_blank.html`. If you add a name, place or other story-specific word, add it to `review` in `spec/templates/tokens.json`.
 - Local ↔ Fly.io sync (`syncDoc`, `mergeVersions`, `/api/sync`, spec §13): never write versions straight into `data/scripts.json`. Go through the API so they sync. When testing, use `SYNC_URL=off` and a temp `DATA_DIR` so test versions don't reach the live site.
 - `/api/workflow` + `public/assets/bell.js` for the stage tracker and reminders on every page (spec §12).
@@ -141,4 +144,5 @@ Before editing anything in `public/video/`, read [`public/video/AGENTS.md`](publ
 | Seed scripts | `spec/skills/{{SKILL_DIR}}/example/script-*.json` |
 | Previs frames and prompts | `spec/skills/{{SKILL_DIR}}/src/previs.py`, `public/previs/` |
 | Voiceover | `tools/kokoro/`, `public/video/assets/audio/vo/` |
+| Co-Producer + E2B sandbox | `public/assets/coproducer.js`, `coproducer.css`, `server.mjs` (`/api/co-producer/*`), `e2b/e2b.Dockerfile`, `tools/coproducer/` |
 | Deployment | `Dockerfile`, `fly.toml` |

@@ -40,6 +40,12 @@
     { "id": "text-report-not-ready", "why": "The text report marks FAIL and ends with the next step.",
       "machine": { "os": "Darwin", "missing": ["node"] }, "args": ["--no-network"],
       "expect": { "exit": 1, "outputHas": ["FAIL node", "-> brew install node@20", "Not ready:"] } },
+    { "id": "coproducer-tools-missing", "why": "Missing Co-Producer/E2B agent tools are optional warnings with exact install commands.",
+      "machine": { "os": "Darwin" }, "args": ["--json", "--no-network"],
+      "expect": { "exit": 0, "checks": { "e2b": { "ok": false, "fix": "npm install -g @e2b/cli" }, "claude": { "ok": false, "fix": "npm install -g @anthropic-ai/claude-code" }, "codex": { "ok": false, "fix": "npm install -g @openai/codex" }, "kilo": { "ok": false, "fix": "npm install -g @kilocode/cli" }, "agy": { "ok": false, "fix": "curl -fsSL https://antigravity.google/cli | bash" } } } },
+    { "id": "e2b-key-never-leaks", "why": "The E2B key is reported as set and its value never appears in the output.",
+      "machine": { "os": "Darwin" }, "env": { "E2B_API_KEY": "e2b_EVAL_SECRET_789" }, "args": ["--json", "--no-network"],
+      "expect": { "exit": 0, "checks": { "E2B_API_KEY": { "ok": true } }, "outputExcludes": ["EVAL_SECRET"] } },
     { "id": "unknown-option", "why": "A typo in the options fails fast with exit 2 instead of running half the checks.",
       "machine": { "os": "Darwin" }, "args": ["--jsn"],
       "expect": { "exit": 2, "outputHas": ["unknown option"] } }

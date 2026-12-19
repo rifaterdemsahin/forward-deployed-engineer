@@ -3,10 +3,10 @@
 import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir, stat, readdir, rm } from 'node:fs/promises';
 import { existsSync, readFileSync, createReadStream } from 'node:fs';
-import { extname, join, normalize, resolve, sep } from 'node:path';
+import { dirname, extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { randomUUID } from 'node:crypto';
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { cellPlan } from './public/assets/xsheet-plan.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)));
@@ -137,11 +137,28 @@ async function rendersStatus() {
 }
 
 // ---------- Kokoro local controls ----------
-function runCmd(cmd, args, timeout = 120000) {
+// stdin is ignored so CLIs such as `e2b sandbox exec` do not wait for EOF on a pipe.
+function runCmd(cmd, args, timeout = 120000, env = process.env) {
   return new Promise((resolve) => {
-    execFile(cmd, args, { timeout, maxBuffer: 2 * 1024 * 1024 }, (err, stdout, stderr) => {
-      resolve({ ok: !err, stdout: String(stdout || '').trim().slice(0, 4000), stderr: String(stderr || '').trim().slice(0, 4000), error: err ? (err.message || 'failed') : null });
-    });
+    let out = '', err = '', done = false, timer = null;
+    const cap = 4 * 1024 * 1024;
+    let child;
+    const finish = (ok, error) => {
+      if (done) return;
+      done = true;
+      if (timer) clearTimeout(timer);
+      resolve({ ok, stdout: out.trim().slice(0, 12000), stderr: err.trim().slice(0, 4000), error: error ? String(error).slice(0, 500) : null });
+    };
+    try {
+      child = spawn(cmd, args, { env, stdio: ['ignore', 'pipe', 'pipe'] });
+    } catch (e) {
+      return finish(false, e.message || 'failed');
+    }
+    child.stdout.on('data', (d) => { if (out.length < cap) out += d; });
+    child.stderr.on('data', (d) => { if (err.length < cap) err += d; });
+    child.on('error', (e) => finish(false, e.message || 'failed'));
+    child.on('close', (code, signal) => finish(code === 0, code === 0 ? null : `exit ${code ?? signal}`));
+    timer = setTimeout(() => { try { child.kill('SIGKILL'); } catch {} finish(false, 'timeout'); }, timeout);
   });
 }
 async function waitForKokoro(limitMs = 60000) {
@@ -682,6 +699,300 @@ function defaultPrevis() {
 }
 function defaultScriptNotes() {
   return { general: '', scenes: {}, updatedAt: null };
+}
+
+// ---------- Co-Producer panel + persistent E2B sandbox (MASTER_SPEC §29) ----------
+// The right-hand panel on every page reads/writes the workspace through these helpers. Secrets are
+// never stored in the browser or the store; the server resolves E2B_API_KEY / DEEPINFRA_API_KEY from
+// its environment (local Mac: tools/coproducer/env.sh reads Key Vault). On Fly.io the routes are
+// local-only unless COPRODUCER_TOKEN is set as an encrypted Fly secret.
+function defaultCoproducer() {
+  return {
+    messages: [],
+    jobs: [],
+    learn: {},
+    sandbox: { id: null, template: process.env.E2B_TEMPLATE || 'fde-coproducer', updatedAt: null, lastState: null },
+    updatedAt: null,
+  };
+}
+
+const CP_STAGE_CHECKPOINTS = {
+  research: ['What makes a topic "high-pull" instead of a guess?', 'Why does every claim need a primary source and a source tag?', 'What is the difference between audience attention and competitor distraction?'],
+  script: ['Why must every claim trace to research or a recording you made?', 'Why do we borrow structure from a reference video, never its lines or numbers?', 'Why is a named save different from an autosave?'],
+  storyboard: ['Why decide framing and layout zones before shooting?', 'Why does one concept get exactly one emoji?', 'What makes a B-roll shot worth capturing?'],
+  previs: ['Why generate a draft voiceover and animatic before recording A-roll?', 'What does a HyperFrames render actually contain (frames, captions, audio)?', 'Why review frames before watching the MP4?'],
+  shoot: ['What does a green-screen key test tell you before the full shoot?', 'Why record master audio separately from the camera?', 'What is a slate and why does it help the edit?'],
+  review: ['What is the difference between a P0 and a P2 fix?', 'Why must frames and render stay in sync with the script?', 'What does the critic pass look for that a human reviewer might miss?'],
+  publish: ['Why is the Review PDF sign-off a hard gate before upload?', 'Why should a thumbnail and title open a curiosity gap without spoiling the answer?', 'Why run a capped cold-audience ad test instead of boosting the whole audience?'],
+  retro: ['Which metric tells you whether the ad paid for itself?', 'What is the difference between paid and organic retention?', 'Why freeze the spec after the video is final?'],
+};
+const CP_STAGE_ACTIONS = {
+  research: 'Pick the highest-pull question and verify one primary source on /research.',
+  script: 'Read the latest version aloud and resolve one open script task.',
+  storyboard: 'Mark one scene\'s shot, framing and visual motif on /storyboard.',
+  previs: 'Start Kokoro on :8880, generate one scene\'s VO, then render the draft.',
+  shoot: 'Pass G1 on /checkpoints and record one clean take with /prompter.',
+  review: 'Watch the latest render and log one P0 fix on /review.',
+  publish: 'Confirm the Review PDF, then prepare the thumbnail and pinned comment.',
+  retro: 'Record paid vs organic results and one learning on /retro.',
+};
+
+function e2bEnv() {
+  const extra = [process.env.HOME ? join(process.env.HOME, '.local/bin') : '', '/opt/homebrew/bin', '/usr/local/bin'].filter(Boolean);
+  return { ...process.env, PATH: [...extra, process.env.PATH || ''].join(':') };
+}
+function e2bBin() {
+  const local = process.env.HOME ? join(process.env.HOME, '.local/bin', 'e2b') : '';
+  return process.env.E2B_BIN || (local && existsSync(local) ? local : 'e2b');
+}
+const CP_SECRET_ENVS = ['DEEPINFRA_API_KEY', 'ANTHROPIC_API_KEY', 'CLAUDE_CODE_OAUTH_TOKEN', 'OPENAI_API_KEY', 'CODEX_API_KEY', 'GEMINI_API_KEY', 'KILO_API_KEY', 'GH_TOKEN', 'GITHUB_TOKEN', 'DEEPSEEK_API_KEY'];
+function cpRedact(value) {
+  let out = String(value ?? '');
+  for (const k of CP_SECRET_ENVS) {
+    const v = process.env[k];
+    if (v && v.length > 6) out = out.split(v).join('[redacted]');
+  }
+  return out;
+}
+function coProducerAllowed(req) {
+  const token = String(process.env.COPRODUCER_TOKEN || '');
+  if (process.env.FLY_APP_NAME && !token) return { ok: false, localOnly: true, error: 'Co-Producer runs on the local Mac workspace only. Start the local server on your Mac.' };
+  if (!token) {
+    const addr = String((req.socket && req.socket.remoteAddress) || '');
+    const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(addr);
+    if (!local) return { ok: false, needsToken: true, error: 'Co-Producer is local-only; set COPRODUCER_TOKEN to allow remote access.' };
+    return { ok: true };
+  }
+  const given = String(req.headers['x-coproducer-token'] || req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+  return given === token ? { ok: true } : { ok: false, needsToken: true, error: 'Co-Producer token required (send x-coproducer-token).' };
+}
+function coProducerGate(req, res) {
+  const gate = coProducerAllowed(req);
+  if (gate.ok) return true;
+  send(res, gate.localOnly ? 403 : 401, { ok: false, error: gate.error, localOnly: !!gate.localOnly, needsToken: !!gate.needsToken });
+  return false;
+}
+const CP_SENSITIVE = [
+  /(^|\/)\.git(\/|$)/, /(^|\/)node_modules(\/|$)/, /(^|\/)\.fly(\/|$)/, /^data(\/|$)/,
+  /(^|\/)\.env($|\.)/, /\.pem$/i, /\.key$/i, /\.p12$/i, /\.log$/i,
+];
+function cpSafePath(rel) {
+  let p = String(rel ?? '').replace(/\\/g, '/').trim();
+  if (!p || p === '.') return { rel: '', abs: ROOT };
+  if (p.startsWith('/') || p.includes('\0')) return { error: 'invalid path' };
+  p = p.replace(/^\.\/+/, '').replace(/\/+/g, '/').replace(/\/$/, '');
+  if (p.split('/').some((s) => !s || s === '.' || s === '..')) return { error: 'invalid path' };
+  if (CP_SENSITIVE.some((re) => re.test(p))) return { error: 'path is protected' };
+  const abs = resolve(ROOT, p);
+  if (abs !== ROOT && !abs.startsWith(ROOT + sep)) return { error: 'outside workspace' };
+  return { rel: p, abs };
+}
+async function cpListDir(rel) {
+  const safe = cpSafePath(rel);
+  if (safe.error) return { error: safe.error };
+  const info = await stat(safe.abs).catch(() => null);
+  if (!info || !info.isDirectory()) return { error: 'not a directory' };
+  const names = (await readdir(safe.abs, { withFileTypes: true })).filter((d) => {
+    const child = safe.rel ? `${safe.rel}/${d.name}` : d.name;
+    return !CP_SENSITIVE.some((re) => re.test(child));
+  }).sort((a, b) => (a.isDirectory() === b.isDirectory() ? a.name.localeCompare(b.name) : a.isDirectory() ? -1 : 1)).slice(0, 200);
+  const entries = [];
+  for (const d of names) {
+    const childRel = safe.rel ? `${safe.rel}/${d.name}` : d.name;
+    const s = await stat(join(safe.abs, d.name)).catch(() => null);
+    entries.push({ name: d.name, path: childRel, dir: d.isDirectory(), bytes: s ? s.size : 0, at: s ? s.mtime.toISOString() : null });
+  }
+  return { ok: true, path: safe.rel, entries };
+}
+async function cpReadFile(rel) {
+  const safe = cpSafePath(rel);
+  if (safe.error) return { error: safe.error };
+  if (!safe.rel) return { error: 'file path required' };
+  const info = await stat(safe.abs).catch(() => null);
+  if (!info || !info.isFile()) return { error: 'not a file' };
+  if (info.size > 512 * 1024) return { error: 'file is too large for the panel editor (512 KB limit)', bytes: info.size };
+  const buf = await readFile(safe.abs);
+  if (buf.includes(0)) return { error: 'binary file — use a media viewer', bytes: info.size };
+  return { ok: true, path: safe.rel, bytes: info.size, at: info.mtime.toISOString(), content: buf.toString('utf8') };
+}
+async function cpWriteFile(rel, content, confirm) {
+  const safe = cpSafePath(rel);
+  if (safe.error) return { error: safe.error };
+  if (!safe.rel) return { error: 'file path required' };
+  const exists = await stat(safe.abs).catch(() => null);
+  if (exists && exists.isDirectory()) return { error: 'path is a directory' };
+  if (exists && !confirm) return { error: 'file exists — confirm overwrite', needsConfirm: true };
+  if (Buffer.byteLength(content, 'utf8') > 512 * 1024) return { error: 'content too large (512 KB limit)' };
+  await mkdir(dirname(safe.abs), { recursive: true });
+  await writeFile(safe.abs, content, 'utf8');
+  const info = await stat(safe.abs);
+  return { ok: true, path: safe.rel, created: !exists, bytes: info.size, at: info.mtime.toISOString() };
+}
+async function cpDeleteFile(rel, confirm) {
+  const safe = cpSafePath(rel);
+  if (safe.error) return { error: safe.error };
+  if (!safe.rel) return { error: 'file path required' };
+  if (!confirm) return { error: 'confirm: true required to delete', needsConfirm: true };
+  const info = await stat(safe.abs).catch(() => null);
+  if (!info || !info.isFile()) return { error: 'not a file' };
+  await rm(safe.abs);
+  return { ok: true, path: safe.rel, deleted: true };
+}
+let cpSandboxCache = { at: 0, value: null };
+async function cpSandboxStatus(store, force = false) {
+  const template = process.env.E2B_TEMPLATE || 'fde-coproducer';
+  const id = (store && store.coproducer && store.coproducer.sandbox && store.coproducer.sandbox.id) || null;
+  const keySet = !!process.env.E2B_API_KEY;
+  if (!force && cpSandboxCache.value && Date.now() - cpSandboxCache.at < 15000) return { ...cpSandboxCache.value, sandboxId: id, template, running: id ? (cpSandboxCache.value.sandboxes || []).includes(id) : false };
+  let cli = false, templates = [], sandboxes = [], error = null;
+  if (keySet) {
+    const env = e2bEnv();
+    const t = await runCmd(e2bBin(), ['template', 'list'], 15000, env);
+    cli = t.ok || /Private|Public/i.test(t.stdout + t.stderr);
+    if (t.ok) templates = t.stdout.split('\n').map((l) => l.match(/^\s*(?:Private|Public)\s+(\S+)\s+(\S+)/)).filter(Boolean).map((m) => ({ id: m[1], name: m[2] }));
+    const s = await runCmd(e2bBin(), ['sandbox', 'list', '-f', 'json'], 15000, env);
+    if (s.ok) {
+      try {
+        const j = JSON.parse(s.stdout);
+        const arr = Array.isArray(j) ? j : (j.sandboxes || j.data || []);
+        sandboxes = arr.map((x) => String(x.sandboxID || x.sandboxId || x.id || '')).filter(Boolean);
+      } catch { sandboxes = s.stdout.split('\n').map((l) => (l.match(/^(sbx_[a-z0-9]+|[a-z0-9]{15,})\b/i) || [])[1]).filter(Boolean); }
+    }
+    if (!t.ok && t.error) error = t.error;
+  }
+  const value = { cli, keySet, template, templates, sandboxes, running: id ? sandboxes.includes(id) : false, sandboxId: id, error };
+  cpSandboxCache = { at: Date.now(), value };
+  return value;
+}
+async function cpCreateSandbox(store, opts = {}) {
+  if (!process.env.E2B_API_KEY) return { error: 'E2B_API_KEY is not set. Run: source tools/coproducer/env.sh' };
+  const tpl = /^[\w-]{2,60}$/.test(String(opts.template || '')) ? String(opts.template) : (process.env.E2B_TEMPLATE || 'fde-coproducer');
+  const secs = Math.max(300, Math.min(86400, Number(opts.timeout) || 3600));
+  const before = await cpSandboxStatus(store, true);
+  // Keys are NOT passed at create time (they do not persist into `sandbox exec`); cpExec injects
+  // them per command with `-e` from the local server environment and redacts them from errors.
+  const args = ['sandbox', 'create', '--detach', '--timeout', String(secs), '--lifecycle.ontimeout', 'pause', '--lifecycle.autoresume', tpl];
+  const r = await runCmd(e2bBin(), args, 120000, e2bEnv());
+  if (!r.ok) return { error: cpRedact(r.error || 'sandbox create failed'), stderr: cpRedact(r.stderr), stdout: cpRedact(r.stdout) };
+  let id = (r.stdout.match(/\b(?:sbx_)?[a-z0-9]{20,22}\b/i) || [])[0] || '';
+  if (!id) {
+    const after = await cpSandboxStatus(store, true);
+    id = (after.sandboxes || []).find((x) => !(before.sandboxes || []).includes(x)) || '';
+  }
+  if (!id) return { error: 'sandbox created but its ID was not found in the CLI output', stdout: cpRedact(r.stdout) };
+  store.coproducer.sandbox = { id, template: tpl, timeout: secs, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), lastState: 'running' };
+  cpSandboxCache = { at: 0, value: null };
+  return { ok: true, sandboxId: id, template: tpl, stdout: cpRedact(r.stdout) };
+}
+async function cpSandboxAction(store, action, body = {}) {
+  const cp = store.coproducer;
+  const id = cp.sandbox && cp.sandbox.id;
+  if (action === 'create') return cpCreateSandbox(store, body);
+  if (action === 'status') return { status: await cpSandboxStatus(store, true) };
+  if (!id) return { error: 'No sandbox yet — create one first.' };
+  if (!process.env.E2B_API_KEY) return { error: 'E2B_API_KEY is not set. Run: source tools/coproducer/env.sh' };
+  if (action === 'kill' && body.confirm !== true) return { error: 'confirm: true required to kill the sandbox', needsConfirm: true };
+  let args;
+  if (action === 'snapshot') {
+    args = ['sandbox', 'snapshot', 'create', id];
+    const nm = String(body.name || '').replace(/[^\w.-]/g, '').slice(0, 40);
+    if (nm) args.push('-n', nm);
+  } else if (['resume', 'pause', 'kill'].includes(action)) args = ['sandbox', action, id];
+  else return { error: 'unknown action (create, status, resume, pause, kill, snapshot)' };
+  const r = await runCmd(e2bBin(), args, action === 'snapshot' ? 180000 : 60000, e2bEnv());
+  if (!r.ok) return { error: cpRedact(r.error || `e2b sandbox ${action} failed`), stderr: cpRedact(r.stderr), stdout: cpRedact(r.stdout) };
+  if (action === 'kill') cp.sandbox = { ...cp.sandbox, id: null, lastState: 'killed', updatedAt: new Date().toISOString() };
+  else cp.sandbox = { ...cp.sandbox, lastState: action === 'snapshot' ? 'snapshotted' : action === 'resume' ? 'running' : action === 'pause' ? 'paused' : cp.sandbox.lastState, updatedAt: new Date().toISOString() };
+  cpSandboxCache = { at: 0, value: null };
+  return { ok: true, sandboxId: cp.sandbox.id, action, stdout: cpRedact(r.stdout) };
+}
+async function cpExec(store, opts = {}) {
+  const sandboxId = store.coproducer.sandbox && store.coproducer.sandbox.id;
+  if (!sandboxId) return { error: 'No E2B sandbox yet — create one in the Runs tab first.' };
+  if (!process.env.E2B_API_KEY) return { error: 'E2B_API_KEY is not set. Run: source tools/coproducer/env.sh' };
+  const command = String(opts.cmd || '').trim();
+  if (!command || command.length > 4000) return { error: 'command required (max 4000 chars)' };
+  const dir = String(opts.cwd || '/home/user/{{APP_NAME}}').replace(/[^\w./-]/g, '') || '/home/user/{{APP_NAME}}';
+  const secs = Math.max(5, Math.min(300, Number(opts.timeout) || 120));
+  const args = ['sandbox', 'exec', '-c', dir];
+  for (const k of CP_SECRET_ENVS) {
+    let v = process.env[k];
+    if (!v && k === 'CODEX_API_KEY') v = process.env.OPENAI_API_KEY;
+    if (!v && k === 'GITHUB_TOKEN') v = process.env.GH_TOKEN;
+    if (v) args.push('-e', `${k}=${v}`);
+  }
+  args.push(sandboxId, 'bash', '-lc', command);
+  const r = await runCmd(e2bBin(), args, secs * 1000, e2bEnv());
+  const job = { id: randomUUID().slice(0, 8), cmd: command, cwd: dir, sandboxId, ok: r.ok, stdout: cpRedact(r.stdout), stderr: cpRedact(r.stderr), error: cpRedact(r.error), at: new Date().toISOString() };
+  store.coproducer.jobs = [job, ...(store.coproducer.jobs || [])].slice(0, 40);
+  return { ok: r.ok, job };
+}
+function cpLearn(store, stageId) {
+  const saved = (store.coproducer && store.coproducer.learn) || {};
+  const qs = CP_STAGE_CHECKPOINTS[stageId] || CP_STAGE_CHECKPOINTS.script;
+  return qs.map((question, i) => {
+    const id = `${stageId}:${i}`;
+    return { id, stage: stageId, question, answer: (saved[id] && saved[id].answer) || '', done: !!(saved[id] && saved[id].done), updatedAt: (saved[id] && saved[id].updatedAt) || null };
+  });
+}
+async function cpWorkflowSummary(store) {
+  const wf = await workflowView(store);
+  const current = wf.stages.find((s) => s.id === wf.current) || wf.stages[0] || null;
+  const latest = store.ours && store.ours.versions && store.ours.versions.length ? store.ours.versions[store.ours.versions.length - 1] : null;
+  const board = await mergeKanban(store.kanban);
+  const openCards = (board.cards || []).filter((c) => c.status !== 'done').slice(0, 12).map((c) => ({ id: c.id, title: c.title, status: c.status, owner: c.owner || '', note: c.note || '' }));
+  return {
+    current: wf.current,
+    stage: current ? { id: current.id, name: current.name, emoji: current.emoji, page: current.page, goal: current.goal, doneWhen: current.doneWhen, status: current.status, progress: current.progress, total: current.tasks.length, nextTask: wf.next } : null,
+    stages: wf.stages.map((s) => ({ id: s.id, name: s.name, emoji: s.emoji, status: s.status, progress: s.progress, total: s.tasks.length })),
+    next: wf.next, note: wf.note || '',
+    script: latest ? { label: latest.label, scenes: latest.scenes.length, words: latest.scenes.reduce((n, s) => n + countWords(s.vo), 0) } : null,
+    openCards,
+  };
+}
+function cpFallbackReply(summary) {
+  const st = summary.stage || {};
+  const next = summary.next ? `${summary.next.t}${summary.next.page ? ` (${summary.next.page})` : ''}` : 'all stage tasks are done — move to the next stage.';
+  const checkpoint = (CP_STAGE_CHECKPOINTS[st.id] || CP_STAGE_CHECKPOINTS.script)[0];
+  const action = CP_STAGE_ACTIONS[st.id] || 'Refresh the stage and pick the smallest next task.';
+  return `🤝 Current stage: ${st.emoji || ''} ${st.name || summary.current} (${st.progress ?? 0}/${st.total ?? 0} tasks done).\n\nNext task: ${next}\n\nTry now: ${action}\n\nSelf-learning checkpoint: ${checkpoint}\n\n(DeepInfra key is not set in this shell, so this reply came from the local producer logic. Run "source tools/coproducer/env.sh" before "npm start" to use DeepSeek.)`;
+}
+async function cpReply(store, summary, text) {
+  const key = process.env.DEEPINFRA_API_KEY;
+  const model = process.env.COPRODUCER_MODEL || 'deepseek-ai/DeepSeek-V4.1-Flash-1214';
+  if (key) {
+    const sys = `You are the Co-Producer for the "{{VIDEO_TITLE}}" video workspace (a static site + JSON API).
+Be proactive, concise (at most 180 words), and concrete. Always: (1) confirm the current stage, (2) name the single next task, (3) suggest one self-learning checkpoint, (4) ask before destructive deletes or overwrites. Never invent facts, numbers or results; keep [CONFIRM]/[PROOF] markers. Never ask for or print secrets. You can propose file edits and E2B commands, but only the panel's APIs execute them.
+Workspace state: ${JSON.stringify(summary).slice(0, 3000)}`;
+    try {
+      const history = (store.coproducer.messages || []).slice(-8).map((m) => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.text || '').slice(0, 4000) }));
+      const r = await fetch('https://api.deepinfra.com/v1/openai/chat/completions', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
+        body: JSON.stringify({ model, messages: [{ role: 'system', content: sys }, ...history], temperature: 0.4, max_tokens: 600 }),
+        signal: AbortSignal.timeout(45000),
+      });
+      if (r.ok) {
+        const j = await r.json();
+        const reply = String((j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '').trim().slice(0, 6000);
+        if (reply) return { text: reply, provider: `deepinfra:${model}` };
+      }
+    } catch { /* fall through to the local reply */ }
+  }
+  return { text: cpFallbackReply(summary), provider: 'local' };
+}
+async function cpState(store) {
+  const summary = await cpWorkflowSummary(store);
+  const sandbox = await cpSandboxStatus(store);
+  return {
+    ok: true,
+    ...summary,
+    sandbox,
+    learn: cpLearn(store, summary.current),
+    messages: (store.coproducer.messages || []).slice(-40),
+    jobs: (store.coproducer.jobs || []).slice(0, 10),
+    updatedAt: store.coproducer.updatedAt || null,
+  };
 }
 const countWords = (t) => ((t || '').match(/\b[\w’'-]+\b/g) || []).length;
 const cleanText = (v, max = 4000) => String(v ?? '').replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').slice(0, max);
@@ -1651,6 +1962,11 @@ async function readStore() {
     existing.avatar = existing.avatar || defaultAvatar();
     existing.layouts = existing.layouts || defaultLayouts();
     existing.iteration = existing.iteration || defaultIteration();
+    existing.coproducer = existing.coproducer || defaultCoproducer();
+    existing.coproducer.messages = Array.isArray(existing.coproducer.messages) ? existing.coproducer.messages : [];
+    existing.coproducer.jobs = Array.isArray(existing.coproducer.jobs) ? existing.coproducer.jobs : [];
+    existing.coproducer.learn = existing.coproducer.learn && typeof existing.coproducer.learn === 'object' ? existing.coproducer.learn : {};
+    existing.coproducer.sandbox = existing.coproducer.sandbox && typeof existing.coproducer.sandbox === 'object' ? existing.coproducer.sandbox : { id: null, template: process.env.E2B_TEMPLATE || 'fde-coproducer', updatedAt: null, lastState: null };
     existing.okr = existing.okr || { progress: { ticks: {}, rounds: 0, notes: {}, total: 0, updatedAt: null } };
     if (!existing.okr.progress) existing.okr.progress = { ticks: {}, rounds: 0, notes: {}, total: 0, updatedAt: null };
     // One-time privacy migration (MASTER_SPEC §21 lesson L17): the shoot-day location is public, so it becomes the generic "Home studio".
@@ -1688,6 +2004,7 @@ async function readStore() {
     avatar: defaultAvatar(),
     layouts: defaultLayouts(),
     iteration: defaultIteration(),
+    coproducer: defaultCoproducer(),
     okr: { progress: { ticks: {}, rounds: 0, notes: {}, total: 0, updatedAt: null } },
   };
   for (const key of DOCS_KEYS) {
@@ -2184,6 +2501,119 @@ const server = createServer(async (req, res) => {
     }
 
     if (path === '/api/workflow' && req.method === 'GET') return send(res, 200, await workflowView(await readStore()));
+
+    // ---------- Co-Producer panel + persistent E2B sandbox (MASTER_SPEC §29) ----------
+    if (path.startsWith('/api/co-producer/')) {
+      if (!coProducerGate(req, res)) return;
+      const store = await readStore();
+      store.coproducer = store.coproducer || defaultCoproducer();
+      store.coproducer.messages = Array.isArray(store.coproducer.messages) ? store.coproducer.messages : [];
+      store.coproducer.jobs = Array.isArray(store.coproducer.jobs) ? store.coproducer.jobs : [];
+      store.coproducer.learn = store.coproducer.learn && typeof store.coproducer.learn === 'object' ? store.coproducer.learn : {};
+      store.coproducer.sandbox = store.coproducer.sandbox && typeof store.coproducer.sandbox === 'object' ? store.coproducer.sandbox : { id: null, template: process.env.E2B_TEMPLATE || 'fde-coproducer', updatedAt: null, lastState: null };
+
+      if (path === '/api/co-producer/state' && req.method === 'GET') {
+        return send(res, 200, await cpState(store));
+      }
+      if (path === '/api/co-producer/chat' && req.method === 'GET') {
+        return send(res, 200, { ok: true, messages: store.coproducer.messages || [] });
+      }
+      if (path === '/api/co-producer/chat' && req.method === 'POST') {
+        let body;
+        try { body = JSON.parse(await readBody(req, 32 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
+        const text = String(body.message ?? body.text ?? '').trim().slice(0, 4000);
+        if (!text) return send(res, 400, { error: 'message required' });
+        const now = new Date().toISOString();
+        store.coproducer.messages = [...store.coproducer.messages, { id: randomUUID(), role: 'user', text, at: now }].slice(-80);
+        const summary = await cpWorkflowSummary(store);
+        const reply = await cpReply(store, summary, text);
+        store.coproducer.messages.push({ id: randomUUID(), role: 'assistant', text: reply.text, provider: reply.provider, at: new Date().toISOString() });
+        store.coproducer.messages = store.coproducer.messages.slice(-80);
+        store.coproducer.updatedAt = new Date().toISOString();
+        store.activity.push({ id: randomUUID(), at: store.coproducer.updatedAt, action: 'co-producer chat', detail: text.slice(0, 120) });
+        store.activity = store.activity.slice(-300);
+        await writeStore(store);
+        return send(res, 200, { ok: true, reply: reply.text, provider: reply.provider, messages: store.coproducer.messages });
+      }
+      if (path === '/api/co-producer/files' && req.method === 'GET') {
+        const r = await cpListDir(url.searchParams.get('path') || '');
+        return send(res, r.error ? 400 : 200, r);
+      }
+      if (path === '/api/co-producer/file' && req.method === 'GET') {
+        const r = await cpReadFile(url.searchParams.get('path') || '');
+        return send(res, r.error ? 400 : 200, r);
+      }
+      if (path === '/api/co-producer/file' && req.method === 'POST') {
+        let body;
+        try { body = JSON.parse(await readBody(req, 640 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
+        const r = await cpWriteFile(body.path, String(body.content ?? ''), body.confirm === true);
+        if (r.ok) {
+          store.activity.push({ id: randomUUID(), at: new Date().toISOString(), action: r.created ? 'file created' : 'file updated', detail: r.path });
+          store.activity = store.activity.slice(-300);
+          await writeStore(store);
+        }
+        return send(res, r.error ? (r.needsConfirm ? 409 : 400) : 200, r);
+      }
+      if (path === '/api/co-producer/file' && req.method === 'DELETE') {
+        let body;
+        try { body = JSON.parse(await readBody(req, 8 * 1024)); } catch { body = {}; }
+        const target = body.path || url.searchParams.get('path') || '';
+        const r = await cpDeleteFile(target, body.confirm === true);
+        if (r.ok) {
+          store.activity.push({ id: randomUUID(), at: new Date().toISOString(), action: 'file deleted', detail: r.path });
+          store.activity = store.activity.slice(-300);
+          await writeStore(store);
+        }
+        return send(res, r.error ? (r.needsConfirm ? 409 : 400) : 200, r);
+      }
+      if (path === '/api/co-producer/jobs' && req.method === 'GET') {
+        return send(res, 200, { ok: true, jobs: store.coproducer.jobs || [] });
+      }
+      if (path === '/api/co-producer/exec' && req.method === 'POST') {
+        let body;
+        try { body = JSON.parse(await readBody(req, 16 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
+        const r = await cpExec(store, body);
+        if (r.error) return send(res, 400, r);
+        store.coproducer.updatedAt = new Date().toISOString();
+        store.activity.push({ id: randomUUID(), at: store.coproducer.updatedAt, action: 'co-producer exec', detail: r.job.cmd.slice(0, 120) });
+        store.activity = store.activity.slice(-300);
+        await writeStore(store);
+        return send(res, 200, r);
+      }
+      if (path === '/api/co-producer/sandbox' && req.method === 'GET') {
+        return send(res, 200, { ok: true, ...(await cpSandboxStatus(store, true)) });
+      }
+      if (path === '/api/co-producer/sandbox' && req.method === 'POST') {
+        let body;
+        try { body = JSON.parse(await readBody(req, 8 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
+        const action = String(body.action || 'status');
+        const r = await cpSandboxAction(store, action, body);
+        if (r.error) return send(res, 400, r);
+        store.coproducer.updatedAt = new Date().toISOString();
+        store.activity.push({ id: randomUUID(), at: store.coproducer.updatedAt, action: 'e2b sandbox', detail: `${action}${store.coproducer.sandbox.id ? ' · ' + store.coproducer.sandbox.id : ''}` });
+        store.activity = store.activity.slice(-300);
+        await writeStore(store);
+        return send(res, 200, { ok: true, ...r, status: await cpSandboxStatus(store, true) });
+      }
+      if (path === '/api/co-producer/learn' && req.method === 'GET') {
+        const summary = await cpWorkflowSummary(store);
+        return send(res, 200, { ok: true, stage: summary.current, checkpoints: cpLearn(store, summary.current) });
+      }
+      if (path === '/api/co-producer/learn' && req.method === 'POST') {
+        let body;
+        try { body = JSON.parse(await readBody(req, 16 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
+        const id = String(body.id || '').slice(0, 80);
+        if (!/^[a-z]+:\d+$/.test(id)) return send(res, 400, { error: 'checkpoint id required' });
+        const summary = await cpWorkflowSummary(store);
+        const valid = cpLearn(store, id.split(':')[0]).some((c) => c.id === id);
+        if (!valid) return send(res, 400, { error: 'unknown checkpoint' });
+        store.coproducer.learn[id] = { answer: String(body.answer ?? '').slice(0, 4000), done: body.done === true, updatedAt: new Date().toISOString() };
+        store.coproducer.updatedAt = new Date().toISOString();
+        await writeStore(store);
+        return send(res, 200, { ok: true, checkpoints: cpLearn(store, summary.current) });
+      }
+      return send(res, 404, { error: 'unknown co-producer route' });
+    }
 
     // ---------- Live readiness, business health & launch gates (spec §16.9, §16.10, §6.6) ----------
     if (path === '/api/readiness' && req.method === 'GET') {

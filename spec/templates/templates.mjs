@@ -42,7 +42,7 @@ async function sourceFiles() {
   const include = TOKENS.include.map(glob);
   const exclude = (TOKENS.exclude || []).map(glob);
   const all = [];
-  for (const top of ['', '.github', 'public', 'tools', 'spec']) {
+  for (const top of ['', '.github', 'public', 'tools', 'spec', 'e2b']) {
     const dir = join(ROOT, top);
     if (top && !existsSync(dir)) continue;
     const files = top === '' ? (await readdir(ROOT, { withFileTypes: true })).filter((e) => e.isFile()).map((e) => e.name)

@@ -3,7 +3,7 @@
 > **How to use this file:** This is the comprehensive, reusable master specification for producing **release-breakdown and explainer videos (this workspace: **Forward Deployed Engineer**). Everything in `spec/` is designed to be copied into any new video repository.
 > **Living spec:** every new feature added to a workspace is written back here as a reusable pattern (see §11), so the next video starts with it.
 > Setup & prerequisites: [`/prerequisites`](/prerequisites) · Kokoro guide & alerts: [`/kokoro`](/kokoro) · Workflow tracker & UML: [`/workflow`](/workflow) · Skill kit: [`spec/README.md`](/spec/README.md) · Agent rules: `AGENTS.md`
-> **Spec version:** matches app `v0.7.55` (v0.7.55 §16, §17 highlight-and-read with Kokoro on every page; v0.7.54 §16.8 Kokoro section readers on `/competitor`; v0.7.53 §16.10 Producer UX & business fixes UX-01–UX-20: server-backed producer state, live readiness/business health/launch readiness, delivery format, shared iteration queue, live sanity, cost rollups; v0.7.32 §6.6 pinned comment page `/pinned-comment` in 🚀 Publish menu, `tools/youtube/pinned-comment.mjs`, Short packaging & pinned comment G3 checkpoints; v0.7.26 §27 kanban kept in sync with the finished work, What's left panel; v0.7.25 §23 voice clone is for fixes only, local and Fly; v0.7.23 §5.7 menu layout by usage + two-way flow bar, §23 voice clone for unrecorded gaps; v0.7.22 §26 spec updates with their rationale on `/spec-updates`; v0.7.19 §5.5.1 better key with the gear you have; v0.7.18 §22 where work runs, §23 A-roll shoot → first render, §24 spec coverage check, §21 checkpoints on their own page `/checkpoints`, deploys from GitHub Actions, shoot-day location "Home studio"; v0.7.17 §21 Lessons & prevention system: four gates, lessons register, issue inbox, `/lessons`; v0.7.14 §16.4 Reverse response decides what to shoot; v0.7.13 §5.5 Your Layout = the saved real room; v0.7.12 §5.3 face/hands hints, §5.6 noise check, footer "deployed … ago"; v0.7.11 §5.5 Studio room 2.10 m × 3.30 m + Sony ZV-1, §5.6 red-light check and Clear; see `spec/CHANGELOG.md`).
+> **Spec version:** matches app `v0.7.56` (v0.7.56 §29 Co-Producer right-hand panel + persistent E2B sandbox; v0.7.55 §16, §17 highlight-and-read with Kokoro on every page; v0.7.54 §16.8 Kokoro section readers on `/competitor`; v0.7.53 §16.10 Producer UX & business fixes UX-01–UX-20: server-backed producer state, live readiness/business health/launch readiness, delivery format, shared iteration queue, live sanity, cost rollups; v0.7.32 §6.6 pinned comment page `/pinned-comment` in 🚀 Publish menu, `tools/youtube/pinned-comment.mjs`, Short packaging & pinned comment G3 checkpoints; v0.7.26 §27 kanban kept in sync with the finished work, What's left panel; v0.7.25 §23 voice clone is for fixes only, local and Fly; v0.7.23 §5.7 menu layout by usage + two-way flow bar, §23 voice clone for unrecorded gaps; v0.7.22 §26 spec updates with their rationale on `/spec-updates`; v0.7.19 §5.5.1 better key with the gear you have; v0.7.18 §22 where work runs, §23 A-roll shoot → first render, §24 spec coverage check, §21 checkpoints on their own page `/checkpoints`, deploys from GitHub Actions, shoot-day location "Home studio"; v0.7.17 §21 Lessons & prevention system: four gates, lessons register, issue inbox, `/lessons`; v0.7.14 §16.4 Reverse response decides what to shoot; v0.7.13 §5.5 Your Layout = the saved real room; v0.7.12 §5.3 face/hands hints, §5.6 noise check, footer "deployed … ago"; v0.7.11 §5.5 Studio room 2.10 m × 3.30 m + Sony ZV-1, §5.6 red-light check and Clear; see `spec/CHANGELOG.md`).
 
 > **Before anything else on a new video:** pass checkpoint **G0** on [`/checkpoints`](/checkpoints) (§21). Every check there is a fix round a previous video paid for.
 
@@ -105,6 +105,7 @@
 | `🧭 UX & Business Audit` (`/ux-audit`) + left-menu drag-and-drop + 8-stage workflow (`research`, `review`, `retro`) | §5, §12, §16.9 | `public/ux-audit.html`, `public/data/ux-audit.json`, `GET/POST /api/ux-audit`, `public/assets/nav.js`, `spec/workflow.json` | v0.7.50 |
 | 🛠️ Producer UX & business fixes (UX-01–UX-20): server-backed notes/ticks/verified facts, live readiness, Business Health, Launch Readiness, delivery length/format, shared iteration queue, live sanity, cost rollups | §16.10 | `server.mjs` (`/api/readiness`, `/api/business-health`, `/api/launch-readiness`, `/api/research`, `/api/inspiration`, `/api/delivery`, `/api/script-notes`, `/api/previs`, `/api/avatar`, `/api/layouts`, `/api/iteration`, `/api/sanity`), `public/assets/business-health.js`, `public/assets/launch-readiness.js`, `public/assets/delivery-format.js`, `public/assets/iteration-queue.js`, `public/assets/markdown.js`, `public/data/competitor-reference.json`, `public/data/competitor2-reference.json` | v0.7.53 |
 | Kokoro read buttons on `/competitor`: one 🔊 Read per section + Read premise / Read all / Stop, reads the current filter/data, highlights the active section, hidden in print | §16.8, §17 | `public/competitor.html`, `public/assets/kokoro.js`, `public/assets/site.css` | v0.7.54 |
+| 🤝 Co-Producer right-hand panel + persistent E2B sandbox (`fde-coproducer`): Stage · Chat · Files · Runs · Learn, safe workspace file CRUD, DeepSeek via DeepInfra, Claude Code / Codex / Kilo Code / Antigravity, per-exec Key Vault keys, local-only gate | §29 | `public/assets/coproducer.js`, `public/assets/coproducer.css`, `server.mjs` (`/api/co-producer/*`), `e2b/e2b.Dockerfile`, `tools/coproducer/env.sh`, `tools/coproducer/bootstrap.sh`, `tools/coproducer/verify.sh` | v0.7.56 |
 
 **Portable index:** [`spec/REUSABLE_PATTERNS.md`](REUSABLE_PATTERNS.md) is the consolidated, scanned catalogue of every reusable part (files, API contract, reuse steps); update it when a pattern is added or changed.
 
@@ -221,6 +222,13 @@ Every video workspace follows this layout so `spec/` and `tools/` are 100% porta
 | `/api/okr` | GET, POST | `{ hidden: [lineIds], progress: {ticks, rounds, notes, total, updatedAt} }` for deleted OKR lines and server-saved progress (deletes also log feedback) | §16 |
 | `/api/kokoro/start`, `/api/kokoro/restart` | POST | Local-only: start/restart the container (501 on Fly) | §17 |
 | `/api/kokoro/ext-test` | POST | Sends the exact extension payload to `/v1/audio/speech`; returns status, bytes, ms | §17 |
+| `/api/co-producer/state` | GET | Co-Producer panel state: stage summary, next task, stages, script, open kanban cards, sandbox status, learning checkpoints, recent chat/jobs (local-only unless `COPRODUCER_TOKEN` is set) | §29 |
+| `/api/co-producer/chat` | GET, POST | Chat history / `{message}` → DeepSeek via DeepInfra reply (fallback: deterministic local producer reply) | §29 |
+| `/api/co-producer/files`, `/api/co-producer/file` | GET, POST, DELETE | Safe workspace browser/read/write/delete (`?path=`, `{path, content, confirm}`; root `data/`, `.git`, `.env*`, keys and logs blocked; overwrite/delete require `confirm:true`) | §29 |
+| `/api/co-producer/jobs` | GET | Recent E2B exec jobs (capped 40) | §29 |
+| `/api/co-producer/exec` | POST | `{cmd, cwd?, timeout?}` → run in the E2B sandbox with agent keys injected per exec | §29 |
+| `/api/co-producer/sandbox` | GET, POST | Sandbox/template status / `{action: create\|status\|resume\|pause\|snapshot\|kill}` (`kill` needs `confirm:true`) | §29 |
+| `/api/co-producer/learn` | GET, POST | Stage self-learning checkpoints / `{id, answer, done}` saved in the store | §29 |
 
 ### 3.2 Environment variables
 
@@ -233,6 +241,12 @@ Every video workspace follows this layout so `spec/` and `tools/` are 100% porta
 | `KOKORO_CONTAINER` | auto (name or image contains `kokoro`) | Force a container name for the check |
 | `DEEPINFRA_API_KEY` | – | Previs frames via `previs.py`. Environment only, never written to disk |
 | `FLY_APP_NAME`, `FLY_REGION` | set by Fly | Detect production: storage label, sync off |
+| `E2B_API_KEY` | – | E2B CLI key for the Co-Producer sandbox; read from Key Vault `e2b-api-key` by `source tools/coproducer/env.sh`. Never stored |
+| `E2B_TEMPLATE` | `fde-coproducer` | E2B template used for the Co-Producer sandbox |
+| `COPRODUCER_TOKEN` | – | Optional gate for `/api/co-producer/*`; on Fly without it the routes return 403 `localOnly`; with it send `x-coproducer-token` |
+| `COPRODUCER_MODEL` | `deepseek-ai/DeepSeek-V4.1-Flash-1214` | DeepInfra model used by the Co-Producer chat |
+| `CODEX_API_KEY` | `OPENAI_API_KEY` | Codex CLI key injected into sandbox exec (from Key Vault `OPENAI-API-KEY`) |
+| `CLAUDE_CODE_OAUTH_TOKEN`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `GH_TOKEN` | – | Agent keys injected per sandbox exec (Key Vault `CLAUDE-CODE-OAUTH-TOKEN`, `OPENAI-API-KEY`, `GEMINI-API-KEY-PRIMARY`, `github-cli-token`). Never written to disk |
 
 ---
 
@@ -983,6 +997,30 @@ Every video uploads as **`private`** first and passes `node tools/youtube/claims
    - **Claims unresolved or pending:** keep `private` until cleared.
 
 Tracked on `/checkpoints` G3 (`g3-claims-release`). **To reuse:** pass the new `videoId` cleanly per release.
+
+---
+
+## 29. Co-Producer panel + persistent E2B sandbox (reusable pattern, v0.7.56)
+
+A collapsible **🤝 Co-Producer** panel sits on the right of every page and acts as a coding partner for the video: it tracks the stage, edits workspace files/assets, runs commands in a persistent E2B sandbox, and asks stage-specific self-learning checkpoints.
+
+- **Panel (`public/assets/coproducer.js`, `public/assets/coproducer.css`, loaded by `nav.js`):** toggle bottom-right; five tabs:
+  - **Stage** — current stage, progress bar, goal/done-when, next workflow task, latest script summary, open kanban cards, all stages, sandbox status.
+  - **Chat** — DeepSeek over DeepInfra (`POST https://api.deepinfra.com/v1/openai/chat/completions`, model `COPRODUCER_MODEL` default `deepseek-ai/DeepSeek-V4.1-Flash-1214`). The system prompt carries the live workflow/kanban summary and the honesty/no-secret rules; history keeps the last 80 messages. Without `DEEPINFRA_API_KEY` the server returns a deterministic local reply (stage, next task, one action, one checkpoint).
+  - **Files** — browse/edit/create/delete workspace text files. `GET /api/co-producer/files?path=` lists; `GET /api/co-producer/file?path=` reads; `POST /api/co-producer/file {path, content, confirm?}` writes; `DELETE /api/co-producer/file {path, confirm}` deletes. Paths clamp to `ROOT`; `.git`, `node_modules`, `.fly`, root `data/`, `.env*`, `*.pem`, `*.key`, `*.p12`, `*.log` are blocked (`public/data/*` is allowed); files cap at 512 KB; binary files are rejected; overwriting or deleting requires `confirm: true` (the panel asks first).
+  - **Runs** — E2B sandbox controls (`create`, `resume`, `pause`, `snapshot`, `kill` with confirm) and command execution (`POST /api/co-producer/exec {cmd, cwd?, timeout?}`). Jobs keep stdout/stderr and the last 40 are stored.
+  - **Learn** — three self-learning checkpoints per stage (`CP_STAGE_CHECKPOINTS`), saved through `GET/POST /api/co-producer/learn` into `store.coproducer.learn` so answers survive across stages.
+- **Local-first gate (`coProducerAllowed`/`coProducerGate`):** on Fly (`FLY_APP_NAME` set) every `/api/co-producer/*` route returns `403 {localOnly:true}` unless `COPRODUCER_TOKEN` is set; with a token, requests need `x-coproducer-token` (or `Authorization: Bearer`). Without a token, only loopback (`127.0.0.1`/`::1`) is allowed. The panel probes `GET /api/co-producer/state` and removes itself on `localOnly`, so the public site stays read-only.
+- **Store:** `defaultCoproducer()` = `{messages[], jobs[], learn{}, sandbox{id, template, updatedAt, lastState}, updatedAt}`; `readStore()` migrates existing stores. Sandbox ID persists in the store; a paused sandbox auto-resumes (`--lifecycle.ontimeout pause --lifecycle.autoresume`), with snapshots as a fallback.
+- **E2B template `fde-coproducer` (`e2b/e2b.Dockerfile`, build from the repo root):**
+  ```bash
+  source tools/coproducer/env.sh --check
+  e2b template create fde-coproducer -p . -d e2b/e2b.Dockerfile --cpu-count 2 --memory-mb 4096
+  ```
+  `FROM e2bdev/base` (Debian 12) with Node 22 (removing the base `/usr/local/bin/node` shadow), Python 3 + Pillow, git, ffmpeg/ffprobe, gh, jq, ripgrep, bubblewrap, Claude Code (`@anthropic-ai/claude-code`), Codex (`@openai/codex`), Kilo Code (`@kilocode/cli`), Antigravity (`https://antigravity.google/cli` → `~/.local/bin/agy`), a public clone of the repo at `/home/user/forward-deployed-engineer`, and `fde-bootstrap`/`fde-verify` in `/usr/local/bin`. **No secrets are baked into the image.**
+- **Keys and agents:** `tools/coproducer/env.sh` reads existing secrets from Azure Key Vault `dp-kv-deliverypilot` into the local server shell only (`E2B_API_KEY`, `DEEPINFRA_API_KEY`, `CLAUDE_CODE_OAUTH_TOKEN`, `OPENAI_API_KEY` → `CODEX_API_KEY`, `GEMINI_API_KEY`, `KILO_API_KEY`, `GH_TOKEN`); it never prints values. `e2b sandbox create -e` does **not** persist env into `e2b sandbox exec`, so `cpExec` injects `CP_SECRET_ENVS` per command with `-e KEY=VALUE` and `cpRedact()` strips secret values from outputs/errors. `tools/coproducer/bootstrap.sh` (`fde-bootstrap`) pulls the repo and writes env-referencing configs: Kilo `~/.config/kilo/kilo.json` (`model: deepinfra/deepseek-ai/DeepSeek-V4.1-Flash-1214`, `provider.deepinfra.options.apiKey: "{env:DEEPINFRA_API_KEY}"`), Codex `~/.codex/config.toml`, Claude onboarding skip (`~/.claude.json`). **Claude Code** uses the OAuth token (`CLAUDE_CODE_OAUTH_TOKEN`; the vault's `ANTHROPIC-API-KEY` is a placeholder, and the account's weekly limit may be hit); **Codex** uses `CODEX_API_KEY`; **Kilo Code** uses DeepInfra (verified with a real prompt); **Antigravity** CLI is OAuth-only (no API-key mode) — run `agy login --no-browser` once in the sandbox and paste the code (login persists with the sandbox).
+- **Doctor & evals:** `tools/setup/doctor.sh` reports `e2b`, `claude`, `codex`, `kilo`, `agy` in the optional `agents` group with exact install commands, and checks `E2B_API_KEY` presence without printing it; `spec/evals/prereqs/cases.json` covers missing agent tools and key non-leakage.
+- **To reuse:** copy `public/assets/coproducer.js` + `.css` (nav injection), the `cp*` helpers and `/api/co-producer/*` routes in `server.mjs`, `e2b/e2b.Dockerfile`, `tools/coproducer/*`, the `e2b/**` include in `spec/templates/tokens.json`, and the doctor/eval checks. Change the repo URL in the Dockerfile/bootstrap and `E2B_TEMPLATE`; set `COPRODUCER_TOKEN` only if remote access is wanted.
 
 ---
 

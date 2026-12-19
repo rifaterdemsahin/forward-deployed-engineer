@@ -1,6 +1,6 @@
 {
   "_about": "MASTER_SPEC §27: repo-synced kanban cards merged forward-only on GET /api/kanban. Owner: erdem | claude | both.",
-  "updatedAt": "2026-12-19T01:00:00Z",
+  "updatedAt": "2026-12-19T09:05:00Z",
   "cards": [
     {
       "id": "FDE1",
@@ -88,6 +88,22 @@
       "status": "done",
       "owner": "claude",
       "note": "Added 🔊 Read with Kokoro to the global text-selection popup and 🔊 Read to the feedback dock via feedback.js; works on every page with KokoroCtl, status toasts, switch/stop and print hiding.",
+      "prs": []
+    },
+    {
+      "id": "FDE12",
+      "title": "Co-Producer panel + persistent E2B sandbox (fde-coproducer)",
+      "status": "done",
+      "owner": "claude",
+      "note": "Right-hand Stage/Chat/Files/Runs/Learn panel; local-only /api/co-producer/*; safe file CRUD; DeepSeek via DeepInfra; E2B template with Claude Code, Codex, Kilo Code and Antigravity; keys from Key Vault injected per exec.",
+      "prs": []
+    },
+    {
+      "id": "FDE13",
+      "title": "Generate Kokoro VO for 6 scenes + first draft render",
+      "status": "todo",
+      "owner": "claude",
+      "note": "Kokoro is healthy on :8880; generate the 6-scene VO, render the first draft, extract frames, then review /frames before the MP4.",
       "prs": []
     }
   ]
