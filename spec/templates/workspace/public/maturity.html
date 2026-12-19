@@ -42,6 +42,10 @@
     .mx td.sq { max-width: 300px; min-width: 200px; color: var(--muted); font-size: 12.5px; line-height: 1.35; cursor: help; }
     .mx td.sq span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .mx td.sq:hover { color: var(--text); }
+    .mx td.sq.own { color: var(--text); }
+    .sum-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .fb-point { border-left: 3px solid var(--brand); padding: 6px 12px; margin: 10px 0; }
+    .fb-point b { display: block; margin-bottom: 2px; }
     .mx td.note textarea { width: 100%; min-height: 34px; box-sizing: border-box; font: 12.5px/1.4 inherit; padding: 5px 7px; resize: vertical; }
     .mx tr.ctx-row td:first-child { cursor: pointer; user-select: none; }
     .mx .ctx-caret { display: inline-block; width: 14px; transition: transform .15s; color: var(--muted); }
@@ -106,6 +110,9 @@
     <div class="toolbar"><input id="snapLabel" placeholder="Label, e.g. 2026 December" style="width:auto;min-width:220px"><button class="btn" id="snapBtn" type="button">📸 Save snapshot</button></div>
     <div id="snaps"></div>
 
+    <h2>🧾 Summary &amp; feedback</h2>
+    <div class="card" id="summaryCard"><p class="stat">Loading the summary…</p></div>
+
     <div class="copy-bar">
       <div class="toolbar" style="margin:0">
         <button class="btn primary" type="button" id="copyAll">📋 Copy all</button>
@@ -155,6 +162,39 @@
         renderSnaps();
         // Don't repaint the table while the creator is typing a note in it (it would drop the cursor).
         if (view.dimensions && !$('matrixTable').contains(document.activeElement)) renderTable();
+        renderSummary();
+      }
+
+      // 🧾 Summary & feedback (spec §30): live numbers from your levels vs the AI estimate + the dated feedback in maturity.json.
+      function renderSummary() {
+        if (!view || !view.dimensions) return;
+        const dims = view.dimensions;
+        const rated = dims.filter((d) => (mine[d.id] || {}).level);
+        const avg = (a) => (a.length ? (a.reduce((x, y) => x + y, 0) / a.length).toFixed(1) : '–');
+        const ctxRows = (view.contexts || []).map((c) => {
+          const ds = dims.filter((d) => d.context === c.id);
+          const mineLv = ds.map((d) => (mine[d.id] || {}).level).filter(Boolean);
+          const ai = avg(ds.map((d) => (d.estimate || {}).level || 1));
+          const you = avg(mineLv);
+          const gap = you === '–' ? '' : (Number(you) - Number(ai)).toFixed(1);
+          return `<tr><td>${esc(c.emoji)} ${esc(c.id)}</td><td>${ai}</td><td><b>${you}</b></td><td>${gap === '' ? '–' : (gap > 0 ? '+' : '') + gap}</td><td>${mineLv.length}/${ds.length}</td></tr>`;
+        }).join('');
+        const name = (d) => `${esc(d.emoji)} ${esc(d.title)}`;
+        const strong = rated.filter((d) => mine[d.id].level >= 4).map(name);
+        const weak = rated.filter((d) => mine[d.id].level <= 1).map(name);
+        const gaps = rated.map((d) => ({ d, g: mine[d.id].level - ((d.estimate || {}).level || 1) })).filter((x) => x.g).sort((a, b) => Math.abs(b.g) - Math.abs(a.g)).slice(0, 5);
+        const unrated = dims.filter((d) => !(mine[d.id] || {}).level).map(name);
+        const fb = view.feedback;
+        $('summaryCard').innerHTML = `
+          <div class="sum-grid">
+            <div><b>🧭 Overall</b><p class="stat" style="margin:4px 0">You <b style="color:var(--ok)">${avg(rated.map((d) => mine[d.id].level))}/5</b> over ${rated.length} of ${dims.length} rows · AI estimated ${esc(view.overall.estimate)}/5</p>
+              <table class="snap-table"><thead><tr><th>Context</th><th>AI</th><th>You</th><th>Gap</th><th>Rated</th></tr></thead><tbody>${ctxRows}</tbody></table></div>
+            <div><b>💪 Strongest (your 4–5)</b><p class="stat">${strong.join(' · ') || '—'}</p>
+              <b>🧱 Weakest (your 1)</b><p class="stat">${weak.join(' · ') || '—'}</p>
+              <b>⚖️ Biggest gaps you vs AI</b><p class="stat">${gaps.map((x) => `${name(x.d)} ${x.g > 0 ? '+' : ''}${x.g}`).join(' · ') || '—'}</p>
+              <b>❔ Not rated yet</b><p class="stat">${unrated.join(' · ') || 'none'}</p></div>
+          </div>
+          ${fb && fb.points ? `<h3 style="margin:16px 0 4px">💬 Feedback <span class="stat">· ${esc(fb.asOf || '')} · ${esc(fb.basedOn || '')}</span></h3>${fb.points.map((p) => `<div class="fb-point"><b>${esc(p.title)}</b><span class="stat">${esc(p.text)}</span></div>`).join('')}` : ''}`;
       }
 
       function renderRows() {
@@ -193,7 +233,7 @@
         document.querySelectorAll(`#matrixTable tr[data-in="${CSS.escape(ctx)}"]`).forEach((r) => r.classList.toggle('hide-row', shut));
       }
       // Status quo tooltip: the full current text of the row (Claude's reason, the next step and how AI helps).
-      const sqTip = (d) => { const e = d.estimate || {}; return [`Status quo (${e.level}/5, as of ${e.asOf || view.asOf || 'now'}): ${e.why || '—'}`, e.next ? `Next step: ${e.next}` : '', e.ai ? `AI here: ${e.ai}` : ''].filter(Boolean).join('\n\n'); };
+      const sqTip = (d, own) => { const e = d.estimate || {}; return [own ? `Your status quo${(mine[d.id] || {}).level ? ' (' + mine[d.id].level + '/5)' : ''}: ${own}` : '', `AI reading (${e.level}/5, as of ${e.asOf || view.asOf || 'now'}): ${e.why || '—'}`, e.next ? `Next step: ${e.next}` : '', e.ai ? `AI here: ${e.ai}` : ''].filter(Boolean).join('\n\n'); };
       // Column order (spec §30): the row name stays first; the other columns can be dragged by their header.
       // The order is a UI-only preference kept in the browser (localStorage dp_maturity_cols).
       const COLS_KEY = 'dp_maturity_cols';
@@ -214,7 +254,7 @@
           }).join(''),
         },
         estimate: { head: () => '<th draggable="true" data-col="estimate" title="Drag to move">AI estimated</th>', span: () => 1, cell: (d, est) => `<td>${esc(est ?? '–')}</td>` },
-        sq: { head: () => `<th draggable="true" data-col="sq" title="Drag to move · the AI's reading of where you are today on this row; hover a cell to read all of it">Status quo</th>`, span: () => 1, cell: (d) => `<td class="sq" title="${esc(sqTip(d))}"><span>${esc((d.estimate || {}).why || '—')}</span></td>` },
+        sq: { head: () => `<th draggable="true" data-col="sq" title="Drag to move · your own status quo when you have written one (✍️), otherwise the AI's reading; hover a cell to read all of it">Status quo</th>`, span: () => 1, cell: (d, est, my) => { const own = String(my.note || '').trim(); return `<td class="sq${own ? ' own' : ''}" title="${esc(sqTip(d, own))}"><span>${own ? '✍️ ' + esc(own) : esc((d.estimate || {}).why || '—')}</span></td>`; } },
         live: { head: () => '<th draggable="true" data-col="live" title="Drag to move · live signals from this workspace">Live</th>', span: () => 1, cell: (d) => `<td>${d.auto && d.auto.level ? esc(d.auto.level) : '–'}</td>` },
         you: { head: () => '<th draggable="true" data-col="you" title="Drag to move">You</th>', span: () => 1, cell: (d, est, my) => `<td>${my.level ? `<b style="color:var(--ok)">${esc(my.level)}</b>` : '–'}</td>` },
         note: { head: () => '<th draggable="true" data-col="note" title="Drag to move">Where you are now</th>', span: () => 1, cell: (d, est, my) => `<td class="note"><textarea data-tnote="${esc(d.id)}" rows="1" aria-label="Your note for ${esc(d.title)}" placeholder="Your note…">${esc(my.note || '')}</textarea></td>` },
@@ -364,6 +404,11 @@
             }
             lines.push(`- My level: ${my.level ? my.level + '/5' : 'not set'}`, `- Where I am now: ${String(my.note || '').trim() || '—'}`, '');
           }
+        }
+        if (!onlyMine && view.feedback && view.feedback.points) {
+          lines.push(`## 💬 Feedback (${view.feedback.asOf || ''})`, '');
+          for (const p of view.feedback.points) lines.push(`- **${p.title}:** ${p.text}`);
+          lines.push('');
         }
         return lines.join('\n');
       }

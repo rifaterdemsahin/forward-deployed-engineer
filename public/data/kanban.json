@@ -173,9 +173,9 @@
     {
       "id": "FDE22",
       "title": "Rate the video production maturity matrix and save the first snapshot",
-      "status": "todo",
+      "status": "doing",
       "owner": "erdem",
-      "note": "Open /maturity, pick your level and write where you are now on each row (Claude's estimate is outlined), then Copy all and 📸 Save snapshot.",
+      "note": "Rated 18 of 24 rows on 2026-12-19. Left: rate Capture & find, Generate, Refine, Team, Partners, Products, then 📸 Save snapshot.",
       "prs": []
     },
     {
@@ -234,6 +234,16 @@
       "status": "done",
       "owner": "claude",
       "note": "Drag headers to reorder (remembered, Reset columns); picked level says You; estimate says AI estimated.",
+      "prs": [
+        10
+      ]
+    },
+    {
+      "id": "FDE29",
+      "title": "/maturity: your status quo + Summary & feedback",
+      "status": "done",
+      "owner": "claude",
+      "note": "Your notes and levels saved; Status quo shows your words; summary and feedback at the bottom.",
       "prs": []
     }
   ]

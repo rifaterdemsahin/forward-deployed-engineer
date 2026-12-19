@@ -469,5 +469,39 @@
         "next": "Answer the Learn checkpoints for each stage as you finish it."
       }
     }
-  ]
+  ],
+  "feedback": {
+    "asOf": "2026-12-19",
+    "basedOn": "The creator's own levels and Where you are now notes on 18 of 24 rows, compared with the AI estimate.",
+    "points": [
+      {
+        "title": "Same average, different shape",
+        "text": "You rate yourself 2.6/5 over 18 rows, the same as the AI estimate, but you are higher on the business side (Niche, Strategy, Platforms, Parallel process, Schedule) and lower on camera and on AI automation. The business is moving faster than the production craft."
+      },
+      {
+        "title": "Biggest bottleneck: on camera (Confidence 1, Flair 1)",
+        "text": "Your own note says the animated formats work better than the A-roll ones. Make animation-led the default format and keep A-roll to short presenter beats (an intro and an outro of 20–30 s each), read from /prompter. Build confidence off the critical path: record one 60-second talk to camera a day that nobody sees, and re-rate after ten."
+      },
+      {
+        "title": "AI: you built the tools, the bots are the next step",
+        "text": "The workspace already has the Co-Producer, the render pipeline and the critic, which is why the AI estimate sat at 3–4; you rate 1–2 because you trigger everything by hand. Pick one recurring loop (for example: after each render, extract frames, run the critic and update the kanban) and make it run on its own. That one loop lifts AI co-producer and AI automation together."
+      },
+      {
+        "title": "Conceive is blank",
+        "text": "Capture & find, Generate and Refine have no notes or levels yet. They decide what the next video is about. A simple start: once a week, copy the best community questions into /questions and score them on /why before choosing a topic."
+      },
+      {
+        "title": "Measure the hook",
+        "text": "Hook went from rewriting to your first compliments. Turn that into a number: record 30-second retention for each video on /retro, so the next rating rests on data rather than comments."
+      },
+      {
+        "title": "Monetize: from validation to a price",
+        "text": "Validation has started face to face and in the community. Next: one paid offer with a price, and a conversion target on /okr. Rate Partners and Products too, so the Monetize average means something."
+      },
+      {
+        "title": "The scaffold is a one-time cost",
+        "text": "Your Schedule note says the scaffold build is what slows you down. That work lives in the kit (spec/templates), so each new video should start from more of it. Note on /lessons what you had to rebuild this time, so it is in the kit next time."
+      }
+    ]
+  }
 }

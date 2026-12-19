@@ -1264,6 +1264,7 @@ async function maturityView(store) {
   return {
     levelNames: MATURITY_LEVELS,
     levelHelp: seed.levelHelp || [],
+    feedback: seed.feedback || null,
     contexts: ctxAvg,
     dimensions: dims,
     overall: { estimate: avg(dims.map((d) => (d.estimate && d.estimate.level) || 1)), live: avg(dims.filter((d) => d.auto.level).map((d) => d.auto.level)), current: avg(dims.map((d) => d.level)), self: avg(dims.filter((d) => d.self && d.self.level).map((d) => d.self.level)), rated: dims.filter((d) => d.self && d.self.level).length },
