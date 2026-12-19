@@ -65,6 +65,7 @@
     </section>
   </main>
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/browser-migrate.js?v={{APP_VERSION}}"></script>
   <script>
   (function () {
     // MASTER_SPEC §5.6: shoot-day board. State = GET/POST /api/production {day, gear, scenes{id:{status,takes,best,note}}}.
@@ -155,12 +156,13 @@
       }).join('') || '<tr><td colspan="9">No script yet: add one on /script.</td></tr>';
       summary();
     }
-    // Saves (MASTER_SPEC §5.6): every change is mirrored to localStorage at once and POSTed 300 ms later;
-    // a pending save is flushed with sendBeacon when the page is hidden or closed, so a tick is never lost.
-    const LOCAL = 'production-state';
+    // Saves (MASTER_SPEC §5.6, UX-26): every change is POSTed 300 ms later to /api/production (the only copy);
+    // a failed save is retried every 5 s, and a pending save is flushed with sendBeacon when the page is hidden or closed.
+    const LOCAL = 'production-state'; // old browser copy: migrated once, then removed
     let pending = false;
+    let retry = null;
     const body = (note) => JSON.stringify({ ...state, note });
-    function mirror() { try { localStorage.setItem(LOCAL, JSON.stringify({ ...state, savedAt: new Date().toISOString() })); } catch (e) {} }
+    function mirror() {}
     function saved(msg) { $('status').textContent = msg; const c = $('clSaved'); if (c) c.textContent = msg; }
     function save(note) {
       clearTimeout(timer); mirror(); pending = true;
@@ -171,7 +173,7 @@
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           pending = false;
           saved(`✅ Saved ${new Date().toLocaleTimeString()}`);
-        } catch (e) { saved(`⚠️ Saved on this device only (${e.message}); retrying on the next change`); }
+        } catch (e) { saved(`⚠️ Not saved yet (${e.message}); retrying in 5 s`); clearTimeout(retry); retry = setTimeout(() => { if (pending) save(note); }, 5000); }
       }, 300);
     }
     addEventListener('pagehide', () => { if (pending) navigator.sendBeacon('/api/production', new Blob([body('flush on leave')], { type: 'application/json' })); });
@@ -211,8 +213,9 @@
       const v = (d.versions || [])[d.versions.length - 1];
       scenes = (v && v.scenes) || [];
       state = { day: p.day || {}, gear: p.gear || {}, scenes: p.scenes || {} };
-      // a newer copy on this device (saved while offline) wins over the server copy
-      let local = null; try { local = JSON.parse(localStorage.getItem(LOCAL) || 'null'); } catch (e) {}
+      // a newer old browser copy (saved while offline by an older version) wins once, then the server is the only copy
+      const local = DuetMigrate.take(LOCAL, null);
+      DuetMigrate.drop(LOCAL);
       const newerLocal = local && local.savedAt && (!p.updatedAt || local.savedAt > p.updatedAt);
       if (newerLocal) state = { day: local.day || {}, gear: local.gear || {}, scenes: local.scenes || {} };
       // shoot day auto-fills with now and the studio location when empty

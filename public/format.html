@@ -693,6 +693,7 @@
   <footer>Scene content comes from the latest saved script. Change the script on <a href="/script">/script</a>, then reload this page.</footer>
 
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/browser-migrate.js?v={{APP_VERSION}}"></script>
   <script>
     (function () {
       const box = document.getElementById('promptCards');
@@ -727,7 +728,15 @@
       // Format usage tracker (starts at 0 = Not used, with live counter)
       const USE_KEY = 'fde-format-usage';
       let usage = {};
-      try { usage = JSON.parse(localStorage.getItem(USE_KEY) || '{}'); } catch { usage = {}; }
+      usage = DuetMigrate.take(USE_KEY, {}) || {};
+      // UX-25: format usage saves on the server (/api/layouts?kind=format-usage), not in this browser.
+      const saveUsage = () => fetch('/api/layouts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'format-usage', data: { usage } }) }).catch(() => {});
+      fetch('/api/layouts?kind=format-usage', { cache: 'no-store' }).then((r) => r.json()).then(async (d) => {
+        if (d.data && d.data.usage && Object.keys(d.data.usage).length) usage = d.data.usage;
+        else if (Object.keys(usage).length) await saveUsage();
+        DuetMigrate.drop(USE_KEY);
+        paintUsage();
+      }).catch(() => {});
       function paintUsage() {
         const cards = [...document.querySelectorAll('#promptCards .card[data-fmt]')];
         let usedFormats = 0, totalUses = 0;
@@ -754,7 +763,7 @@
           if (tog) {
             const id = tog.dataset.useToggle;
             usage[id] = (Number(usage[id]) || 0) > 0 ? 0 : 1;
-            localStorage.setItem(USE_KEY, JSON.stringify(usage));
+            saveUsage();
             paintUsage();
             return;
           }
@@ -763,7 +772,7 @@
             const id = step.dataset.useId;
             const d = Number(step.dataset.useDelta);
             usage[id] = Math.max(0, (Number(usage[id]) || 0) + d);
-            localStorage.setItem(USE_KEY, JSON.stringify(usage));
+            saveUsage();
             paintUsage();
           }
         });
@@ -776,7 +785,7 @@
     const KEY = 'dp-format-draw-v1';
     let scenes = [];
     let idx = 0;
-    let drawings = JSON.parse(localStorage.getItem(KEY) || '{}');
+    let drawings = DuetMigrate.take(KEY, {}) || {};
     let sketchSaveTimer = null;
     let tool = 'none';
     let cur = null;          // item being drawn
@@ -787,7 +796,6 @@
 
     function data() { const id = scenes[idx] ? scenes[idx].id : 'none'; drawings[id] = drawings[id] || { items: [] }; return drawings[id]; }
     function save(immediate = false) {
-      try { localStorage.setItem(KEY, JSON.stringify(drawings)); } catch (e) {}
       const st = document.getElementById('sketchSaveStatus');
       if (st) st.textContent = 'Saving sketches to server…';
       clearTimeout(sketchSaveTimer);
@@ -808,10 +816,10 @@
         const data = d.data || null;
         if (data && data.drawings && typeof data.drawings === 'object' && Object.keys(data.drawings).length) {
           drawings = data.drawings;
-          localStorage.setItem(KEY, JSON.stringify(drawings));
         } else if (Object.keys(drawings).length) {
-          save(true);
+          await save(true);
         }
+        DuetMigrate.drop(KEY);
       } catch (e) {}
     }
     const pct = (v) => Math.round(v * 100);

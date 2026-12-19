@@ -92,6 +92,7 @@
     <div id="stage"><div id="roll"></div><div id="guide"></div><div id="hud"></div></div>
   </main>
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/browser-migrate.js?v={{APP_VERSION}}"></script>
   <script>
   (function () {
     // MASTER_SPEC §5 Prompter: text = latest version of GET /api/scripts?doc=ours (scene.vo split into
@@ -107,10 +108,25 @@
     const cuesFor = (sents, list = []) => { let prev = null; return sents.map((p) => { const hit = list.find((x) => norm(p).startsWith(norm(x.at))); if (hit) prev = hit; return hit || prev; }); };
     let scenes = [], y = 0, playing = false, last = 0, words = 0;
     const roll = $('roll'), stage = $('stage');
-    const store = JSON.parse(localStorage.getItem('prompter') || '{}');
+    // UX-26: prompter settings live on the server (/api/layouts?kind=prompter) so the iPad and the Mac share them.
+    const store = DuetMigrate.take('prompter', {}) || {};
     if (store.speed) $('speed').value = store.speed; if (store.size) $('size').value = store.size;
     $('mirror').checked = !!store.mirror; if (store.dirs === false) $('dirs').checked = false; if (store.emo === false) $('emo').checked = false;
-    const save = () => localStorage.setItem('prompter', JSON.stringify({ speed: $('speed').value, size: $('size').value, mirror: $('mirror').checked, dirs: $('dirs').checked, emo: $('emo').checked }));
+    let promptTimer = null;
+    const settings = () => ({ speed: $('speed').value, size: $('size').value, mirror: $('mirror').checked, dirs: $('dirs').checked, emo: $('emo').checked, vo: window.__prompterVo || store.vo || 'elevenlabs' });
+    const hadLocal = DuetMigrate.has('prompter') || DuetMigrate.has('prompter-vo');
+    fetch('/api/layouts?kind=prompter', { cache: 'no-store' }).then((r) => r.json()).then((d) => {
+      const srv = d.data || {};
+      if (srv.updatedAt) {
+        if (srv.speed) $('speed').value = srv.speed; if (srv.size) $('size').value = srv.size;
+        $('mirror').checked = !!srv.mirror; $('dirs').checked = srv.dirs !== false; $('emo').checked = srv.emo !== false;
+        if (srv.vo) { store.vo = srv.vo; window.__prompterVo = srv.vo; }
+        ['speed', 'size', 'mirror'].forEach((id) => $(id).dispatchEvent(new Event('input')));
+        ['dirs', 'emo'].forEach((id) => $(id).dispatchEvent(new Event('change')));
+      } else if (hadLocal) save();
+      DuetMigrate.drop('prompter', 'prompter-vo');
+    }).catch(() => {});
+    const save = () => { clearTimeout(promptTimer); promptTimer = setTimeout(() => fetch('/api/layouts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'prompter', data: settings() }) }).catch(() => {}), 400); };
 
     function build() {
       const only = $('scene').value;
@@ -204,7 +220,9 @@
       else if (e.key === 'Escape') { stage.classList.remove('full'); place(); apply(); }
     });
     // ---- 🎧 Voice-over player (MASTER_SPEC §5.3): ElevenLabs (fal.ai) from audio/elevenlabs/manifest.json, Kokoro fallback ----
-    const vo = { src: localStorage.getItem('prompter-vo') || 'elevenlabs', el: null, i: 0 };
+    const oldVo = DuetMigrate.take('prompter-vo', null);
+    const vo = { src: store.vo || oldVo || 'elevenlabs', el: null, i: 0 };
+    window.__prompterVo = vo.src;
     const audio = $('voAudio');
     const voList = () => {
       if (vo.src === 'elevenlabs' && vo.el) return vo.el.scenes.map((x) => ({ id: x.id, name: x.name, url: `/video/assets/audio/elevenlabs/${x.file}`, dur: x.duration }));
@@ -233,7 +251,7 @@
     audio.addEventListener('play', voPaint); audio.addEventListener('pause', voPaint);
     audio.addEventListener('ended', () => { if ($('voAuto').checked && vo.i < voList().length - 1) voLoad(vo.i + 1, true); else voPaint(); });
     $('voScenes').addEventListener('click', (e) => { const b = e.target.closest('button[data-i]'); if (b) voLoad(Number(b.dataset.i), true); });
-    document.querySelectorAll('.segb').forEach((b) => b.addEventListener('click', () => { if (b.disabled) return; vo.src = b.dataset.src; localStorage.setItem('prompter-vo', vo.src); audio.pause(); audio.removeAttribute('src'); voLoad(vo.i, false); }));
+    document.querySelectorAll('.segb').forEach((b) => b.addEventListener('click', () => { if (b.disabled) return; vo.src = b.dataset.src; window.__prompterVo = vo.src; save(); audio.pause(); audio.removeAttribute('src'); voLoad(vo.i, false); }));
     fetch('/video/assets/audio/elevenlabs/manifest.json', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((m) => {
       vo.el = m && Array.isArray(m.scenes) && m.scenes.length ? m : null;
       if (!vo.el) vo.src = 'kokoro';

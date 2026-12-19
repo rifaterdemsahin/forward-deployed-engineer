@@ -24,6 +24,7 @@
   <div id="nav"></div>
   <main>
     <h1>🔁 Retro</h1>
+    <div id="maturityCard"></div>
     <p class="lead">When the ad test is over, go over the video: <b>how it performed</b> (organic + paid, typed in from YouTube Studio) and <b>what I learned</b> making it (3D, AI, story, career, community). Every number is yours; nothing is guessed. The ad results come from <a href="/ads">/ads</a>, the goals from <a href="/why">/why</a>. Spec §6.3.</p>
 
     <div class="toolbar">
@@ -83,6 +84,7 @@
 
   <script src="/assets/save-status.js?v={{APP_VERSION}}"></script>
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/maturity-card.js?v={{APP_VERSION}}"></script>
   <script>
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

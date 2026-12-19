@@ -116,6 +116,7 @@ FAL_KEY="id:secret" node tools/fal/reference-images.mjs --model fal-ai/flux/dev 
   <footer>Storyboard reflects the newest saved version. Timecodes are estimates from words at 150 wpm until you record.</footer>
 
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/browser-migrate.js?v={{APP_VERSION}}"></script>
   <script>
     const COLORS = ['#f59e0b', '#38bdf8', '#34d399', '#a78bfa', '#f472b6', '#fb923c', '#22d3ee', '#84cc16'];
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -132,12 +133,11 @@ FAL_KEY="id:secret" node tools/fal/reference-images.mjs --model fal-ai/flux/dev 
 
     // ---- feedback notes (server-backed via /api/layouts?kind=storyboard) ----
     const NOTE_KEY = 'dp-storyboard-notes-v1';
-    let notes = JSON.parse(localStorage.getItem(NOTE_KEY) || '{"general":"","scenes":{}}');
+    let notes = DuetMigrate.take(NOTE_KEY, null) || { general: '', scenes: {} };
     notes.scenes = notes.scenes || {};
     notes.general = notes.general || '';
     let noteSaveTimer = null;
     function saveNotes(immediate = false) {
-      try { localStorage.setItem(NOTE_KEY, JSON.stringify(notes)); } catch (e) {}
       const n = Object.values(notes.scenes).filter(v => v && v.trim()).length + (notes.general.trim() ? 1 : 0);
       const cnt = document.getElementById('noteCount');
       if (cnt) cnt.textContent = n + ' note(s) · saving to server…';
@@ -159,10 +159,10 @@ FAL_KEY="id:secret" node tools/fal/reference-images.mjs --model fal-ai/flux/dev 
         const data = d.data || null;
         if (data && ((data.general && data.general.trim()) || Object.keys(data.scenes || {}).length)) {
           notes = { general: data.general || '', scenes: data.scenes || {} };
-          localStorage.setItem(NOTE_KEY, JSON.stringify(notes));
         } else if (notes.general.trim() || Object.keys(notes.scenes).length) {
-          saveNotes(true);
+          await saveNotes(true);
         }
+        DuetMigrate.drop(NOTE_KEY);
         document.getElementById('generalNote').value = notes.general;
       } catch (e) {}
     }

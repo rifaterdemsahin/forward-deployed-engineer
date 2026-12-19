@@ -21,6 +21,9 @@
     </div>
     <p class="stat" id="lastSaved" style="margin-top:-4px"></p>
 
+    <h2>🧩 Optional pages · used in this video?</h2>
+    <div class="card" id="optionalPages"><span class="stat">Loading…</span></div>
+
     <div id="groups"></div>
 
     <h2>📝 Feedback</h2>
@@ -31,6 +34,29 @@
   <footer>Order is stored in the workspace data store. Reset restores the order defined in <code>public/assets/nav.js</code>; completion % is the page score from <code>public/assets/critic.js</code>.</footer>
 
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    // UX-30: optional pages per video. A skipped page leaves the readiness scores and both menus (its URL still works).
+    (function () {
+      const box = document.getElementById('optionalPages');
+      const LABEL = { avatar: '🧑‍🎤 Avatar', studio: '🟩 Studio', short: '📱 Short', canva: '📄 Canva', 'animatic-render': '🎞️ Animatic render' };
+      const paint = (d) => {
+        box.innerHTML = `<p class="stat" style="margin-top:0">Not every video uses these pages. Untick one to skip it for this video: it stops counting in the readiness scores and leaves both menus. Tick it again to bring it back.</p>
+          <div class="toolbar" style="margin:0;flex-wrap:wrap">${d.pages.map((p) => `<label style="cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:5px 10px"><input type="checkbox" data-opt="${p.key}" ${p.used ? 'checked' : ''}> ${LABEL[p.key] || p.key} <span class="stat">${p.used ? 'used' : 'skipped'}</span></label>`).join('')}<span class="status" id="optMsg"></span></div>`;
+      };
+      fetch('/api/optional-pages', { cache: 'no-store' }).then((r) => r.json()).then(paint).catch((e) => { box.innerHTML = `<span class="stat flag">Could not load: ${e.message}</span>`; });
+      box.addEventListener('change', async (e) => {
+        const key = e.target.dataset.opt; if (!key) return;
+        e.target.disabled = true;
+        try {
+          const r = await fetch('/api/optional-pages', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key, used: e.target.checked }) });
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          paint(await r.json());
+          document.getElementById('optMsg').textContent = '✅ Saved. Reloading the menus…';
+          setTimeout(() => location.reload(), 700);
+        } catch (err) { e.target.checked = !e.target.checked; e.target.disabled = false; }
+      });
+    })();
+  </script>
   <script>
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const statusEl = document.getElementById('menuStatus');

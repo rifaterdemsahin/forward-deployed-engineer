@@ -81,6 +81,7 @@
         { href: '/cost', label: '💸 Cost', key: 'cost' },
         { href: '/feedback', label: '🗨️ Feedback hub', key: 'feedback' },
         { href: '/ux-audit', label: '🧭 UX & Business Audit', key: 'ux-audit' },
+        { href: '/maturity', label: '📶 Maturity matrix', key: 'maturity' },
         { href: '/kanban', label: '🗂️ Kanban', key: 'kanban' },
         { href: '/menu', label: '🧭 Menu manager', key: 'menu' },
         { href: '/changes', label: '🔀 Changes', key: 'changes' },
@@ -174,7 +175,7 @@
       ['frames', 'render'], ['frames', 'feedback'], ['review', 'render'], ['review', 'feedback'], ['review', 'critic'], ['review', 'recommendations'],
       ['videos', 'pinned-comment'], ['videos', 'ads'], ['ads', 'ads-runbook'], ['ads', 'retro'], ['retro', 'cost'],
       ['lessons', 'spec-updates'], ['spec-updates', 'spec'], ['spec-updates', 'changes'], ['spec', 'workflow'],
-      ['ux-audit', 'workflow'], ['ux-audit', 'menu'], ['ux-audit', 'cost'],
+      ['ux-audit', 'workflow'], ['ux-audit', 'menu'], ['ux-audit', 'cost'], ['maturity', 'ux-audit'], ['maturity', 'retro'], ['maturity', 'coproducer'],
       ['review', 'generations'], ['frames', 'generations'],
       ['tools', 'prerequisites'], ['prerequisites', 'kokoro'], ['feedback', 'changes'],
     ];
@@ -250,6 +251,8 @@
       prerequisites: { needs: 'A Mac for local-only tools (Fly badges them as Mac-only).', before: 'Fix missing local tools on the Mac; Fly checks fail soft.', unlocks: '/tools, /kokoro, /production' },
       workflow: { needs: 'The saved state from every production page.', before: 'Finish the current stage tasks to move on.', unlocks: '/index, /checkpoints, /menu' },
       'ux-audit': { needs: 'Live telemetry from /api/ux-audit.', before: 'Review the audit list and pick the next fixes.', unlocks: '/kanban, /workflow' },
+      maturity: { needs: '/workflow, /retro and the Co-Producer Learn answers.', before: 'Rate each row, write where you are now and save a snapshot.', unlocks: '/retro, /ux-audit, /spec-updates' },
+      coproducer: { needs: 'The Co-Producer keys (local or Fly token).', before: 'Run the setup tests until the required checks are green.', unlocks: '/maturity, /workflow' },
       feedback: { needs: 'Selections saved from any page.', before: 'Close open feedback items.', unlocks: '/changes, /lessons' },
       changes: { needs: 'spec/CHANGELOG.md and the live activity log.', before: 'Keep every user-visible change logged.', unlocks: '/spec-updates, /kanban' },
       kanban: { needs: 'public/data/kanban.json and the current work.', before: 'Move cards forward and add PR numbers.', unlocks: '/workflow, /changes' },
@@ -271,6 +274,24 @@
     const h1 = main.querySelector('h1');
     if (h1 && h1.nextSibling) main.insertBefore(el, h1.nextSibling);
     else main.prepend(el);
+    // UX-24: live "Before this page" strip: each upstream page from `needs` with its live readiness (✅ ≥ 85, ⏳ below).
+    const ups = [...new Set((info.needs.match(/\/[a-z][\w-]*/g) || []).map((x) => x.slice(1)).filter((k) => k !== key && !/^api$|^assets$/.test(k)))].slice(0, 6);
+    if (!ups.length) return;
+    const strip = document.createElement('div');
+    strip.className = 'page-before';
+    strip.style.cssText = 'margin:-8px 0 14px;font-size:12.5px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center';
+    strip.innerHTML = '<b style="color:var(--text)">🔒 Before this page:</b> <span>checking…</span>';
+    el.after(strip);
+    const paint = (pages) => {
+      const byKey = new Map((pages || []).map((p) => [p.key, p]));
+      const rows = ups.map((k) => byKey.get(k)).filter(Boolean);
+      if (!rows.length) { strip.remove(); return; }
+      const open = rows.filter((p) => p.score < 85);
+      const pill = (p) => `<a href="${p.href}" title="${String(p.next || '').replace(/"/g, '&quot;')}" style="text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:${p.score >= 85 ? 'var(--ok)' : 'var(--brand)'}">${p.score >= 85 ? '✅' : '⏳'} /${p.key === 'index' ? '' : p.key} ${p.score}</a>`;
+      strip.innerHTML = `<b style="color:var(--text)">🔒 Before this page:</b> ${rows.map(pill).join(' ')}${open.length ? ` <span>· Next: ${open[0].next || 'finish ' + open[0].href}</span>` : ' <span style="color:var(--ok)">· all upstream pages ready</span>'}`;
+    };
+    if (window.DUET_CRITIC_PAGES && window.DUET_CRITIC_PAGES.length) paint(window.DUET_CRITIC_PAGES);
+    window.addEventListener('duet-critic-ready', (e) => paint(e.detail && e.detail.pages));
   })();
 
   // ---------- 📄 Export PDF (spec §5.1) ----------

@@ -86,17 +86,17 @@
   </main>
   <footer>Avatar prompts for the Forward Deployed Engineer video · built from <code>/video/scenes.json</code> (latest render).</footer>
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/browser-migrate.js?v={{APP_VERSION}}"></script>
   <script>
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const tc = (t) => { const m = Math.floor(t / 60), s = t - m * 60; return `${m}:${s.toFixed(1).padStart(4, '0')}`; };
     const CHARACTER = 'A 2D anime-style illustrated man in his late 30s: short dark buzz-cut hair, light stubble, brown eyes, warm slight smile, white open-collar shirt under a dark navy blazer. Clean line art, soft cel shading, same look as the reference image. Background: soft grey studio blur with faint glowing blue circuit lines. He is the friendly, direct founder of an AI learning community.';
     document.getElementById('charPrompt').textContent = CHARACTER;
     const DONE_KEY = 'dp-avatar-done';
-    let done = JSON.parse(localStorage.getItem(DONE_KEY) || '{}');
+    let done = DuetMigrate.take(DONE_KEY, {}) || {};
     let data = null, clips = [];
     let avatarSaveTimer = null;
     function saveAvatar(immediate = false) {
-      try { localStorage.setItem(DONE_KEY, JSON.stringify(done)); } catch (e) {}
       const st = document.getElementById('avatarStatus');
       if (st) st.textContent = 'Saving checkmarks to server…';
       clearTimeout(avatarSaveTimer);
@@ -116,10 +116,10 @@
         const d = await r.json();
         if (d.updatedAt && d.done && Object.keys(d.done).length) {
           done = d.done;
-          localStorage.setItem(DONE_KEY, JSON.stringify(done));
         } else if (Object.keys(done).length) {
-          saveAvatar(true);
+          await saveAvatar(true);
         }
+        DuetMigrate.drop(DONE_KEY);
       } catch (e) {}
     }
 

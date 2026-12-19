@@ -1,5 +1,5 @@
 {
-  "_about": "Full-project Producer UX, Business Layer & Backend State Audit across all 6 menu groups, in plain layman terms with emojis and rationale. Rounds: round 1 = UX-01–UX-20 (closed v0.7.62 after the creator executed them in v0.7.53 and a live Fly smoke test passed); round 2 = UX-21–UX-30 (open). Items with status 'done' are closed forward-only into the live store by GET /api/ux-audit.",
+  "_about": "Full-project Producer UX, Business Layer & Backend State Audit across all 6 menu groups, in plain layman terms with emojis and rationale. Rounds: round 1 = UX-01–UX-20 (closed v0.7.62 after the creator executed them in v0.7.53 and a live Fly smoke test passed); round 2 = UX-21–UX-30 (built and closed v0.7.63). Items with status 'done' are closed forward-only into the live store by GET /api/ux-audit.",
   "items": [
     {
       "id": "UX-01",
@@ -416,7 +416,10 @@
       "effort": "Quick",
       "telemetryKey": "kanban",
       "round": 2,
-      "status": "open"
+      "status": "done",
+      "shippedIn": "v0.7.63",
+      "closedIn": "v0.7.63",
+      "verified": "2026-12-19 · local browser smoke test of every changed page (no new errors), API checks for review notes/images, kanban sync, optional pages and maturity"
     },
     {
       "id": "UX-22",
@@ -433,7 +436,10 @@
       "effort": "Quick",
       "telemetryKey": "workflow",
       "round": 2,
-      "status": "open"
+      "status": "done",
+      "shippedIn": "v0.7.63",
+      "closedIn": "v0.7.63",
+      "verified": "2026-12-19 · local browser smoke test of every changed page (no new errors), API checks for review notes/images, kanban sync, optional pages and maturity"
     },
     {
       "id": "UX-23",
@@ -450,7 +456,10 @@
       "effort": "Quick",
       "telemetryKey": "script",
       "round": 2,
-      "status": "open"
+      "status": "done",
+      "shippedIn": "v0.7.63",
+      "closedIn": "v0.7.63",
+      "verified": "2026-12-19 · local browser smoke test of every changed page (no new errors), API checks for review notes/images, kanban sync, optional pages and maturity"
     },
     {
       "id": "UX-24",
@@ -467,7 +476,10 @@
       "effort": "Medium",
       "telemetryKey": "workflow",
       "round": 2,
-      "status": "open"
+      "status": "done",
+      "shippedIn": "v0.7.63",
+      "closedIn": "v0.7.63",
+      "verified": "2026-12-19 · local browser smoke test of every changed page (no new errors), API checks for review notes/images, kanban sync, optional pages and maturity"
     },
     {
       "id": "UX-25",
@@ -484,7 +496,10 @@
       "effort": "Medium",
       "telemetryKey": "feedback",
       "round": 2,
-      "status": "open"
+      "status": "done",
+      "shippedIn": "v0.7.63",
+      "closedIn": "v0.7.63",
+      "verified": "2026-12-19 · local browser smoke test of every changed page (no new errors), API checks for review notes/images, kanban sync, optional pages and maturity"
     },
     {
       "id": "UX-26",
@@ -501,7 +516,10 @@
       "effort": "Quick",
       "telemetryKey": "script",
       "round": 2,
-      "status": "open"
+      "status": "done",
+      "shippedIn": "v0.7.63",
+      "closedIn": "v0.7.63",
+      "verified": "2026-12-19 · local browser smoke test of every changed page (no new errors), API checks for review notes/images, kanban sync, optional pages and maturity"
     },
     {
       "id": "UX-27",
@@ -518,7 +536,10 @@
       "effort": "Quick",
       "telemetryKey": "workflow",
       "round": 2,
-      "status": "open"
+      "status": "done",
+      "shippedIn": "v0.7.63",
+      "closedIn": "v0.7.63",
+      "verified": "2026-12-19 · local browser smoke test of every changed page (no new errors), API checks for review notes/images, kanban sync, optional pages and maturity"
     },
     {
       "id": "UX-28",
@@ -535,7 +556,10 @@
       "effort": "Quick",
       "telemetryKey": "business",
       "round": 2,
-      "status": "open"
+      "status": "done",
+      "shippedIn": "v0.7.63",
+      "closedIn": "v0.7.63",
+      "verified": "2026-12-19 · local browser smoke test of every changed page (no new errors), API checks for review notes/images, kanban sync, optional pages and maturity"
     },
     {
       "id": "UX-29",
@@ -552,7 +576,10 @@
       "effort": "Quick",
       "telemetryKey": "kanban",
       "round": 2,
-      "status": "open"
+      "status": "done",
+      "shippedIn": "v0.7.63",
+      "closedIn": "v0.7.63",
+      "verified": "2026-12-19 · local browser smoke test of every changed page (no new errors), API checks for review notes/images, kanban sync, optional pages and maturity"
     },
     {
       "id": "UX-30",
@@ -569,7 +596,10 @@
       "effort": "Quick",
       "telemetryKey": "workflow",
       "round": 2,
-      "status": "open"
+      "status": "done",
+      "shippedIn": "v0.7.63",
+      "closedIn": "v0.7.63",
+      "verified": "2026-12-19 · local browser smoke test of every changed page (no new errors), API checks for review notes/images, kanban sync, optional pages and maturity"
     }
   ]
 }
