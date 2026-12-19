@@ -266,6 +266,24 @@
       "status": "done",
       "owner": "claude",
       "note": "Creator's review of the 2026-12-19 table, also in the PDF, Copy all and spec/maturity/2026-12-19.md.",
+      "prs": [
+        15
+      ]
+    },
+    {
+      "id": "FDE32",
+      "title": "Risks page in Producer Controls",
+      "status": "done",
+      "owner": "claude",
+      "note": "/risks with ten seed risks, heat map, status, notes and your own risks; spec §31.",
+      "prs": []
+    },
+    {
+      "id": "FDE33",
+      "title": "Review the risk register and set a status on each risk",
+      "status": "todo",
+      "owner": "erdem",
+      "note": "Open /risks, adjust likelihood and impact, set status and write what you are doing about R1–R3 first (all scored high).",
       "prs": []
     }
   ]

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>⚠️ Risks · {{VIDEO_TITLE}}</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .heat { display: grid; grid-template-columns: 70px repeat(5, 1fr); gap: 4px; max-width: 640px; }
+    .heat .ax { font-size: 11.5px; color: var(--muted); display: flex; align-items: center; justify-content: center; text-align: center; }
+    .heat .c { min-height: 46px; border-radius: 8px; border: 1px solid var(--line); padding: 4px; display: flex; flex-wrap: wrap; gap: 3px; align-content: flex-start; font-size: 11px; }
+    .heat .c.s1 { background: rgba(52,211,153,.10); } .heat .c.s2 { background: rgba(250,204,21,.12); } .heat .c.s3 { background: rgba(251,146,60,.16); } .heat .c.s4 { background: rgba(248,113,113,.22); }
+    .heat .c a { text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 0 6px; background: var(--panel); color: var(--text); }
+    .rk { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .rk th, .rk td { border-bottom: 1px solid var(--line); padding: 7px 8px; text-align: left; vertical-align: top; }
+    .rk thead th { font-size: 12px; color: var(--muted); white-space: nowrap; }
+    .rk td.t { min-width: 220px; } .rk td.t b { display: block; }
+    .rk td.m { min-width: 260px; color: var(--muted); font-size: 12.5px; line-height: 1.45; }
+    .rk select { width: auto; padding: 3px 6px; font-size: 12.5px; }
+    .rk textarea { width: 100%; min-width: 200px; min-height: 52px; box-sizing: border-box; font: 12.5px/1.4 inherit; }
+    .score { display: inline-block; min-width: 28px; text-align: center; border-radius: 7px; padding: 2px 6px; font-weight: 800; }
+    .score.s1 { background: rgba(52,211,153,.18); color: var(--ok); } .score.s2 { background: rgba(250,204,21,.18); color: #facc15; }
+    .score.s3 { background: rgba(251,146,60,.2); color: #fb923c; } .score.s4 { background: rgba(248,113,113,.22); color: #f87171; }
+    .rk tr.closed td { opacity: .5; }
+    .add-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+    .add-grid textarea { min-height: 56px; }
+    .copy-bar { position: sticky; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); padding: 10px 0; z-index: 5; }
+  </style>
+</head>
+<body data-page="risks">
+  <div id="nav"></div>
+  <main>
+    <h1>⚠️ Risks</h1>
+    <p class="lead">What could stop this video or the business behind it, how likely it is, how much it would hurt, the early sign to watch for and what you are doing about it. Score = likelihood × impact (1–25); 15 or more is high. Your status, scores and notes save on the server.</p>
+
+    <div class="card" style="border-left:4px solid var(--brand)">
+      <div class="toolbar" style="margin:0;flex-wrap:wrap;gap:10px">
+        <b>🧭 Register</b>
+        <span class="pill" id="sOpen">Open …</span>
+        <span class="pill gold" id="sHigh">High …</span>
+        <span class="pill green" id="sClosed">Closed …</span>
+        <span class="stat" id="sTop"></span>
+        <span style="flex:1"></span>
+        <span id="saveStatus" class="status"></span>
+      </div>
+    </div>
+
+    <h2>🔥 Heat map</h2>
+    <div class="card"><div class="heat" id="heat"><p class="stat">Loading…</p></div>
+      <p class="stat" style="margin:8px 0 0">Rows = likelihood (5 at the top), columns = impact. Closed risks are left out. Click a pill to jump to its row.</p></div>
+
+    <h2>📋 Register</h2>
+    <div class="toolbar" style="gap:8px">
+      <label class="stat">Show <select id="fStatus"><option value="live">open, watching, mitigating</option><option value="all">all</option><option value="closed">closed only</option></select></label>
+      <label class="stat">Sort <select id="fSort"><option value="score">score</option><option value="id">id</option><option value="category">category</option></select></label>
+    </div>
+    <div style="overflow-x:auto"><table class="rk" id="reg"><tbody><tr><td class="stat">Loading the register…</td></tr></tbody></table></div>
+
+    <h2>➕ Add a risk</h2>
+    <div class="card">
+      <div class="add-grid">
+        <input id="aTitle" placeholder="What could go wrong?" maxlength="160">
+        <select id="aCat"></select>
+        <label class="stat">Likelihood <select id="aL"></select></label>
+        <label class="stat">Impact <select id="aI"></select></label>
+        <select id="aOwner"><option value="erdem">owner: erdem</option><option value="claude">owner: claude</option><option value="both">owner: both</option></select>
+        <input id="aPage" placeholder="Page, e.g. /production" maxlength="40">
+        <textarea id="aSign" placeholder="Early sign to watch for"></textarea>
+        <textarea id="aMit" placeholder="What you will do about it"></textarea>
+      </div>
+      <div class="toolbar" style="margin:8px 0 0"><button class="btn primary" type="button" id="aBtn">➕ Add risk</button><span class="status" id="aMsg"></span></div>
+    </div>
+
+    <div class="copy-bar">
+      <div class="toolbar" style="margin:0">
+        <button class="btn primary" type="button" id="copyAll">📋 Copy register</button>
+        <span class="status" id="copyMsg"></span>
+      </div>
+    </div>
+  </main>
+  <footer>Backed by <code>public/data/risks.json</code> (seed risks) and <code>/api/risks</code> (your status, scores, notes and added risks on the server). Spec §31.</footer>
+
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    (async function () {
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const band = (s) => (s >= 15 ? 4 : s >= 10 ? 3 : s >= 5 ? 2 : 1);
+      const STATUS_EMOJI = { open: '🔴', watching: '👀', mitigating: '🛠️', closed: '✅' };
+      let view = null;
+      const pending = {};
+      let timer = null;
+      const status = (m, c = '') => { $('saveStatus').textContent = m; $('saveStatus').className = 'status ' + c; };
+
+      async function post(body, msg) {
+        status('Saving…');
+        try {
+          const r = await fetch('/api/risks', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+          const j = await r.json();
+          if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status);
+          view = j;
+          status(msg || `✅ Saved on server ${new Date().toLocaleTimeString()}`, 'ok');
+          return true;
+        } catch (e) { status('✗ Not saved: ' + e.message, 'err'); return false; }
+      }
+      function queue(id, patch, repaint) {
+        pending[id] = { ...(pending[id] || {}), ...patch };
+        clearTimeout(timer);
+        status('Saving…');
+        timer = setTimeout(async () => {
+          const items = { ...pending };
+          Object.keys(pending).forEach((k) => delete pending[k]);
+          if (await post({ items }) && repaint) paint();
+          else paintSummary();
+        }, repaint ? 150 : 700);
+      }
+
+      function paintSummary() {
+        const s = view.summary;
+        $('sOpen').textContent = `🔴 ${s.open} open of ${s.total}`;
+        $('sHigh').textContent = `🔥 ${s.high} high (≥ 15)`;
+        $('sClosed').textContent = `✅ ${s.closed} closed`;
+        $('sTop').textContent = s.top ? `Top: ${s.top.emoji} ${s.top.id} ${s.top.title} (${s.top.score})` : '';
+      }
+      function paintHeat() {
+        const live = view.risks.filter((r) => r.status !== 'closed');
+        let html = '';
+        for (let l = 5; l >= 1; l--) {
+          html += `<div class="ax">L${l}</div>`;
+          for (let i = 1; i <= 5; i++) {
+            const here = live.filter((r) => r.likelihood === l && r.impact === i);
+            html += `<div class="c s${band(l * i)}" title="Likelihood ${l} × impact ${i} = ${l * i}">${here.map((r) => `<a href="#risk-${esc(r.id)}" title="${esc(r.title)}">${esc(r.emoji)} ${esc(r.id)}</a>`).join('')}</div>`;
+          }
+        }
+        html += '<div></div>' + [1, 2, 3, 4, 5].map((i) => `<div class="ax">Impact ${i}</div>`).join('');
+        $('heat').innerHTML = html;
+      }
+      const opts = (n, sel) => [1, 2, 3, 4, 5].map((v) => `<option value="${v}"${v === sel ? ' selected' : ''}>${v}</option>`).join('');
+      function paintTable() {
+        const f = $('fStatus').value;
+        const sort = $('fSort').value;
+        let rows = view.risks.filter((r) => (f === 'all' ? true : f === 'closed' ? r.status === 'closed' : r.status !== 'closed'));
+        rows = rows.slice().sort((a, b) => (sort === 'id' ? a.id.localeCompare(b.id, undefined, { numeric: true }) : sort === 'category' ? a.category.localeCompare(b.category) || b.score - a.score : b.score - a.score));
+        const head = '<thead><tr><th>Risk</th><th>Likelihood</th><th>Impact</th><th>Score</th><th>Status</th><th>Owner</th><th>Early sign · what to do</th><th>Your note</th></tr></thead>';
+        const body = rows.map((r) => `<tr id="risk-${esc(r.id)}" data-id="${esc(r.id)}" class="${r.status === 'closed' ? 'closed' : ''}">
+          <td class="t"><b>${esc(r.emoji)} ${esc(r.id)} · ${esc(r.title)}</b><span class="stat">${esc(r.category)}${r.page ? ` · <a href="${esc(r.page)}">${esc(r.page)}</a>` : ''}${r.source ? ` · ${esc(r.source)}` : ''}</span>${r.custom ? ` <button class="btn" type="button" data-remove="${esc(r.id)}" title="Remove this risk you added" style="padding:1px 7px;font-size:11px">🗑️</button>` : ''}</td>
+          <td><select data-f="likelihood" aria-label="Likelihood of ${esc(r.id)}">${opts(5, r.likelihood)}</select></td>
+          <td><select data-f="impact" aria-label="Impact of ${esc(r.id)}">${opts(5, r.impact)}</select></td>
+          <td><span class="score s${band(r.score)}">${r.score}</span></td>
+          <td><select data-f="status" aria-label="Status of ${esc(r.id)}">${view.statuses.map((s) => `<option value="${s}"${s === r.status ? ' selected' : ''}>${STATUS_EMOJI[s] || ''} ${s}</option>`).join('')}</select></td>
+          <td class="stat">${esc(r.owner || '')}</td>
+          <td class="m"><b>👀 Sign:</b> ${esc(r.sign || '—')}<br><b>🛠️ Do:</b> ${esc(r.mitigation || '—')}</td>
+          <td><textarea data-f="note" placeholder="What you are doing about it, or why it changed…">${esc(r.note || '')}</textarea></td></tr>`).join('');
+        $('reg').innerHTML = head + `<tbody>${body || '<tr><td class="stat" colspan="8">No risks match this filter.</td></tr>'}</tbody>`;
+      }
+      function paint() { paintSummary(); paintHeat(); paintTable(); }
+
+      $('reg').addEventListener('change', (e) => {
+        const el = e.target.closest('select[data-f]'); if (!el) return;
+        const id = el.closest('tr').dataset.id;
+        queue(id, { [el.dataset.f]: el.dataset.f === 'status' ? el.value : Number(el.value) }, true);
+      });
+      $('reg').addEventListener('input', (e) => {
+        const el = e.target.closest('textarea[data-f="note"]'); if (!el) return;
+        queue(el.closest('tr').dataset.id, { note: el.value }, false);
+      });
+      // Removing a risk you added asks once more on the button itself (no browser dialog).
+      $('reg').addEventListener('click', async (e) => {
+        const b = e.target.closest('button[data-remove]'); if (!b) return;
+        if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = '⚠️ Click again to remove'; setTimeout(() => { delete b.dataset.armed; b.textContent = '🗑️'; }, 4000); return; }
+        if (await post({ remove: b.dataset.remove }, `🗑️ Removed ${b.dataset.remove}`)) paint();
+      });
+      $('fStatus').onchange = paintTable;
+      $('fSort').onchange = paintTable;
+
+      $('aBtn').onclick = async () => {
+        const title = $('aTitle').value.trim();
+        if (!title) { $('aMsg').textContent = 'Write what could go wrong first.'; return; }
+        const ok = await post({ add: { title, category: $('aCat').value, likelihood: Number($('aL').value), impact: Number($('aI').value), owner: $('aOwner').value, page: $('aPage').value.trim(), sign: $('aSign').value, mitigation: $('aMit').value } }, '➕ Risk added');
+        if (ok) { ['aTitle', 'aPage', 'aSign', 'aMit'].forEach((k) => { $(k).value = ''; }); $('aMsg').textContent = ''; paint(); }
+      };
+
+      function markdown() {
+        const lines = ['# ⚠️ Risk register', `Date: ${new Date().toISOString().slice(0, 10)} · ${view.summary.open} open · ${view.summary.high} high · ${view.summary.closed} closed`, ''];
+        for (const r of view.risks.slice().sort((a, b) => b.score - a.score)) {
+          lines.push(`## ${r.emoji} ${r.id} · ${r.title}`, `- ${STATUS_EMOJI[r.status] || ''} Status: ${r.status} · Score ${r.score} (likelihood ${r.likelihood} × impact ${r.impact}) · Owner: ${r.owner} · ${r.category}`, `- 👀 Sign: ${r.sign || '—'}`, `- 🛠️ Do: ${r.mitigation || '—'}`);
+          if (String(r.note || '').trim()) lines.push(`- ✍️ Note: ${r.note.trim()}`);
+          lines.push('');
+        }
+        return lines.join('\n');
+      }
+      $('copyAll').onclick = async () => {
+        try { await navigator.clipboard.writeText(markdown()); $('copyMsg').textContent = '✅ Copied. Paste it into chat or a doc.'; }
+        catch { $('copyMsg').textContent = '✗ Clipboard blocked by the browser.'; }
+      };
+
+      try {
+        view = await fetch('/api/risks', { cache: 'no-store' }).then((r) => r.json());
+        $('aCat').innerHTML = (view.categories || []).map((c) => `<option>${esc(c)}</option>`).join('');
+        $('aL').innerHTML = opts(5, 3); $('aI').innerHTML = opts(5, 3);
+        paint();
+        if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+      } catch (e) {
+        $('reg').innerHTML = `<tbody><tr><td class="flag">Could not load /api/risks: ${esc(e.message)}</td></tr></tbody>`;
+      }
+    })();
+  </script>
+</body>
+</html>

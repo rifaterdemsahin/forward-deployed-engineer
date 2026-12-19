@@ -9,6 +9,19 @@
   },
   "updates": [
     {
+      "version": "0.7.72",
+      "date": "2026-12-19",
+      "title": "Risk register page /risks",
+      "kind": "pattern",
+      "sections": [
+        "§31"
+      ],
+      "change": "New /risks page in Producer Controls with a seeded register (likelihood × impact, heat map, status, owner, early sign, mitigation, note), the creator's own risks and Copy register, saved through /api/risks.",
+      "why": "The maturity analysis named concrete risks (scaffold gravity, A-roll blocking the release, no viewer numbers); a register keeps them visible with an owner and a next step instead of buried in a write-up.",
+      "trigger": "Creator asked for a Risks page in Producer Controls, added to the spec.",
+      "pr": null
+    },
+    {
       "version": "0.7.71",
       "date": "2026-12-19",
       "title": "/maturity: Analysis section",

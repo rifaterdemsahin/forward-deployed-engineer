@@ -50,7 +50,7 @@ const MIME = {
   '.jpeg': 'image/jpeg',
 };
 
-const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'pinned-comment', 'framework', 'ads', 'ads-runbook', 'retro', 'questions', 'emojis', 'notes', 'prompter', 'dependencies', 'studio', 'production', 'generations', 'lessons', 'checkpoints', 'spec-updates', 'ux-audit', 'coproducer', 'maturity']);
+const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'pinned-comment', 'framework', 'ads', 'ads-runbook', 'retro', 'questions', 'emojis', 'notes', 'prompter', 'dependencies', 'studio', 'production', 'generations', 'lessons', 'checkpoints', 'spec-updates', 'ux-audit', 'coproducer', 'maturity', 'risks']);
 
 
 // ---------- Auto-favorite: a render starting pins /render in ⭐ Favorites (spec §6) ----------
@@ -191,6 +191,33 @@ function defaultUxAudit() {
 const OPTIONAL_PAGES = ['avatar', 'studio', 'short', 'canva', 'animatic-render'];
 function defaultOptionalPages() {
   return { skipped: {}, updatedAt: null };
+}
+// /risks: the creator's status, scores and notes per seed risk + their own added risks (spec §31).
+function defaultRisks() {
+  return { items: {}, custom: [], updatedAt: null };
+}
+const RISK_STATUSES = ['open', 'watching', 'mitigating', 'closed'];
+async function risksView(store) {
+  let seed = { risks: [], statuses: RISK_STATUSES, categories: [] };
+  try { seed = JSON.parse(await readFile(join(PUBLIC, 'data', 'risks.json'), 'utf8')); } catch {}
+  const r = { ...defaultRisks(), ...(store.risks || {}) };
+  const clamp = (n, d) => { const v = Math.round(Number(n)); return v >= 1 && v <= 5 ? v : d; };
+  const merge = (base, custom) => {
+    const mine = r.items[base.id] || {};
+    const likelihood = clamp(mine.likelihood, clamp(base.likelihood, 3));
+    const impact = clamp(mine.impact, clamp(base.impact, 3));
+    return { ...base, custom, likelihood, impact, score: likelihood * impact, status: RISK_STATUSES.includes(mine.status) ? mine.status : 'open', note: mine.note || '', updatedAt: mine.updatedAt || null };
+  };
+  const risks = [...(seed.risks || []).map((x) => merge(x, false)), ...(r.custom || []).map((x) => merge(x, true))];
+  const live = risks.filter((x) => x.status !== 'closed');
+  return {
+    asOf: seed.asOf || null,
+    statuses: RISK_STATUSES,
+    categories: seed.categories || [],
+    risks,
+    summary: { total: risks.length, open: live.length, high: live.filter((x) => x.score >= 15).length, closed: risks.length - live.length, top: live.slice().sort((a, b) => b.score - a.score)[0] || null },
+    updatedAt: r.updatedAt || null,
+  };
 }
 // /maturity: self-assessed levels per dimension + saved snapshots for the retro trend.
 function defaultMaturity() {
@@ -1707,6 +1734,11 @@ async function pageReadiness(store) {
     base('notes', '🗒️ Notes', '/notes', (notesData.docs || []).length ? 85 : 40, 'Working docs listed from public/notes.', [], 'Add working notes.'),
   ];
   pages.push(base('maturity', '📶 Maturity matrix', '/maturity', 80, 'Video production maturity matrix with live evidence per dimension.', [], 'Rate each dimension and save a snapshot.'));
+  {
+    const rv = await risksView(store);
+    const hi = rv.summary.high;
+    pages.push(base('risks', '⚠️ Risks', '/risks', hi ? Math.max(30, 85 - hi * 15) : 90, `${rv.summary.open} open risk(s), ${hi} high (score ≥ 15).`, [hi ? `${hi} high risk(s) open` : ''], rv.summary.top ? `Mitigate ${rv.summary.top.id}: ${rv.summary.top.title}` : 'Review the register.'));
+  }
   // UX-30: an optional page the creator skipped for this video leaves readiness (and the menus).
   const skipped = ((store.optionalPages || {}).skipped) || {};
   const kept = pages.filter((p) => !skipped[p.key]).map((p) => (OPTIONAL_PAGES.includes(p.key) ? { ...p, optional: true } : p));
@@ -2396,6 +2428,7 @@ async function readStore() {
     existing.uxAudit = existing.uxAudit || defaultUxAudit();
     existing.optionalPages = existing.optionalPages || defaultOptionalPages();
     existing.maturity = existing.maturity || defaultMaturity();
+    existing.risks = existing.risks || defaultRisks();
     existing.reviewNotes = existing.reviewNotes || defaultReviewNotes();
     existing.production = existing.production || { day: {}, gear: {}, scenes: {}, updatedAt: null };
     existing.research = existing.research || defaultResearch();
@@ -2442,6 +2475,7 @@ async function readStore() {
     uxAudit: defaultUxAudit(),
     optionalPages: defaultOptionalPages(),
     maturity: defaultMaturity(),
+    risks: defaultRisks(),
     reviewNotes: defaultReviewNotes(),
     research: defaultResearch(),
     inspiration: defaultInspiration(),
@@ -2769,7 +2803,7 @@ async function scanProjectPages() {
     prompter: 'Shoot & Previs', production: 'Shoot & Previs', studio: 'Shoot & Previs', storyboard: 'Shoot & Previs', broll: 'Shoot & Previs', previs: 'Shoot & Previs', format: 'Shoot & Previs', avatar: 'Shoot & Previs',
     frames: 'Video & Review', generations: 'Video & Review', review: 'Video & Review', render: 'Video & Review', player: 'Video & Review', critic: 'Video & Review', recommendations: 'Video & Review', 'ai-studio-feedback': 'Video & Review', 'animatic-render': 'Video & Review',
     videos: 'Publish', short: 'Publish', 'pinned-comment': 'Publish', ads: 'Publish', 'ads-runbook': 'Publish', retro: 'Publish',
-    checkpoints: 'Spec & Ops', lessons: 'Spec & Ops', dependencies: 'Spec & Ops', 'spec-updates': 'Spec & Ops', spec: 'Spec & Ops', tools: 'Spec & Ops', prerequisites: 'Spec & Ops', workflow: 'Spec & Ops', 'ux-audit': 'Spec & Ops', feedback: 'Spec & Ops', changes: 'Spec & Ops', kanban: 'Spec & Ops', menu: 'Spec & Ops', sanity: 'Spec & Ops', cost: 'Spec & Ops', kokoro: 'Spec & Ops', skills: 'Spec & Ops', maturity: 'Spec & Ops', coproducer: 'Spec & Ops', notes: 'Dock / Utility',
+    checkpoints: 'Spec & Ops', lessons: 'Spec & Ops', dependencies: 'Spec & Ops', 'spec-updates': 'Spec & Ops', spec: 'Spec & Ops', tools: 'Spec & Ops', prerequisites: 'Spec & Ops', workflow: 'Spec & Ops', 'ux-audit': 'Spec & Ops', feedback: 'Spec & Ops', changes: 'Spec & Ops', kanban: 'Spec & Ops', menu: 'Spec & Ops', sanity: 'Spec & Ops', cost: 'Spec & Ops', kokoro: 'Spec & Ops', skills: 'Spec & Ops', maturity: 'Spec & Ops', risks: 'Spec & Ops', coproducer: 'Spec & Ops', notes: 'Dock / Utility',
   };
   const LEGACY_RE = /claude-architect-exam|{{SKILL_DIR}}|claude-duet\.fly|local-ai-vs-api|skool-intro|Trafiksiz|3-minute|11 scenes|7chPHR49EA0|tdOr_fLd_84|\bApo\b/gi;
   const entries = (await readdir(PUBLIC)).filter((f) => f.endsWith('.html')).sort().map((f) => ({ key: f.slice(0, -5), file: join(PUBLIC, f), href: f === 'index.html' ? '/' : `/${f.slice(0, -5)}` }));
@@ -4271,6 +4305,56 @@ const server = createServer(async (req, res) => {
       store.activity = store.activity.slice(-300);
       await writeStore(store);
       return send(res, 200, { pages: OPTIONAL_PAGES.map((k) => ({ key: k, used: !skipped[k] })), skipped, updatedAt: store.optionalPages.updatedAt });
+    }
+
+    // ---------- ⚠️ Risk register (/risks, spec §31) ----------
+    if (path === '/api/risks' && req.method === 'GET') {
+      const store = await readStore();
+      return send(res, 200, await risksView(store));
+    }
+    if (path === '/api/risks' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 64 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
+      const store = await readStore();
+      const r = { ...defaultRisks(), ...(store.risks || {}) };
+      const items = { ...(r.items || {}) };
+      let custom = Array.isArray(r.custom) ? r.custom.slice() : [];
+      const at = new Date().toISOString();
+      const txt = (v, n) => String(v ?? '').replace(/[\u0000-\u0008\u000b-\u001f]/g, '').slice(0, n);
+      const lvl = (v) => { const n = Math.round(Number(v)); return n >= 1 && n <= 5 ? n : null; };
+      if (body && body.items && typeof body.items === 'object' && !Array.isArray(body.items)) {
+        for (const [k, v] of Object.entries(body.items).slice(0, 60)) {
+          const id = String(k).replace(/[^\w-]/g, '').slice(0, 24);
+          if (!id || !v || typeof v !== 'object') continue;
+          const cur = items[id] || {};
+          items[id] = {
+            status: RISK_STATUSES.includes(v.status) ? v.status : (cur.status || 'open'),
+            likelihood: 'likelihood' in v ? lvl(v.likelihood) : (cur.likelihood ?? null),
+            impact: 'impact' in v ? lvl(v.impact) : (cur.impact ?? null),
+            note: 'note' in v ? txt(v.note, 2000) : (cur.note || ''),
+            updatedAt: at,
+          };
+        }
+      }
+      if (body && body.add && typeof body.add === 'object') {
+        const a = body.add;
+        const title = txt(a.title, 160).trim();
+        if (!title) return send(res, 400, { error: 'title required' });
+        if (custom.length >= 40) return send(res, 400, { error: 'too many custom risks (40 max)' });
+        const id = 'C' + (custom.reduce((m, x) => Math.max(m, Number(String(x.id).slice(1)) || 0), 0) + 1);
+        custom.push({ id, emoji: txt(a.emoji, 8) || '⚠️', title, category: txt(a.category, 40) || '🧍 Creator', likelihood: lvl(a.likelihood) || 3, impact: lvl(a.impact) || 3, owner: ['erdem', 'claude', 'both'].includes(a.owner) ? a.owner : 'erdem', source: 'Added on /risks', sign: txt(a.sign, 400), mitigation: txt(a.mitigation, 600), page: /^\/[a-z][\w-]*$/.test(String(a.page || '')) ? a.page : '', createdAt: at });
+      }
+      if (body && body.remove) {
+        const id = String(body.remove);
+        if (!/^C\d+$/.test(id)) return send(res, 400, { error: 'only risks you added can be removed' });
+        custom = custom.filter((x) => x.id !== id);
+        delete items[id];
+      }
+      store.risks = { items, custom, updatedAt: at };
+      store.activity.push({ id: randomUUID(), at, action: 'risks', detail: body && body.add ? `risk added: ${txt(body.add.title, 60)}` : body && body.remove ? `risk removed: ${body.remove}` : 'risk register updated' });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, await risksView(store));
     }
 
     // ---------- Video production maturity matrix (/maturity) ----------

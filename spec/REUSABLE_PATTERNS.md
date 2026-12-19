@@ -239,6 +239,14 @@ Reuse: copy `public/notes.html`, register `notes` in CLEAN_PAGES/nav/critic, sta
 | API | `GET/POST /api/maturity`, `maturityView()`, `cpLearnRollup()` in `server.mjs` | `{levels:{id:{level,note}}, snapshot?, label?}` → `store.maturity`. |
 | Shared card | `public/assets/maturity-card.js` (`#maturityCard`) | Matrix level, AI level and Learn % on `/coproducer` and `/retro`. |
 
+## Risk register (v0.7.72, MASTER_SPEC §31)
+
+| Part | Files | Contract / how to reuse |
+|---|---|---|
+| Page | `public/risks.html` (🎛️ Producer Controls → ⚠️ Risks) | Summary card, likelihood × impact heat map, register table (pickers, status, sign, mitigation, note), add-a-risk form, Copy register. |
+| Seed | `public/data/risks.json` | `statuses[]`, `categories[]`, `risks[{id, emoji, title, category, likelihood, impact, owner, source, sign, mitigation, page}]`. Rewrite per video at G0. |
+| API | `GET/POST /api/risks`, `defaultRisks()`, `risksView()` in `server.mjs` | `{items:{id:{status,likelihood,impact,note}}}`, `{add:{…}}`, `{remove:'C<n>'}` → `store.risks`; score = likelihood × impact, high ≥ 15. |
+
 ## Co-Producer panel + persistent E2B sandbox (v0.7.56, Fly cloud mode v0.7.60, MASTER_SPEC §29)
 
 | Part | Files | Contract / how to reuse |
