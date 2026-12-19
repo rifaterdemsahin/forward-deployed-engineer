@@ -224,6 +224,16 @@
       "status": "done",
       "owner": "claude",
       "note": "Gold level cell reads Current; new button copies only your notes.",
+      "prs": [
+        9
+      ]
+    },
+    {
+      "id": "FDE28",
+      "title": "/maturity table: reorder columns, You and AI estimated labels",
+      "status": "done",
+      "owner": "claude",
+      "note": "Drag headers to reorder (remembered, Reset columns); picked level says You; estimate says AI estimated.",
       "prs": []
     }
   ]

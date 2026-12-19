@@ -47,6 +47,11 @@
     .mx .ctx-caret { display: inline-block; width: 14px; transition: transform .15s; color: var(--muted); }
     .mx tr.ctx-row.collapsed .ctx-caret { transform: rotate(-90deg); }
     .mx tr.hide-row { display: none; }
+    .mx thead th[draggable="true"] { cursor: grab; }
+    .mx thead th.col-dragging { opacity: .45; }
+    .mx thead th.col-over-l { box-shadow: inset 3px 0 0 var(--accent); }
+    .mx thead th.col-over-r { box-shadow: inset -3px 0 0 var(--accent); }
+    .mx td.lv button.est.sel { border-color: var(--brand); }
     #matrixDetails > summary { cursor: pointer; list-style: none; }
     #matrixDetails > summary::-webkit-details-marker { display: none; }
     #matrixDetails > summary .mx-caret { display: inline-block; transition: transform .15s; }
@@ -59,7 +64,7 @@
   <div id="nav"></div>
   <main>
     <h1>📶 Video Production Maturity Matrix</h1>
-    <p class="lead">Where you are on every skill that makes a video business work, from <b>Build</b> and <b>Conceive</b> through <b>Construct</b>, <b>Expand</b> and <b>Monetize</b>, now with a sixth context for <b>🤖 AI</b>. Each row shows Claude's estimate of your current level with the reason, how AI helps there, the next step, live evidence from this workspace, and a text box for your own words.</p>
+    <p class="lead">Where you are on every skill that makes a video business work, from <b>Build</b> and <b>Conceive</b> through <b>Construct</b>, <b>Expand</b> and <b>Monetize</b>, now with a sixth context for <b>🤖 AI</b>. Each row shows the AI-estimated current level with the reason, how AI helps there, the next step, live evidence from this workspace, and a text box for your own words.</p>
 
     <div class="card" style="border-left:4px solid var(--brand)">
       <div class="toolbar" style="margin:0;flex-wrap:wrap;gap:10px">
@@ -77,11 +82,13 @@
     <details class="card" id="matrixCard" open>
       <summary class="toolbar" style="margin:0 0 8px;flex-wrap:wrap;gap:10px">
         <b><span class="mx-caret">▾</span> 📊 Table view</b>
-        <span class="stat">Every row at a glance. <span style="color:var(--brand)">Gold</span> = Current (today's estimate), <span style="color:var(--ok)">green</span> = your level. Click a cell to set your level, write a note in its row. Click a context to fold it.</span>
+        <span class="stat">Every row at a glance. <span style="color:var(--brand)">Gold</span> = AI estimated, <span style="color:var(--ok)">green</span> = your level. Click a cell to set your level, write a note in its row. Click a context to fold it.</span>
       </summary>
       <div class="toolbar" style="margin:0 0 6px;gap:8px">
         <button class="btn" type="button" id="mxCollapseAll">▸ Collapse all</button>
         <button class="btn" type="button" id="mxExpandAll">▾ Expand all</button>
+        <button class="btn" type="button" id="mxResetCols" title="Put the columns back in their first order">↺ Reset columns</button>
+        <span class="stat">Drag a column header to change the order.</span>
       </div>
       <div class="mx-wrap" id="matrixTable"><p class="stat">Loading the table…</p></div>
       <div class="toolbar" style="margin:8px 0 0;gap:10px">
@@ -137,7 +144,7 @@
 
       function paintSummary() {
         const o = view.overall || {};
-        $('ovEstimate').textContent = `Claude's estimate ${o.estimate}/5`;
+        $('ovEstimate').textContent = `AI estimated ${o.estimate}/5`;
         $('ovLive').textContent = `Live signals ${o.live || '–'}/5`;
         $('ovSelf').textContent = o.rated ? `Your rating ${o.self}/5 (${o.rated} rows)` : 'Your rating: not set yet';
         const l = view.learn || {};
@@ -187,31 +194,82 @@
       }
       // Status quo tooltip: the full current text of the row (Claude's reason, the next step and how AI helps).
       const sqTip = (d) => { const e = d.estimate || {}; return [`Status quo (${e.level}/5, as of ${e.asOf || view.asOf || 'now'}): ${e.why || '—'}`, e.next ? `Next step: ${e.next}` : '', e.ai ? `AI here: ${e.ai}` : ''].filter(Boolean).join('\n\n'); };
+      // Column order (spec §30): the row name stays first; the other columns can be dragged by their header.
+      // The order is a UI-only preference kept in the browser (localStorage dp_maturity_cols).
+      const COLS_KEY = 'dp_maturity_cols';
+      const DEFAULT_COLS = ['levels', 'estimate', 'sq', 'live', 'you', 'note'];
+      let cols = DEFAULT_COLS.slice();
+      try { const c = JSON.parse(localStorage.getItem(COLS_KEY) || 'null'); if (Array.isArray(c) && c.length === DEFAULT_COLS.length && DEFAULT_COLS.every((k) => c.includes(k))) cols = c; } catch {}
+      const saveCols = () => { try { localStorage.setItem(COLS_KEY, JSON.stringify(cols)); } catch {} };
+      const COLDEF = {
+        levels: {
+          head: () => (view.levelNames || []).map((n, i) => `<th class="lv" draggable="true" data-col="levels" title="Drag to move the level columns · ${esc((view.levelHelp || [])[i] || '')}">${i + 1}<br>${esc(n)}</th>`).join(''),
+          span: () => (view.levelNames || []).length,
+          cell: (d, est, my) => (view.levelNames || []).map((n, i) => {
+            const lv = i + 1;
+            const isEst = est === lv; const isMe = my.level === lv;
+            const tag = isMe ? 'You' : isEst ? 'AI estimated' : '·';
+            const tip = `${isMe ? 'Your level' : 'Set your level to ' + lv}${isEst ? ' · AI estimated ' + lv : ''} · ${n}`;
+            return `<td class="lv"><button type="button" data-tlv="${lv}" class="${isEst ? 'est' : ''} ${isMe ? 'sel' : ''}" title="${esc(tip)}">${tag}</button></td>`;
+          }).join(''),
+        },
+        estimate: { head: () => '<th draggable="true" data-col="estimate" title="Drag to move">AI estimated</th>', span: () => 1, cell: (d, est) => `<td>${esc(est ?? '–')}</td>` },
+        sq: { head: () => `<th draggable="true" data-col="sq" title="Drag to move · the AI's reading of where you are today on this row; hover a cell to read all of it">Status quo</th>`, span: () => 1, cell: (d) => `<td class="sq" title="${esc(sqTip(d))}"><span>${esc((d.estimate || {}).why || '—')}</span></td>` },
+        live: { head: () => '<th draggable="true" data-col="live" title="Drag to move · live signals from this workspace">Live</th>', span: () => 1, cell: (d) => `<td>${d.auto && d.auto.level ? esc(d.auto.level) : '–'}</td>` },
+        you: { head: () => '<th draggable="true" data-col="you" title="Drag to move">You</th>', span: () => 1, cell: (d, est, my) => `<td>${my.level ? `<b style="color:var(--ok)">${esc(my.level)}</b>` : '–'}</td>` },
+        note: { head: () => '<th draggable="true" data-col="note" title="Drag to move">Where you are now</th>', span: () => 1, cell: (d, est, my) => `<td class="note"><textarea data-tnote="${esc(d.id)}" rows="1" aria-label="Your note for ${esc(d.title)}" placeholder="Your note…">${esc(my.note || '')}</textarea></td>` },
+      };
       function renderTable() {
-        const names = view.levelNames || [];
-        const head = `<thead><tr><th>Context · row</th>${names.map((n, i) => `<th class="lv" title="${esc((view.levelHelp || [])[i] || '')}">${i + 1}<br>${esc(n)}</th>`).join('')}<th>Estimate</th><th title="Claude's reading of where you are today on this row. Hover a cell to read all of it.">Status quo</th><th>Live</th><th>You</th><th>Where you are now</th></tr></thead>`;
+        const total = 1 + cols.reduce((n, k) => n + COLDEF[k].span(), 0);
+        const head = `<thead><tr><th>Context · row</th>${cols.map((k) => COLDEF[k].head()).join('')}</tr></thead>`;
         const body = (view.contexts || []).map((c) => {
           const ds = view.dimensions.filter((d) => d.context === c.id);
           const myLv = ds.map((d) => (mine[d.id] || {}).level).filter(Boolean);
           const myAvg = myLv.length ? (myLv.reduce((a, b) => a + b, 0) / myLv.length).toFixed(1) : '–';
           const shut = folded.has(c.id);
-          return `<tr class="ctx-row${shut ? ' collapsed' : ''}" data-ctx="${esc(c.id)}"><td colspan="${names.length + 1}" title="Click to fold or unfold ${esc(c.id)}"><span class="ctx-caret">▾</span> ${esc(c.emoji)} ${esc(c.id)} <span class="stat">· ${ds.length} rows · <a href="#ctx-${esc(c.id)}">cards ↓</a></span></td><td>${esc(c.estimate)}</td><td></td><td></td><td>${esc(myAvg)}</td><td></td></tr>` + ds.map((d) => {
+          return `<tr class="ctx-row${shut ? ' collapsed' : ''}" data-ctx="${esc(c.id)}"><td colspan="${total}" title="Click to fold or unfold ${esc(c.id)}"><span class="ctx-caret">▾</span> ${esc(c.emoji)} ${esc(c.id)} <span class="stat">· ${ds.length} rows · AI estimated ${esc(c.estimate)} · You ${esc(myAvg)} · <a href="#ctx-${esc(c.id)}">cards ↓</a></span></td></tr>` + ds.map((d) => {
             const est = (d.estimate || {}).level;
             const my = mine[d.id] || {};
-            return `<tr data-id="${esc(d.id)}" data-in="${esc(c.id)}"${shut ? ' class="hide-row"' : ''}><td><a href="#row-${esc(d.id)}" title="${esc(d.skill || '')}">${esc(d.emoji)} ${esc(d.title)}</a></td>${names.map((n, i) => {
-              const lv = i + 1;
-              const tag = [est === lv ? 'Current' : '', my.level === lv ? 'You' : ''].filter(Boolean).join(' + ');
-              return `<td class="lv"><button type="button" data-tlv="${lv}" class="${est === lv ? 'est' : ''} ${my.level === lv ? 'sel' : ''}" title="Set your level to ${lv} · ${esc(n)}">${tag || '·'}</button></td>`;
-            }).join('')}<td>${esc(est ?? '–')}</td><td class="sq" title="${esc(sqTip(d))}"><span>${esc((d.estimate || {}).why || '—')}</span></td><td>${d.auto && d.auto.level ? esc(d.auto.level) : '–'}</td><td>${my.level ? `<b style="color:var(--ok)">${esc(my.level)}</b>` : '–'}</td><td class="note"><textarea data-tnote="${esc(d.id)}" rows="1" aria-label="Your note for ${esc(d.title)}" placeholder="Your note…">${esc(my.note || '')}</textarea></td></tr>`;
+            return `<tr data-id="${esc(d.id)}" data-in="${esc(c.id)}"${shut ? ' class="hide-row"' : ''}><td><a href="#row-${esc(d.id)}" title="${esc(d.skill || '')}">${esc(d.emoji)} ${esc(d.title)}</a></td>${cols.map((k) => COLDEF[k].cell(d, est, my)).join('')}</tr>`;
           }).join('');
         }).join('');
         const o = view.overall || {};
-        const foot = `<tfoot><tr><td colspan="${names.length + 1}"><b>🧭 Overall</b></td><td><b>${esc(o.estimate)}</b></td><td></td><td>${esc(o.live || '–')}</td><td><b>${o.rated ? esc(o.self) : '–'}</b></td><td class="stat">${o.rated ? `${esc(o.rated)} of ${view.dimensions.length} rows rated` : 'not rated yet'}</td></tr></tfoot>`;
+        const foot = `<tfoot><tr><td colspan="${total}"><b>🧭 Overall</b> <span class="stat">· AI estimated <b>${esc(o.estimate)}</b> · Live ${esc(o.live || '–')} · You <b>${o.rated ? esc(o.self) : '–'}</b> · ${o.rated ? `${esc(o.rated)} of ${view.dimensions.length} rows rated` : 'not rated yet'}</span></td></tr></tfoot>`;
         $('matrixTable').innerHTML = `<table class="mx">${head}<tbody>${body}</tbody>${foot}</table>`;
       }
+      let dragCol = null;
+      $('matrixTable').addEventListener('dragstart', (e) => {
+        const th = e.target.closest && e.target.closest('th[data-col]'); if (!th) return;
+        dragCol = th.dataset.col;
+        if (e.dataTransfer) { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragCol); }
+        th.classList.add('col-dragging');
+      });
+      $('matrixTable').addEventListener('dragover', (e) => {
+        const th = e.target.closest && e.target.closest('th[data-col]'); if (!th || !dragCol) return;
+        e.preventDefault();
+        document.querySelectorAll('#matrixTable th.col-over-l, #matrixTable th.col-over-r').forEach((x) => x.classList.remove('col-over-l', 'col-over-r'));
+        if (th.dataset.col === dragCol) return;
+        const r = th.getBoundingClientRect();
+        th.classList.add(e.clientX < r.left + r.width / 2 ? 'col-over-l' : 'col-over-r');
+      });
+      $('matrixTable').addEventListener('drop', (e) => {
+        const th = e.target.closest && e.target.closest('th[data-col]'); if (!th || !dragCol) return;
+        e.preventDefault();
+        const target = th.dataset.col;
+        if (target !== dragCol) {
+          const r = th.getBoundingClientRect();
+          const after = e.clientX >= r.left + r.width / 2;
+          cols = cols.filter((k) => k !== dragCol);
+          cols.splice(cols.indexOf(target) + (after ? 1 : 0), 0, dragCol);
+          saveCols();
+        }
+        dragCol = null;
+        renderTable();
+      });
+      $('matrixTable').addEventListener('dragend', () => { dragCol = null; document.querySelectorAll('#matrixTable th.col-dragging, #matrixTable th.col-over-l, #matrixTable th.col-over-r').forEach((x) => x.classList.remove('col-dragging', 'col-over-l', 'col-over-r')); });
       function tableTsv() {
         const clean = (t) => String(t ?? '').replace(/[\t\r\n]+/g, ' ').trim();
-        const rows = [['Context', 'Row', 'Skill', "Claude's estimate", 'Status quo', 'Live', 'My level', 'Where I am now', 'Next step']];
+        const rows = [['Context', 'Row', 'Skill', 'AI estimated', 'Status quo', 'Live', 'My level', 'Where I am now', 'Next step']];
         for (const d of view.dimensions) {
           const my = mine[d.id] || {};
           rows.push([d.context, d.title, d.skill, (d.estimate || {}).level, (d.estimate || {}).why, d.auto && d.auto.level ? d.auto.level : '', my.level || '', my.note || '', (d.estimate || {}).next].map(clean));
@@ -237,6 +295,7 @@
         save();
       });
       $('mxCollapseAll').onclick = () => (view.contexts || []).forEach((c) => setFold(c.id, true));
+      $('mxResetCols').onclick = () => { cols = DEFAULT_COLS.slice(); saveCols(); renderTable(); };
       $('mxExpandAll').onclick = () => (view.contexts || []).forEach((c) => setFold(c.id, false));
       function whereText() {
         const lines = [`# Where I am now · ${new Date().toISOString().slice(0, 10)}`, ''];
@@ -289,7 +348,7 @@
       });
 
       function markdown(onlyMine) {
-        const lines = ['# Video production maturity matrix', `Date: ${new Date().toISOString().slice(0, 10)} · Claude's estimate ${view.overall.estimate}/5 · your rating ${view.overall.rated ? view.overall.self + '/5' : 'not set'} · Co-Producer Learn ${view.learn.overallPct}%`, ''];
+        const lines = ['# Video production maturity matrix', `Date: ${new Date().toISOString().slice(0, 10)} · AI estimated ${view.overall.estimate}/5 · your rating ${view.overall.rated ? view.overall.self + '/5' : 'not set'} · Co-Producer Learn ${view.learn.overallPct}%`, ''];
         for (const c of view.contexts) {
           const ds = view.dimensions.filter((d) => d.context === c.id);
           const rows = onlyMine ? ds.filter((d) => mine[d.id] && (mine[d.id].level || String(mine[d.id].note || '').trim())) : ds;
@@ -300,7 +359,7 @@
             const my = mine[d.id] || {};
             lines.push(`### ${d.emoji} ${d.title}`);
             if (!onlyMine) {
-              lines.push(`- Skill: ${d.skill}`, `- Claude's estimate: ${est.level}/5 (${view.levelNames[(est.level || 1) - 1]}). ${est.why}`, `- AI here: ${est.ai}`, `- Next step: ${est.next}`);
+              lines.push(`- Skill: ${d.skill}`, `- AI estimated: ${est.level}/5 (${view.levelNames[(est.level || 1) - 1]}). ${est.why}`, `- AI here: ${est.ai}`, `- Next step: ${est.next}`);
               if (d.auto && d.auto.level) lines.push(`- Live signals: ${d.auto.level}/5 (score ${d.auto.score})`);
             }
             lines.push(`- My level: ${my.level ? my.level + '/5' : 'not set'}`, `- Where I am now: ${String(my.note || '').trim() || '—'}`, '');

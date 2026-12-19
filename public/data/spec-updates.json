@@ -9,6 +9,19 @@
   },
   "updates": [
     {
+      "version": "0.7.68",
+      "date": "2026-12-19",
+      "title": "/maturity table: reorder columns, You and AI estimated labels",
+      "kind": "pattern",
+      "sections": [
+        "§30"
+      ],
+      "change": "Table columns are defined once and painted in a saved order; dragging a header moves its column (levels move as a block), Reset columns restores the default. The picked level says You and the estimate says AI estimated across the page.",
+      "why": "The creator wants to read the matrix in their own column order, and the labels should say whose level it is: theirs, or the AI's estimate.",
+      "trigger": "Creator asked to change the column order, show You on the selected level and write AI estimated instead of Current.",
+      "pr": null
+    },
+    {
       "version": "0.7.67",
       "date": "2026-12-19",
       "title": "/maturity table: Current label + Copy where you are now",

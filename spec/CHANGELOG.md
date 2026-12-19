@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.68 · `/maturity` table: move columns, "You" and "AI estimated" (§30)
+
+- ↔️ Drag any column header in the table view to change the column order (the five level columns move as one). The page remembers your order; **↺ Reset columns** puts it back.
+- 🏷️ The level you pick now says **You**; the estimate says **AI estimated** (was "Current"). The overall pill and Copy all say "AI estimated" too.
+- 📌 Kanban: FDE28 done.
+
 ## 0.7.67 · `/maturity` table says "Current" + Copy where you are now (§30)
 
 - 🏷️ In the level 1–5 cells the gold marker now reads **Current** instead of "Claude".
