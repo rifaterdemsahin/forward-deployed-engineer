@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.55 · Highlight & read with Kokoro on every page (§16, §17)
+
+- 🔊 Added **🔊 Read with Kokoro** to the text-selection popup on every page: highlight any text, then listen to it through the shared `KokoroCtl` helper (click again or choose a new selection to switch, stop works from the dock).
+- 🖱️ Added a **🔊 Read** button to the fixed feedback dock on every page that reads the current highlighted text (including opted-in `data-feedback` fields); both buttons fail soft with a toast when Kokoro is unavailable and stay hidden in print.
+- ♿ Updated the selection popup layout to fit three actions, with a status toast while synthesising and clear offline guidance.
+
 ## 0.7.54 · Kokoro section readers on /competitor (§16.8, §17)
 
 - 🔊 Added a **🔊 Read** button to every section heading on `/competitor` (premise, attention thieves, distraction points, our angle, reference videos, reference beats, attention defense, about) plus **🔊 Read all sections** / **⏹ Stop** in a toolbar.

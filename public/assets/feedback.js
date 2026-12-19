@@ -22,8 +22,8 @@
 
   const FB_CSS = `
   #duetFbDock{position:fixed;left:18px;bottom:18px;z-index:8500;font:13px/1.45 system-ui,-apple-system,sans-serif;color:#e5e7eb;display:flex;align-items:center;gap:8px}
-  #duetFbToggle,#duetNoteBtn{display:inline-flex;align-items:center;gap:7px;background:#0f1830;border:1px solid #24345e;color:#e5e7eb;border-radius:999px;padding:8px 13px;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.4);text-decoration:none}
-  #duetFbToggle:hover,#duetNoteBtn:hover{border-color:#f59e0b;color:#fff}
+  #duetFbToggle,#duetNoteBtn,#duetReadBtn{display:inline-flex;align-items:center;gap:7px;background:#0f1830;border:1px solid #24345e;color:#e5e7eb;border-radius:999px;padding:8px 13px;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.4);text-decoration:none}
+  #duetFbToggle:hover,#duetNoteBtn:hover,#duetReadBtn:hover{border-color:#f59e0b;color:#fff}
   #duetFbToggle .n{background:#f59e0b;color:#111;border-radius:999px;padding:0 7px;font-size:11px}
   #duetFbPanel{position:fixed;left:18px;bottom:68px;width:min(390px,calc(100vw - 36px));max-height:72vh;display:none;flex-direction:column;background:#0f1830;border:1px solid #24345e;border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.6);overflow:hidden;z-index:8501}
   #duetFbPanel.show{display:flex}
@@ -43,11 +43,13 @@
   .duet-fb-item .m button:hover{color:#fff;border-color:#f59e0b}
   .duet-fb-item.done{opacity:.62}
   .duet-fb-hint{padding:8px 14px 12px;color:#7f8ea8;font-size:11.5px;line-height:1.45;border-top:1px solid #1c2a4a}
-  #duetFbPop{position:fixed;z-index:2147483100;display:none;gap:6px;align-items:center}
+  #duetFbPop{position:fixed;z-index:2147483100;display:none;gap:6px;align-items:center;flex-wrap:wrap;max-width:calc(100vw - 16px)}
   #duetFbPop button{background:#f59e0b;color:#111;border:0;border-radius:9px;padding:8px 12px;font:800 12.5px system-ui,sans-serif;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.45);white-space:nowrap}
   #duetFbPop button:hover{background:#fbbf24}
   #duetFbPop button.script-btn{background:#38bdf8;color:#08101f}
   #duetFbPop button.script-btn:hover{background:#7dd3fc}
+  #duetFbPop button.kokoro-btn{background:#a78bfa;color:#140b2e}
+  #duetFbPop button.kokoro-btn:hover{background:#c4b5fd}
   #duetFbOverlay{position:fixed;inset:0;z-index:2147483200;background:rgba(3,6,14,.82);display:flex;align-items:center;justify-content:center;padding:20px}
   .duet-fb-card{width:min(640px,100%);max-height:88vh;overflow:auto;background:#0f1830;border:1px solid #24345e;border-radius:16px;padding:18px 20px;color:#e5e7eb;box-shadow:0 30px 90px rgba(0,0,0,.65)}
   .duet-fb-card h3{margin:0 0 10px;font-size:17px}
@@ -304,6 +306,7 @@
     dock.id = 'duetFbDock';
     dock.innerHTML = `<button id="duetFbToggle" type="button" title="Page feedback">💬 Feedback <span class="n" id="duetFbN">0</span></button>
       <button id="duetNoteBtn" type="button" title="Take a quick note (saved to /notes)">🗒️ Note</button>
+      <button id="duetReadBtn" type="button" title="Read the highlighted text with Kokoro">🔊 Read</button>
       <div id="duetFbPanel" role="dialog" aria-label="Page feedback">
         <div class="duet-fb-hd">💬 Page feedback <button id="duetFbClose" type="button" title="Close">✕</button></div>
         <div class="duet-fb-sub" id="duetFbSub"></div>
@@ -312,11 +315,12 @@
           <a href="/feedback">Feedback hub →</a>
         </div>
         <div id="duetFbList"></div>
-        <div class="duet-fb-hint">Select any text on the page, then press <b>💬 Feedback on this</b> to annotate it. Open items go into the bulk prompt.</div>
+        <div class="duet-fb-hint">Select any text on the page, then press <b>💬 Feedback on this</b> to annotate it or <b>🔊 Read with Kokoro</b> to listen. Open items go into the bulk prompt.</div>
       </div>`;
     document.body.appendChild(dock);
     dock.querySelector('#duetFbToggle').onclick = () => dock.querySelector('#duetFbPanel').classList.toggle('show');
     dock.querySelector('#duetNoteBtn').onclick = openQuickNoteModal;
+    dock.querySelector('#duetReadBtn').onclick = () => readSelectionWithKokoro(selectionText());
     dock.querySelector('#duetFbClose').onclick = () => dock.querySelector('#duetFbPanel').classList.remove('show');
     dock.querySelector('#duetFbPrompt').onclick = async () => {
       try {
@@ -500,11 +504,40 @@
     document.addEventListener('keydown', escHandler);
   }
 
+  function selectionText() {
+    const fs = fieldSelection();
+    if (fs && fs.quote) return fs.quote.replace(/\s+/g, ' ').trim();
+    const sel = window.getSelection();
+    return sel && !sel.isCollapsed ? sel.toString().replace(/\s+/g, ' ').trim() : '';
+  }
+  let lastKokoroText = '';
+  async function readSelectionWithKokoro(text, label = 'selection') {
+    const clean = String(text || '').replace(/\s+/g, ' ').trim();
+    if (!clean) {
+      if (window.KokoroCtl && window.KokoroCtl.isSpeaking(label)) { window.KokoroCtl.stop(); lastKokoroText = ''; toast('Stopped.'); return true; }
+      toast('Select or highlight some text first.');
+      return false;
+    }
+    if (!window.KokoroCtl) { toast('Kokoro helper still loading — try again.'); return false; }
+    if (window.KokoroCtl.isSpeaking(label) && clean === lastKokoroText) {
+      window.KokoroCtl.stop(); lastKokoroText = ''; toast('Stopped.'); return true;
+    }
+    lastKokoroText = clean;
+    try {
+      toast('🔊 Reading highlighted text with Kokoro…');
+      await window.KokoroCtl.speak(clean, { label });
+      return true;
+    } catch (err) {
+      lastKokoroText = '';
+      toast(`Kokoro: ${err.message}`);
+      return false;
+    }
+  }
   function showPop(rect, quote, section) {
     if (!pop) {
       pop = document.createElement('div');
       pop.id = 'duetFbPop';
-      pop.innerHTML = `<button type="button" id="duetFbBtnPop">💬 Feedback on this</button><button type="button" class="script-btn" id="duetAddScriptPop">✍️ Add to script</button>`;
+      pop.innerHTML = `<button type="button" id="duetFbBtnPop">💬 Feedback on this</button><button type="button" class="script-btn" id="duetAddScriptPop">✍️ Add to script</button><button type="button" class="kokoro-btn" id="duetFbReadPop" title="Read the highlighted text with Kokoro">🔊 Read with Kokoro</button>`;
       pop.addEventListener('mousedown', (e) => e.preventDefault());
       pop.querySelector('#duetFbBtnPop').addEventListener('click', () => {
         const sel = lastSel || { quote, section };
@@ -516,16 +549,21 @@
         clearPop();
         openAddToScriptModal(sel);
       });
+      pop.querySelector('#duetFbReadPop').addEventListener('click', () => {
+        const sel = lastSel || { quote, section };
+        readSelectionWithKokoro(sel.quote);
+      });
       document.body.appendChild(pop);
     }
     lastSel = { quote, section };
-    const width = 290;
+    pop.style.display = 'flex';
+    const width = Math.min(pop.offsetWidth || 420, window.innerWidth - 16);
+    const height = pop.offsetHeight || 40;
     const left = Math.max(8, Math.min(window.innerWidth - width - 8, rect.left + Math.min(rect.width / 2, 120) - width / 2));
     const below = rect.bottom + 8;
-    const top = below + 38 < window.innerHeight ? below : Math.max(8, rect.top - 40);
+    const top = below + height + 8 < window.innerHeight ? below : Math.max(8, rect.top - height - 8);
     pop.style.left = `${Math.round(left)}px`;
     pop.style.top = `${Math.round(top)}px`;
-    pop.style.display = 'flex';
   }
   // Opt-in fields: a textarea/input with [data-feedback="Label"] (and anything inside a [data-feedback]
   // container, even outside <main>, e.g. a player overlay) takes selection feedback too.
@@ -605,7 +643,7 @@
     section.style.marginTop = '24px';
     section.innerHTML = `
       <h2 style="margin-top:0">📝 Feedback on this page</h2>
-      <p class="stat" style="margin-top:0">A whole-page note on <b>${esc(pageTitle)}</b>. Select specific text anywhere for line-level notes; everything open is collected by <b>💬 Feedback → Collect prompt</b> and on <a href="/feedback">/feedback</a>.</p>
+      <p class="stat" style="margin-top:0">A whole-page note on <b>${esc(pageTitle)}</b>. Select specific text anywhere for line-level notes or to read it with Kokoro; everything open is collected by <b>💬 Feedback → Collect prompt</b> and on <a href="/feedback">/feedback</a>.</p>
       <label class="stat" style="display:block"><b>Your feedback</b></label>
       <textarea id="pageFeedbackText" style="width:100%;min-height:110px" placeholder="What should change on this page? Be specific: section, wording, number, missing link…"></textarea>
       <div class="toolbar" style="margin-top:10px">

@@ -1,6 +1,6 @@
 {
   "_about": "MASTER_SPEC §27: repo-synced kanban cards merged forward-only on GET /api/kanban. Owner: erdem | claude | both.",
-  "updatedAt": "2026-12-19T00:00:00Z",
+  "updatedAt": "2026-12-19T01:00:00Z",
   "cards": [
     {
       "id": "FDE1",
@@ -80,6 +80,14 @@
       "status": "done",
       "owner": "claude",
       "note": "Added 🔊 Read per section heading plus Read premise / Read all sections / Stop, reading loaded data and respecting the active distraction filter; spec, changelog and spec-updates updated.",
+      "prs": []
+    },
+    {
+      "id": "FDE11",
+      "title": "Add highlight-and-read with Kokoro to all pages",
+      "status": "done",
+      "owner": "claude",
+      "note": "Added 🔊 Read with Kokoro to the global text-selection popup and 🔊 Read to the feedback dock via feedback.js; works on every page with KokoroCtl, status toasts, switch/stop and print hiding.",
       "prs": []
     }
   ]

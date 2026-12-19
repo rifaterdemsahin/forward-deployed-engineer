@@ -9,6 +9,21 @@
   },
   "updates": [
     {
+      "version": "0.7.55",
+      "date": "2026-12-19",
+      "title": "Add highlight-and-read with Kokoro to every page",
+      "kind": "pattern",
+      "sections": [
+        "§16",
+        "§17"
+      ],
+      "change": "Added 🔊 Read with Kokoro to the shared text-selection popup and 🔊 Read to the fixed feedback dock in public/assets/feedback.js, so every page can read highlighted text (including opted-in data-feedback fields) through KokoroCtl with status toasts and stop/switch behavior.",
+      "why": "The creator wants the same highlight-and-listen Kokoro experience from /competitor available on every page without adding per-page buttons, using the shared feedback selection UI that is already injected by nav.js.",
+      "trigger": "Erdem: \"all for all pages have the highlight and read with kokoro option add it to all pages\".",
+      "pr": null,
+      "where": "main"
+    },
+    {
       "version": "0.7.54",
       "date": "2026-12-19",
       "title": "Add Kokoro section readers to /competitor",
