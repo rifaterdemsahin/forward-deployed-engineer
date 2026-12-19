@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.72 · ⚠️ Risks page in Producer Controls (§31)
+
+- ⚠️ New page `/risks` (🎛️ Producer Controls, after Maturity matrix): a risk register with ten seed risks from the maturity analysis (scaffold gravity, A-roll blocking FDE6, no viewer numbers, hand-triggered AI, untested monetization) and from the project rules (unverified claims, private details on the public site, AI spend, local runs writing to the live site, the one-person pipeline).
+- 🔥 Likelihood × impact heat map; per risk: pickers, status (🔴 open · 👀 watching · 🛠️ mitigating · ✅ closed), owner, early sign, what to do, and your note, all saved on the server (`/api/risks`).
+- ➕ Add your own risks (removable with a second click); 📋 Copy register as markdown.
+- 📌 Kanban: FDE32 done.
+
 ## 0.7.71 · 🔬 Analysis at the bottom of `/maturity` (§30)
 
 - 🔬 New **Analysis** section under Summary & feedback: the creator's outside review of the 2026-12-19 table (scaffold gravity, A-roll off the critical path, one AI loop that fires by itself, three real-world numbers to fill next).
