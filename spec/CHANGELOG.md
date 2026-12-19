@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.91 · 🔍 Search in the script picker and a page count in the menu search (§16.15, §5.7.1)
+
+- 🔍 The 🔗 Link to script popup on `/media` has a search box: type words to narrow the scenes and lines (matches highlighted), tick *Only ticked* to see what's linked, and press Enter to tick the first line found. A counter shows lines shown and ticked.
+- 🧭 The menu search says how many pages it covers before you type (🔍 Search 61 pages…), and so do the top-bar button, the results footer and the "nothing found" message.
+- 📌 Kanban: FDE57 done.
+
 ## 0.7.90 · 📼 Media takes any file, with a viewer for each type (§16.15)
 
 - 📦 `/media` now keeps any kind of file, including HTML pages and SVG drawings. Files with no viewer (Office, zips, project files…) are kept for download.

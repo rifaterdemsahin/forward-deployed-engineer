@@ -73,6 +73,8 @@
     #picker .pscene > label { font-weight: 700; display: flex; gap: 6px; align-items: center; }
     #picker .pline { display: flex; gap: 8px; align-items: flex-start; padding: 3px 0 3px 22px; font-size: 13px; cursor: pointer; }
     #picker .pline input { margin-top: 3px; }
+    #picker mark { background: rgba(245,158,11,.35); color: inherit; border-radius: 3px; padding: 0 1px; }
+    #picker [hidden] { display: none !important; }
   </style>
 </head>
 <body data-page="media">
@@ -140,7 +142,15 @@
   <div class="modal" id="picker" role="dialog" aria-modal="true" aria-label="Link to script">
     <div class="box">
       <div class="hd"><b id="pTitle"></b><button class="btn primary" type="button" id="pSave">💾 Save links</button><button class="btn" type="button" id="pClose" title="Close (Esc)">✕</button></div>
-      <div class="ct"><p class="stat" style="margin-top:0">Tick the whole scene, or the exact lines this file belongs to.</p><div id="pBody"></div></div>
+      <div class="ct">
+        <div class="toolbar" style="margin:0 0 8px;gap:8px;flex-wrap:wrap">
+          <input type="search" id="pSearch" placeholder="🔍 Search the script…" aria-label="Search the script lines" autocomplete="off" style="flex:1;min-width:220px">
+          <label class="stat"><input type="checkbox" id="pOnly"> Only ticked</label>
+          <span class="stat" id="pCount"></span>
+        </div>
+        <p class="stat" style="margin-top:0">Tick the whole scene, or the exact lines this file belongs to. Search finds words in any line or scene name; Enter ticks the first line found.</p>
+        <div id="pBody"></div>
+      </div>
     </div>
   </div>
 
@@ -440,6 +450,34 @@
 
     // 🔗 Picker: tick the whole scene or its lines.
     let picking = null;
+    const pNorm = (t) => String(t || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+    function pMark(text, words) {
+      let h = esc(text);
+      for (const w of words) { const re = new RegExp(`(${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/&/g, '&amp;')})`, 'gi'); h = h.replace(/(<[^>]*>)|([^<]+)/g, (m, tag, txt) => tag || txt.replace(re, '<mark>$1</mark>')); }
+      return h;
+    }
+    function filterPicker() {
+      const words = pNorm($('pSearch').value).split(/\s+/).filter(Boolean);
+      const only = $('pOnly').checked;
+      let shown = 0, total = 0;
+      $('pBody').querySelectorAll('.pscene').forEach((sc) => {
+        const nameHit = words.length && words.every((w) => pNorm(sc.dataset.name).includes(w));
+        let any = false;
+        sc.querySelectorAll('.pline').forEach((ln) => {
+          total++;
+          const box = ln.querySelector('input');
+          const hit = (!words.length || nameHit || words.every((w) => pNorm(ln.dataset.text).includes(w))) && (!only || box.checked);
+          ln.hidden = !hit;
+          ln.querySelector('.t').innerHTML = pMark(ln.dataset.text, nameHit ? [] : words);
+          if (hit) { any = true; shown++; }
+        });
+        const wholeTicked = sc.querySelector('[data-k$="|all"]').checked;
+        sc.hidden = !(any || (!words.length && (!only || wholeTicked)) || (nameHit && (!only || wholeTicked)));
+        sc.querySelector('.n').innerHTML = pMark(sc.dataset.name, words);
+      });
+      const ticked = $('pBody').querySelectorAll('input[data-k]:checked').length;
+      $('pCount').textContent = `${words.length || only ? `${shown} of ${total} lines` : `${total} lines in ${scenes.length} scenes`} · ${ticked} ticked`;
+    }
     function openPicker(id) {
       const x = view.items.find((i) => i.id === id);
       if (!x) return;
@@ -447,13 +485,25 @@
       $('pTitle').textContent = `🔗 Link “${x.title}” to the script`;
       const have = new Set();
       for (const l of x.links || []) { const r = resolve(l); if (r.ok) have.add(`${l.scene}|${r.line === null ? 'all' : r.line}`); }
-      $('pBody').innerHTML = scenes.map((s) => `<div class="pscene">
-          <label><input type="checkbox" data-k="${esc(s.id)}|all"${have.has(`${s.id}|all`) ? ' checked' : ''}> ${esc(s.id)} · ${esc(s.name || '')} <span class="stat" style="font-weight:400">(whole scene)</span></label>
-          ${(lineMap[s.id] || []).map((t, i) => `<label class="pline"><input type="checkbox" data-k="${esc(s.id)}|${i}"${have.has(`${s.id}|${i}`) ? ' checked' : ''}><span><span class="stat">${i + 1}.</span> ${esc(t)}</span></label>`).join('')}
+      $('pBody').innerHTML = scenes.map((s) => `<div class="pscene" data-name="${esc(`${s.id} · ${s.name || ''}`)}">
+          <label><input type="checkbox" data-k="${esc(s.id)}|all"${have.has(`${s.id}|all`) ? ' checked' : ''}> <span class="n">${esc(s.id)} · ${esc(s.name || '')}</span> <span class="stat" style="font-weight:400">(whole scene)</span></label>
+          ${(lineMap[s.id] || []).map((t, i) => `<label class="pline" data-text="${esc(t)}"><input type="checkbox" data-k="${esc(s.id)}|${i}"${have.has(`${s.id}|${i}`) ? ' checked' : ''}><span><span class="stat">${i + 1}.</span> <span class="t">${esc(t)}</span></span></label>`).join('')}
         </div>`).join('') || '<p class="stat">⚠️ Could not load the latest script.</p>';
+      $('pSearch').value = '';
+      $('pOnly').checked = false;
       $('picker').classList.add('open');
-      $('pClose').focus();
+      filterPicker();
+      $('pSearch').focus();
     }
+    $('pSearch').addEventListener('input', filterPicker);
+    $('pOnly').addEventListener('change', filterPicker);
+    $('pBody').addEventListener('change', () => { if ($('pOnly').checked) return; filterPicker(); });
+    $('pSearch').addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      const first = [...$('pBody').querySelectorAll('.pline')].find((l) => !l.hidden && !l.closest('.pscene').hidden);
+      if (first) { const box = first.querySelector('input'); box.checked = !box.checked; filterPicker(); }
+    });
     function closePicker() { $('picker').classList.remove('open'); picking = null; }
     $('pClose').addEventListener('click', closePicker);
     $('picker').addEventListener('click', (e) => { if (e.target === $('picker')) closePicker(); });

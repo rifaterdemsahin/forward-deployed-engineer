@@ -507,6 +507,16 @@
       "prs": [
         34
       ]
+    },
+    {
+      "id": "FDE57",
+      "title": "🔍 Search in the /media script picker + page count in the menu search",
+      "status": "done",
+      "owner": "claude",
+      "note": "Highlight, Only ticked, Enter ticks first hit; menu box reads 'Search N pages'.",
+      "prs": [
+        35
+      ]
     }
   ]
 }

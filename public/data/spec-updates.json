@@ -9,6 +9,20 @@
   },
   "updates": [
     {
+      "version": "0.7.91",
+      "date": "2026-12-19",
+      "title": "Search in the script picker and a page count in the menu search",
+      "kind": "pattern",
+      "sections": [
+        "§16.15",
+        "§5.7.1"
+      ],
+      "change": "The /media script picker gets a search box (all words must match a line or scene name, highlights, Only ticked, Enter ticks the first hit, shown/ticked counter). The side-menu search shows how many pages it covers in its placeholder, the top-bar button, the results footer and the empty state.",
+      "why": "An 80-line script is slow to scan by eye when linking many files, and a search box that says how much it covers tells you at a glance it reaches every page.",
+      "trigger": "Creator asked for search in Link to the script and for the menu search to show how many pages it searches.",
+      "pr": 35
+    },
+    {
       "version": "0.7.90",
       "date": "2026-12-19",
       "title": "Media takes any file, with a viewer for each type",
