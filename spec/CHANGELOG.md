@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.77 · 📖 Script v5: a friendly story in plain words (§5.4)
+
+- 📖 The whole voice-over now reads like a story told to a friend, in everyday words, saved as a new script version **v5 · Friendly story (plain language)**. The older versions stay in the version list on `/script`.
+- ✍️ The two `/script` notes are applied: the S1 preview line is simpler with no brackets, and S4's "who does this well" is friendlier.
+- 🧾 Same facts as before; only the wording changed. The voice-over, render and frames follow the new text through `/dependencies`.
+- 📌 Kanban: FDE39 done.
+
 ## 0.7.76 · 🔑 Read-aloud key setup on `/prerequisites` (§8.0, §17.1)
 
 - 🔑 `/prerequisites` has a **Read-aloud voices (OpenRouter)** row and a checklist step: make the key, store it in Key Vault `openrouter-api-key` without showing it (`read -s`), copy it to the Fly secret `OPENROUTER_API_KEY`, then run 🧪 Test voices.

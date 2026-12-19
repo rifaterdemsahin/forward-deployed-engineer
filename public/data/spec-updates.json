@@ -9,6 +9,19 @@
   },
   "updates": [
     {
+      "version": "0.7.77",
+      "date": "2026-12-19",
+      "title": "Script v5: a friendly story in plain words",
+      "kind": "content",
+      "sections": [
+        "§5.4"
+      ],
+      "change": "The whole voice-over was rewritten as a friendly story in everyday words and saved as a new named script version (v5 · Friendly story (plain language)); the seed script-ours.json carries the same text. The earlier versions stay in the version list.",
+      "why": "The creator wanted the script to read like a story told to a friend, not a pitch deck: no brackets, no jargon, the same facts. Jargon such as OpEx/CapEx, J-curve and silos is now said in plain words.",
+      "trigger": "Two /script annotations (S1 preview line, S4 'who does this well') and the ask to make the whole script a friendly story as a new version.",
+      "pr": 21
+    },
+    {
       "version": "0.7.76",
       "date": "2026-12-19",
       "title": "Read-aloud key setup on /prerequisites",
