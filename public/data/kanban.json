@@ -175,7 +175,7 @@
       "title": "Rate the video production maturity matrix and save the first snapshot",
       "status": "doing",
       "owner": "erdem",
-      "note": "Rated 20 of 24 rows on 2026-12-19. Left: rate Capture & find, Generate, Refine and Team, then 📸 Save snapshot.",
+      "note": "Rated 23 of 24 rows on 2026-12-19 (recorded in spec/maturity/2026-12-19.md). Left: rate Team, then 📸 Save snapshot.",
       "prs": []
     },
     {
@@ -246,8 +246,17 @@
       "note": "Your notes and levels saved; Status quo shows your words; summary and feedback at the bottom.",
       "prs": [
         11,
-        12
+        12,
+        13
       ]
+    },
+    {
+      "id": "FDE30",
+      "title": "Maturity matrix in the spec + clear, update and PDF on /maturity",
+      "status": "done",
+      "owner": "claude",
+      "note": "spec/maturity/2026-12-19.md + tools/spec/maturity-snapshot.mjs; Update, Clear where you are now (Undo), table + summary PDF; emoji summary.",
+      "prs": []
     }
   ]
 }
