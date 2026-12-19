@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🖼️ Artifact images · Forward Deployed Engineer</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .drop { border: 2px dashed var(--line); border-radius: 14px; padding: 26px 16px; text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
+    .drop.over { border-color: var(--brand); background: rgba(127,127,255,.06); }
+    .drop b { font-size: 16px; }
+    .queue { display: grid; gap: 6px; margin-top: 10px; }
+    .queue .q { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+    .queue .q .bar { flex: 1; height: 6px; border-radius: 4px; background: var(--line); overflow: hidden; }
+    .queue .q .bar i { display: block; height: 100%; width: 0; background: var(--brand); transition: width .3s; }
+    .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin-top: 10px; }
+    .gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+    .art { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--panel); display: flex; flex-direction: column; }
+    .art .th { aspect-ratio: 16 / 10; background: #0003; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .art .th img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; }
+    .art .bd { padding: 8px 10px; display: grid; gap: 6px; font-size: 12.5px; }
+    .art input, .art textarea { width: 100%; box-sizing: border-box; font-size: 12.5px; }
+    .art textarea { min-height: 46px; }
+    .art .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .art .row .btn { padding: 3px 8px; font-size: 12px; }
+    .art textarea.around { min-height: 40px; border-style: dashed; }
+    .art details { border-top: 1px solid var(--line); padding-top: 6px; }
+    .art details summary { cursor: pointer; font-weight: 600; }
+    .art textarea.ocr { min-height: 90px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+    .az-ok { color: var(--ok); } .az-no { color: #facc15; }
+    pre.cmd { white-space: pre-wrap; font-size: 12px; background: #0004; border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+    #lightbox { position: fixed; inset: 0; background: #000c; display: none; align-items: center; justify-content: center; z-index: 50; cursor: zoom-out; }
+    #lightbox img { max-width: 94vw; max-height: 90vh; border-radius: 8px; }
+  </style>
+</head>
+<body data-page="artifacts">
+  <div id="nav"></div>
+  <main>
+    <h1>🖼️ Artifact images</h1>
+    <p class="lead">Keep the images you collect while researching (screenshots, diagrams, slides, reference stills) in one place. Each upload is saved on the server and copied to Azure Blob Storage. PNG, JPEG, WebP or GIF, up to 8 MB each.</p>
+
+    <div class="card" style="border-left:4px solid var(--brand)">
+      <div class="toolbar" style="margin:0;flex-wrap:wrap;gap:10px">
+        <b>☁️ Azure</b>
+        <span class="pill" id="azPill">Checking…</span>
+        <span class="pill" id="sCount">… images</span>
+        <span class="stat" id="sBytes"></span>
+        <span style="flex:1"></span>
+        <span id="saveStatus" class="status"></span>
+      </div>
+      <div id="azSetup" hidden>
+        <p class="stat" style="margin:10px 0 6px">Azure Storage isn't set on this server yet, so uploads are kept on the server only. When it is set, use ☁️ Retry on each image to copy it across. Run this on the Mac (signed in with <code>az</code>); the token stays in Key Vault and the Fly secret, never in chat or the repo:</p>
+        <pre class="cmd" id="azCmd"></pre>
+        <div class="toolbar" style="margin:0"><button class="btn" type="button" id="copyCmd">📋 Copy commands</button><span class="status" id="cmdMsg"></span></div>
+      </div>
+    </div>
+
+    <p class="stat">⚠️ This site has no login and the images can be opened by anyone who has the link. Don't upload private documents, faces without consent, emails, account numbers or anything with keys in it.</p>
+
+    <h2>⬆️ Upload</h2>
+    <div class="card">
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Pick, drop or paste images">
+        <b>Drop images here, click to pick, or paste (Ctrl/Cmd+V)</b>
+        <div class="stat">Pick or drop as many as you like at once; they upload one after another. The title, note and tags below go on each image in this batch.</div>
+      </div>
+      <input type="file" id="pick" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
+      <div class="meta-grid">
+        <input type="text" id="mTitle" placeholder="Title (optional, else the file name)" maxlength="120">
+        <input type="text" id="mTags" placeholder="Tags, comma separated (e.g. S3, diagram)" maxlength="200">
+        <input type="text" id="mNote" placeholder="Note: where it came from, what it's for" maxlength="600">
+      </div>
+      <label class="stat" style="display:block;margin-top:8px"><input type="checkbox" id="mOcr" checked> 🔤 Read the text in each image (OCR) as it uploads <span id="ocrNote"></span></label>
+      <div class="queue" id="queue"></div>
+    </div>
+
+    <h2>🗂️ Library</h2>
+    <div class="toolbar" style="gap:8px">
+      <input type="text" id="fText" placeholder="🔍 Filter by title, note or tag" style="max-width:320px">
+      <label class="stat">Show <select id="fAz"><option value="all">all</option><option value="no">not in Azure</option><option value="ok">in Azure</option></select></label>
+      <span style="flex:1"></span>
+      <button class="btn" type="button" id="copyAll" title="Text above, image link, text below and OCR text of every image shown">📋 Copy all as markdown</button>
+      <span class="status" id="copyAllMsg"></span>
+    </div>
+    <div class="gal" id="gal"><p class="stat">Loading…</p></div>
+  </main>
+  <div id="lightbox"><img alt=""></div>
+  <footer>Backed by <code>/api/artifacts</code> (list, upload, note, retry, delete) and <code>/api/artifact-image</code>. Files sit in <code>DATA_DIR/artifacts/</code> and in Azure Blob Storage under <code>&lt;app&gt;/artifacts/</code>. Spec §16.12.</footer>
+
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const kb = (n) => n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
+      const TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+      let view = { items: [], azure: {}, limits: { maxBytes: 8 * 1024 * 1024 } };
+      const status = (msg, ok = true) => { const s = $('saveStatus'); s.textContent = msg; s.className = 'status ' + (ok ? 'ok' : 'flag'); };
+
+      const AZ_CMD = [
+        '# 1. A private container for the images (once)',
+        'az storage container create --account-name dpprojects --name artifacts --auth-mode key',
+        '# 2. A container SAS for one year: read, add, create, write, delete, list',
+        'end=$(date -u -v+1y +%Y-%m-%dT%H:%MZ)',
+        'sas=$(az storage container generate-sas --account-name dpprojects --name artifacts --permissions racwdl --expiry "$end" --auth-mode key --https-only -o tsv)',
+        'url="https://dpprojects.blob.core.windows.net/artifacts?$sas"',
+        '# 3. Keep it in Key Vault and give it to the site (nothing is printed)',
+        'az keyvault secret set --vault-name dp-kv-deliverypilot --name artifacts-sas-url --value "$url" -o none',
+        'fly secrets set -a forward-deployed-engineer AZURE_ARTIFACTS_SAS_URL="$url" >/dev/null && echo "secret set"',
+        'unset sas url',
+      ].join('\n');
+
+      const paintHead = () => {
+        const az = view.azure || {};
+        $('azPill').className = 'pill ' + (az.configured ? 'green' : 'gold');
+        $('azPill').textContent = az.configured ? `✅ ${az.account}/${az.container}/${az.prefix || ''}` : '⚠️ Not set: server only';
+        $('azSetup').hidden = !!az.configured;
+        $('azCmd').textContent = AZ_CMD;
+        const s = view.summary || { count: 0, bytes: 0, inAzure: 0 };
+        $('sCount').textContent = `${s.count} image${s.count === 1 ? '' : 's'} · ${s.inAzure} in Azure`;
+        $('sBytes').textContent = s.bytes ? kb(s.bytes) : '';
+        const ocrOn = !view.ocr || view.ocr.available;
+        $('mOcr').disabled = !ocrOn; if (!ocrOn) $('mOcr').checked = false;
+        $('ocrNote').textContent = ocrOn ? '' : '(tesseract is not installed on this server; on the Mac: brew install tesseract)';
+      };
+
+      const paint = () => {
+        paintHead();
+        const q = $('fText').value.trim().toLowerCase();
+        const fa = $('fAz').value;
+        const items = view.items.slice().reverse().filter((x) => {
+          if (fa === 'ok' && !(x.azure && x.azure.ok)) return false;
+          if (fa === 'no' && x.azure && x.azure.ok) return false;
+          return !q || [x.title, x.note, x.name, x.before, x.after, (x.ocr && x.ocr.text) || '', (x.tags || []).join(' ')].join(' ').toLowerCase().includes(q);
+        });
+        if (!view.items.length) { $('gal').innerHTML = '<p class="stat">No images yet. Drop the first one above.</p>'; return; }
+        if (!items.length) { $('gal').innerHTML = '<p class="stat">Nothing matches the filter.</p>'; return; }
+        $('gal').innerHTML = items.map((x) => {
+          const az = x.azure || {};
+          return `<div class="art" data-id="${esc(x.id)}">
+            <div class="bd" style="padding-bottom:0">
+              <input type="text" data-f="title" value="${esc(x.title)}" maxlength="120" aria-label="Title">
+              <textarea class="around" data-f="before" placeholder="✍️ Text above the image" maxlength="4000" aria-label="Text above the image">${esc(x.before || '')}</textarea>
+            </div>
+            <div class="th"><img src="${esc(x.img)}" alt="${esc(x.title)}" loading="lazy"></div>
+            <div class="bd">
+              <textarea class="around" data-f="after" placeholder="✍️ Text below the image" maxlength="4000" aria-label="Text below the image">${esc(x.after || '')}</textarea>
+              <textarea data-f="note" placeholder="Note: source, what it's for" maxlength="600" aria-label="Note">${esc(x.note)}</textarea>
+              <input type="text" data-f="tags" value="${esc((x.tags || []).join(', '))}" placeholder="Tags" maxlength="200" aria-label="Tags">
+              <details ${x.ocr && x.ocr.text ? 'open' : ''}>
+                <summary>🔤 Text in the image ${x.ocr ? (x.ocr.ok ? `(${x.ocr.text ? (x.ocr.text.split(/\s+/).length) + ' words' : 'no text found'}${x.ocr.edited ? ', edited' : ''})` : `<span class="flag">(${esc(x.ocr.error || 'failed')})</span>`) : '(not read yet)'}</summary>
+                <textarea class="ocr" data-f="ocrText" placeholder="OCR text appears here; you can correct it" maxlength="20000" aria-label="Text in the image">${esc((x.ocr && x.ocr.text) || '')}</textarea>
+                <div class="row"><button class="btn" type="button" data-act="ocr">🔤 ${x.ocr && x.ocr.ok ? 'Read again' : 'Read text'}</button><button class="btn" type="button" data-act="copyocr">📋 Copy text</button></div>
+              </details>
+              <div class="row stat">${esc(x.name)} · ${kb(x.size)} · ${esc(new Date(x.createdAt).toLocaleDateString())}</div>
+              <div class="row">
+                <span class="${az.ok ? 'az-ok' : 'az-no'}" title="${esc(az.ok ? 'Saved in Azure ' + (az.at || '') : (az.reason || 'Not in Azure'))}">${az.ok ? '☁️ In Azure' : '⚠️ Server only'}</span>
+                ${az.ok ? '' : '<button class="btn" type="button" data-act="retry">☁️ Retry</button>'}
+                <button class="btn" type="button" data-act="copy" title="Copy the text above, the image link, the text below and the OCR text as markdown">📋 Markdown</button>
+                <button class="btn" type="button" data-act="del">🗑️</button>
+              </div>
+            </div>
+          </div>`;
+        }).join('');
+      };
+
+      const md = (x) => [
+        `### ${x.title}`,
+        x.before ? x.before.trim() : '',
+        `![${x.title}](${location.origin}${x.img})`,
+        x.after ? x.after.trim() : '',
+        x.ocr && x.ocr.text ? `> 🔤 Text in the image:\n> ${x.ocr.text.trim().split('\n').join('\n> ')}` : '',
+        x.note ? `_Note: ${x.note}_` : '',
+      ].filter(Boolean).join('\n\n');
+      const shown = () => [...document.querySelectorAll('#gal .art')].map((c) => view.items.find((x) => x.id === c.dataset.id)).filter(Boolean);
+
+      const load = async () => {
+        view = await fetch('/api/artifacts', { cache: 'no-store' }).then((r) => r.json());
+        paint();
+      };
+
+      const toB64 = (file) => new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => bad(r.error); r.readAsDataURL(file); });
+
+      const upload = async (files) => {
+        const list = [...files].filter(Boolean);
+        if (!list.length) return;
+        const tags = $('mTags').value.split(',').map((t) => t.trim()).filter(Boolean);
+        let n = 0;
+        for (const f of list) {
+          n += 1;
+          const row = document.createElement('div');
+          row.className = 'q';
+          row.innerHTML = `<span>${list.length > 1 ? `${n}/${list.length} · ` : ''}${esc(f.name || 'pasted image')}</span><span class="bar"><i></i></span><span class="st stat">${kb(f.size)}</span>`;
+          $('queue').prepend(row);
+          const st = row.querySelector('.st'); const bar = row.querySelector('i');
+          if (!TYPES.includes(f.type)) { st.textContent = '❌ only PNG, JPEG, WebP or GIF'; st.className = 'st flag'; continue; }
+          if (f.size > view.limits.maxBytes) { st.textContent = `❌ over ${kb(view.limits.maxBytes)}`; st.className = 'st flag'; continue; }
+          bar.style.width = '35%'; st.textContent = 'uploading…';
+          try {
+            const data = await toB64(f);
+            bar.style.width = '70%';
+            const r = await fetch('/api/artifacts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ data, name: f.name || `pasted-${Date.now()}.png`, title: list.length === 1 ? $('mTitle').value : ($('mTitle').value ? `${$('mTitle').value} · ${f.name}` : ''), note: $('mNote').value, tags, ocr: $('mOcr').checked }) });
+            const out = await r.json();
+            if (!r.ok) throw new Error(out.error || r.status);
+            bar.style.width = '100%';
+            st.textContent = (out.item.azure && out.item.azure.ok ? '✅ saved + ☁️ Azure' : '✅ saved (server only)') + (out.item.ocr ? (out.item.ocr.ok ? ` · 🔤 ${out.item.ocr.text ? out.item.ocr.words + ' words' : 'no text'}` : ' · 🔤 OCR failed') : '');
+            st.className = 'st ok';
+          } catch (e) { st.textContent = `❌ ${e.message}`; st.className = 'st flag'; }
+        }
+        await load();
+        status(`Uploaded at ${new Date().toLocaleTimeString()}`);
+      };
+
+      const drop = $('drop');
+      drop.addEventListener('click', () => $('pick').click());
+      drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('pick').click(); } });
+      $('pick').addEventListener('change', (e) => { upload(e.target.files); e.target.value = ''; });
+      ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+      ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+      drop.addEventListener('drop', (e) => upload(e.dataTransfer.files));
+      document.addEventListener('paste', (e) => {
+        if (e.target.closest && e.target.closest('input, textarea')) return;
+        const files = [...(e.clipboardData?.items || [])].filter((i) => i.kind === 'file').map((i) => i.getAsFile());
+        if (files.length) { e.preventDefault(); upload(files); }
+      });
+
+      const save = async (id, patch) => {
+        const r = await fetch('/api/artifacts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, ...patch }) });
+        const out = await r.json();
+        if (!r.ok) { status(`❌ ${out.error || r.status}`, false); return null; }
+        const i = view.items.findIndex((x) => x.id === id);
+        if (i >= 0) view.items[i] = out.item;
+        status(`Saved ${new Date().toLocaleTimeString()}`);
+        return out.item;
+      };
+
+      $('gal').addEventListener('change', (e) => {
+        const card = e.target.closest('.art'); const f = e.target.dataset.f;
+        if (!card || !f) return;
+        const v = e.target.value;
+        if (f === 'ocrText') { save(card.dataset.id, { ocrText: v }); return; }
+        save(card.dataset.id, f === 'tags' ? { tags: v.split(',').map((t) => t.trim()).filter(Boolean) } : { [f]: v });
+      });
+      $('gal').addEventListener('click', async (e) => {
+        const img = e.target.closest('.th img');
+        if (img) { $('lightbox').querySelector('img').src = img.src; $('lightbox').style.display = 'flex'; return; }
+        const b = e.target.closest('[data-act]'); if (!b) return;
+        const id = b.closest('.art').dataset.id;
+        const item = view.items.find((x) => x.id === id);
+        if (b.dataset.act === 'ocr') {
+          b.disabled = true; b.textContent = '🔤 Reading…';
+          const out = await save(id, { ocr: true });
+          if (out && out.ocr && !out.ocr.ok) status(`⚠️ ${out.ocr.error}`, false);
+          paint();
+        } else if (b.dataset.act === 'copyocr') {
+          await navigator.clipboard.writeText((item.ocr && item.ocr.text) || '');
+          b.textContent = '✅ Copied'; setTimeout(() => { b.textContent = '📋 Copy text'; }, 1500);
+        } else if (b.dataset.act === 'retry') {
+          b.disabled = true; b.textContent = '☁️ …';
+          const out = await save(id, { retry: true });
+          if (out && !(out.azure && out.azure.ok)) status(`⚠️ ${out.azure?.reason || 'Azure not reached'}`, false);
+          paint();
+        } else if (b.dataset.act === 'copy') {
+          await navigator.clipboard.writeText(md(item));
+          b.textContent = '✅ Copied'; setTimeout(() => { b.textContent = '📋 Markdown'; }, 1500);
+        } else if (b.dataset.act === 'del') {
+          if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = '🗑️ Sure?'; setTimeout(() => { if (b.isConnected) { b.dataset.armed = ''; b.textContent = '🗑️'; } }, 4000); return; }
+          b.disabled = true;
+          const r = await fetch(`/api/artifacts?id=${encodeURIComponent(id)}&confirm=1`, { method: 'DELETE' });
+          const out = await r.json();
+          if (!r.ok) { status(`❌ ${out.error || r.status}`, false); b.disabled = false; return; }
+          status(`Deleted ${item.title}${out.azure && out.azure.ok ? ' (and from Azure)' : ''}`);
+          await load();
+        }
+      });
+      $('lightbox').addEventListener('click', () => { $('lightbox').style.display = 'none'; });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('lightbox').style.display = 'none'; });
+      $('fText').addEventListener('input', paint);
+      $('fAz').addEventListener('change', paint);
+      $('copyAll').addEventListener('click', async () => {
+        const items = shown();
+        await navigator.clipboard.writeText(`# 🖼️ Artifact images\n\n${items.map(md).join('\n\n---\n\n')}\n`);
+        $('copyAllMsg').textContent = `✅ Copied ${items.length}`;
+      });
+      $('copyCmd').addEventListener('click', async () => { await navigator.clipboard.writeText(AZ_CMD); $('cmdMsg').textContent = '✅ Copied'; });
+
+      load().catch((e) => { $('gal').innerHTML = `<p class="flag">Could not load /api/artifacts: ${esc(e.message)}</p>`; });
+    })();
+  </script>
+</body>
+</html>

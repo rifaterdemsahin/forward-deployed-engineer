@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.79 · 🖼️ Artifact images page saved to Azure (§16.12)
+
+- 🖼️ New page `/artifacts` in 🔎 Research & topic: drop, pick or paste images (several at once) with a title, tags and a note. Each one is saved on the server and copied to Azure Blob Storage (`<app>/artifacts/`).
+- 🛡️ The site has no login, so only PNG, JPEG, WebP or GIF are accepted (checked from the file's bytes), up to 8 MB each and 300 in all, and the page warns against private material.
+- 📚 Upload as many images as you like at once; each shows `n/total`, its progress and the result.
+- 🔤 Each image's text is read with OCR (tesseract) as it uploads; you can correct it, 🔤 Read again or 📋 Copy text. On the Mac it needs `brew install tesseract` (the doctor checks it); the Fly image has it.
+- ✍️ Every image has a **Text above** and **Text below** box for your own words; 📋 Markdown copies one image with its text, 📋 Copy all as markdown copies every image shown.
+- ☁️ Each image shows ☁️ In Azure or ⚠️ Server only with ☁️ Retry;  🗑️ (two clicks) deletes it here and in Azure.
+- 🔑 Until `AZURE_ARTIFACTS_SAS_URL` is set on Fly, the page shows the Mac commands that create the container and SAS, keep it in Key Vault and set the Fly secret without printing it.
+- ⚠️ Risk R11 (open uploads on a public site) added. 📌 Kanban: FDE41 done, FDE42 (set the Azure secret) for the creator.
+
 ## 0.7.78 · 🖼️ Google Images slideshow in the Research menu (§5)
 
 - 🖼️ The 🔎 Research & topic menu has a new external link, **🖼️ Google Images slideshow ↗** (<https://google-images-slideshow.fly.dev/>). It opens in a new tab and menu search finds it.

@@ -12,6 +12,7 @@
         { href: '/inspiration', label: '💡 Script inspiration', key: 'inspiration' },
         { href: '/competitor', label: '🆚 Competitor', key: 'competitor' },
         { href: '/framework', label: '💎 Value Proposition', key: 'framework' },
+        { href: '/artifacts', label: '🖼️ Artifact images', key: 'artifacts' },
         { href: 'https://google-images-slideshow.fly.dev/', label: '🖼️ Google Images slideshow ↗', key: 'images-slideshow', external: true },
       ],
     },
@@ -168,6 +169,7 @@
     const FLOW = ['research', 'why', 'script', 'dependencies', 'prompter', 'shotlist', 'checkpoints', 'studio', 'production', 'frames', 'review', 'videos', 'short', 'pinned-comment', 'retro', 'lessons'];
     const RELATED = [
       ['research', 'inspiration'], ['research', 'questions'], ['research', 'competitor'],
+      ['artifacts', 'research'], ['artifacts', 'shotlist'],
       ['why', 'strategy'], ['why', 'checkpoints'], ['why', 'okr'],
       ['script', 'screenplay'], ['script', 'inspiration'], ['script', 'emojis'],
       ['dependencies', 'frames'], ['dependencies', 'spec'],
@@ -212,6 +214,7 @@
       questions: { needs: '/script latest version and /research facts.', before: 'Answer the open viewer questions before locking the script.', unlocks: '/script, /why' },
       inspiration: { needs: '/research and /competitor attention map.', before: 'Save beat notes and the general direction on /inspiration.', unlocks: '/script, /competitor' },
       competitor: { needs: '/script latest version and competitor-attention.json.', before: 'Make sure D1–D7 each have a live counter-line in the script.', unlocks: '/script, /why' },
+      artifacts: { needs: 'Images you collect while researching (screenshots, diagrams, slides).', before: 'Give each image a title and note; check it says ☁️ In Azure.', unlocks: '/research, /notes, /shotlist' },
       framework: { needs: '/research audience evidence.', before: 'Pick a viewer type and carry it into /why and /ads.', unlocks: '/why, /ads' },
       script: { needs: '/research, /why planned score ≥ 80, /strategy approval and delivery length.', before: 'Resolve [CONFIRM]/[PROOF] markers and save a named version.', unlocks: '/screenplay, /shotlist, /storyboard, /dependencies, /prompter, /broll, /previs' },
       screenplay: { needs: 'Latest /script version and server-saved script notes.', before: 'Read it once and save screenplay/rehearsal notes.', unlocks: '/prompter, /shotlist, /storyboard' },

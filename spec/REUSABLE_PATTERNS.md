@@ -248,6 +248,13 @@ Reuse: copy `public/notes.html`, register `notes` in CLEAN_PAGES/nav/critic, sta
 | Seed | `public/data/risks.json` | `statuses[]`, `categories[]`, `risks[{id, emoji, title, category, likelihood, impact, owner, source, sign, mitigation, page}]`. Rewrite per video at G0. |
 | API | `GET/POST /api/risks`, `defaultRisks()`, `risksView()` in `server.mjs` | `{items:{id:{status,likelihood,impact,note}}}`, `{add:{…}}`, `{remove:'C<n>'}` → `store.risks`; score = likelihood × impact, high ≥ 15. |
 
+## Artifact images to Azure (v0.7.79, MASTER_SPEC §16.12)
+
+| Part | Files | Contract / how to reuse |
+|---|---|---|
+| Page | `public/artifacts.html` (🔎 Research & topic → 🖼️ Artifact images) | Multi-file drop/pick/paste upload with per-file progress, batch title/tags/note, 🔤 OCR tick, library with editable title, ✍️ text above/below, note, tags and OCR text, 📋 Markdown / Copy all, ☁️ Retry, 📋 markdown link, two-click delete, lightbox, filter; Azure setup commands when the SAS is missing. |
+| API | `GET/POST/DELETE /api/artifacts`, `GET /api/artifact-image`; `artifactSniff()`, `artifactOcr()` (tesseract CLI, queued), `artifactPushAzure()`, `artifactAzureInfo()`, `artifactsView()` in `server.mjs` | Images only (magic bytes), ≤ 8 MB, ≤ 300; file in `DATA_DIR/artifacts/`, blob `<app>/artifacts/<id>.<ext>` via `AZURE_ARTIFACTS_SAS_URL` (or `AZURE_SAS_URL`); metadata in `store.artifacts.items`; token never returned. |
+
 ## Co-Producer panel + persistent E2B sandbox (v0.7.56, Fly cloud mode v0.7.60, MASTER_SPEC §29)
 
 | Part | Files | Contract / how to reuse |

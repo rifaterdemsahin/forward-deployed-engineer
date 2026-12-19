@@ -107,6 +107,11 @@ if [ -n "$CHROME" ] && [ -x "$CHROME" ]; then add chrome render 0 1 "Chrome foun
 else add chrome render 0 0 "Google Chrome not found (headless screenshots)" "$( [ "$OS" = Darwin ] && echo 'brew install --cask google-chrome' || hint chromium)"
 fi
 
+# OCR for /artifacts (optional: the page works without it, the 🔤 OCR button says so)
+if have tesseract; then add tesseract render 0 1 "$(tesseract --version 2>&1 | first_line)" ""
+else add tesseract render 0 0 "tesseract is not installed (🔤 OCR on /artifacts)" "$(hint tesseract)"
+fi
+
 # ---- voice: Kokoro TTS in Docker ----
 if have docker; then
   if docker info >/dev/null 2>&1; then add docker voice 0 1 "Docker engine running" ""
