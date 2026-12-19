@@ -406,7 +406,9 @@
       "status": "done",
       "owner": "claude",
       "note": "public/data/graphics.json; picks via /api/layouts?kind=graphics.",
-      "prs": []
+      "prs": [
+        27
+      ]
     },
     {
       "id": "FDE47",
@@ -414,7 +416,9 @@
       "status": "todo",
       "owner": "claude",
       "note": "Plan has 8 scenes of the previous video; script has 6.",
-      "prs": []
+      "prs": [
+        27
+      ]
     }
   ]
 }
