@@ -9,6 +9,20 @@
   },
   "updates": [
     {
+      "version": "0.7.76",
+      "date": "2026-12-19",
+      "title": "Read-aloud key setup on /prerequisites",
+      "kind": "rule",
+      "sections": [
+        "§8.0",
+        "§17.1"
+      ],
+      "change": "/prerequisites and spec §8.0 give the steps for the read-aloud key: a new OpenRouter key with a low limit, stored in Key Vault openrouter-api-key with read -s, copied to the Fly secret OPENROUTER_API_KEY, then checked with 🧪 Test voices.",
+      "why": "The vault's old OpenRouter and HeyGen keys were rejected, and a key was pasted in chat; writing the no-echo steps where the creator sets up the machine keeps keys out of chat and shows how to get the voices working again.",
+      "trigger": "Creator stored the new key with the read -s command and asked to save that process in prerequisites and the spec.",
+      "pr": null
+    },
+    {
       "version": "0.7.75",
       "date": "2026-12-19",
       "title": "Test voices on the focus view",
@@ -19,7 +33,7 @@
       "change": "POST /api/tts/test synthesises one short line with each read-aloud voice and reports ok, time, size, route or the error; /script?view=focus shows it under 🧪 Test voices with ▶ Play, and gets the voice picker and word highlight.",
       "why": "Fish Audio and HeyGen depend on keys set as Fly secrets and on free quotas, so the creator needs a one-click way to see whether each voice works, and why not, on the page where they listen to the script.",
       "trigger": "Creator asked for a test on /script?view=focus that checks whether the Fish and HeyGen reads work.",
-      "pr": null
+      "pr": 19
     },
     {
       "version": "0.7.74",
@@ -32,7 +46,7 @@
       "change": "Read-aloud goes through /api/tts/speak with three voices (Kokoro, Fish Audio S3 Pro free, HeyGen Voice Turbo free); the selection popup and dock pick the voice; the spoken word is highlighted with the CSS Custom Highlight API.",
       "why": "Kokoro only runs on the Mac, so the hosted site could not read anything aloud; two free cloud voices make highlight-and-listen work everywhere at $0, and the moving highlight makes it easy to follow the line being heard.",
       "trigger": "Creator asked to add Fish Audio S3 Pro (free) and HeyGen Voice Turbo (free) next to Kokoro, keys from Azure Key Vault, highlight and read out loud.",
-      "pr": null
+      "pr": 18
     },
     {
       "version": "0.7.73",

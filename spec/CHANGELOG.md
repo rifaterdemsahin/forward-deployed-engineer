@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.76 · 🔑 Read-aloud key setup on `/prerequisites` (§8.0, §17.1)
+
+- 🔑 `/prerequisites` has a **Read-aloud voices (OpenRouter)** row and a checklist step: make the key, store it in Key Vault `openrouter-api-key` without showing it (`read -s`), copy it to the Fly secret `OPENROUTER_API_KEY`, then run 🧪 Test voices.
+- 📚 The same steps are in spec §8.0.
+- 📌 Kanban: FDE36 (put the key on Fly) moves to doing; FDE38 done.
+
 ## 0.7.75 · 🧪 Test voices on the focus view (§17.1)
 
 - 🧪 `/script?view=focus` has **🧪 Test voices**: it reads one short line with Kokoro, Fish Audio and HeyGen on the server and shows ✅ (time, size, direct or OpenRouter) or ❌ with the exact reason, plus ▶ Play to hear it. `?test=voices` runs it when the page opens; `POST /api/tts/test` gives the same answer.
