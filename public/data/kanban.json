@@ -175,7 +175,7 @@
       "title": "Rate the video production maturity matrix and save the first snapshot",
       "status": "doing",
       "owner": "erdem",
-      "note": "Rated 18 of 24 rows on 2026-12-19. Left: rate Capture & find, Generate, Refine, Team, Partners, Products, then 📸 Save snapshot.",
+      "note": "Rated 20 of 24 rows on 2026-12-19. Left: rate Capture & find, Generate, Refine and Team, then 📸 Save snapshot.",
       "prs": []
     },
     {
@@ -244,7 +244,9 @@
       "status": "done",
       "owner": "claude",
       "note": "Your notes and levels saved; Status quo shows your words; summary and feedback at the bottom.",
-      "prs": []
+      "prs": [
+        11
+      ]
     }
   ]
 }
