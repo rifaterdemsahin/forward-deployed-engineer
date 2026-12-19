@@ -1919,8 +1919,10 @@ const MEDIA_TYPES = {
   txt: ['text/plain; charset=utf-8', 'text'], md: ['text/plain; charset=utf-8', 'text'], srt: ['text/plain; charset=utf-8', 'text'], vtt: ['text/plain; charset=utf-8', 'text'], csv: ['text/plain; charset=utf-8', 'text'], json: ['text/plain; charset=utf-8', 'text'],
   docx: ['application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'doc'], pptx: ['application/vnd.openxmlformats-officedocument.presentationml.presentation', 'doc'], xlsx: ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'doc'],
 };
-const MEDIA_TEXT_EXT = new Set(['txt', 'md', 'srt', 'vtt', 'csv', 'json']);
+const MEDIA_TEXT_EXT = new Set(['txt', 'md', 'markdown', 'srt', 'vtt', 'csv', 'tsv', 'json', 'yaml', 'yml', 'xml', 'js', 'mjs', 'ts', 'css', 'py', 'sh', 'log', 'ini', 'toml', 'sql', 'rtf']);
 const MEDIA_DOC_EXT = new Set(['docx', 'pptx', 'xlsx']);
+// v0.7.90: HTML and SVG are allowed too, but only ever served sandboxed (mediaFileHeaders); anything else unknown is kept as a download-only file.
+const MEDIA_SAFE_EXT = /^[a-z0-9]{1,10}$/;
 function mediaSniff(head, name) {
   const img = artifactSniff(head);
   if (img) return img;
@@ -1941,11 +1943,38 @@ function mediaSniff(head, name) {
   if (head.length > 4 && head[0] === 0x50 && head[1] === 0x4B && head[2] === 0x03 && head[3] === 0x04) return MEDIA_DOC_EXT.has(ext) ? ext : null;
   return null;
 }
-// Text files: only when the name says so and the bytes are clean UTF-8 (no NUL, no broken sequences).
+// Text-like files (≤ 2 MB of clean UTF-8): HTML and SVG by name, other text by name; null when not clean text.
 function mediaIsText(buf, name) {
   const ext = String(name || '').toLowerCase().split('.').pop();
-  if (!MEDIA_TEXT_EXT.has(ext) || buf.includes(0)) return null;
-  try { new TextDecoder('utf-8', { fatal: true }).decode(buf); return ext; } catch { return null; }
+  if (buf.includes(0)) return null;
+  let str;
+  try { str = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch { return null; }
+  if (ext === 'html' || ext === 'htm') return 'html';
+  if (ext === 'svg' && /<svg[\s>]/i.test(str)) return 'svg';
+  return MEDIA_TEXT_EXT.has(ext) ? ext : null;
+}
+// What a file is: [mime, kind] for known types, else a download-only 'file'.
+function mediaTypeOf(ext) {
+  if (MEDIA_TYPES[ext]) return MEDIA_TYPES[ext];
+  if (ext === 'html') return ['text/html; charset=utf-8', 'html'];
+  if (ext === 'svg') return ['image/svg+xml', 'svg'];
+  if (MEDIA_TEXT_EXT.has(ext)) return ['text/plain; charset=utf-8', 'text'];
+  return ['application/octet-stream', 'file'];
+}
+// Headers for /api/media-file. Uploaded HTML runs only in a sandbox without same-origin (an opaque origin: no
+// cookies, storage or same-origin reads of this site), SVG never runs scripts, unknown files always download.
+function mediaFileHeaders(item, download) {
+  const kind = item.kind;
+  const attach = download || kind === 'doc' || kind === 'file';
+  const csp = kind === 'pdf' ? null
+    : kind === 'html' ? "sandbox allow-scripts allow-popups allow-forms allow-modals; default-src * data: blob: 'unsafe-inline' 'unsafe-eval'"
+      : "default-src 'none'; media-src 'self'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox";
+  return {
+    'content-type': attach && (kind === 'html' || kind === 'svg' || kind === 'file') ? 'application/octet-stream' : item.type,
+    'accept-ranges': 'bytes', 'cache-control': 'private, max-age=3600', 'x-content-type-options': 'nosniff',
+    'content-disposition': `${attach ? 'attachment' : 'inline'}; filename="${mediaReadable(item)}"`,
+    ...(csp ? { 'content-security-policy': csp } : {}),
+  };
 }
 function mediaReadable(item) {
   const slug = String(item.title || item.name || 'file').replace(/\.[a-z0-9]{2,4}$/i, '').normalize('NFKD').replace(/[^\w\s-]/g, '').trim().toLowerCase().replace(/[\s_]+/g, '-').replace(/-+/g, '-').slice(0, 48) || 'file';
@@ -2005,7 +2034,7 @@ function mediaView(store) {
   return {
     items,
     azure: { ...az, prefix: `${PKG_NAME}/media/` },
-    limits: { maxBytes: MEDIA_MAX_BYTES, maxCount: MEDIA_MAX_COUNT, types: Object.keys(MEDIA_TYPES) },
+    limits: { maxBytes: MEDIA_MAX_BYTES, maxCount: MEDIA_MAX_COUNT, types: 'any (known types get a viewer; others download)' },
     summary: { count: items.length, bytes, kinds, inAzure: items.filter((x) => x.azure && x.azure.ok).length, linked: items.filter((x) => (x.links || []).length).length },
   };
 }
@@ -4918,11 +4947,11 @@ const server = createServer(async (req, res) => {
       if (!size) { await rm(tmp, { force: true }); return send(res, 400, { error: 'empty file' }); }
       let ext = mediaSniff(head, name);
       if (!ext && size <= 2 * 1024 * 1024) ext = mediaIsText(await readFile(tmp), name);
-      if (!ext) { await rm(tmp, { force: true }); return send(res, 415, { error: 'this file type is not allowed: use images, video (MP4, MOV, WebM), audio (MP3, WAV, M4A, OGG, FLAC), PDF, text (TXT, MD, SRT, VTT, CSV, JSON ≤ 2 MB) or Office (DOCX, PPTX, XLSX)' }); }
+      if (!ext) { const e = name.toLowerCase().includes('.') ? name.toLowerCase().split('.').pop() : ''; ext = e === 'htm' ? 'html' : MEDIA_SAFE_EXT.test(e) && !MEDIA_TYPES[e] ? e : 'bin'; } // a file whose bytes don't match its claimed media type is kept as a plain download
       const at = new Date().toISOString();
       let links = [];
       try { links = mediaSanitizeLinks(JSON.parse(q.get('links') || '[]')); } catch { links = []; }
-      const [type, kind] = MEDIA_TYPES[ext];
+      const [type, kind] = mediaTypeOf(ext);
       const item = {
         id, file: `${id}.${ext}`, ext, blob: '', type, kind, size, name,
         title: txt(q.get('title'), 120) || name.replace(/\.[^.]+$/, ''), note: txt(q.get('note'), 600),
@@ -4983,12 +5012,7 @@ const server = createServer(async (req, res) => {
       const file = await mediaLocalPath(item);
       if (!file) return send(res, 404, { error: 'file missing' });
       const info = await stat(file);
-      // Office files always download; everything else opens inline. nosniff + a sandbox CSP so nothing served here runs as a page.
-      const head = {
-        'content-type': item.type, 'accept-ranges': 'bytes', 'cache-control': 'private, max-age=3600', 'x-content-type-options': 'nosniff',
-        'content-disposition': `${item.kind === 'doc' || url.searchParams.get('download') === '1' ? 'attachment' : 'inline'}; filename="${mediaReadable(item)}"`,
-        ...(item.kind === 'pdf' ? {} : { 'content-security-policy': "default-src 'none'; media-src 'self'; img-src 'self'; sandbox" }),
-      };
+      const head = mediaFileHeaders(item, url.searchParams.get('download') === '1');
       const m = /bytes=(\d*)-(\d*)/.exec(req.headers.range || '');
       if (m && (m[1] || m[2])) {
         let a = m[1] ? Number(m[1]) : info.size - Number(m[2]);

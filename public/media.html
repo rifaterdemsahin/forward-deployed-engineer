@@ -55,6 +55,20 @@
     #viewer img, #viewer video { max-width: 100%; max-height: 74vh; }
     #viewer iframe { width: 100%; height: 74vh; border: 0; background: #fff; border-radius: 6px; }
     #viewer pre { white-space: pre-wrap; width: 100%; max-height: 74vh; overflow: auto; font-size: 13px; margin: 0; }
+    #viewer .ct.wide { display: block; }
+    #viewer .vtabs { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; align-items: center; }
+    #viewer .vtabs .btn.on { border-color: var(--brand); color: var(--brand); }
+    #viewer img.zoom { max-width: none; max-height: none; cursor: zoom-out; }
+    #viewer img { cursor: zoom-in; }
+    #viewer .code { display: grid; grid-template-columns: auto 1fr; font: 12.5px/1.5 ui-monospace, Menlo, monospace; max-height: 72vh; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+    #viewer .code .ln { color: var(--muted); text-align: right; padding: 0 8px; border-right: 1px solid var(--line); user-select: none; white-space: pre; }
+    #viewer .code .src { padding: 0 10px; white-space: pre; }
+    #viewer .tbl { max-height: 72vh; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+    #viewer table { border-collapse: collapse; font-size: 12.5px; width: 100%; }
+    #viewer th, #viewer td { border-bottom: 1px solid var(--line); padding: 4px 8px; text-align: left; vertical-align: top; }
+    #viewer th { position: sticky; top: 0; background: var(--panel); }
+    #viewer .info { text-align: center; display: grid; gap: 10px; justify-items: center; }
+    #viewer .info .big { font-size: 64px; }
     #picker .pscene { margin-bottom: 12px; }
     #picker .pscene > label { font-weight: 700; display: flex; gap: 6px; align-items: center; }
     #picker .pline { display: flex; gap: 8px; align-items: flex-start; padding: 3px 0 3px 22px; font-size: 13px; cursor: pointer; }
@@ -90,7 +104,7 @@
     <div class="card">
       <div class="drop" id="drop" tabindex="0" role="button" aria-label="Pick or drop files">
         <b>Drop files here or click to pick</b>
-        <div class="stat">Many at once is fine; they upload one after another. Images, video (MP4, MOV, WebM), audio (MP3, WAV, M4A, OGG, FLAC), PDF, text (TXT, MD, SRT, VTT, CSV, JSON) and Office files (DOCX, PPTX, XLSX), up to 200 MB each. The real type is checked from the file itself.</div>
+        <div class="stat">Many at once is fine; they upload one after another, up to 200 MB each, any kind of file. Video, audio, images, PDF, HTML pages, SVG, markdown, CSV, JSON, subtitles and code each open in their own viewer; other files (Office, zips, project files…) are kept for download. The real type is checked from the file itself, and HTML pages always run sealed off from the site.</div>
       </div>
       <input type="file" id="pick" multiple hidden>
       <div class="meta-grid">
@@ -105,7 +119,7 @@
     <h2>🗂️ Library</h2>
     <div class="toolbar" style="gap:8px;flex-wrap:wrap">
       <input type="text" id="fText" placeholder="🔍 Filter by title, note, tag or file name" style="max-width:300px">
-      <label class="stat">Kind <select id="fKind"><option value="">all</option><option value="video">🎬 video</option><option value="audio">🎧 audio</option><option value="image">🖼️ image</option><option value="pdf">📄 PDF</option><option value="text">📝 text</option><option value="doc">📎 Office</option></select></label>
+      <label class="stat">Kind <select id="fKind"><option value="">all</option><option value="video">🎬 video</option><option value="audio">🎧 audio</option><option value="image">🖼️ image</option><option value="pdf">📄 PDF</option><option value="text">📝 text</option><option value="doc">📎 Office</option><option value="html">🌐 HTML</option><option value="svg">✏️ SVG</option><option value="file">📦 other</option></select></label>
       <label class="stat">Script <select id="fScene"><option value="">any</option><option value="-">not linked</option></select></label>
       <span style="flex:1"></span>
       <button class="btn" type="button" id="copyMd" title="Every scene and line with the media linked to it, as markdown">📋 Copy script + media as markdown</button>
@@ -132,11 +146,12 @@
 
   <footer>Backed by <code>/api/media</code> (list, edit, links, retry, delete), <code>/api/media/upload</code> (raw bytes) and <code>/api/media-file</code> (inline, byte ranges). Files sit in <code>DATA_DIR/media/</code> and in Azure Blob Storage in this video's own folder <code>&lt;video&gt;/media/&lt;date&gt;_&lt;title&gt;_&lt;id&gt;.&lt;ext&gt;</code>. Spec §16.15.</footer>
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/markdown.js?v={{APP_VERSION}}"></script>
   <script>
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const kb = (n) => n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
-    const KIND = { video: '🎬', audio: '🎧', image: '🖼️', pdf: '📄', text: '📝', doc: '📎' };
+    const KIND = { video: '🎬', audio: '🎧', image: '🖼️', pdf: '📄', text: '📝', doc: '📎', html: '🌐', svg: '✏️', file: '📦' };
     const status = (msg, ok = true) => { const s = $('saveStatus'); s.textContent = msg; s.className = 'status ' + (ok ? 'ok' : 'flag'); };
     const AZ_CMD = [
       '# 1. A private container for the files (once; the same one /artifacts uses)',
@@ -187,7 +202,7 @@
 
     function thumb(x) {
       const k = `<span class="kind">${KIND[x.kind] || ''} ${esc(x.ext)}</span>`;
-      if (x.kind === 'image') return `<img src="${esc(x.src)}" alt="${esc(x.title)}" loading="lazy">${k}`;
+      if (x.kind === 'image' || x.kind === 'svg') return `<img src="${esc(x.src)}" alt="${esc(x.title)}" loading="lazy">${k}`;
       if (x.kind === 'video') return `<video src="${esc(x.src)}#t=0.5" preload="metadata" muted playsinline></video>${k}`;
       if (x.kind === 'audio') return `<span class="big">🎧</span>${k}<audio src="${esc(x.src)}" controls preload="none"></audio>`;
       return `<span class="big">${KIND[x.kind] || '📎'}</span>${k}`;
@@ -330,24 +345,95 @@
     ['dragleave', 'drop'].forEach((t) => $('drop').addEventListener(t, (e) => { e.preventDefault(); $('drop').classList.remove('over'); }));
     $('drop').addEventListener('drop', (e) => addFiles([...(e.dataTransfer.files || [])]));
 
-    // 🔍 Viewer: images, video, audio, PDF and text open in the popup; Office files download.
+    // 🔍 Viewers, one per kind (v0.7.90). Uploaded HTML and markdown render only inside sandboxed frames.
     let viewing = null;
+    const extOf = (x) => String(x.name || '').toLowerCase().split('.').pop();
+    const getText = (x) => fetch(x.src).then((r) => r.ok ? r.text() : Promise.reject()).catch(() => null);
+    function codeView(t) {
+      const lines = String(t).split('\n').slice(0, 20000);
+      return `<div class="code"><div class="ln">${lines.map((_, i) => i + 1).join('\n')}</div><div class="src">${esc(lines.join('\n'))}</div></div>`;
+    }
+    function parseCsv(t, sep) {
+      const rows = []; let row = [], cell = '', q = false;
+      for (let i = 0; i < t.length && rows.length < 2000; i++) {
+        const c = t[i];
+        if (q) { if (c === '"' && t[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') q = false; else cell += c; }
+        else if (c === '"') q = true;
+        else if (c === sep) { row.push(cell); cell = ''; }
+        else if (c === '\n') { row.push(cell.replace(/\r$/, '')); rows.push(row); row = []; cell = ''; }
+        else cell += c;
+      }
+      if (cell || row.length) { row.push(cell); rows.push(row); }
+      return rows;
+    }
+    function tableView(rows) {
+      if (!rows.length) return '<p class="stat">Empty.</p>';
+      const [h, ...body] = rows;
+      return `<div class="stat" style="margin-bottom:6px">${body.length} row(s)${body.length >= 1999 ? ' (first 2,000 shown)' : ''} · ${h.length} column(s)</div><div class="tbl"><table><thead><tr>${h.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${body.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    }
+    function cuesView(t) {
+      const blocks = String(t).replace(/\r/g, '').split(/\n{2,}/).map((b) => b.split('\n')).map((ls) => { const i = ls.findIndex((l) => l.includes('-->')); return i < 0 ? null : { time: ls[i].replace(/\s+(align|position|line|size):\S+/g, ''), text: ls.slice(i + 1).join(' ') }; }).filter(Boolean);
+      return blocks.length ? `<div class="stat" style="margin-bottom:6px">${blocks.length} subtitle cue(s)</div><div class="tbl"><table><thead><tr><th>#</th><th>Time</th><th>Text</th></tr></thead><tbody>${blocks.map((c, i) => `<tr><td>${i + 1}</td><td style="white-space:nowrap">${esc(c.time)}</td><td>${esc(c.text)}</td></tr>`).join('')}</tbody></table></div>` : codeView(t);
+    }
+    function mdFrame(t) {
+      const html = window.DuetMarkdown ? DuetMarkdown.parse(t) : `<pre>${esc(t)}</pre>`;
+      const doc = `<!DOCTYPE html><meta charset="utf-8"><style>body{font:15px/1.55 system-ui,sans-serif;max-width:860px;margin:18px auto;padding:0 18px;color:#0f172a}pre,code{background:#f1f5f9;border-radius:4px}pre{padding:10px;overflow:auto}img{max-width:100%}table{border-collapse:collapse}td,th{border:1px solid #cbd5e1;padding:4px 8px}</style>${html}`;
+      return `<iframe sandbox="allow-popups" srcdoc="${esc(doc)}" title="Markdown preview"></iframe>`;
+    }
+    const speedSel = (sel) => `<label class="stat">Speed <select data-speed="${sel}" style="width:auto;padding:2px 6px">${[0.5, 0.75, 1, 1.25, 1.5, 2].map((v) => `<option${v === 1 ? ' selected' : ''}>${v}</option>`).join('')}</select></label> <label class="stat"><input type="checkbox" data-loop="${sel}"> 🔁 Loop</label>`;
+    // Each viewer: tabs [{id, label, render(x) -> html | Promise<html>}]
+    function viewersFor(x) {
+      const ext = extOf(x);
+      const src = { id: 'src', label: '🧾 Source', render: async () => { const t = await getText(x); return t === null ? '<p class="stat">⚠️ Could not load the file.</p>' : codeView(t); } };
+      if (x.kind === 'image') return [{ id: 'view', label: '🖼️ Image', render: () => `<div style="overflow:auto;max-height:76vh;text-align:center"><img data-zoom src="${esc(x.src)}" alt="${esc(x.title)}" title="Click to zoom"></div>` }];
+      if (x.kind === 'svg') return [{ id: 'view', label: '✏️ Drawing', render: () => `<div style="text-align:center;background:#fff;border-radius:8px;padding:8px"><img data-zoom src="${esc(x.src)}" alt="${esc(x.title)}"></div>` }, src];
+      if (x.kind === 'video') return [{ id: 'view', label: '🎬 Video', render: () => `<div style="text-align:center"><video id="vMedia" src="${esc(x.src)}" controls autoplay playsinline></video><div class="vtabs" style="justify-content:center;margin-top:6px">${speedSel('vMedia')}</div></div>` }];
+      if (x.kind === 'audio') return [{ id: 'view', label: '🎧 Audio', render: () => `<div style="width:100%"><div style="font-size:64px;text-align:center">🎧</div><audio id="vMedia" src="${esc(x.src)}" controls autoplay style="width:100%"></audio><div class="vtabs" style="justify-content:center;margin-top:6px">${speedSel('vMedia')}</div></div>` }];
+      if (x.kind === 'pdf') return [{ id: 'view', label: '📄 PDF', render: () => `<iframe src="${esc(x.src)}" title="${esc(x.title)}"></iframe>` }];
+      if (x.kind === 'html') return [{ id: 'view', label: '🌐 Page', render: () => `<div class="stat" style="margin-bottom:6px">🔒 Runs sealed off from this site: it can't read this site's data or your sign-ins.</div><iframe sandbox="allow-scripts allow-popups allow-forms allow-modals" src="${esc(x.src)}" title="${esc(x.title)}"></iframe>` }, src];
+      if (x.kind === 'text') {
+        if (ext === 'md' || ext === 'markdown') return [{ id: 'view', label: '📖 Read', render: async () => { const t = await getText(x); return t === null ? '<p class="stat">⚠️ Could not load the file.</p>' : mdFrame(t); } }, src];
+        if (ext === 'csv' || ext === 'tsv') return [{ id: 'view', label: '📊 Table', render: async () => { const t = await getText(x); return t === null ? '<p class="stat">⚠️ Could not load the file.</p>' : tableView(parseCsv(t, ext === 'tsv' ? '\t' : (t.split('\n')[0].split(';').length > t.split('\n')[0].split(',').length ? ';' : ','))); } }, src];
+        if (ext === 'json') return [{ id: 'view', label: '🧩 Pretty', render: async () => { const t = await getText(x); if (t === null) return '<p class="stat">⚠️ Could not load the file.</p>'; try { return codeView(JSON.stringify(JSON.parse(t), null, 2)); } catch (e) { return `<p class="stat">⚠️ Not valid JSON (${esc(e.message)}); showing it as text.</p>${codeView(t)}`; } } }, src];
+        if (ext === 'srt' || ext === 'vtt') return [{ id: 'view', label: '💬 Subtitles', render: async () => { const t = await getText(x); return t === null ? '<p class="stat">⚠️ Could not load the file.</p>' : cuesView(t); } }, src];
+        return [{ ...src, label: '📝 Text' }];
+      }
+      const why = x.kind === 'doc' ? 'Word, PowerPoint and Excel files can\u2019t be shown on this site. Download it to open it in Office, Pages, Keynote or Google Drive.' : 'This kind of file has no viewer here. Download it to open it in the app it belongs to.';
+      return [{ id: 'info', label: `${KIND[x.kind] || '📦'} File`, render: () => `<div class="info"><div class="big">${KIND[x.kind] || '📦'}</div><b>${esc(x.name)}</b><div class="stat">${esc(kb(x.size || 0))} · .${esc(x.ext)}</div><p class="stat" style="max-width:520px">${why}</p><a class="btn primary" href="${esc(x.src)}&download=1">⬇️ Download</a></div>` }];
+    }
+    async function showTab(x, tabs, id) {
+      const b = $('vBody');
+      const t = tabs.find((v) => v.id === id) || tabs[0];
+      const bar = tabs.length > 1 ? `<div class="vtabs">${tabs.map((v) => `<button type="button" class="btn${v.id === t.id ? ' on' : ''}" data-vtab="${v.id}">${v.label}</button>`).join('')}</div>` : '';
+      b.innerHTML = `${bar}<div id="vPane"><p class="stat">Loading…</p></div>`;
+      const html = await t.render(x);
+      if (viewing === x) $('vPane').innerHTML = html;
+    }
+    let viewTabs = [];
     async function openViewer(id) {
       const x = view.items.find((i) => i.id === id);
       if (!x) return;
-      if (x.kind === 'doc') { location.href = `${x.src}&download=1`; return; }
       viewing = x;
       $('vTitle').textContent = `${KIND[x.kind] || ''} ${x.title}`;
       $('vDl').href = `${x.src}&download=1`;
-      const b = $('vBody');
-      if (x.kind === 'image') b.innerHTML = `<img src="${esc(x.src)}" alt="${esc(x.title)}">`;
-      else if (x.kind === 'video') b.innerHTML = `<video src="${esc(x.src)}" controls autoplay playsinline></video>`;
-      else if (x.kind === 'audio') b.innerHTML = `<audio src="${esc(x.src)}" controls autoplay style="width:100%"></audio>`;
-      else if (x.kind === 'pdf') b.innerHTML = `<iframe src="${esc(x.src)}" title="${esc(x.title)}"></iframe>`;
-      else { b.innerHTML = '<pre>Loading…</pre>'; const t = await fetch(x.src).then((r) => r.text()).catch(() => '⚠️ Could not load the text.'); if (viewing === x) b.querySelector('pre').textContent = t.slice(0, 200000); }
+      $('vBody').className = 'ct' + (['image', 'video', 'audio'].includes(x.kind) ? '' : ' wide');
+      viewTabs = viewersFor(x);
       $('viewer').classList.add('open');
       $('vClose').focus();
+      await showTab(x, viewTabs, viewTabs[0].id);
     }
+    $('vBody').addEventListener('click', (e) => {
+      const tab = e.target.closest('[data-vtab]');
+      if (tab && viewing) return showTab(viewing, viewTabs, tab.dataset.vtab);
+      const img = e.target.closest('img[data-zoom]');
+      if (img) img.classList.toggle('zoom');
+    });
+    $('vBody').addEventListener('change', (e) => {
+      const m = $('vMedia');
+      if (!m) return;
+      if (e.target.dataset.speed) m.playbackRate = Number(e.target.value);
+      if (e.target.dataset.loop) m.loop = e.target.checked;
+    });
     function closeViewer() { $('viewer').classList.remove('open'); $('vBody').innerHTML = ''; viewing = null; }
     $('vClose').addEventListener('click', closeViewer);
     $('viewer').addEventListener('click', (e) => { if (e.target === $('viewer')) closeViewer(); });

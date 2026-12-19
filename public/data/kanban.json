@@ -497,6 +497,14 @@
       "owner": "erdem",
       "note": "Set the Azure SAS first (commands on /media or /artifacts, kanban FDE42) so files are also kept in Azure.",
       "prs": []
+    },
+    {
+      "id": "FDE56",
+      "title": "📼 /media: any file type (HTML sandboxed) + a viewer per type",
+      "status": "done",
+      "owner": "claude",
+      "note": "Video/audio speed + loop, image zoom, PDF, HTML + source, SVG, markdown, CSV table, JSON, subtitles, code.",
+      "prs": []
     }
   ]
 }
