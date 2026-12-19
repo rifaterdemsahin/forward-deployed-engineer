@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.66 · Status quo column in the `/maturity` table (§30)
+
+- 🔎 The table view has a **Status quo** column with each row's current text, cut to two lines. Hover a cell to read all of it, with the next step and how AI helps there.
+- 📋 Copy table includes the status quo text as its own column.
+- 📌 Kanban: FDE26 done.
+
 ## 0.7.65 · `/maturity` table folds, takes notes and copies (§30)
 
 - ▾ The table view folds: click its title to fold the whole table, click a context (Build, Conceive, …) to fold its rows, or use Collapse all / Expand all. The page remembers which contexts you folded.

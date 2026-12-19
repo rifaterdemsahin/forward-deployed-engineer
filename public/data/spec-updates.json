@@ -9,6 +9,19 @@
   },
   "updates": [
     {
+      "version": "0.7.66",
+      "date": "2026-12-19",
+      "title": "/maturity table: Status quo column",
+      "kind": "pattern",
+      "sections": [
+        "§30"
+      ],
+      "change": "The /maturity table shows each row's current text in a Status quo column (two lines), with the full text, next step and AI note on hover, and includes it in Copy table.",
+      "why": "The table showed only numbers; the status quo text says why each row sits where it does without scrolling to the cards.",
+      "trigger": "Creator asked to include the current text in the top table in a status quo field readable on hover.",
+      "pr": null
+    },
+    {
       "version": "0.7.65",
       "date": "2026-12-19",
       "title": "/maturity table: fold, a note per row, copy",

@@ -39,6 +39,9 @@
     .mx td.lv button:hover { border-color: var(--text); color: var(--text); }
     .mx tr.ctx-row td { background: rgba(255,255,255,.04); font-weight: 700; color: var(--text); }
     .mx td.note { min-width: 260px; }
+    .mx td.sq { max-width: 300px; min-width: 200px; color: var(--muted); font-size: 12.5px; line-height: 1.35; cursor: help; }
+    .mx td.sq span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .mx td.sq:hover { color: var(--text); }
     .mx td.note textarea { width: 100%; min-height: 34px; box-sizing: border-box; font: 12.5px/1.4 inherit; padding: 5px 7px; resize: vertical; }
     .mx tr.ctx-row td:first-child { cursor: pointer; user-select: none; }
     .mx .ctx-caret { display: inline-block; width: 14px; transition: transform .15s; color: var(--muted); }
@@ -181,34 +184,36 @@
         if (head) head.classList.toggle('collapsed', shut);
         document.querySelectorAll(`#matrixTable tr[data-in="${CSS.escape(ctx)}"]`).forEach((r) => r.classList.toggle('hide-row', shut));
       }
+      // Status quo tooltip: the full current text of the row (Claude's reason, the next step and how AI helps).
+      const sqTip = (d) => { const e = d.estimate || {}; return [`Status quo (${e.level}/5, as of ${e.asOf || view.asOf || 'now'}): ${e.why || '—'}`, e.next ? `Next step: ${e.next}` : '', e.ai ? `AI here: ${e.ai}` : ''].filter(Boolean).join('\n\n'); };
       function renderTable() {
         const names = view.levelNames || [];
-        const head = `<thead><tr><th>Context · row</th>${names.map((n, i) => `<th class="lv" title="${esc((view.levelHelp || [])[i] || '')}">${i + 1}<br>${esc(n)}</th>`).join('')}<th>Estimate</th><th>Live</th><th>You</th><th>Where you are now</th></tr></thead>`;
+        const head = `<thead><tr><th>Context · row</th>${names.map((n, i) => `<th class="lv" title="${esc((view.levelHelp || [])[i] || '')}">${i + 1}<br>${esc(n)}</th>`).join('')}<th>Estimate</th><th title="Claude's reading of where you are today on this row. Hover a cell to read all of it.">Status quo</th><th>Live</th><th>You</th><th>Where you are now</th></tr></thead>`;
         const body = (view.contexts || []).map((c) => {
           const ds = view.dimensions.filter((d) => d.context === c.id);
           const myLv = ds.map((d) => (mine[d.id] || {}).level).filter(Boolean);
           const myAvg = myLv.length ? (myLv.reduce((a, b) => a + b, 0) / myLv.length).toFixed(1) : '–';
           const shut = folded.has(c.id);
-          return `<tr class="ctx-row${shut ? ' collapsed' : ''}" data-ctx="${esc(c.id)}"><td colspan="${names.length + 1}" title="Click to fold or unfold ${esc(c.id)}"><span class="ctx-caret">▾</span> ${esc(c.emoji)} ${esc(c.id)} <span class="stat">· ${ds.length} rows · <a href="#ctx-${esc(c.id)}">cards ↓</a></span></td><td>${esc(c.estimate)}</td><td></td><td>${esc(myAvg)}</td><td></td></tr>` + ds.map((d) => {
+          return `<tr class="ctx-row${shut ? ' collapsed' : ''}" data-ctx="${esc(c.id)}"><td colspan="${names.length + 1}" title="Click to fold or unfold ${esc(c.id)}"><span class="ctx-caret">▾</span> ${esc(c.emoji)} ${esc(c.id)} <span class="stat">· ${ds.length} rows · <a href="#ctx-${esc(c.id)}">cards ↓</a></span></td><td>${esc(c.estimate)}</td><td></td><td></td><td>${esc(myAvg)}</td><td></td></tr>` + ds.map((d) => {
             const est = (d.estimate || {}).level;
             const my = mine[d.id] || {};
             return `<tr data-id="${esc(d.id)}" data-in="${esc(c.id)}"${shut ? ' class="hide-row"' : ''}><td><a href="#row-${esc(d.id)}" title="${esc(d.skill || '')}">${esc(d.emoji)} ${esc(d.title)}</a></td>${names.map((n, i) => {
               const lv = i + 1;
               const tag = [est === lv ? 'Claude' : '', my.level === lv ? 'You' : ''].filter(Boolean).join(' + ');
               return `<td class="lv"><button type="button" data-tlv="${lv}" class="${est === lv ? 'est' : ''} ${my.level === lv ? 'sel' : ''}" title="Set your level to ${lv} · ${esc(n)}">${tag || '·'}</button></td>`;
-            }).join('')}<td>${esc(est ?? '–')}</td><td>${d.auto && d.auto.level ? esc(d.auto.level) : '–'}</td><td>${my.level ? `<b style="color:var(--ok)">${esc(my.level)}</b>` : '–'}</td><td class="note"><textarea data-tnote="${esc(d.id)}" rows="1" aria-label="Your note for ${esc(d.title)}" placeholder="Your note…">${esc(my.note || '')}</textarea></td></tr>`;
+            }).join('')}<td>${esc(est ?? '–')}</td><td class="sq" title="${esc(sqTip(d))}"><span>${esc((d.estimate || {}).why || '—')}</span></td><td>${d.auto && d.auto.level ? esc(d.auto.level) : '–'}</td><td>${my.level ? `<b style="color:var(--ok)">${esc(my.level)}</b>` : '–'}</td><td class="note"><textarea data-tnote="${esc(d.id)}" rows="1" aria-label="Your note for ${esc(d.title)}" placeholder="Your note…">${esc(my.note || '')}</textarea></td></tr>`;
           }).join('');
         }).join('');
         const o = view.overall || {};
-        const foot = `<tfoot><tr><td colspan="${names.length + 1}"><b>🧭 Overall</b></td><td><b>${esc(o.estimate)}</b></td><td>${esc(o.live || '–')}</td><td><b>${o.rated ? esc(o.self) : '–'}</b></td><td class="stat">${o.rated ? `${esc(o.rated)} of ${view.dimensions.length} rows rated` : 'not rated yet'}</td></tr></tfoot>`;
+        const foot = `<tfoot><tr><td colspan="${names.length + 1}"><b>🧭 Overall</b></td><td><b>${esc(o.estimate)}</b></td><td></td><td>${esc(o.live || '–')}</td><td><b>${o.rated ? esc(o.self) : '–'}</b></td><td class="stat">${o.rated ? `${esc(o.rated)} of ${view.dimensions.length} rows rated` : 'not rated yet'}</td></tr></tfoot>`;
         $('matrixTable').innerHTML = `<table class="mx">${head}<tbody>${body}</tbody>${foot}</table>`;
       }
       function tableTsv() {
         const clean = (t) => String(t ?? '').replace(/[\t\r\n]+/g, ' ').trim();
-        const rows = [['Context', 'Row', 'Skill', "Claude's estimate", 'Live', 'My level', 'Where I am now', 'Next step']];
+        const rows = [['Context', 'Row', 'Skill', "Claude's estimate", 'Status quo', 'Live', 'My level', 'Where I am now', 'Next step']];
         for (const d of view.dimensions) {
           const my = mine[d.id] || {};
-          rows.push([d.context, d.title, d.skill, (d.estimate || {}).level, d.auto && d.auto.level ? d.auto.level : '', my.level || '', my.note || '', (d.estimate || {}).next].map(clean));
+          rows.push([d.context, d.title, d.skill, (d.estimate || {}).level, (d.estimate || {}).why, d.auto && d.auto.level ? d.auto.level : '', my.level || '', my.note || '', (d.estimate || {}).next].map(clean));
         }
         return rows.map((r) => r.join('\t')).join('\n');
       }
