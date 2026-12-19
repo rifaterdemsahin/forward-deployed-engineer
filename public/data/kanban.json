@@ -341,6 +341,14 @@
       "prs": [
         21
       ]
+    },
+    {
+      "id": "FDE40",
+      "title": "Google Images slideshow link in the Research menu",
+      "status": "done",
+      "owner": "claude",
+      "note": "External link, opens in a new tab.",
+      "prs": []
     }
   ]
 }

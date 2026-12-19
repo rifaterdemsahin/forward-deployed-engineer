@@ -12,6 +12,7 @@
         { href: '/inspiration', label: '💡 Script inspiration', key: 'inspiration' },
         { href: '/competitor', label: '🆚 Competitor', key: 'competitor' },
         { href: '/framework', label: '💎 Value Proposition', key: 'framework' },
+        { href: 'https://google-images-slideshow.fly.dev/', label: '🖼️ Google Images slideshow ↗', key: 'images-slideshow', external: true },
       ],
     },
     {
