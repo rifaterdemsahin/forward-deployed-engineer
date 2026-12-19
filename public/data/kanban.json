@@ -436,7 +436,9 @@
       "status": "done",
       "owner": "claude",
       "note": "Creator selects; plan/render read /api/selected.",
-      "prs": []
+      "prs": [
+        29
+      ]
     },
     {
       "id": "FDE50",
@@ -444,7 +446,9 @@
       "status": "todo",
       "owner": "erdem",
       "note": "Tick ✅ on /emojis and /graphics.",
-      "prs": []
+      "prs": [
+        29
+      ]
     }
   ]
 }
