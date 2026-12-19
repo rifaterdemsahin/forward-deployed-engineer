@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.73 · Opening a page marks it ⏳ in progress in the menu (§5.7.2)
+
+- 👀 When you open a page, its side-menu icon turns ⏳ in progress by itself (a ✅ done page stays done), and the state is saved on the server, so it shows on every browser and device.
+- 🐛 Fix: a fresh browser (or the desktop browser pane) used to overwrite the menu states saved elsewhere, which is why most pages showed 😴. Visits and clicks now change only their own page (`/api/menu {visit}` / `{patch}`).
+- 🧠 Lesson L33 added. 📌 Kanban: FDE34 done.
+
 ## 0.7.72 · ⚠️ Risks page in Producer Controls (§31)
 
 - ⚠️ New page `/risks` (🎛️ Producer Controls, after Maturity matrix): a risk register with ten seed risks from the maturity analysis (scaffold gravity, A-roll blocking FDE6, no viewer numbers, hand-triggered AI, untested monetization) and from the project rules (unverified claims, private details on the public site, AI spend, local runs writing to the live site, the one-person pipeline).

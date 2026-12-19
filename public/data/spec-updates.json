@@ -9,6 +9,19 @@
   },
   "updates": [
     {
+      "version": "0.7.73",
+      "date": "2026-12-19",
+      "title": "Auto in progress on visit",
+      "kind": "fix",
+      "sections": [
+        "§5.7.2"
+      ],
+      "change": "Opening a page sends a one-key visit to /api/menu so it becomes ⏳ in progress on the server; state clicks send a one-key patch instead of the whole map.",
+      "why": "Menu states were overwritten by whichever browser saved last, so pages the creator had read showed as untouched.",
+      "trigger": "Creator asked that opening and reading a page puts it in progress in the menu automatically.",
+      "pr": null
+    },
+    {
       "version": "0.7.72",
       "date": "2026-12-19",
       "title": "Risk register page /risks",
