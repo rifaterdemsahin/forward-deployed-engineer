@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🖌️ Graphics fit · {{VIDEO_TITLE}} video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0 0 14px; }
+    .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+    .tile .n { font-size: 26px; font-weight: 800; line-height: 1.1; }
+    .tile .l { font-size: 12px; color: var(--muted); }
+    .tile.warn .n { color: var(--brand); }
+    .rules { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 6px 14px; }
+    .rules li { font-size: 13.5px; }
+    .types { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+    .gt { background: var(--bg); border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+    .gt.use { border-left-color: var(--ok); }
+    .gt.maybe { border-left-color: var(--brand); }
+    .gt.skip { border-left-color: var(--bad); opacity: .85; }
+    .gt h3 { margin: 0 0 4px; font-size: 15px; display: flex; gap: 6px; align-items: baseline; }
+    .gt h3 .e { font-size: 22px; }
+    .gt .what { font-size: 12.5px; color: var(--muted); margin: 0 0 6px; }
+    .gt .why { font-size: 13px; margin: 0 0 6px; }
+    .gt .meta { font-size: 12px; color: var(--muted); margin: 0 0 6px; }
+    .gt .scenes { font-size: 12px; margin: 0 0 6px; }
+    .vbtn { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 999px; padding: 2px 9px; font: inherit; font-size: 12px; cursor: pointer; }
+    .vbtn.on.use { background: var(--ok); border-color: var(--ok); color: #111; font-weight: 800; }
+    .vbtn.on.maybe { background: var(--brand); border-color: var(--brand); color: #111; font-weight: 800; }
+    .vbtn.on.skip { background: var(--bad); border-color: var(--bad); color: #111; font-weight: 800; }
+    .gt textarea { width: 100%; min-height: 34px; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 5px 7px; font: inherit; font-size: 12.5px; resize: vertical; margin-top: 6px; }
+    .seed { font-size: 11px; color: var(--muted); }
+    .scene { border-top: 1px solid var(--line); padding: 10px 0; }
+    .scene:first-child { border-top: 0; }
+    .scene h3 { margin: 0 0 2px; font-size: 15px; }
+    .scene .tags { font-size: 12px; color: var(--muted); margin: 0 0 6px; }
+    .beat { display: grid; grid-template-columns: 210px 1fr; gap: 10px; padding: 5px 0; font-size: 13px; align-items: start; }
+    .beat .g { font-weight: 700; }
+    .beat .cue { color: var(--muted); font-style: italic; }
+    .beat.stale .cue { color: var(--bad); }
+    .beat.off { opacity: .5; }
+    .beat .sref { font-size: 12px; font-weight: 700; text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 0 7px; margin-right: 4px; }
+    .beat .cue b { color: var(--text); font-style: normal; }
+    .chip { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; background: var(--bg); }
+    .chip.on { color: #111; background: var(--brand); border-color: var(--brand); }
+    .issue { border-left: 3px solid var(--brand); background: var(--bg); border-radius: 8px; padding: 6px 10px; margin: 6px 0; font-size: 13px; }
+    .issue.bad { border-left-color: var(--bad); }
+    @media (max-width: 700px) { .beat { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body data-page="graphics">
+  <div id="nav"></div>
+  <main>
+    <h1>🖌️ Which graphics fit this video</h1>
+    <p class="lead">A plan for the graphics in this video: which kinds earn a place on screen, which to try, and which to leave out, each with a reason, then the script scene by scene with the graphic that fits each line. It reads the latest script, so a line that changes shows up here in red.</p>
+
+    <div class="tiles" id="tiles"></div>
+
+    <section class="card" data-fb-section="📏 Rules">
+      <h2>📏 Rules every graphic follows</h2>
+      <ul class="rules" id="rules"></ul>
+    </section>
+
+    <section class="card" data-feedback="Graphics fit · types" data-fb-section="🧰 Graphic types">
+      <div class="toolbar" style="margin:0 0 8px">
+        <h2 style="margin:0;flex:1">🧰 Graphic types: fit for this video?</h2>
+        <span id="vChips"></span>
+        <button class="btn" type="button" id="copyMd">📋 Markdown</button>
+        <span id="status"></span>
+      </div>
+      <p class="stat" style="margin:0 0 8px">Green = ✅ use, amber = 🤔 try it and judge on <a href="/frames">/frames</a>, red = ⛔ skip. The first verdict is the AI suggestion; click a verdict to make it yours and add a note. Your picks save to the server automatically.</p>
+      <div class="types" id="types"><span class="stat">Loading…</span></div>
+    </section>
+
+    <section class="card" data-fb-section="🎬 Scene by scene">
+      <div class="toolbar" style="margin:0 0 8px">
+        <h2 style="margin:0;flex:1">🎬 Scene by scene</h2>
+        <label class="stat"><input type="checkbox" id="hideSkip" checked> Hide skipped types</label>
+      </div>
+      <p class="stat">Each row quotes the line of the latest script (<code>/api/scripts?doc=ours</code>) it belongs to, with 📜 a link to that scene on <a href="/script">/script</a>, and the graphic that fits it. The <b>bold</b> words are the cue the graphic waits for; build it to appear on that word (spec §6). A red cue means those words are no longer in the script: update the beat in <code>public/data/graphics.json</code>.</p>
+      <div id="scenes"><span class="stat">Loading…</span></div>
+    </section>
+
+    <section class="card" data-fb-section="⚠️ Checks">
+      <h2>⚠️ Checks</h2>
+      <p class="stat">Computed on load from the script, the animation plan and the shot list; nothing here edits them.</p>
+      <div id="issues"><span class="stat">Loading…</span></div>
+    </section>
+  </main>
+  <footer>Seed in <code>public/data/graphics.json</code>; your verdicts and notes in <code>/api/layouts?kind=graphics</code>; checks read <code>/api/scripts?doc=ours</code>, <code>/spec/animation/plan.json</code> and <code>/data/shotlist.json</code>. Spec §16.13.</footer>
+
+  <script src="/assets/save-status.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const V = { use: '✅ Use', maybe: '🤔 Try', skip: '⛔ Skip' };
+    let G = { rules: [], types: [], beats: [] };
+    let picks = { verdicts: {}, notes: {} };
+    let scenes = [];
+    let plan = {};
+    let shot = {};
+    let filter = 'all';
+
+    const verdictOf = (t) => picks.verdicts[t.id] || t.verdict;
+    const typeById = (id) => G.types.find((t) => t.id === id);
+    const voOf = (sceneId) => { const s = scenes.find((x) => x.id === sceneId); return s ? String(s.vo || '').toLowerCase() : null; };
+    // Script reference: the whole sentence of the latest voice-over that holds the cue.
+    const sentenceOf = (b) => {
+      const sc = scenes.find((x) => x.id === b.scene); if (!sc) return '';
+      const parts = String(sc.vo || '').match(/[^.!?]+[.!?]*/g) || [];
+      return (parts.find((t) => t.toLowerCase().includes(String(b.cue).toLowerCase())) || '').trim();
+    };
+    const isStale = (b) => { const vo = voOf(b.scene); return vo == null || !vo.includes(String(b.cue).toLowerCase()); };
+
+    // ---------- save (server only, spec §16.11) ----------
+    const pill = SaveStatus.pill($('status'));
+    let saveTimer = null;
+    function save() {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
+        const saved = await SaveStatus.quiet({
+          save: () => fetch('/api/layouts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'graphics', data: { verdicts: picks.verdicts, notes: picks.notes } }) }),
+          verify: async (s) => (await (await fetch('/api/layouts?kind=graphics')).json()).updatedAt === s.updatedAt,
+        });
+        if (saved) pill.saved(`graphics · ${Object.keys(picks.verdicts).length} picked`); else pill.failed();
+        paintTiles();
+      }, 500);
+    }
+
+    // ---------- paint ----------
+    function paintRules() { $('rules').innerHTML = G.rules.map((r) => `<li>${esc(r.emoji)} ${esc(r.text)}</li>`).join(''); }
+
+    function paintChips() {
+      const opts = [['all', 'All'], ['use', V.use], ['maybe', V.maybe], ['skip', V.skip]];
+      $('vChips').innerHTML = opts.map(([k, l]) => `<span class="chip${filter === k ? ' on' : ''}" data-f="${k}">${l}</span>`).join(' ');
+    }
+
+    function paintTypes() {
+      const list = G.types.filter((t) => filter === 'all' || verdictOf(t) === filter);
+      $('types').innerHTML = list.map((t) => {
+        const v = verdictOf(t);
+        const where = [...new Set(G.beats.filter((b) => b.type === t.id).map((b) => b.scene))];
+        const mine = picks.verdicts[t.id];
+        return `<div class="gt ${v}" data-id="${esc(t.id)}">
+          <h3><span class="e">${esc(t.emoji)}</span> ${esc(t.name)}</h3>
+          <p class="what">${esc(t.what)}</p>
+          <p class="why">${esc(t.why)}</p>
+          <p class="meta">🛠️ ${esc(t.how)} · 💸 ${esc(t.cost)}</p>
+          <p class="scenes">${where.length ? '🎬 ' + where.map((s) => `<a href="#scene-${esc(s)}">${esc(s)}</a>`).join(' · ') : '<span class="stat">No scene uses it</span>'}</p>
+          <div>${Object.entries(V).map(([k, l]) => `<button type="button" class="vbtn ${k}${v === k ? ' on' : ''}" data-v="${k}">${l}</button>`).join(' ')}
+            <span class="seed">${mine && mine !== t.verdict ? `🤖 AI suggested ${V[t.verdict]}` : mine ? '🙋 your pick' : '🤖 AI suggestion'}</span></div>
+          <textarea data-feedback="Graphics · ${esc(t.name)}" placeholder="📝 Your note on this kind of graphic…">${esc(picks.notes[t.id] || '')}</textarea>
+        </div>`;
+      }).join('') || '<span class="stat">No types match this filter.</span>';
+    }
+
+    function paintScenes() {
+      const hideSkip = $('hideSkip').checked;
+      const ids = scenes.length ? scenes.map((s) => s.id) : [...new Set(G.beats.map((b) => b.scene))];
+      $('scenes').innerHTML = ids.map((id) => {
+        const s = scenes.find((x) => x.id === id) || { id, name: '' };
+        const beats = G.beats.filter((b) => b.scene === id).filter((b) => !hideSkip || verdictOf(typeById(b.type) || {}) !== 'skip');
+        return `<div class="scene" id="scene-${esc(id)}">
+          <h3><a href="/script#scene-${esc(id)}" title="Open in the script">📜 ${esc(id)}</a> · ${esc(s.name || '')} <span class="stat">${esc(s.time || '')}</span> <a class="stat" href="/emojis#script-${esc(id)}">😀 emojis</a></h3>
+          ${s.visual ? `<p class="tags">🏷️ Script visual tags: ${esc(s.visual)}${s.onscreen ? ` · 📺 on screen: ${esc(s.onscreen)}` : ''}</p>` : ''}
+          ${beats.map((b) => {
+            const t = typeById(b.type) || { emoji: '❔', name: b.type };
+            const v = verdictOf(t);
+            const stale = isStale(b);
+            return `<div class="beat${stale ? ' stale' : ''}${v === 'skip' ? ' off' : ''}">
+              <div class="g">${esc(t.emoji)} ${esc(t.name)} <span class="stat">${V[v] || ''}</span></div>
+              <div><a class="sref" href="/script#scene-${esc(b.scene)}" title="Open ${esc(b.scene)} in the script">📜 ${esc(b.scene)}</a> <span class="cue">${stale ? `⚠️ not in the script any more: “${esc(b.cue)}”` : `“${esc(sentenceOf(b)).replace(esc(b.cue), `<b>${esc(b.cue)}</b>`)}”`}</span><br>${esc(b.note)}</div>
+            </div>`;
+          }).join('') || '<p class="stat">No graphic: A-roll only.</p>'}
+        </div>`;
+      }).join('');
+    }
+
+    function issues() {
+      const out = [];
+      const stale = G.beats.filter(isStale);
+      if (!scenes.length) out.push({ bad: true, t: '📜 Could not load the latest script, so cues are not checked.' });
+      else if (stale.length) out.push({ bad: true, t: `📜 ${stale.length} beat(s) wait for words that are no longer in the script: ${stale.map((b) => `${b.scene} “${b.cue}”`).join(', ')}.` });
+      const planScenes = Object.keys(plan.builds || {}).filter((k) => !k.startsWith('_'));
+      if (scenes.length && planScenes.length && planScenes.length !== scenes.length) out.push({ bad: true, t: `🎞️ The animation plan has builds for ${planScenes.length} scenes but the script has ${scenes.length}. The plan still describes an older script: rebuild <code>spec/animation/plan.json</code> from the ✅ beats above.` });
+      const planText = JSON.stringify(plan.builds || {}).toLowerCase();
+      if (/countries|skool|grok|duet/.test(planText)) out.push({ bad: true, t: '🗺️ The animation plan still has builds from the previous video (countries map, Skool, Grok, Duet). They do not fit this script.' });
+      const broll = (shot.broll || []);
+      const todo = broll.filter((b) => b.status !== 'done');
+      if (broll.length) out.push({ bad: false, t: `🎥 Shot list: ${broll.length} graphic/B-roll item(s), ${todo.length} still to make (<a href="/shotlist">/shotlist</a>).` });
+      const skippedUsed = G.beats.filter((b) => verdictOf(typeById(b.type) || {}) === 'skip');
+      if (skippedUsed.length) out.push({ bad: false, t: `⛔ ${skippedUsed.length} beat(s) use a type you skipped; those lines stay A-roll only.` });
+      const stat = G.beats.filter((b) => /\[CONFIRM\]/.test(b.note));
+      if (stat.length) out.push({ bad: true, t: `🧾 ${stat.length} on-screen number(s) still need checking on publish day: ${stat.map((b) => `${b.scene} “${b.cue}”`).join(', ')}.` });
+      return out;
+    }
+
+    function paintIssues() {
+      const list = issues();
+      $('issues').innerHTML = list.length ? list.map((i) => `<div class="issue${i.bad ? ' bad' : ''}">${i.t}</div>`).join('') : '<div class="issue">✅ Nothing to fix.</div>';
+      return list;
+    }
+
+    function paintTiles() {
+      const count = (k) => G.types.filter((t) => verdictOf(t) === k).length;
+      const used = G.beats.filter((b) => verdictOf(typeById(b.type) || {}) !== 'skip').length;
+      const stale = scenes.length ? G.beats.filter(isStale).length : 0;
+      $('tiles').innerHTML = [
+        [count('use'), '✅ types to use'],
+        [count('maybe'), '🤔 types to try'],
+        [count('skip'), '⛔ types to skip'],
+        [used, '🎬 graphic beats planned'],
+        [Object.keys(picks.verdicts).length, '🙋 your picks'],
+        [stale, '⚠️ cues not in the script', stale > 0],
+      ].map(([n, l, w]) => `<div class="tile${w ? ' warn' : ''}"><div class="n">${n}</div><div class="l">${l}</div></div>`).join('');
+    }
+
+    function markdown() {
+      const lines = ['# 🖌️ Graphics plan · {{VIDEO_TITLE}}', ''];
+      for (const k of ['use', 'maybe', 'skip']) {
+        lines.push(`## ${V[k]}`, '');
+        G.types.filter((t) => verdictOf(t) === k).forEach((t) => lines.push(`- ${t.emoji} **${t.name}**: ${t.why}${picks.notes[t.id] ? ` _(note: ${picks.notes[t.id]})_` : ''}`));
+        lines.push('');
+      }
+      lines.push('## 🎬 Scene by scene', '');
+      [...new Set(G.beats.map((b) => b.scene))].forEach((id) => {
+        lines.push(`### ${id}`);
+        G.beats.filter((b) => b.scene === id && verdictOf(typeById(b.type) || {}) !== 'skip').forEach((b) => { const t = typeById(b.type) || {}; lines.push(`- “${b.cue}” → ${t.emoji || ''} ${t.name || b.type}: ${b.note}`); });
+        lines.push('');
+      });
+      return lines.join('\n');
+    }
+
+    function paintAll() { paintChips(); paintTypes(); paintScenes(); paintIssues(); paintTiles(); }
+
+    // ---------- events ----------
+    $('vChips').addEventListener('click', (e) => { const c = e.target.closest('[data-f]'); if (!c) return; filter = c.dataset.f; paintChips(); paintTypes(); });
+    $('hideSkip').addEventListener('change', paintScenes);
+    $('types').addEventListener('click', (e) => {
+      const b = e.target.closest('.vbtn'); if (!b) return;
+      const id = b.closest('.gt').dataset.id;
+      if (picks.verdicts[id] === b.dataset.v) delete picks.verdicts[id]; // click your own pick again to go back to the AI suggestion
+      else picks.verdicts[id] = b.dataset.v;
+      paintAll(); save();
+    });
+    $('types').addEventListener('input', (e) => {
+      const ta = e.target.closest('textarea'); if (!ta) return;
+      const id = ta.closest('.gt').dataset.id;
+      const v = ta.value.slice(0, 1000);
+      if (v.trim()) picks.notes[id] = v; else delete picks.notes[id];
+      save();
+    });
+    $('copyMd').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(markdown()); pill.saved('markdown copied'); } catch { pill.failed(); }
+    });
+
+    (async function init() {
+      const [g, p, s, pl, sh] = await Promise.all([
+        fetch('/data/graphics.json').then((r) => r.json()).catch(() => null),
+        fetch('/api/layouts?kind=graphics').then((r) => r.json()).catch(() => null),
+        fetch('/api/scripts?doc=ours').then((r) => r.json()).catch(() => null),
+        fetch('/spec/animation/plan.json').then((r) => r.json()).catch(() => ({})),
+        fetch('/data/shotlist.json').then((r) => r.json()).catch(() => ({})),
+      ]);
+      if (!g) { $('types').innerHTML = '<span class="stat">⚠️ Could not load /data/graphics.json.</span>'; return; }
+      G = { rules: [], types: [], beats: [], ...g };
+      const d = p && p.data;
+      if (d) picks = { verdicts: { ...(d.verdicts || {}) }, notes: { ...(d.notes || {}) } };
+      const v = s && s.versions && s.versions[s.versions.length - 1];
+      scenes = (v && v.scenes) || [];
+      plan = pl || {};
+      shot = sh || {};
+      paintRules(); paintAll();
+      if (location.hash) document.querySelector(location.hash)?.scrollIntoView({ block: 'start' });
+    })();
+  </script>
+</body>
+</html>

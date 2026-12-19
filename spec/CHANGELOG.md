@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.83 · 🖌️ Which graphics fit this video + 😀 Emojis moves to Shoot & Previs (§16.13, §16.2)
+
+- 🖌️ New page `/graphics` in 🎥 Shoot & Previs: which kinds of graphics make sense for this video. 21 types, each with ✅ use / 🤔 try / ⛔ skip, why, how it is made and the cost. Click a verdict to make it yours and add a note; your picks are saved on the server.
+- 🎬 Scene by scene: every line of the latest script that should get a graphic, with the words it waits for. If the script changes and those words are gone, the row turns red.
+- ⚠️ Checks: the animation plan still holds builds from the previous video (countries map, Skool, Grok, Duet) and has 8 scenes against the script's 6; the 56% PwC figure must be checked before it goes on screen.
+- 😀 `/emojis` moved from ✍️ Plan & Script to 🎥 Shoot & Previs, next to the graphics plan. A saved menu order is moved once so it stays there.
+- 📜 Graphics and emojis carry a script reference: each graphic quotes its script sentence and links 📜 to that scene, `/emojis` shows which scenes name each concept and lists every scene's emojis, and each scene on `/script` links back to its graphics and emojis. `/script#scene-S3` now scrolls to that scene.
+- 📌 Kanban: FDE46 done, FDE47 (rebuild the animation plan from the graphics map) to do.
+
 ## 0.7.82 · ▶️ Slideshow and 💬 feedback on each image (§16.12)
 
 - ▶️ **Slideshow** on `/artifacts`: full screen, with your text above and below each image. Use ‹ › or the arrow keys, ⏵ Play every 3–12 s (space bar), and Esc to close. Click any image to start the slideshow there. It follows the filter.

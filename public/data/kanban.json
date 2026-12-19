@@ -399,6 +399,26 @@
       "prs": [
         26
       ]
+    },
+    {
+      "id": "FDE46",
+      "title": "🖌️ /graphics: which graphics fit this video + 😀 Emojis moved to Shoot & Previs + 📜 script references",
+      "status": "done",
+      "owner": "claude",
+      "note": "public/data/graphics.json; picks via /api/layouts?kind=graphics.",
+      "prs": [
+        27
+      ]
+    },
+    {
+      "id": "FDE47",
+      "title": "🎞️ Rebuild spec/animation/plan.json from the /graphics scene map (old video's builds still there)",
+      "status": "todo",
+      "owner": "claude",
+      "note": "Plan has 8 scenes of the previous video; script has 6.",
+      "prs": [
+        27
+      ]
     }
   ]
 }

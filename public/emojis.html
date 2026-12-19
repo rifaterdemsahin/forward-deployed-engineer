@@ -31,6 +31,8 @@
     .issue { border-left: 3px solid var(--brand); background: var(--bg); border-radius: 8px; padding: 6px 10px; margin: 6px 0; font-size: 13px; }
     .issue.bad { border-left-color: var(--bad); }
     .issue b.em { font-size: 18px; }
+    .sref-row { display: grid; grid-template-columns: 300px 1fr; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+    @media (max-width: 700px) { .sref-row { grid-template-columns: 1fr; } }
     .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--brand); color: #111; font-weight: 800; padding: 8px 16px; border-radius: 999px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 50; }
     .toast.on { opacity: 1; }
     .chip { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; background: var(--bg); }
@@ -54,7 +56,13 @@
         <span id="status"></span>
       </div>
       <p class="stat" style="margin:0 0 6px">The agreed emoji for each concept. Use these in <code>spec/animation/plan.json</code> labels, Short cards and thumbnails. Saved automatically to <code>/api/emojis</code>.</p>
-      <table class="dict"><thead><tr><th>Emoji</th><th>Concept</th><th>Meaning / when to use</th><th>On screen</th><th></th></tr></thead><tbody id="dict"></tbody></table>
+      <table class="dict"><thead><tr><th>Emoji</th><th>Concept</th><th>Meaning / when to use</th><th>On screen</th><th>📜 Script</th><th></th></tr></thead><tbody id="dict"></tbody></table>
+    </section>
+
+    <section class="card" data-fb-section="📜 Script reference">
+      <h2>📜 Script reference</h2>
+      <p class="stat">Each scene of the latest script (<code>/api/scripts?doc=ours</code>) with the dictionary concepts it names, so every emoji on screen traces to a line. Click a scene to open it on <a href="/script">/script</a>; click an emoji to copy it.</p>
+      <div id="scriptRefs"><span class="stat">Loading…</span></div>
     </section>
 
     <section class="card" data-fb-section="⚠️ Consistency">
@@ -117,6 +125,23 @@
         paintIssues(); paintTiles();
       }, 600);
     }
+    // Script reference (v0.7.83): which scenes of the latest script mention a concept, so every emoji traces to a line.
+    let scriptScenes = [];
+    const sceneText = (sc) => `${sc.vo || ''} ${sc.onscreen || ''} ${sc.visual || ''}`.toLowerCase();
+    const wordRe = (w) => new RegExp(`(^|[^\\p{L}])${String(w).toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'u');
+    const sceneRefs = (word) => (String(word || '').trim().length < 2 ? [] : scriptScenes.filter((sc) => wordRe(word.trim()).test(sceneText(sc))));
+    function paintScriptRefs() {
+      if (!scriptScenes.length) { $('scriptRefs').innerHTML = '<span class="stat">Could not load the latest script.</span>'; return; }
+      $('scriptRefs').innerHTML = scriptScenes.map((sc) => {
+        const hits = D.items.filter((it) => sceneRefs(it.word).includes(sc));
+        const inScript = pairs(`${sc.vo || ''} ${sc.onscreen || ''} ${sc.visual || ''}`);
+        return `<div class="sref-row" id="script-${esc(sc.id)}">
+          <div><a href="/script#scene-${esc(sc.id)}"><b>📜 ${esc(sc.id)}</b></a> <span class="stat">${esc(sc.name || '')}</span> · <a class="stat" href="/graphics#scene-${esc(sc.id)}">🖌️ graphics</a></div>
+          <div>${hits.length ? hits.map((it) => `<button type="button" class="chip" data-e="${esc(it.emoji)}" title="${esc(it.note || '')}">${esc(it.emoji)} ${esc(it.word)}</button>`).join(' ') : '<span class="stat">No dictionary concept named in this scene yet.</span>'}
+          ${inScript.length ? `<span class="stat"> · already in the script: ${inScript.map((p) => esc(p.emoji)).join(' ')}</span>` : ''}</div>
+        </div>`;
+      }).join('');
+    }
     const countOf = (e) => uses.filter((u) => u.src === 'plan' && norm(u.emoji) === norm(e)).length;
     function paintDict() {
       const q = $('q').value.trim().toLowerCase();
@@ -125,11 +150,12 @@
         <td><input class="w" data-f="word" value="${esc(it.word)}"></td>
         <td><input class="n" data-f="note" value="${esc(it.note)}"></td>
         <td class="used">${countOf(it.emoji) ? `🎬 ×${countOf(it.emoji)}` : '–'}</td>
-        <td><button class="del" type="button" title="Remove">🗑️</button></td></tr>`).join('') || '<tr><td colspan="5" class="stat">No entries.</td></tr>';
+        <td class="used">${sceneRefs(it.word).map((sc) => `<a href="/script#scene-${esc(sc.id)}" title="${esc(sc.name || '')}">${esc(sc.id)}</a>`).join(' ') || '–'}</td>
+        <td><button class="del" type="button" title="Remove">🗑️</button></td></tr>`).join('') || '<tr><td colspan="6" class="stat">No entries.</td></tr>';
     }
     $('dict').addEventListener('input', (ev) => {
       const tr = ev.target.closest('tr[data-i]'); const f = ev.target.dataset.f; if (!tr || !f) return;
-      D.items[+tr.dataset.i][f] = ev.target.value; save();
+      D.items[+tr.dataset.i][f] = ev.target.value; save(); if (f === 'word') paintScriptRefs();
     });
     $('dict').addEventListener('click', (ev) => {
       const tr = ev.target.closest('tr[data-i]'); if (!tr) return;
@@ -235,9 +261,12 @@
       D = { items: [], ...d };
       uses = collectPlan(plan);
       const v = s && s.versions && s.versions[s.versions.length - 1];
+      scriptScenes = (v && v.scenes) || [];
       (v && v.scenes || []).forEach((sc) => ['vo', 'visual', 'onscreen', 'os'].forEach((f) => pairs(sc[f]).forEach((p) => uses.push({ ...p, src: 'script', where: sc.id }))));
       document.querySelectorAll('#sideNav .side-items a').forEach((a) => pairs(a.textContent).slice(0, 1).forEach((p) => uses.push({ ...p, src: 'menu', where: a.textContent.trim() })));
-      paintDict(); paintChips(); paintUsed(); paintIssues(); paintTiles();
+      paintDict(); paintScriptRefs(); paintChips(); paintUsed(); paintIssues(); paintTiles();
+      $('scriptRefs').addEventListener('click', (ev) => { const b = ev.target.closest('[data-e]'); if (b) copy(b.dataset.e); });
+      if (location.hash) document.querySelector(location.hash)?.scrollIntoView({ block: 'center' });
     })();
   </script>
 </body>
