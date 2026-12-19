@@ -466,7 +466,9 @@
       "status": "done",
       "owner": "claude",
       "note": "In-page popup, same saved state.",
-      "prs": []
+      "prs": [
+        31
+      ]
     }
   ]
 }
