@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.54 · Kokoro section readers on /competitor (§16.8, §17)
+
+- 🔊 Added a **🔊 Read** button to every section heading on `/competitor` (premise, attention thieves, distraction points, our angle, reference videos, reference beats, attention defense, about) plus **🔊 Read all sections** / **⏹ Stop** in a toolbar.
+- 📖 Each button builds clean spoken text from the loaded data (the distraction section follows the active All/High/Medium filter), highlights the section being read, shows a status line, and uses the shared `KokoroCtl` helper (`kokoro.js`); buttons and toolbar are hidden in print.
+
 ## 0.7.53 · Producer UX & Business Fixes (UX-01–UX-20) (§16.10)
 
 - 🗄️ Added server-backed producer state and APIs: `GET/POST /api/research`, `/api/inspiration`, `/api/delivery`, `/api/script-notes`, `/api/previs`, `/api/avatar`, `/api/layouts`, `/api/iteration`, plus `GET /api/readiness`, `/api/business-health`, `/api/launch-readiness`, `/api/sanity`; `POST /api/strategy` now auto-ticks `script.strategy`; `/api/shotlist` saves reference picks/notes/edits; `/api/okr` saves ticks/rounds/notes; `/api/cost` and `/api/retro` include live cost rollups.

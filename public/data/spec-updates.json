@@ -9,6 +9,21 @@
   },
   "updates": [
     {
+      "version": "0.7.54",
+      "date": "2026-12-19",
+      "title": "Add Kokoro section readers to /competitor",
+      "kind": "pattern",
+      "sections": [
+        "§16.8",
+        "§17"
+      ],
+      "change": "Added a 🔊 Read button to every /competitor section heading plus a toolbar with Read premise, Read all sections and Stop; the page builds clean spoken text from its loaded data (respecting the active distraction filter), highlights the active section, reports status through KokoroCtl, and hides the controls in print.",
+      "why": "The creator wants to listen to each competitor attention section hands-free instead of reading long cards on screen, and every page's Kokoro listen controls should follow the same shared pattern.",
+      "trigger": "Erdem: \"https://forward-deployed-engineer.fly.dev/competitor > add kokoro buttons to read the sections\".",
+      "pr": null,
+      "where": "main"
+    },
+    {
       "version": "0.7.53",
       "date": "2026-12-18",
       "title": "Implement all 20 selected Producer UX & business fixes (UX-01–UX-20)",

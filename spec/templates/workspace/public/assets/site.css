@@ -103,6 +103,9 @@ th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spa
 .scene label { display: block; font-size: 12px; color: var(--muted); font-weight: 700; margin: 8px 0 4px; text-transform: uppercase; letter-spacing: .04em; }
 .flag { color: var(--bad); font-weight: 700; }
 .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
+.section-read { margin-left: 10px; padding: 3px 10px; font-size: 12px; border-radius: 999px; vertical-align: middle; }
+.section-reading { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 8px; }
+@media print { .section-reading { outline: none; } }
 .stat { font-variant-numeric: tabular-nums; color: var(--muted); }
 .stat b { color: var(--text); }
 .thumbs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; }

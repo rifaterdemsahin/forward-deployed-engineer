@@ -1,6 +1,6 @@
 {
   "_about": "MASTER_SPEC §27: repo-synced kanban cards merged forward-only on GET /api/kanban. Owner: erdem | claude | both.",
-  "updatedAt": "2026-12-18T21:10:00Z",
+  "updatedAt": "2026-12-19T00:00:00Z",
   "cards": [
     {
       "id": "FDE1",
@@ -72,6 +72,14 @@
       "status": "todo",
       "owner": "both",
       "note": "Open the changed pages on forward-deployed-engineer.fly.dev, confirm server saves persist after refresh and no console errors remain.",
+      "prs": []
+    },
+    {
+      "id": "FDE10",
+      "title": "Add Kokoro section read buttons on /competitor",
+      "status": "done",
+      "owner": "claude",
+      "note": "Added 🔊 Read per section heading plus Read premise / Read all sections / Stop, reading loaded data and respecting the active distraction filter; spec, changelog and spec-updates updated.",
       "prs": []
     }
   ]

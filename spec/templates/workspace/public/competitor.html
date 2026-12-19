@@ -12,11 +12,17 @@
   <main>
     <h1>🎯 Competitor: Audience Attention &amp; Distractions</h1>
     <p class="lead" id="premise">This is <b>not</b> a head-to-head competition between FDE videos. It is a map of <b>audience attention</b>: why viewers might click a <b>Prompt Engineering</b> tutorial, no-code AI hype, or career roadmap instead of this video — and all the points in those videos that distract the audience from the real operational problem.</p>
+    <div class="toolbar pdf-hide" id="readBar">
+      <button class="btn" id="readPremise" type="button" data-read-section="premise" title="Read the premise with Kokoro">🔊 Read premise</button>
+      <button class="btn" id="readAll" type="button" title="Read every section with Kokoro">🔊 Read all sections</button>
+      <button class="btn" id="readStop" type="button" title="Stop Kokoro playback">⏹ Stop</button>
+      <span class="status" id="readStatus" aria-live="polite"></span>
+    </div>
 
-    <h2>⚡ Why Other Videos Win the Click (Attention Thieves)</h2>
+    <h2>⚡ Why Other Videos Win the Click (Attention Thieves) <button class="btn section-read" type="button" data-read-section="thieves" title="Read this section with Kokoro">🔊 Read</button></h2>
     <div class="grid cols-2" id="thieves"><div class="card"><span class="stat">Loading…</span></div></div>
 
-    <h2>🧲 Competitor Points That Distract the Audience</h2>
+    <h2>🧲 Competitor Points That Distract the Audience <button class="btn section-read" type="button" data-read-section="distractions" title="Read this section with Kokoro">🔊 Read</button></h2>
     <div class="toolbar">
       <button class="btn primary" id="filterAll" type="button">All</button>
       <button class="btn" id="filterHigh" type="button">High distraction</button>
@@ -26,21 +32,21 @@
     </div>
     <div class="grid cols-2" id="distractions"><div class="card"><span class="stat">Loading…</span></div></div>
 
-    <h2>🛡️ Our Angle &amp; Attention Defense</h2>
+    <h2>🛡️ Our Angle &amp; Attention Defense <button class="btn section-read" type="button" data-read-section="angle" title="Read this section with Kokoro">🔊 Read</button></h2>
     <div class="card" id="angle"><span class="stat">Loading…</span></div>
 
-    <h2>🔗 Competing Reference Videos</h2>
+    <h2>🔗 Competing Reference Videos <button class="btn section-read" type="button" data-read-section="links" title="Read this section with Kokoro">🔊 Read</button></h2>
     <div class="grid cols-2" id="links"></div>
 
-    <h2>🎙️ Reference Beats &amp; Our Counter-Answers</h2>
+    <h2>🎙️ Reference Beats &amp; Our Counter-Answers <button class="btn section-read" type="button" data-read-section="scenes" title="Read this section with Kokoro">🔊 Read</button></h2>
     <div class="toolbar">
       <button class="btn primary" id="copyScript" type="button">📋 Copy beats</button>
       <span class="status" id="status"></span>
     </div>
     <div id="scenes"></div>
 
-    <h2>🧭 Where We Hold Attention Differently</h2>
-    <div class="card">
+    <h2>🧭 Where We Hold Attention Differently <button class="btn section-read" type="button" data-read-section="defense" title="Read this section with Kokoro">🔊 Read</button></h2>
+    <div class="card" id="defense">
       <ul>
         <li id="liveSummary">Tight scenes focused on the operational loop, not 20+ minutes of button-click bloat.</li>
         <li>Calls out the prompt-only illusion early: software fails in messy company reality, not in the prompt box.</li>
@@ -50,9 +56,11 @@
       </ul>
     </div>
 
-    <h2>ℹ️ About this page</h2>
-    <p class="stat" id="meta"></p>
-    <div id="comp2"></div>
+    <h2>ℹ️ About this page <button class="btn section-read" type="button" data-read-section="about" title="Read this section with Kokoro">🔊 Read</button></h2>
+    <div id="about">
+      <p class="stat" id="meta"></p>
+      <div id="comp2"></div>
+    </div>
 
   </main>
   <footer>Audience attention &amp; competitor distraction map (spec §16.8). Their offer, prices and claims can change; verify before referencing.</footer>
@@ -208,6 +216,131 @@
         document.getElementById('status').textContent = 'Clipboard blocked.';
       }
     };
+
+    // ---- 🔊 Kokoro section readers (kokoro.js, loaded by nav.js) ----
+    const READ_LABELS = {
+      premise: 'Premise',
+      thieves: 'Attention thieves',
+      distractions: 'Competitor distraction points',
+      angle: 'Our angle & attention defense',
+      links: 'Competing reference videos',
+      scenes: 'Reference beats & our counter-answers',
+      defense: 'Where we hold attention differently',
+      about: 'About this page',
+    };
+    const cleanReadText = (el) => {
+      if (!el) return '';
+      const clone = el.cloneNode(true);
+      clone.querySelectorAll('button, .toolbar, .status, script, style').forEach((n) => n.remove());
+      return (clone.textContent || '').replace(/\s+/g, ' ').trim();
+    };
+    function readTextFor(key) {
+      if (key === 'premise') return cleanReadText(document.getElementById('premise'));
+      if (key === 'thieves') {
+        if (!attention) return '';
+        return `Why other videos win the click. Attention thieves. ` + (attention.attentionThieves || []).map((t) =>
+          `${t.category}. ${t.example}. Why viewers click it: ${t.whyViewersClick} What it distracts from: ${t.whatItDistractsFrom} How we win attention back: ${t.howWeWinAttentionBack}`
+        ).join(' ');
+      }
+      if (key === 'distractions') {
+        if (!attention) return '';
+        const list = (attention.distractionPoints || []).filter((p) => activeFilter === 'All' || p.severity === activeFilter);
+        const scope = activeFilter === 'All' ? 'All severities' : `${activeFilter} distraction only`;
+        return `Competitor points that distract the audience. ${scope}. ` + list.map((p) =>
+          `${p.id}. ${p.severity} distraction. ${p.source}. ${p.point}. ${p.whyItDistracts} Our counter: ${p.ourCounter}`
+        ).join(' ');
+      }
+      if (key === 'angle') {
+        if (!data || !data.ourAngle) return '';
+        const a = data.ourAngle;
+        return `Our angle and attention defense. ${a.title}. ${a.summary} ${(a.deltas || []).join(' ')}`;
+      }
+      if (key === 'links') {
+        if (!data) return '';
+        const links = Array.isArray(data.links) ? data.links : [{ label: 'Their video', url: data.source }];
+        return `Competing reference videos. ${links.map((l) => l.label).join('. ')}.`;
+      }
+      if (key === 'scenes') {
+        if (!data) return '';
+        return `Reference beats and our counter-answers. ` + (data.scenes || []).map((s) =>
+          `${s.id}. ${s.name}. ${s.time}. ${s.vo} Our answer: ${String(s.visual || '').replace(/^Our answer:\s*/i, '')}`
+        ).join(' ');
+      }
+      if (key === 'defense') return `Where we hold attention differently. ${cleanReadText(document.getElementById('defense'))}`;
+      if (key === 'about') return `About this page. ${cleanReadText(document.getElementById('about'))}`;
+      return '';
+    }
+    let readRun = 0;
+    const readStatus = document.getElementById('readStatus');
+    const setReadStatus = (msg, cls = '') => { readStatus.textContent = msg; readStatus.className = 'status ' + cls; };
+    const clearReading = () => document.querySelectorAll('.section-reading').forEach((el) => el.classList.remove('section-reading'));
+    const markReading = (key) => {
+      clearReading();
+      const el = document.getElementById(key);
+      if (el) el.classList.add('section-reading');
+    };
+    const stopReading = () => {
+      readRun += 1;
+      if (window.KokoroCtl) window.KokoroCtl.stop();
+      clearReading();
+      setReadStatus('Stopped.');
+    };
+    async function readSection(key) {
+      if (!window.KokoroCtl) { setReadStatus('Kokoro helper still loading — try again.', 'err'); return; }
+      const label = READ_LABELS[key] || key;
+      const text = readTextFor(key).trim();
+      if (!text) { setReadStatus(`${label} is still loading or empty — try again.`, 'err'); return; }
+      const mine = ++readRun;
+      markReading(key);
+      setReadStatus(`⏳ ${label}…`);
+      try {
+        await window.KokoroCtl.speak(text, { label: `competitor:${key}` });
+        if (mine !== readRun) return;
+        clearReading();
+        setReadStatus(`✅ ${label}`, 'ok');
+      } catch (err) {
+        if (mine !== readRun) return;
+        clearReading();
+        setReadStatus(`Kokoro: ${err.message}`, 'err');
+      }
+    }
+    document.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-read-section]');
+      if (!btn) return;
+      const key = btn.dataset.readSection;
+      if (window.KokoroCtl && window.KokoroCtl.isSpeaking(`competitor:${key}`)) { stopReading(); return; }
+      readSection(key);
+    });
+    document.getElementById('readAll').onclick = async () => {
+      if (!window.KokoroCtl) { setReadStatus('Kokoro helper still loading — try again.', 'err'); return; }
+      const mine = ++readRun;
+      for (const key of Object.keys(READ_LABELS)) {
+        if (mine !== readRun) return;
+        const text = readTextFor(key).trim();
+        if (!text) continue;
+        markReading(key);
+        setReadStatus(`⏳ ${READ_LABELS[key]}…`);
+        try {
+          await window.KokoroCtl.speak(text, { label: `competitor:${key}` });
+        } catch (err) {
+          if (mine !== readRun) return;
+          clearReading();
+          setReadStatus(`Kokoro: ${err.message}`, 'err');
+          return;
+        }
+      }
+      if (mine !== readRun) return;
+      clearReading();
+      setReadStatus('✅ Read all sections', 'ok');
+    };
+    document.getElementById('readStop').onclick = stopReading;
+    window.addEventListener('kokoro-state', (e) => {
+      const d = e.detail || {};
+      const key = String(d.label || '').startsWith('competitor:') ? String(d.label).slice('competitor:'.length) : '';
+      if (!key) return;
+      if (d.state === 'playing') setReadStatus(`🔊 ${READ_LABELS[key] || 'Reading'}…`);
+      else if (d.state === 'error') setReadStatus(`Kokoro: ${d.error}`, 'err');
+    });
 
     // ---- competitor 2: only render if populated beyond placeholder ----
     (async () => {
