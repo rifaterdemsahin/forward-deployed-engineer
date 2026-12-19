@@ -469,6 +469,14 @@
       "prs": [
         31
       ]
+    },
+    {
+      "id": "FDE53",
+      "title": "🤖 Generation prompt for each animation on /animations",
+      "status": "done",
+      "owner": "claude",
+      "note": "Row + popup + Copy prompts (selected).",
+      "prs": []
     }
   ]
 }

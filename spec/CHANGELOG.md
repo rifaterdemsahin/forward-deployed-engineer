@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.88 · 🤖 A prompt to generate each animation (§16.14)
+
+- 🤖 Every animation on `/animations` has a ready-to-paste prompt for an AI tool (Claude Code with HyperFrames) to build it: the draft SVG link, its script line and cue words, the chosen style, the build order read from the drawing, the length, the motion rules, the colours and the caption band.
+- 📋 Copy it from the row (open 🤖 Prompt) or in the popup; 🤖 **Copy prompts (selected)** copies one for every animation you selected.
+- 🔁 The prompt follows your style choice and the latest script.
+- 📌 Kanban: FDE53 done.
+
 ## 0.7.87 · 🔍 Animations open in a popup with selection (§16.14)
 
 - 🔍 Click any drawing on `/animations` to open it large in a popup; it plays straight away.
