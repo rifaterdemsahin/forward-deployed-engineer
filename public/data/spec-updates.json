@@ -19,7 +19,7 @@
       "change": "New /artifacts page in 🔎 Research uploads many research images at once (PNG/JPEG/WebP/GIF, sniffed, ≤ 8 MB, ≤ 300) through /api/artifacts, reads their text with tesseract OCR, and keeps the creator's text above and below each image; each file is kept in DATA_DIR/artifacts and PUT to Azure Blob Storage via AZURE_ARTIFACTS_SAS_URL, with retry, notes, tags, copy-as-markdown and delete.",
       "why": "Research images were scattered across downloads and chats. One place on the site, backed up to Azure like the release bundle, keeps them with the research they belong to; the type and size checks matter because the site has no login.",
       "trigger": "Creator asked for a page in the research menu to upload artifact images and save them to Azure (in the spec), then for multi-upload, OCR and text around each image.",
-      "pr": null
+      "pr": 23
     },
     {
       "version": "0.7.78",
