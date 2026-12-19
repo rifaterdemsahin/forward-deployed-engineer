@@ -49,7 +49,8 @@
     .print-only { display: none; }
     .gap-up { color: var(--ok); } .gap-down { color: var(--brand); }
     @media print {
-      body.print-matrix main > *:not(h1):not(#matrixCard):not(#summaryHead):not(#summaryCard) { display: none !important; }
+      body.print-matrix main > *:not(h1):not(#matrixCard):not(#summaryHead):not(#summaryCard):not(#analysisHead):not(#analysisCard) { display: none !important; }
+      body.print-matrix #analysisCard, body.print-matrix #analysisCard * { background: #fff !important; color: #111827 !important; }
       body.print-matrix #matrixCard .toolbar, body.print-matrix #matrixCard .stat.hint { display: none !important; }
       body.print-matrix .mx tr.hide-row { display: table-row !important; }
       body.print-matrix .mx textarea { display: none !important; }
@@ -139,6 +140,9 @@
     <h2 id="summaryHead">🧾 Summary &amp; feedback</h2>
     <div class="card" id="summaryCard"><p class="stat">Loading the summary…</p></div>
 
+    <h2 id="analysisHead" hidden>🔬 Analysis</h2>
+    <div class="card md" id="analysisCard" hidden></div>
+
     <div class="copy-bar">
       <div class="toolbar" style="margin:0">
         <button class="btn primary" type="button" id="copyAll">📋 Copy all</button>
@@ -150,6 +154,7 @@
   <footer>Backed by <code>public/data/maturity.json</code> (rows, estimates, AI context) and <code>/api/maturity</code> (your ratings, text and snapshots on the server).</footer>
 
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/markdown.js?v={{APP_VERSION}}"></script>
   <script>
     (async function () {
       const $ = (id) => document.getElementById(id);
@@ -189,6 +194,7 @@
         // Don't repaint the table while the creator is typing a note in it (it would drop the cursor).
         if (view.dimensions && !$('matrixTable').contains(document.activeElement)) renderTable();
         renderSummary();
+        renderAnalysis();
       }
 
       // 🧾 Summary & feedback (spec §30): live numbers from your levels vs the AI estimate + the dated feedback in maturity.json.
@@ -221,7 +227,16 @@
               <b>⚖️ Biggest gaps you vs AI</b><p class="stat">${gaps.map((x) => `${name(x.d)} ${x.g > 0 ? '⬆️ +' : '⬇️ '}${x.g}`).join(' · ') || '—'}</p>
               <b>❔ Not rated yet</b><p class="stat">${unrated.join(' · ') || 'none'}</p></div>
           </div>
-          ${fb && fb.points ? `<h3 style="margin:16px 0 4px">💬 Feedback <span class="stat">· ${esc(fb.asOf || '')} · ${esc(fb.basedOn || '')}</span></h3>${fb.points.map((p) => `<div class="fb-point"><b>${esc(p.emoji || '💬')} ${esc(p.title)}</b><span class="stat">${esc(p.text)}</span></div>`).join('')}` : ''}`;
+          ${'' /* analysis is painted below */}${fb && fb.points ? `<h3 style="margin:16px 0 4px">💬 Feedback <span class="stat">· ${esc(fb.asOf || '')} · ${esc(fb.basedOn || '')}</span></h3>${fb.points.map((p) => `<div class="fb-point"><b>${esc(p.emoji || '💬')} ${esc(p.title)}</b><span class="stat">${esc(p.text)}</span></div>`).join('')}` : ''}`;
+      }
+
+      // 🔬 Analysis (spec §30): a dated markdown review in maturity.json `analysis`, rendered with the local markdown.js.
+      function renderAnalysis() {
+        const a = view && view.analysis;
+        const show = Boolean(a && a.md);
+        $('analysisHead').hidden = !show; $('analysisCard').hidden = !show;
+        if (!show) return;
+        $('analysisCard').innerHTML = `<p class="stat" style="margin-top:0">🗓️ ${esc(a.asOf || '')} · ${esc(a.source || '')}</p>` + (window.DuetMarkdown ? window.DuetMarkdown.parse(a.md) : `<pre>${esc(a.md)}</pre>`);
       }
 
       function renderRows() {
@@ -481,6 +496,7 @@
           for (const p of view.feedback.points) lines.push(`- **${p.title}:** ${p.text}`);
           lines.push('');
         }
+        if (!onlyMine && view.analysis && view.analysis.md) lines.push(`## 🔬 Analysis (${view.analysis.asOf || ''})`, '', view.analysis.md, '');
         return lines.join('\n');
       }
       async function copy(onlyMine) {

@@ -63,6 +63,9 @@ const out = [
 if (seed.feedback && seed.feedback.points) {
   out.push(`## 💬 Feedback (${seed.feedback.asOf || date})`, '', ...seed.feedback.points.map((p) => `- ${p.emoji || '•'} **${p.title}:** ${p.text}`), '');
 }
+if (seed.analysis && seed.analysis.md) {
+  out.push(`## 🔬 Analysis (${seed.analysis.asOf || date})`, '', `> ${seed.analysis.source || ''}`, '', seed.analysis.md.trim(), '');
+}
 await mkdir(join(ROOT, 'spec/maturity'), { recursive: true });
 const file = join(ROOT, 'spec/maturity', `${date}.md`);
 await writeFile(file, out.join('\n'));
