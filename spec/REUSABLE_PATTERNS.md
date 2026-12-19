@@ -262,7 +262,8 @@ Reuse: copy `public/notes.html`, register `notes` in CLEAN_PAGES/nav/critic, sta
 | Page | `public/graphics.html` (🎥 Shoot & Previs → 🖌️ Graphics fit) | Rules, graphic-type catalogue with AI verdict + creator verdict/note, scene-by-scene cue map from the latest script, computed checks, 📋 Markdown. |
 | Data | `public/data/graphics.json` | `{rules:[{emoji,text}], types:[{id,emoji,name,what,verdict:use|maybe|skip,why,how,cost}], beats:[{scene,cue,type,note}]}`; a cue must be words from that scene's voice-over. |
 | Drafts | `tools/graphics/draft-svgs.mjs` → `public/video/assets/graphics/draft/<id>.svg` + `index.json` | One 1920×1080 SVG per beat `svg` (palette §2, emoji labels, caption band clear, `<g class="build" data-step data-cue>` parts); `--check` in `npm run check`. Reuse: rewrite `DRAFTS` for the new script. |
-| State | `/api/layouts?kind=graphics` (`LAYOUT_KINDS`) | `{verdicts:{typeId:use|maybe|skip}, notes:{typeId:text}}`; scored by `/api/readiness`. |
+| Selected | `GET /api/selected` in `server.mjs` | ✅ Selected to use: emojis with `use: true` + beats in `selected`; read this from the animation plan, slides and render instead of the raw page state. |
+| State | `/api/layouts?kind=graphics` (`LAYOUT_KINDS`) | `{verdicts:{typeId:use|maybe|skip}, notes:{typeId:text}, selected:{"<scene>|<cue>":true}}`; scored by `/api/readiness`. |
 
 ## Co-Producer panel + persistent E2B sandbox (v0.7.56, Fly cloud mode v0.7.60, MASTER_SPEC §29)
 
