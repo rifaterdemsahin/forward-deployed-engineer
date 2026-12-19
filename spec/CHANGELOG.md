@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.92 · Ⓞ Optional pages are marked (§16.11)
+
+- Ⓞ Optional pages (Studio, Avatar, Short, Canva) now show a round **O** badge in the top menu and the side menu.
+- 🏷️ On the page itself, a line under the title says it is optional and whether this video uses it, with ⏭️ **Skip it for this video** / ✅ **Use it in this video** and a link to all optional pages on `/menu`.
+- 📌 Kanban: FDE58 done; FDE59 for the creator to pick which other pages become optional.
+
 ## 0.7.91 · 🔍 Search in the script picker and a page count in the menu search (§16.15, §5.7.1)
 
 - 🔍 The 🔗 Link to script popup on `/media` has a search box: type words to narrow the scenes and lines (matches highlighted), tick *Only ticked* to see what's linked, and press Enter to tick the first line found. A counter shows lines shown and ticked.
