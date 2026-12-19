@@ -531,10 +531,22 @@
     {
       "id": "FDE59",
       "title": "Ⓞ Pick which other pages become optional",
-      "status": "todo",
+      "status": "done",
       "owner": "erdem",
-      "note": "Claude's suggestions are in the project thread; once picked, add the keys to OPTIONAL_PAGES.",
-      "prs": []
+      "note": "Creator picked 12 pages; added to OPTIONAL_PAGES.",
+      "prs": [
+        37
+      ]
+    },
+    {
+      "id": "FDE60",
+      "title": "↔️ Resizable left menu",
+      "status": "done",
+      "owner": "claude",
+      "note": "Drag grip, arrow keys, double-click reset, width remembered.",
+      "prs": [
+        37
+      ]
     }
   ]
 }

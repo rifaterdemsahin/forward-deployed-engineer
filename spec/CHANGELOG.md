@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.93 · More optional pages and a resizable side menu (§16.11, §5.7.3)
+
+- Ⓞ 12 more pages are optional, as you picked: YouTube Ads, Ad runbook, Previs, B-roll, Graphics fit, Animations, Emojis, Generations, AI Studio, Competitor, Prompter and the Kokoro guide. Each shows the O badge and can be skipped for a video.
+- ↔️ The left menu is resizable: drag its right edge (180–480 px), or focus the edge and use ← →; double-click puts it back. The width is remembered in this browser.
+- 📌 Kanban: FDE59 and FDE60 done.
+
 ## 0.7.92 · Ⓞ Optional pages are marked (§16.11)
 
 - Ⓞ Optional pages (Studio, Avatar, Short, Canva) now show a round **O** badge in the top menu and the side menu.

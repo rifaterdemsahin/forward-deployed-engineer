@@ -115,7 +115,7 @@
 
   // ---- Ⓞ Optional pages (spec §16.11, v0.7.92): a badge in both menus and on the page itself ----
   // The list comes from GET /api/optional-pages (server OPTIONAL_PAGES); this copy only avoids a flash before it loads.
-  const optionalKeys = new Set(['avatar', 'studio', 'short', 'canva', 'animatic-render']);
+  const optionalKeys = new Set(['avatar', 'studio', 'short', 'canva', 'animatic-render', 'ads', 'ads-runbook', 'previs', 'broll', 'graphics', 'animations', 'emojis', 'generations', 'ai-studio-feedback', 'competitor', 'prompter', 'kokoro']);
   const optBadge = (k) => (optionalKeys.has(k) ? '<span class="opt-badge" title="Optional page: not every video needs it. Use or skip it per video on /menu.">O</span>' : '');
   function paintOptional(skipped) {
     document.querySelectorAll('#nav .nav-menu a[data-key], #sideNav .side-item-row > a[data-key]').forEach((a) => {
@@ -592,6 +592,40 @@
       localStorage.setItem('duet-side', v ? 'open' : 'closed');
     };
     setOpen(open);
+
+    // ↔️ Resizable side menu (spec §5.7.3, v0.7.93): drag the right edge (or focus it and use ←/→), double-click resets.
+    // The width is a UI-only preference, kept in localStorage `duet-side-w` (180–480 px, default 232).
+    const SIDE_MIN = 180, SIDE_MAX = 480, SIDE_DEF = 232;
+    const clampW = (w) => Math.max(SIDE_MIN, Math.min(SIDE_MAX, Math.round(Number(w) || SIDE_DEF)));
+    const applyW = (w, save) => { const v = clampW(w); document.documentElement.style.setProperty('--side-w', `${v}px`); grip.setAttribute('aria-valuenow', String(v)); if (save) localStorage.setItem('duet-side-w', String(v)); return v; };
+    const grip = document.createElement('div');
+    grip.className = 'side-resize';
+    grip.setAttribute('role', 'separator');
+    grip.setAttribute('aria-orientation', 'vertical');
+    grip.setAttribute('aria-label', 'Resize the side menu');
+    grip.setAttribute('aria-valuemin', String(SIDE_MIN));
+    grip.setAttribute('aria-valuemax', String(SIDE_MAX));
+    grip.tabIndex = 0;
+    grip.title = 'Drag to resize the menu (double-click to reset, ← → when focused)';
+    document.body.appendChild(grip);
+    applyW(localStorage.getItem('duet-side-w') || SIDE_DEF, false);
+    grip.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      grip.setPointerCapture(e.pointerId);
+      document.body.classList.add('side-resizing');
+      const move = (ev) => applyW(ev.clientX, false);
+      const up = (ev) => { grip.removeEventListener('pointermove', move); grip.removeEventListener('pointerup', up); grip.removeEventListener('pointercancel', up); document.body.classList.remove('side-resizing'); applyW(ev.clientX, true); };
+      grip.addEventListener('pointermove', move);
+      grip.addEventListener('pointerup', up);
+      grip.addEventListener('pointercancel', up);
+    });
+    grip.addEventListener('dblclick', () => applyW(SIDE_DEF, true));
+    grip.addEventListener('keydown', (e) => {
+      const cur = clampW(getComputedStyle(document.documentElement).getPropertyValue('--side-w'));
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); applyW(cur + (e.key === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 40 : 10), true); }
+      if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); applyW(e.key === 'Home' ? SIDE_MIN : SIDE_MAX, true); }
+    });
     aside.querySelector('.side-toggle').onclick = () => setOpen(!document.body.classList.contains('side-open'));
     aside.querySelectorAll('.side-head').forEach((b) => {
       b.onclick = () => {
