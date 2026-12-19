@@ -1,6 +1,6 @@
 {
   "_about": "MASTER_SPEC §27: repo-synced kanban cards merged forward-only on GET /api/kanban. Owner: erdem | claude | both.",
-  "updatedAt": "2026-12-19T11:15:00Z",
+  "updatedAt": "2026-12-19T11:40:00Z",
   "cards": [
     {
       "id": "FDE1",
@@ -29,9 +29,9 @@
     {
       "id": "FDE4",
       "title": "Review & select UX fixes on /ux-audit (UX-01 .. UX-20)",
-      "status": "todo",
+      "status": "done",
       "owner": "erdem",
-      "note": "Walk through all 6 menu groups & 54 scanned pages on /ux-audit one by one and copy selected feedback at the bottom.",
+      "note": "Creator selected all 20 (with notes) on 2026-12-18; round 1 closed in v0.7.62.",
       "prs": []
     },
     {
@@ -69,9 +69,9 @@
     {
       "id": "FDE9",
       "title": "Browser smoke-test UX-01–UX-20 on the live Fly site",
-      "status": "todo",
+      "status": "done",
       "owner": "both",
-      "note": "Open the changed pages on forward-deployed-engineer.fly.dev, confirm server saves persist after refresh and no console errors remain.",
+      "note": "Live Fly smoke test 2026-12-19: every page and API touched by UX-01–UX-20 returned 200, no old-video text left.",
       "prs": []
     },
     {
@@ -160,6 +160,14 @@
       "status": "done",
       "owner": "claude",
       "note": "🎯 Objective card under the title: keep the momentum and produce the video while learning about the scaffolding spec of video production and improving the maturity.",
+      "prs": []
+    },
+    {
+      "id": "FDE21",
+      "title": "Review & build UX audit round 2 (UX-21–UX-30)",
+      "status": "todo",
+      "owner": "both",
+      "note": "Creator picks on /ux-audit (round 2 opens automatically); Claude builds the selected ones. Includes Co-Producer hand-off (UX-21) and maturity score (UX-22).",
       "prs": []
     }
   ]

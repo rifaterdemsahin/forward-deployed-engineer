@@ -78,7 +78,7 @@
 
     <div class="rationale-banner">
       <h2>💡 Why this page exists (Rationale)</h2>
-      <p>🎬 To make better videos faster, your workspace shouldn't hide broken links, lose notes when you switch computers, or show fake green badges. Walking through these 20 findings <b>one by one</b> lets you pick only the fixes that actually help your next render, shoot, or launch — and copy your choices straight back into chat.</p>
+      <p>🎬 To make better videos faster, your workspace shouldn't hide broken links, lose notes when you switch computers, or show fake green badges. Walking through these findings <b>one by one</b>, round by round, lets you pick only the fixes that actually help your next render, shoot, or launch — and copy your choices straight back into chat.</p>
     </div>
 
     <h2>1. Live Workspace Pulse (Right Now)</h2>
@@ -100,12 +100,13 @@
 
       <div class="toolbar" style="justify-content:space-between;margin-top:14px;margin-bottom:0">
         <button class="btn" type="button" id="prevBtn">◀ Previous</button>
-        <span class="stat" id="stepCounter">1 / 20 · Use ⬅️ / ➡️ arrow keys to step</span>
+        <span class="stat" id="stepCounter">1 / … · Use ⬅️ / ➡️ arrow keys to step</span>
         <button class="btn" type="button" id="nextBtn">Next ▶</button>
       </div>
     </div>
 
-    <h2>3. All 20 Findings Across Every Menu</h2>
+    <h2>3. All <span id="findingsTotal">…</span> Findings Across Every Menu</h2>
+    <p class="stat" id="roundSummary"></p>
     <div class="toolbar">
       <select id="filterGroup" style="width:auto">
         <option value="">📂 All menus</option>
@@ -571,6 +572,20 @@
         state = data.state || { selections: {}, activeIndex: 0 };
         state.selections = state.selections || {};
         telemetry = data.telemetry || {};
+        // Open on the newest open round: jump past items already closed.
+        const cur = items[state.activeIndex || 0];
+        if (!cur || selOf(cur.id).status === 'done') {
+          const firstOpen = items.findIndex((x) => selOf(x.id).status !== 'done');
+          if (firstOpen >= 0) state.activeIndex = firstOpen;
+        }
+        const rounds = [...new Set(items.map((x) => x.round || 1))].sort((a, b) => a - b);
+        $('findingsTotal').textContent = items.length;
+        $('roundSummary').innerHTML = rounds.map((r) => {
+          const inR = items.filter((x) => (x.round || 1) === r);
+          const done = inR.filter((x) => selOf(x.id).status === 'done').length;
+          const closed = done === inR.length;
+          return `${closed ? '🏁' : '🟡'} <b>Round ${r}</b> (${esc(inR[0].id)}–${esc(inR[inR.length - 1].id)}): ${done}/${inR.length} done${closed ? ' · closed' : ' · open'}`;
+        }).join(' &nbsp;·&nbsp; ');
         renderAll();
       } catch (err) {
         $('focusWrap').innerHTML = `<p class="flag">Failed to load /api/ux-audit: ${esc(err.message)}</p>`;

@@ -45,3 +45,5 @@ There is no unit-test framework. `npm run check` is the test suite. It runs thes
 - **Adding a page** means `public/<name>.html` + `CLEAN_PAGES` in `server.mjs` + a group in `nav.js` + a mention in the spec (or coverage fails) + `templates:update`.
 - **Leftover content.** `TODO-new-video.md` lists files that still describe the previous video (Delivery Pilot, skool, and others). Don't treat those strings as facts about this video.
 - **The site is public.** Keep emails, account IDs, keys, shoot locations and private docs out of `public/`.
+- **Co-Producer is gated on Fly.** `/api/co-producer/*` returns 403 `localOnly` on Fly unless `COPRODUCER_TOKEN` is set, then needs `x-coproducer-token`. On Fly its Files tab edits the E2B sandbox repo, not the deployed image, so a change made there must still be committed and merged to reach the site (spec §29).
+- **UX audit rounds.** Close a finished round by setting `status: "done"` on its items in `public/data/ux-audit.json` and append the next round; the server closes them in the live store forward-only (spec §16.9).

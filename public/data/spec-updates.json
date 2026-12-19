@@ -9,6 +9,20 @@
   },
   "updates": [
     {
+      "version": "0.7.62",
+      "date": "2026-12-19",
+      "title": "UX audit round 1 closed, round 2 (UX-21–UX-30) opened",
+      "kind": "pattern",
+      "sections": [
+        "§16.9",
+        "§29"
+      ],
+      "change": "UX-01–UX-20 are marked done in the seed after a live Fly check, closed forward-only in the store by GET /api/ux-audit, and the page shows audit rounds. Ten new items (UX-21–UX-30) open round 2, including a Co-Producer hand-off and a Co-Producer maturity score.",
+      "why": "A finished round should close itself everywhere, keep the creator's notes, and point straight at the next work, so the audit keeps the momentum the Co-Producer is meant to protect.",
+      "trigger": "Creator executed the first 20 audit items and asked to check and close them, find the next 10 and update the spec, especially the Co-Producer.",
+      "pr": null
+    },
+    {
       "version": "0.7.61",
       "date": "2026-12-19",
       "title": "Co-Producer objective at the top of /coproducer",

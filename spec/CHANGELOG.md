@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.62 · Close UX audit round 1 (UX-01–UX-20) and open round 2 (UX-21–UX-30) (§16.9, §29)
+
+- ✅ Checked the creator's round 1 on the live Fly site: all 20 were selected on `/ux-audit` and shipped in v0.7.53; every page and API they touch (`/research` … `/coproducer`, `/api/research` … `/api/cost`) returned 200 and no old-video text ("3-minute explainer", "Trafiksiz", "11 scenes", "local-ai-vs-api", "kit v0.7.32") remained. UX-01–UX-20 now carry `status: "done"`, `round: 1`, `shippedIn`, `closedIn`, `verified` in `public/data/ux-audit.json`; the creator's notes stay.
+- 🔁 `GET /api/ux-audit` closes seed-`done` items forward-only in the live store and moves the stepper to the first open item; `/ux-audit` shows a per-round summary and the live findings total instead of a fixed "20".
+- 🆕 Round 2 (UX-21–UX-30): Co-Producer hand-off from `/ux-audit`, Co-Producer Learn maturity score, delivery-format script length target, live "Before this page" strip, retire leftover browser copies on 9 Mixed pages, shoot-day takes + prompter settings on the server, vendor Mermaid on `/workflow`, ad-readiness to-do list, audit ⇄ Kanban sync, optional pages per video.
+- 🤝 §29 now records the Co-Producer objective as the yardstick for its backlog and links UX-21/UX-22; `CLAUDE.md` gains the Co-Producer traps (token-gated on Fly, E2B file mode).
+- 📌 Kanban: FDE4 and FDE9 done (round 1 reviewed and smoke-tested); FDE21 added for round 2.
+
 ## 0.7.61 · Co-Producer objective at the top of `/coproducer` (§29)
 
 - 🎯 `/coproducer` now opens with a 🎯 **Objective of the Co-Producer** card under the title: *keep the momentum and produce the video while learning about the scaffolding spec of video production and improving the maturity.*

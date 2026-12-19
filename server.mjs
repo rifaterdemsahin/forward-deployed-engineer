@@ -4072,8 +4072,28 @@ const server = createServer(async (req, res) => {
     if (path === '/api/ux-audit' && req.method === 'GET') {
       const store = await readStore();
       const seed = await readFile(join(PUBLIC, 'data', 'ux-audit.json'), 'utf8').then((s) => JSON.parse(s)).catch(() => ({ items: [] }));
+      // Forward-only close: a seed item marked status 'done' (a finished audit round) closes it in the live store too; notes are kept.
+      const uxState = store.uxAudit || defaultUxAudit();
+      uxState.selections = uxState.selections || {};
+      let closed = 0;
+      for (const it of seed.items || []) {
+        if (it && it.status === 'done' && it.id && (uxState.selections[it.id] || {}).status !== 'done') {
+          const prevSel = uxState.selections[it.id] || {};
+          uxState.selections[it.id] = { status: 'done', note: String(prevSel.note || ''), updatedAt: new Date().toISOString() };
+          closed++;
+        }
+      }
+      if (closed) {
+        const firstOpen = (seed.items || []).findIndex((it) => (uxState.selections[it.id] || {}).status !== 'done');
+        if (firstOpen >= 0) uxState.activeIndex = firstOpen;
+        uxState.updatedAt = new Date().toISOString();
+        store.uxAudit = uxState;
+        store.activity.push({ id: randomUUID(), at: uxState.updatedAt, action: 'ux-audit', detail: `Closed ${closed} audit item(s) from the seed file (finished round)` });
+        store.activity = store.activity.slice(-300);
+        await writeStore(store);
+      }
       const [telemetry, pages] = await Promise.all([uxAuditTelemetry(store), scanProjectPages()]);
-      return send(res, 200, { items: seed.items || [], state: store.uxAudit || defaultUxAudit(), telemetry, pages });
+      return send(res, 200, { items: seed.items || [], state: uxState, telemetry, pages });
     }
 
     if (path === '/api/ux-audit' && req.method === 'POST') {
