@@ -130,6 +130,7 @@
     <header class="nav"><div class="nav-inner">
       <a class="brand" href="/">🎬 🎬 Forward Deployed Engineer · video workspace</a>
       ${groupHtml}
+      <button type="button" class="nav-drop-btn" id="navSearchBtn" title="Search every page (/ or Ctrl+K)" aria-label="Search pages" style="border-color:var(--line);font-size:12px">🔍 Search</button>
       <a class="link" id="whereNowPill" href="/review" title="Jump to the marked current workflow page" style="border-color:var(--ok);color:var(--ok);font-size:12px">📍 Here: …</a>
       <button type="button" class="nav-drop-btn" id="markHereBtn" title="Mark this page as your current workflow step" style="border-color:var(--line);font-size:12px">📌 Mark current</button>
       <button type="button" class="nav-drop-btn" id="pdfExportBtn" title="Export this page as a PDF (print dialog → Save as PDF)" style="border-color:var(--line);font-size:12px">📄 Export PDF</button>
@@ -203,7 +204,7 @@
   // Names the pages this page depends on and what must happen before you can move on to it,
   // plus the pages it unlocks. Shown as a hover tooltip and an expandable details panel.
   (function mountPageHelp() {
-    const HELP = {
+    const HELP = window.DUET_HELP = {
       index: { needs: 'Nothing — this is the workspace front door.', before: 'Start by reading the Business Health card and current workflow stage.', unlocks: '/workflow, /research, /why' },
       research: { needs: '/why topic decision and the source list.', before: 'Re-check every fact and tick ✅ Verified today on /research.', unlocks: '/competitor, /inspiration, /framework, /script' },
       questions: { needs: '/script latest version and /research facts.', before: 'Answer the open viewer questions before locking the script.', unlocks: '/script, /why' },
@@ -347,7 +348,7 @@
     aside.id = 'sideNav';
     aside.setAttribute('aria-label', 'Workspace menu');
     aside.innerHTML = `<button type="button" class="side-toggle" title="Collapse or expand the side menu (\\)">☰</button>
-      <nav class="side-body">${groups.map((g) => {
+      <nav class="side-body"><div class="side-search" role="search"><input type="search" id="menuSearch" placeholder="🔍 Search pages…" aria-label="Search the menu" title="Search every page by name, group or what it does (/ or Ctrl+K)" autocomplete="off" spellcheck="false"><kbd class="side-search-kbd" aria-hidden="true">/</kbd></div><div class="side-search-results" id="menuSearchResults" role="listbox" aria-label="Search results" hidden></div>${groups.map((g) => {
         const active = g.items.some((i) => i.key === page);
         const isOpen = g.id in groupOpen ? groupOpen[g.id] : active;
         return `<div class="side-group${isOpen ? ' open' : ''}${active ? ' active' : ''}" data-sgroup="${g.id}">
@@ -555,6 +556,95 @@
       if (e.key !== '\\' || /input|textarea|select/i.test(e.target.tagName) || e.target.isContentEditable) return;
       setOpen(!document.body.classList.contains('side-open'));
     });
+
+    // ---- 🔍 Menu search (spec §5.7): find any page by its label, key, group or what it does ----
+    // Searches the same `groups` plus the page-dependency HELP text, ranks label hits first,
+    // ↑/↓ move, Enter opens, Esc clears. "/" or Ctrl/Cmd+K focuses it from anywhere (opening the
+    // side menu if it is closed); the 🔍 button in the top bar does the same. Hidden pages still
+    // show, marked 👁️, so a page hidden on /menu can always be found.
+    const sInput = aside.querySelector('#menuSearch');
+    const sBox = aside.querySelector('#menuSearchResults');
+    const norm = (t) => String(t || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9/ -]+/g, ' ').replace(/\s+/g, ' ').trim();
+    const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+    const index = groups.flatMap((g) => g.items.map((it) => ({ it, group: g, label: norm(it.label), key: norm(it.key.replace(/-/g, ' ')), path: norm(it.external ? '' : it.href), glabel: norm(g.label) })));
+    let sHits = [];
+    let sActive = 0;
+    function searchHelp(it) {
+      const h = (window.DUET_HELP || {})[it.key];
+      return h ? `${h.needs} ${h.before} ${h.unlocks}` : '';
+    }
+    function runSearch() {
+      const q = norm(sInput.value);
+      aside.classList.toggle('searching', Boolean(q));
+      if (!q) { sBox.hidden = true; sBox.innerHTML = ''; sHits = []; return; }
+      const words = q.split(' ').filter(Boolean);
+      sHits = index.map((row) => {
+        const help = norm(searchHelp(row.it));
+        let score = 0;
+        for (const w of words) {
+          let s = 0;
+          if (row.label.startsWith(w) || row.key.startsWith(w)) s = 100;
+          else if ((' ' + row.label).includes(' ' + w) || (' ' + row.key).includes(' ' + w)) s = 80;
+          else if (row.label.includes(w) || row.key.includes(w) || row.path.includes(w)) s = 60;
+          else if (row.glabel.includes(w)) s = 25;
+          else if (help.includes(w)) s = 10;
+          if (!s) return null;
+          score += s;
+        }
+        if (row.label === q || row.key === q) score += 50;
+        const why = help && words.some((w) => help.includes(w)) && !words.every((w) => row.label.includes(w) || row.key.includes(w)) ? searchHelp(row.it) : '';
+        return { ...row, score, why };
+      }).filter(Boolean).sort((a, b) => b.score - a.score || a.label.localeCompare(b.label)).slice(0, 12);
+      sActive = 0;
+      paintSearch(words);
+    }
+    function snippet(text, words) {
+      const low = text.toLowerCase();
+      const at = Math.max(0, ...words.map((w) => low.indexOf(w)).filter((i) => i >= 0).slice(0, 1));
+      const start = Math.max(0, at - 30);
+      return (start ? '…' : '') + text.slice(start, start + 90) + (start + 90 < text.length ? '…' : '');
+    }
+    function paintSearch(words) {
+      sBox.hidden = false;
+      if (!sHits.length) { sBox.innerHTML = `<div class="side-search-empty">No page matches “${esc(sInput.value.trim())}”. Try a word like script, render or cost.</div>`; return; }
+      const hidden = window.__duetHiddenSet || new Set();
+      sBox.innerHTML = sHits.map((h, i) => `<a role="option" href="${esc(h.it.href)}" data-i="${i}" data-key="${esc(h.it.key)}" class="side-search-hit${i === sActive ? ' on' : ''}${h.it.key === page ? ' here' : ''}" aria-selected="${i === sActive}"${h.it.external ? ' target="_blank" rel="noopener"' : ''}><span class="ssh-label">${esc(h.it.label)}${hidden.has(h.it.key) ? ' <span title="Hidden from the menu (unhide on /menu)">👁️</span>' : ''}${h.it.key === page ? ' <span class="ssh-here">you are here</span>' : ''}</span><span class="ssh-group" data-sgroup="${esc(h.group.id)}">${esc(h.group.label)}</span>${h.why ? `<span class="ssh-why">${esc(snippet(h.why, words))}</span>` : ''}</a>`).join('') + `<div class="side-search-foot">${sHits.length} match${sHits.length === 1 ? '' : 'es'} · ↑↓ move · Enter open · Esc clear</div>`;
+    }
+    function moveSearch(d) {
+      if (!sHits.length) return;
+      sActive = (sActive + d + sHits.length) % sHits.length;
+      sBox.querySelectorAll('.side-search-hit').forEach((a, i) => { a.classList.toggle('on', i === sActive); a.setAttribute('aria-selected', String(i === sActive)); if (i === sActive) a.scrollIntoView({ block: 'nearest' }); });
+    }
+    function clearSearch() { sInput.value = ''; runSearch(); }
+    sInput.addEventListener('input', runSearch);
+    sInput.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); moveSearch(1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); moveSearch(-1); }
+      else if (e.key === 'Enter') {
+        const hit = sHits[sActive];
+        if (!hit) return;
+        e.preventDefault();
+        if (hit.it.external) window.open(hit.it.href, '_blank', 'noopener');
+        else location.href = hit.it.href;
+      } else if (e.key === 'Escape') { e.preventDefault(); if (sInput.value) clearSearch(); else sInput.blur(); }
+    });
+    sBox.addEventListener('mousemove', (e) => {
+      const a = e.target.closest('.side-search-hit');
+      if (a && Number(a.dataset.i) !== sActive) { sActive = Number(a.dataset.i); moveSearch(0); }
+    });
+    function focusSearch() {
+      if (!document.body.classList.contains('side-open')) setOpen(true);
+      sInput.focus();
+      sInput.select();
+    }
+    window.DuetMenuSearch = { focus: focusSearch, clear: clearSearch };
+    document.addEventListener('keydown', (e) => {
+      const typing = /input|textarea|select/i.test(e.target.tagName) || e.target.isContentEditable;
+      if ((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey) { e.preventDefault(); focusSearch(); return; }
+      if (e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); focusSearch(); }
+    });
+    const topSearch = document.getElementById('navSearchBtn');
+    if (topSearch) topSearch.addEventListener('click', () => { document.querySelectorAll('.nav-group.open').forEach((g) => g.classList.remove('open')); focusSearch(); });
   })();
 
   const allItems = groups.flatMap((g) => g.items);
@@ -814,6 +904,7 @@
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       const wrap = btn.closest('.nav-group');
+      if (!wrap) return; // 🔍 Search, 📌 Mark current and 📄 Export PDF share the button style but are not menus
       const wasOpen = wrap.classList.contains('open');
       nav.querySelectorAll('.nav-group.open').forEach((el) => el.classList.remove('open'));
       if (!wasOpen) wrap.classList.add('open');
