@@ -19,7 +19,7 @@
       "change": "/artifacts ends with a 'Why we use artifacts' section: visual notes from our research that inspire us, with our words around them, searchable by OCR, feeding script, shot list and slides, backed up to Azure; references only, on-screen use still passes the shot gate.",
       "why": "A page should say why it exists, so the creator (and the next video) uses artifacts for inspiration rather than as a dumping ground or as final footage.",
       "trigger": "Creator asked to add why we use artifacts at the bottom of the page.",
-      "pr": null
+      "pr": 24
     },
     {
       "version": "0.7.79",
