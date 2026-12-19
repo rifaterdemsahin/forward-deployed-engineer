@@ -662,7 +662,7 @@
       "title": "Cloud Co-Producer blocked by local-only gate and missing runtime",
       "symptom": "The creator expected the panel to work on Fly.io using E2B with coding tools installed, but Fly returned 403 localOnly, had no secrets, and its image had no E2B CLI.",
       "cause": "The cloud path was documented as local-only; the Fly Dockerfile did not install the E2B CLI and deployment did not set E2B/agent keys or an access token.",
-      "prevention": "Fly image is node:22-bookworm-slim + @e2b/cli@2.23.0; Fly secrets hold E2B/agent keys and COPRODUCER_TOKEN (Key Vault coproducer-token); Fly file CRUD runs inside the E2B sandbox; cpSetup reports cloud/fileMode and a files check; /coproducer shows a token card on 401 needsToken.",
+      "prevention": "Fly image is node:22-bookworm-slim (GNU env -S) + @e2b/cli@2.23.0 on a 512 MB VM (256 MB OOM-kills the E2B CLI child); Fly secrets hold E2B/agent keys and COPRODUCER_TOKEN (Key Vault coproducer-token); Fly file CRUD runs inside the E2B sandbox; cpSetup reports cloud/fileMode and a files check; /coproducer shows a token card on 401 needsToken.",
       "enforcedIn": [
         "Dockerfile",
         "server.mjs",

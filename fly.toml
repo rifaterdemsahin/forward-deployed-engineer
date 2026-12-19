@@ -30,4 +30,5 @@ primary_region = "fra"
 
 [[vm]]
   size = "shared-cpu-1x"
-  memory = "256mb"
+  # 512 MB: the Co-Producer spawns the E2B CLI (Node) for cloud sandbox/file ops; 256 MB OOM-killed the server.
+  memory = "512mb"
