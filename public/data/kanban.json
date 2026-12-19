@@ -369,6 +369,16 @@
       "owner": "erdem",
       "note": "Run the copyable commands on /artifacts on the Mac, then ☁️ Retry any image marked Server only.",
       "prs": []
+    },
+    {
+      "id": "FDE43",
+      "title": "💡 Why we use artifacts section on /artifacts",
+      "status": "done",
+      "owner": "claude",
+      "note": "Visual notes from research that inspire us.",
+      "prs": [
+        24
+      ]
     }
   ]
 }

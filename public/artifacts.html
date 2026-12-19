@@ -83,6 +83,19 @@
       <span class="status" id="copyAllMsg"></span>
     </div>
     <div class="gal" id="gal"><p class="stat">Loading…</p></div>
+
+    <h2>💡 Why we use artifacts</h2>
+    <div class="card">
+      <p>Artifacts are the <b>visual notes from our research</b>: the screenshots, diagrams, slides and stills that inspire us. Text notes say what we found; these show what caught our eye.</p>
+      <ul>
+        <li>🧠 <b>Inspiration in one place.</b> Things we see while researching stop being lost in downloads, chats and browser tabs.</li>
+        <li>✍️ <b>Our own words around them.</b> The text above and below each image says why it matters and where it could go in the video.</li>
+        <li>🔤 <b>Searchable.</b> OCR turns the words inside each image into text, so the filter finds an image by what it says.</li>
+        <li>🎬 <b>Feeds the video.</b> Artifacts shape the script, the shot list and the slides; 📋 Copy as markdown carries them into notes or a prompt.</li>
+        <li>☁️ <b>Kept safe.</b> Every image is also saved in Azure Storage, like the release backups.</li>
+      </ul>
+      <p class="stat">They are references, not final footage: anything used on screen still goes through the shot gate on /frames.</p>
+    </div>
   </main>
   <div id="lightbox"><img alt=""></div>
   <footer>Backed by <code>/api/artifacts</code> (list, upload, note, retry, delete) and <code>/api/artifact-image</code>. Files sit in <code>DATA_DIR/artifacts/</code> and in Azure Blob Storage under <code>&lt;app&gt;/artifacts/</code>. Spec §16.12.</footer>
