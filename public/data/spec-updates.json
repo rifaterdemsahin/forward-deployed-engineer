@@ -9,6 +9,19 @@
   },
   "updates": [
     {
+      "version": "0.7.67",
+      "date": "2026-12-19",
+      "title": "/maturity table: Current label + Copy where you are now",
+      "kind": "content",
+      "sections": [
+        "§30"
+      ],
+      "change": "Level cells label today's estimate Current instead of Claude, and a Copy where you are now button copies only the creator's notes, one line per row.",
+      "why": "The matrix is the creator's, so the marker names the state (current level), not who estimated it; copying only the notes makes them easy to paste into the sheet or a chat.",
+      "trigger": "Creator asked to write Current instead of Claude under levels 1–5 and to add a copy where you are now button.",
+      "pr": null
+    },
+    {
       "version": "0.7.66",
       "date": "2026-12-19",
       "title": "/maturity table: Status quo column",
