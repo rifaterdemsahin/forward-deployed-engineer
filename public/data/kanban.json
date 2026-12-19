@@ -415,7 +415,7 @@
       "title": "🎞️ Rebuild spec/animation/plan.json from the /graphics scene map (old video's builds still there)",
       "status": "todo",
       "owner": "claude",
-      "note": "Plan has 8 scenes of the previous video; script has 6.",
+      "note": "Plan has 8 scenes of the previous video; script has 6. Build from GET /api/selected (graphics + animations).",
       "prs": [
         27
       ]
@@ -442,13 +442,21 @@
     },
     {
       "id": "FDE50",
-      "title": "✅ Select the emojis and graphics to use in the video",
+      "title": "✅ Select the emojis, graphics and animations to use in the video",
       "status": "todo",
       "owner": "erdem",
-      "note": "Tick ✅ on /emojis and /graphics.",
+      "note": "Tick ✅ on /emojis, /graphics and /animations.",
       "prs": [
         29
       ]
+    },
+    {
+      "id": "FDE51",
+      "title": "💫 /animations: styles to pick, graphics previewed in motion, selected to use",
+      "status": "done",
+      "owner": "claude",
+      "note": "public/data/animations.json; /api/selected animations.",
+      "prs": []
     }
   ]
 }

@@ -1,0 +1,40 @@
+{
+  "_about": "MASTER_SPEC §16.14 Animations: how each graphic of this video moves on screen. 'styles' is the catalogue (each maps to an fx type of spec/animation/plan.json, with a seed verdict use | maybe | skip and why); 'byGraphicType' gives the default style for each graphics.json type. /animations previews every draft SVG from /graphics with its style (its <g class=\"build\"> parts play in order) and saves the creator's picks through /api/layouts?kind=animations; /api/selected lists the picked animations for the animation plan and render. Edit this file for a new video; never store picks here.",
+  "updated": "2026-12-19",
+  "rules": [
+    { "emoji": "🗣️", "text": "Motion follows the voice: each part arrives on its cue word, never before it is said." },
+    { "emoji": "🐢", "text": "Calm, not flashy: 0.3–0.6 s moves with an ease-out; one move per idea." },
+    { "emoji": "📷", "text": "Camera stays wide; no shake, no spin, no zoom past 1.15×." },
+    { "emoji": "📏", "text": "Nothing animates in the caption band (y > 0.81)." },
+    { "emoji": "🔗", "text": "Connectors arrive with their node as a build link, never painted on the slide." },
+    { "emoji": "🧑‍💼", "text": "Back to the A-roll quickly: a graphic holds 1–2 s after its last build, then leaves." }
+  ],
+  "styles": [
+    { "id": "build-fade", "emoji": "🌫️", "name": "Fade in, one part at a time", "fx": "reveal", "verdict": "use", "how": "opacity 0 → 1, 0.4 s", "why": "The quietest build: fits cards and quotes where the words do the work." },
+    { "id": "build-rise", "emoji": "⬆️", "name": "Rise in", "fx": "reveal", "verdict": "use", "how": "slide up 24 px + fade, 0.45 s", "why": "Gives lists, rows and checklists a sense of order without drawing attention." },
+    { "id": "build-pop", "emoji": "🫧", "name": "Pop in", "fx": "pop", "verdict": "use", "how": "scale 0.85 → 1 with a small overshoot, 0.35 s", "why": "Good for counted things (four hats, three roles): each pop is a beat the viewer can count." },
+    { "id": "build-wipe", "emoji": "➡️", "name": "Wipe left to right", "fx": "reveal", "verdict": "use", "how": "clip from the left, 0.6 s", "why": "Reads like a sentence: before → after, demo → real company, lines on a chart." },
+    { "id": "build-loop", "emoji": "🔁", "name": "Loop builds node by node", "fx": "link", "verdict": "use", "how": "each node pops, then its arrow draws to the next", "why": "The five-step loop is the core idea; watching it close is the payoff." },
+    { "id": "strike", "emoji": "❌", "name": "Strike-through", "fx": "highlight", "verdict": "use", "how": "red line wipes across, 0.4 s", "why": "Lands the 'wishful thinking' joke on the Monday → Friday strip." },
+    { "id": "highlight", "emoji": "✨", "name": "Highlight pulse", "fx": "highlight", "verdict": "maybe", "how": "amber outline glows twice", "why": "Points at the Delivery Pilot and FDE rows; use once or twice, or it becomes noise." },
+    { "id": "spotlight", "emoji": "🔦", "name": "Spotlight (dim the rest)", "fx": "dim", "verdict": "maybe", "how": "everything else dims to 40%", "why": "Useful on the busy systems map; try it on /frames before keeping it." },
+    { "id": "lower-third", "emoji": "🏷️", "name": "Lower third slide-in", "fx": "reveal", "verdict": "use", "how": "bar wipes in from the left, text fades after", "why": "Standard, readable name strip that leaves the speaker in frame." },
+    { "id": "push-in", "emoji": "🔍", "name": "Slow push-in", "fx": "camera", "verdict": "maybe", "how": "scale 1 → 1.06 over the hold", "why": "Adds life to a still quote card; skip it on dense slides." },
+    { "id": "type-on", "emoji": "⌨️", "name": "Type-on text", "fx": "label", "verdict": "skip", "why": "Slow to read and fights the animated captions underneath." },
+    { "id": "spin-zoom", "emoji": "🌀", "name": "Spins, bounces, 3D flips", "fx": "—", "verdict": "skip", "why": "Too playful for people deciding whether to spend money on AI." }
+  ],
+  "byGraphicType": {
+    "quote": "build-fade",
+    "messy": "build-pop",
+    "grid": "build-pop",
+    "flow": "build-loop",
+    "table": "build-rise",
+    "chart": "build-wipe",
+    "timeline": "strike",
+    "lower": "lower-third",
+    "checklist": "build-rise",
+    "stat": "build-fade",
+    "endcard": "build-pop",
+    "emoji": "build-pop"
+  }
+}

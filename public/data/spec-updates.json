@@ -9,6 +9,21 @@
   },
   "updates": [
     {
+      "version": "0.7.86",
+      "date": "2026-12-19",
+      "title": "Animations page with pick",
+      "kind": "pattern",
+      "sections": [
+        "§16.14",
+        "§16.13",
+        "§5"
+      ],
+      "change": "New /animations page: motion rules and animation styles in public/data/animations.json (mapped to plan fx types), a ✅ Pick per style, each draft SVG previewed in motion (build groups in step order, Web Animations) with a style choice and ✅ Selected to use, saved through /api/layouts?kind=animations; /api/selected adds animations and styles.",
+      "why": "The animation plan still holds the previous video's moves; deciding and seeing how each graphic moves, and letting the creator pick, gives the rebuild one approved list instead of guesses.",
+      "trigger": "Creator asked for a page for animations with a pick feature like emojis and graphics.",
+      "pr": null
+    },
+    {
       "version": "0.7.85",
       "date": "2026-12-19",
       "title": "Selected to use on emojis and graphics",
