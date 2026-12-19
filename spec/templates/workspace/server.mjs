@@ -2526,6 +2526,117 @@ function storageInfo(bytes) {
   };
 }
 
+// ---------- Read-aloud voices (spec §17.1): Kokoro (Mac) + Fish Audio S3 Pro (free) + HeyGen Voice Turbo (free) ----------
+// Keys come from the environment only (Azure Key Vault → tools/coproducer/env.sh locally, Fly secrets in the cloud).
+// A provider's own key wins (FISH_API_KEY / HEYGEN_API_KEY); otherwise one OPENROUTER_API_KEY reaches both free models.
+// Only the free tiers are ever requested: Fish `s3-pro-free` / OpenRouter `fish-audio/s3-pro:free`,
+// HeyGen `heygen-voice-1-turbo-free` / OpenRouter `heygen/heygen-voice-1-turbo:free`.
+const TTS_PROVIDERS = {
+  kokoro: { label: '🔊 Kokoro', model: 'kokoro (local, Mac only)', free: true },
+  fish: { label: '🐟 Fish Audio S3 Pro', model: 'Fish Audio S3 Pro (free)', free: true, direct: 'FISH_API_KEY', vault: 'FISH-AUDIO-API-KEY' },
+  heygen: { label: '🎙️ HeyGen Voice Turbo', model: 'HeyGen Voice Turbo (free)', free: true, direct: 'HEYGEN_API_KEY', vault: 'HEYGEN-API-KEY' },
+};
+const HEYGEN_DEFAULT_VOICE = process.env.HEYGEN_VOICE_ID || '83548de556df48ba8c09c42a57c51d85'; // public voice "Nadine"
+const ttsRoute = (p) => {
+  const cfg = TTS_PROVIDERS[p];
+  if (!cfg || p === 'kokoro') return null;
+  if (process.env[cfg.direct]) return 'direct';
+  if (process.env.OPENROUTER_API_KEY) return 'openrouter';
+  return null;
+};
+function ttsProviders() {
+  return Object.entries(TTS_PROVIDERS).map(([id, c]) => {
+    const route = id === 'kokoro' ? 'local' : ttsRoute(id);
+    return {
+      id, label: c.label, model: c.model, free: c.free, route: route || 'missing',
+      ready: id === 'kokoro' ? null : Boolean(route),
+      env: id === 'kokoro' ? 'KOKORO_BASE' : `${c.direct} or OPENROUTER_API_KEY`,
+      vault: id === 'kokoro' ? null : `${c.vault} or OPENROUTER-API-KEY`,
+    };
+  });
+}
+// 16-bit mono PCM → playable WAV (HeyGen streams 44.1 kHz mono PCM).
+function pcmToWav(pcm, rate = 44100) {
+  const h = Buffer.alloc(44);
+  h.write('RIFF', 0); h.writeUInt32LE(36 + pcm.length, 4); h.write('WAVE', 8);
+  h.write('fmt ', 12); h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(1, 22);
+  h.writeUInt32LE(rate, 24); h.writeUInt32LE(rate * 2, 28); h.writeUInt16LE(2, 32); h.writeUInt16LE(16, 34);
+  h.write('data', 36); h.writeUInt32LE(pcm.length, 40);
+  return Buffer.concat([h, pcm]);
+}
+// Character timestamps → one {w,start,end} per word (used for the live word highlight).
+function charsToWords(chars) {
+  const words = [];
+  let cur = null;
+  for (const c of Array.isArray(chars) ? chars : []) {
+    const t = String(c.text ?? c.character ?? '');
+    if (/\s/.test(t) || !t) { if (cur) { words.push(cur); cur = null; } continue; }
+    if (!cur) cur = { w: '', start: Number(c.start_time ?? c.start) || 0, end: 0 };
+    cur.w += t; cur.end = Number(c.end_time ?? c.end) || cur.end;
+  }
+  if (cur) words.push(cur);
+  return words.slice(0, 2000);
+}
+const ttsErr = async (r, who) => {
+  let msg = `${who} HTTP ${r.status}`;
+  try { const j = await r.json(); const m = j?.error?.message || j?.message || j?.error; if (m) msg += `: ${String(typeof m === 'string' ? m : JSON.stringify(m)).slice(0, 200)}`; } catch {}
+  if (r.status === 402) msg += ' (free quota used up for now)';
+  return new Error(msg);
+};
+// Returns { audio: Buffer, type, words|null, route, model }.
+async function ttsSynth(provider, text, opts = {}) {
+  const route = ttsRoute(provider);
+  if (!route) throw Object.assign(new Error(`${TTS_PROVIDERS[provider]?.model || provider}: no key. Set ${TTS_PROVIDERS[provider]?.direct} or OPENROUTER_API_KEY (Key Vault → tools/coproducer/env.sh, Fly secret on the site).`), { status: 503 });
+  const signal = AbortSignal.timeout(60000);
+  if (route === 'openrouter') {
+    const model = provider === 'fish' ? 'fish-audio/s3-pro:free' : 'heygen/heygen-voice-1-turbo:free';
+    const body = { model, input: text, response_format: provider === 'fish' ? 'mp3' : 'pcm' };
+    if (provider === 'heygen') body.voice = opts.voice && /^[a-z0-9_-]{2,40}$/i.test(opts.voice) ? opts.voice : 'nadine';
+    else if (opts.voice && /^[a-f0-9]{32}$/i.test(opts.voice)) body.voice = opts.voice;
+    if (opts.speed && opts.speed !== 1) body.speed = opts.speed;
+    const r = await fetch('https://openrouter.ai/api/v1/audio/speech', {
+      method: 'POST', signal,
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`, 'x-title': 'FDE workspace read-aloud' },
+      body: JSON.stringify(body),
+    });
+    if (!r.ok) throw await ttsErr(r, `OpenRouter ${model}`);
+    const buf = Buffer.from(await r.arrayBuffer());
+    const ct = r.headers.get('content-type') || '';
+    if (/mpeg|mp3|wav|ogg|opus/i.test(ct)) return { audio: buf, type: ct, words: null, route, model };
+    if (provider === 'fish') return { audio: buf, type: 'audio/mpeg', words: null, route, model };
+    return { audio: pcmToWav(buf, 44100), type: 'audio/wav', words: null, route, model };
+  }
+  if (provider === 'fish') {
+    const body = { text, format: 'mp3', latency: 'balanced' };
+    if (opts.voice && /^[a-f0-9]{32}$/i.test(opts.voice)) body.reference_id = opts.voice;
+    else if (process.env.FISH_VOICE_ID) body.reference_id = process.env.FISH_VOICE_ID;
+    const r = await fetch('https://api.fish.audio/v1/tts', {
+      method: 'POST', signal,
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${process.env.FISH_API_KEY}`, model: 's3-pro-free' },
+      body: JSON.stringify(body),
+    });
+    if (!r.ok) throw await ttsErr(r, 'Fish Audio s3-pro-free');
+    return { audio: Buffer.from(await r.arrayBuffer()), type: 'audio/mpeg', words: null, route, model: 's3-pro-free' };
+  }
+  // HeyGen direct: JSON with an audio_url and character timestamps.
+  const voice = opts.voice && /^[a-f0-9]{32}$/i.test(opts.voice) ? opts.voice : HEYGEN_DEFAULT_VOICE;
+  const body = { voice_id: voice, text, model: 'heygen-voice-1-turbo-free', output_format: { encoding: 'mp3' }, with_timestamps: true };
+  if (opts.speed && opts.speed !== 1) body.speed = Math.min(1.25, Math.max(0.75, opts.speed));
+  const r = await fetch('https://api.heygen.com/v3/models/audio/tts', {
+    method: 'POST', signal,
+    headers: { 'content-type': 'application/json', 'x-api-key': process.env.HEYGEN_API_KEY },
+    body: JSON.stringify(body),
+  });
+  if (!r.ok) throw await ttsErr(r, 'HeyGen heygen-voice-1-turbo-free');
+  const j = await r.json();
+  const d = j.data || j;
+  if (!d.audio_url) throw new Error('HeyGen: no audio_url in the reply');
+  const a = await fetch(d.audio_url, { signal });
+  if (!a.ok) throw new Error(`HeyGen audio download HTTP ${a.status}`);
+  const words = charsToWords(d.original_characters);
+  return { audio: Buffer.from(await a.arrayBuffer()), type: a.headers.get('content-type') || 'audio/mpeg', words: words.length ? words : null, route, model: 'heygen-voice-1-turbo-free' };
+}
+
 function send(res, status, body, type = 'application/json; charset=utf-8') {
   res.writeHead(status, { 'content-type': type, 'cache-control': 'no-store' });
   res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body));
@@ -3673,6 +3784,44 @@ const server = createServer(async (req, res) => {
         res.writeHead(200, { 'content-type': 'audio/mpeg', 'content-length': audio.length, 'cache-control': 'no-store' });
         return res.end(audio);
       } catch { return send(res, 503, { error: `Kokoro unreachable on ${KOKORO_BASE}` }); }
+    }
+
+    if (path === '/api/tts/providers' && req.method === 'GET') {
+      return send(res, 200, { providers: ttsProviders(), local: !process.env.FLY_APP_NAME });
+    }
+    // One endpoint for all three read-aloud voices. Kokoro proxies to KOKORO_BASE; the others use the free models.
+    if (path === '/api/tts/speak' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 16 * 1024)); } catch { return send(res, 400, { error: 'bad json' }); }
+      const provider = TTS_PROVIDERS[body.provider] ? body.provider : 'kokoro';
+      const input = String(body.text ?? '').replace(/\s+/g, ' ').trim().slice(0, provider === 'kokoro' ? 1000 : 3000);
+      if (!input) return send(res, 400, { error: 'text required' });
+      const speed = Math.min(2, Math.max(0.5, Number(body.speed) || 1));
+      const voice = typeof body.voice === 'string' ? body.voice.slice(0, 64) : '';
+      if (provider === 'kokoro') {
+        const kv = /^[a-z]{2}_[a-z0-9]+$/.test(voice) ? voice : 'bm_daniel';
+        try {
+          const r = await fetch(`${KOKORO_BASE}/v1/audio/speech`, {
+            method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(60000),
+            body: JSON.stringify({ model: 'kokoro', input, voice: kv, speed, response_format: 'mp3' }),
+          });
+          if (!r.ok) return send(res, 502, { error: `Kokoro HTTP ${r.status}` });
+          const audio = Buffer.from(await r.arrayBuffer());
+          res.writeHead(200, { 'content-type': 'audio/mpeg', 'content-length': audio.length, 'cache-control': 'no-store', 'x-tts-provider': 'kokoro', 'x-tts-route': 'local' });
+          return res.end(audio);
+        } catch { return send(res, 503, { error: `Kokoro unreachable on ${KOKORO_BASE}` }); }
+      }
+      try {
+        const out = await ttsSynth(provider, input, { voice, speed });
+        const headers = { 'content-type': out.type, 'content-length': out.audio.length, 'cache-control': 'no-store', 'x-tts-provider': provider, 'x-tts-route': out.route, 'x-tts-model': out.model };
+        const wordsB64 = out.words ? Buffer.from(JSON.stringify(out.words)).toString('base64') : '';
+        if (wordsB64 && wordsB64.length < 12000) headers['x-tts-words'] = wordsB64; // else the page times words itself
+        res.writeHead(200, headers);
+        return res.end(out.audio);
+      } catch (e) {
+        const msg = String(e.message || e).replace(/(sk-or-[\w-]+|Bearer\s+\S+)/g, '[redacted]');
+        return send(res, e.status || 502, { error: msg, provider });
+      }
     }
 
     if (path === '/api/scripts' && req.method === 'GET') {

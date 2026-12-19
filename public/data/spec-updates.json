@@ -9,6 +9,19 @@
   },
   "updates": [
     {
+      "version": "0.7.72",
+      "date": "2026-12-19",
+      "title": "Three read-aloud voices with word highlight",
+      "kind": "pattern",
+      "sections": [
+        "§17.1"
+      ],
+      "change": "Read-aloud goes through /api/tts/speak with three voices (Kokoro, Fish Audio S3 Pro free, HeyGen Voice Turbo free); the selection popup and dock pick the voice; the spoken word is highlighted with the CSS Custom Highlight API.",
+      "why": "Kokoro only runs on the Mac, so the hosted site could not read anything aloud; two free cloud voices make highlight-and-listen work everywhere at $0, and the moving highlight makes it easy to follow the line being heard.",
+      "trigger": "Creator asked to add Fish Audio S3 Pro (free) and HeyGen Voice Turbo (free) next to Kokoro, keys from Azure Key Vault, highlight and read out loud.",
+      "pr": null
+    },
+    {
       "version": "0.7.71",
       "date": "2026-12-19",
       "title": "/maturity: Analysis section",

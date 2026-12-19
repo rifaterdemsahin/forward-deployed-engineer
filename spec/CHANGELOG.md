@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.72 · 🐟🎙️ Fish Audio and HeyGen read-aloud voices + word highlight (§17.1)
+
+- 🔊 Highlight text on any page and pick a voice: **🔊 Kokoro**, **🐟 Fish Audio S3 Pro (free)** or **🎙️ HeyGen Voice Turbo (free)**. The dock's 🔊 Read has the same voice picker.
+- ✨ The word being read lights up in the page as the voice speaks it.
+- 🔑 Keys come from Azure Key Vault (`tools/coproducer/env.sh`) on the Mac and Fly secrets on the site; only the free models are called. `GET /api/tts/providers` shows which voices are ready.
+- 📌 Kanban: FDE32 done; FDE33 (put the keys on Fly) for the creator.
+
 ## 0.7.71 · 🔬 Analysis at the bottom of `/maturity` (§30)
 
 - 🔬 New **Analysis** section under Summary & feedback: the creator's outside review of the 2026-12-19 table (scaffold gravity, A-roll off the critical path, one AI loop that fires by itself, three real-world numbers to fill next).

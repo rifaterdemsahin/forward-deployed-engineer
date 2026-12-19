@@ -50,6 +50,13 @@
   #duetFbPop button.script-btn:hover{background:#7dd3fc}
   #duetFbPop button.kokoro-btn{background:#a78bfa;color:#140b2e}
   #duetFbPop button.kokoro-btn:hover{background:#c4b5fd}
+  #duetFbPop .read-grp{display:inline-flex;gap:0;border-radius:9px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+  #duetFbPop .read-grp button{box-shadow:none;border-radius:0;padding:8px 10px}
+  #duetFbPop .read-grp button:first-child{border-radius:9px 0 0 9px}
+  #duetFbPop .read-grp button:last-child{border-radius:0 9px 9px 0}
+  #duetFbPop .read-grp button+button{border-left:1px solid rgba(20,11,46,.35)}
+  #duetFbPop .read-grp button.on{background:#ede9fe}
+  #duetReadSel{background:#0f1830;color:#e5e7eb;border:1px solid #24345e;border-radius:8px;font:700 11.5px system-ui,sans-serif;padding:4px 4px;max-width:150px}
   #duetFbOverlay{position:fixed;inset:0;z-index:2147483200;background:rgba(3,6,14,.82);display:flex;align-items:center;justify-content:center;padding:20px}
   .duet-fb-card{width:min(640px,100%);max-height:88vh;overflow:auto;background:#0f1830;border:1px solid #24345e;border-radius:16px;padding:18px 20px;color:#e5e7eb;box-shadow:0 30px 90px rgba(0,0,0,.65)}
   .duet-fb-card h3{margin:0 0 10px;font-size:17px}
@@ -306,7 +313,8 @@
     dock.id = 'duetFbDock';
     dock.innerHTML = `<button id="duetFbToggle" type="button" title="Page feedback">💬 Feedback <span class="n" id="duetFbN">0</span></button>
       <button id="duetNoteBtn" type="button" title="Take a quick note (saved to /notes)">🗒️ Note</button>
-      <button id="duetReadBtn" type="button" title="Read the highlighted text with Kokoro">🔊 Read</button>
+      <button id="duetReadBtn" type="button" title="Read the highlighted text out loud with the chosen voice">🔊 Read</button>
+      <select id="duetReadSel" title="Read-aloud voice"><option value="kokoro">🔊 Kokoro</option><option value="fish">🐟 Fish Audio S3 Pro (free)</option><option value="heygen">🎙️ HeyGen Voice Turbo (free)</option></select>
       <div id="duetFbPanel" role="dialog" aria-label="Page feedback">
         <div class="duet-fb-hd">💬 Page feedback <button id="duetFbClose" type="button" title="Close">✕</button></div>
         <div class="duet-fb-sub" id="duetFbSub"></div>
@@ -315,12 +323,23 @@
           <a href="/feedback">Feedback hub →</a>
         </div>
         <div id="duetFbList"></div>
-        <div class="duet-fb-hint">Select any text on the page, then press <b>💬 Feedback on this</b> to annotate it or <b>🔊 Read with Kokoro</b> to listen. Open items go into the bulk prompt.</div>
+        <div class="duet-fb-hint">Select any text on the page, then press <b>💬 Feedback on this</b> to annotate it or a voice (<b>🔊 Kokoro</b>, <b>🐟 Fish</b> or <b>🎙️ HeyGen</b>) to hear it with the words highlighted as they are read. Open items go into the bulk prompt.</div>
       </div>`;
     document.body.appendChild(dock);
     dock.querySelector('#duetFbToggle').onclick = () => dock.querySelector('#duetFbPanel').classList.toggle('show');
     dock.querySelector('#duetNoteBtn').onclick = openQuickNoteModal;
-    dock.querySelector('#duetReadBtn').onclick = () => readSelectionWithKokoro(selectionText());
+    // Keep the selection's Range when the dock button is pressed, so the words can be highlighted while read.
+    let dockRange = null;
+    dock.querySelector('#duetReadBtn').addEventListener('mousedown', () => {
+      const s = window.getSelection();
+      dockRange = s && !s.isCollapsed && s.rangeCount ? s.getRangeAt(0).cloneRange() : null;
+    });
+    dock.querySelector('#duetReadBtn').onclick = () => readSelectionWithKokoro(selectionText(), 'selection', { range: dockRange });
+    const readSel = dock.querySelector('#duetReadSel');
+    const syncSel = () => { if (window.KokoroCtl) readSel.value = window.KokoroCtl.provider; };
+    syncSel(); setTimeout(syncSel, 400);
+    window.addEventListener('tts-provider', syncSel);
+    readSel.onchange = () => window.KokoroCtl && window.KokoroCtl.setProvider(readSel.value);
     dock.querySelector('#duetFbClose').onclick = () => dock.querySelector('#duetFbPanel').classList.remove('show');
     dock.querySelector('#duetFbPrompt').onclick = async () => {
       try {
@@ -511,33 +530,36 @@
     return sel && !sel.isCollapsed ? sel.toString().replace(/\s+/g, ' ').trim() : '';
   }
   let lastKokoroText = '';
-  async function readSelectionWithKokoro(text, label = 'selection') {
+  async function readSelectionWithKokoro(text, label = 'selection', opts = {}) {
     const clean = String(text || '').replace(/\s+/g, ' ').trim();
     if (!clean) {
       if (window.KokoroCtl && window.KokoroCtl.isSpeaking(label)) { window.KokoroCtl.stop(); lastKokoroText = ''; toast('Stopped.'); return true; }
       toast('Select or highlight some text first.');
       return false;
     }
-    if (!window.KokoroCtl) { toast('Kokoro helper still loading — try again.'); return false; }
-    if (window.KokoroCtl.isSpeaking(label) && clean === lastKokoroText) {
+    if (!window.KokoroCtl) { toast('Read-aloud helper still loading — try again.'); return false; }
+    const provider = opts.provider || window.KokoroCtl.provider;
+    if (opts.provider) window.KokoroCtl.setProvider(opts.provider);
+    const name = (window.KokoroCtl.providers[provider] || {}).label || '🔊 Kokoro';
+    if (window.KokoroCtl.isSpeaking(label) && clean + '|' + provider === lastKokoroText) {
       window.KokoroCtl.stop(); lastKokoroText = ''; toast('Stopped.'); return true;
     }
-    lastKokoroText = clean;
+    lastKokoroText = clean + '|' + provider;
     try {
-      toast('🔊 Reading highlighted text with Kokoro…');
-      await window.KokoroCtl.speak(clean, { label });
+      toast(`${name}: reading the highlighted text…`);
+      await window.KokoroCtl.speak(clean, { label, provider, range: opts.range || null });
       return true;
     } catch (err) {
       lastKokoroText = '';
-      toast(`Kokoro: ${err.message}`);
+      toast(`${name}: ${err.message}`);
       return false;
     }
   }
-  function showPop(rect, quote, section) {
+  function showPop(rect, quote, section, range = null) {
     if (!pop) {
       pop = document.createElement('div');
       pop.id = 'duetFbPop';
-      pop.innerHTML = `<button type="button" id="duetFbBtnPop">💬 Feedback on this</button><button type="button" class="script-btn" id="duetAddScriptPop">✍️ Add to script</button><button type="button" class="kokoro-btn" id="duetFbReadPop" title="Read the highlighted text with Kokoro">🔊 Read with Kokoro</button>`;
+      pop.innerHTML = `<button type="button" id="duetFbBtnPop">💬 Feedback on this</button><button type="button" class="script-btn" id="duetAddScriptPop">✍️ Add to script</button><span class="read-grp" title="Read the highlighted text out loud; each word lights up as it is read"><button type="button" class="kokoro-btn" data-tts="kokoro" title="Kokoro (local voice on the Mac)">🔊 Kokoro</button><button type="button" class="kokoro-btn" data-tts="fish" title="Fish Audio S3 Pro (free)">🐟 Fish</button><button type="button" class="kokoro-btn" data-tts="heygen" title="HeyGen Voice Turbo (free)">🎙️ HeyGen</button></span>`;
       pop.addEventListener('mousedown', (e) => e.preventDefault());
       pop.querySelector('#duetFbBtnPop').addEventListener('click', () => {
         const sel = lastSel || { quote, section };
@@ -549,13 +571,16 @@
         clearPop();
         openAddToScriptModal(sel);
       });
-      pop.querySelector('#duetFbReadPop').addEventListener('click', () => {
+      pop.querySelectorAll('[data-tts]').forEach((b) => b.addEventListener('click', () => {
         const sel = lastSel || { quote, section };
-        readSelectionWithKokoro(sel.quote);
-      });
+        readSelectionWithKokoro(sel.quote, 'selection', { provider: b.dataset.tts, range: sel.range || null });
+        clearPop();
+      }));
       document.body.appendChild(pop);
     }
-    lastSel = { quote, section };
+    lastSel = { quote, section, range };
+    const cur = window.KokoroCtl ? window.KokoroCtl.provider : 'kokoro';
+    pop.querySelectorAll('[data-tts]').forEach((b) => b.classList.toggle('on', b.dataset.tts === cur));
     pop.style.display = 'flex';
     const width = Math.min(pop.offsetWidth || 420, window.innerWidth - 16);
     const height = pop.offsetHeight || 40;
@@ -595,7 +620,7 @@
     selTimer = setTimeout(() => {
       if (document.getElementById('duetFbOverlay')) return;
       const fs = fieldSelection();
-      let quote, el, rect;
+      let quote, el, rect, liveRange = null;
       if (fs) {
         ({ el, rect } = fs);
         quote = fs.quote;
@@ -607,6 +632,7 @@
         const start = range.startContainer;
         el = start.nodeType === 1 ? start : start.parentElement;
         rect = range.getBoundingClientRect();
+        liveRange = range.cloneRange();
       }
       quote = quote.replace(/\s+/g, ' ').trim();
       if (quote.length < 3 || quote.length > 600) return clearPop();
@@ -616,7 +642,7 @@
       if (!optIn && (!main || !main.contains(el))) return clearPop();
       if (!optIn && el.closest('input,textarea,select,button,[contenteditable],#nav,footer,#duetFbDock,#duetFbPanel,#duetFbOverlay,#page-feedback,.ss-wrap,.lightbox,.sl-modal,.anx')) return clearPop();
       if (!rect || (!rect.width && !rect.height)) return clearPop();
-      showPop(rect, quote, sectionFor(el));
+      showPop(rect, quote, sectionFor(el), liveRange);
     }, 130);
   }
   document.addEventListener('mouseup', handleSelection);

@@ -24,6 +24,12 @@ _fde_kv OPENAI-API-KEY OPENAI_API_KEY
 _fde_kv GEMINI-API-KEY-PRIMARY GEMINI_API_KEY
 _fde_kv KILO-API-KEY KILO_API_KEY
 _fde_kv github-cli-token GH_TOKEN
+# Read-aloud voices (MASTER_SPEC §17.1): free Fish Audio S3 Pro + HeyGen Voice Turbo.
+# A provider's own key wins; one OpenRouter key reaches both free models. First vault name found wins.
+for _n in FISH-AUDIO-API-KEY FISH-API-KEY fish-audio-api-key; do _fde_kv "$_n" FISH_API_KEY; done
+for _n in HEYGEN-API-KEY heygen-api-key; do _fde_kv "$_n" HEYGEN_API_KEY; done
+for _n in OPENROUTER-API-KEY openrouter-api-key; do _fde_kv "$_n" OPENROUTER_API_KEY; done
+unset _n
 if [ -n "${GH_TOKEN:-}" ] && [ -z "${GITHUB_TOKEN:-}" ]; then export GITHUB_TOKEN="$GH_TOKEN"; fi
 if [ -n "${OPENAI_API_KEY:-}" ] && [ -z "${CODEX_API_KEY:-}" ]; then export CODEX_API_KEY="$OPENAI_API_KEY"; fi
 unset -f _fde_kv
@@ -34,7 +40,7 @@ export COPRODUCER_MODEL="${COPRODUCER_MODEL:-deepseek-ai/DeepSeek-V4.1-Flash-121
 
 if [ "${1:-}" = "--check" ]; then
   echo "Co-Producer environment (values hidden):"
-  for v in E2B_API_KEY DEEPINFRA_API_KEY ANTHROPIC_API_KEY CLAUDE_CODE_OAUTH_TOKEN OPENAI_API_KEY CODEX_API_KEY GEMINI_API_KEY KILO_API_KEY GH_TOKEN; do
+  for v in E2B_API_KEY DEEPINFRA_API_KEY ANTHROPIC_API_KEY CLAUDE_CODE_OAUTH_TOKEN OPENAI_API_KEY CODEX_API_KEY GEMINI_API_KEY KILO_API_KEY GH_TOKEN FISH_API_KEY HEYGEN_API_KEY OPENROUTER_API_KEY; do
     if [ -n "${!v:-}" ]; then echo "  set     $v"; else echo "  missing $v"; fi
   done
 fi
