@@ -44,6 +44,7 @@
       <div class="toolbar" style="margin:0;flex-wrap:wrap;gap:10px">
         <b>☁️ Azure</b>
         <span class="pill" id="azPill">Checking…</span>
+        <span class="pill" id="sFolder" title="Every video keeps its images in its own folder, named after the video">📁 …</span>
         <span class="pill" id="sCount">… images</span>
         <span class="stat" id="sBytes"></span>
         <span style="flex:1"></span>
@@ -79,6 +80,8 @@
       <input type="text" id="fText" placeholder="🔍 Filter by title, note or tag" style="max-width:320px">
       <label class="stat">Show <select id="fAz"><option value="all">all</option><option value="no">not in Azure</option><option value="ok">in Azure</option></select></label>
       <span style="flex:1"></span>
+      <button class="btn primary" type="button" id="dlAll" title="One zip: the images with readable names, index.md with your text and the OCR text, and artifacts.json">⬇️ Download all (zip)</button>
+      <button class="btn" type="button" id="dlSel" disabled>⬇️ Download selected (0)</button>
       <button class="btn" type="button" id="copyAll" title="Text above, image link, text below and OCR text of every image shown">📋 Copy all as markdown</button>
       <span class="status" id="copyAllMsg"></span>
     </div>
@@ -98,7 +101,7 @@
     </div>
   </main>
   <div id="lightbox"><img alt=""></div>
-  <footer>Backed by <code>/api/artifacts</code> (list, upload, note, retry, delete) and <code>/api/artifact-image</code>. Files sit in <code>DATA_DIR/artifacts/</code> and in Azure Blob Storage under <code>&lt;app&gt;/artifacts/</code>. Spec §16.12.</footer>
+  <footer>Backed by <code>/api/artifacts</code> (list, upload, note, retry, delete) and <code>/api/artifact-image</code>. Files sit in <code>DATA_DIR/artifacts/</code> and in Azure Blob Storage in this video's own folder <code>&lt;video&gt;/artifacts/&lt;date&gt;_&lt;title&gt;_&lt;id&gt;.&lt;ext&gt;</code>; <code>/api/artifacts.zip</code> downloads them in bulk. Spec §16.12.</footer>
 
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
   <script>
@@ -108,6 +111,9 @@
       const kb = (n) => n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
       const TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
       let view = { items: [], azure: {}, limits: { maxBytes: 8 * 1024 * 1024 } };
+      const sel = new Set();
+      const paintSel = () => { [...sel].forEach((id) => { if (!view.items.some((x) => x.id === id)) sel.delete(id); }); $('dlSel').disabled = !sel.size; $('dlSel').textContent = `⬇️ Download selected (${sel.size})`; };
+      const download = (ids) => { const a = document.createElement('a'); a.href = '/api/artifacts.zip' + (ids && ids.length ? `?ids=${ids.map(encodeURIComponent).join(',')}` : ''); a.download = ''; document.body.appendChild(a); a.click(); a.remove(); };
       const status = (msg, ok = true) => { const s = $('saveStatus'); s.textContent = msg; s.className = 'status ' + (ok ? 'ok' : 'flag'); };
 
       const AZ_CMD = [
@@ -126,7 +132,8 @@
       const paintHead = () => {
         const az = view.azure || {};
         $('azPill').className = 'pill ' + (az.configured ? 'green' : 'gold');
-        $('azPill').textContent = az.configured ? `✅ ${az.account}/${az.container}/${az.prefix || ''}` : '⚠️ Not set: server only';
+        $('azPill').textContent = az.configured ? `✅ ${az.account} / ${az.container}` : '⚠️ Not set: server only';
+        $('sFolder').textContent = `📁 ${az.prefix || ''}`;
         $('azSetup').hidden = !!az.configured;
         $('azCmd').textContent = AZ_CMD;
         const s = view.summary || { count: 0, bytes: 0, inAzure: 0 };
@@ -146,12 +153,16 @@
           if (fa === 'no' && x.azure && x.azure.ok) return false;
           return !q || [x.title, x.note, x.name, x.before, x.after, (x.ocr && x.ocr.text) || '', (x.tags || []).join(' ')].join(' ').toLowerCase().includes(q);
         });
+        paintSel();
+        $('dlAll').disabled = !view.items.length;
+        $('dlAll').textContent = (q || fa !== 'all') ? `⬇️ Download shown (${items.length}, zip)` : '⬇️ Download all (zip)';
         if (!view.items.length) { $('gal').innerHTML = '<p class="stat">No images yet. Drop the first one above.</p>'; return; }
         if (!items.length) { $('gal').innerHTML = '<p class="stat">Nothing matches the filter.</p>'; return; }
         $('gal').innerHTML = items.map((x) => {
           const az = x.azure || {};
           return `<div class="art" data-id="${esc(x.id)}">
             <div class="bd" style="padding-bottom:0">
+              <label class="row stat"><input type="checkbox" data-sel ${sel.has(x.id) ? 'checked' : ''}> select for download</label>
               <input type="text" data-f="title" value="${esc(x.title)}" maxlength="120" aria-label="Title">
               <textarea class="around" data-f="before" placeholder="✍️ Text above the image" maxlength="4000" aria-label="Text above the image">${esc(x.before || '')}</textarea>
             </div>
@@ -165,7 +176,7 @@
                 <textarea class="ocr" data-f="ocrText" placeholder="OCR text appears here; you can correct it" maxlength="20000" aria-label="Text in the image">${esc((x.ocr && x.ocr.text) || '')}</textarea>
                 <div class="row"><button class="btn" type="button" data-act="ocr">🔤 ${x.ocr && x.ocr.ok ? 'Read again' : 'Read text'}</button><button class="btn" type="button" data-act="copyocr">📋 Copy text</button></div>
               </details>
-              <div class="row stat">${esc(x.name)} · ${kb(x.size)} · ${esc(new Date(x.createdAt).toLocaleDateString())}</div>
+              <div class="row stat" title="Original file: ${esc(x.name)}">📁 ${esc(x.readable || x.name)} · ${kb(x.size)} · ${esc(new Date(x.createdAt).toLocaleDateString())}</div>
               <div class="row">
                 <span class="${az.ok ? 'az-ok' : 'az-no'}" title="${esc(az.ok ? 'Saved in Azure ' + (az.at || '') : (az.reason || 'Not in Azure'))}">${az.ok ? '☁️ In Azure' : '⚠️ Server only'}</span>
                 ${az.ok ? '' : '<button class="btn" type="button" data-act="retry">☁️ Retry</button>'}
@@ -248,6 +259,7 @@
       };
 
       $('gal').addEventListener('change', (e) => {
+        if (e.target.matches('[data-sel]')) { const id = e.target.closest('.art').dataset.id; if (e.target.checked) sel.add(id); else sel.delete(id); paintSel(); return; }
         const card = e.target.closest('.art'); const f = e.target.dataset.f;
         if (!card || !f) return;
         const v = e.target.value;
@@ -290,6 +302,8 @@
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $('lightbox').style.display = 'none'; });
       $('fText').addEventListener('input', paint);
       $('fAz').addEventListener('change', paint);
+      $('dlAll').addEventListener('click', () => { const filtered = $('fText').value.trim() || $('fAz').value !== 'all'; const ids = shown().map((x) => x.id); if (filtered && !ids.length) return; download(filtered ? ids : []); });
+      $('dlSel').addEventListener('click', () => download([...sel]));
       $('copyAll').addEventListener('click', async () => {
         const items = shown();
         await navigator.clipboard.writeText(`# 🖼️ Artifact images\n\n${items.map(md).join('\n\n---\n\n')}\n`);

@@ -7,6 +7,7 @@ import { dirname, extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { execFile, spawn } from 'node:child_process';
+import * as zlibNs from 'node:zlib';
 import { cellPlan } from './public/assets/xsheet-plan.mjs';
 
 const ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)));
@@ -1795,9 +1796,9 @@ function artifactBlobUrl(blobName) {
 // Where blobs land, without the token (safe to show on the page).
 function artifactAzureInfo() {
   const sas = artifactSas();
-  if (!sas) return { configured: false, env: 'AZURE_ARTIFACTS_SAS_URL (or AZURE_SAS_URL)' };
+  if (!sas) return { configured: false, video: PKG_NAME, prefix: `${PKG_NAME}/artifacts/`, env: 'AZURE_ARTIFACTS_SAS_URL (or AZURE_SAS_URL)' };
   const u = new URL(sas);
-  return { configured: true, account: u.hostname.split('.')[0], container: u.pathname.replace(/^\/+|\/+$/g, ''), prefix: `${PKG_NAME}/artifacts/`, env: process.env.AZURE_ARTIFACTS_SAS_URL ? 'AZURE_ARTIFACTS_SAS_URL' : 'AZURE_SAS_URL' };
+  return { configured: true, video: PKG_NAME, account: u.hostname.split('.')[0], container: u.pathname.replace(/^\/+|\/+$/g, ''), prefix: `${PKG_NAME}/artifacts/`, env: process.env.AZURE_ARTIFACTS_SAS_URL ? 'AZURE_ARTIFACTS_SAS_URL' : 'AZURE_SAS_URL' };
 }
 async function artifactPushAzure(item, buf) {
   const url = artifactBlobUrl(item.blob);
@@ -1826,8 +1827,76 @@ function artifactOcr(file) {
   artifactOcrChain = p.catch(() => {});
   return p;
 }
+// Readable file name: <date>_<title-slug>_<id8>.<ext>, the same in Azure and in the zip.
+function artifactReadable(item) {
+  const slug = String(item.title || item.name || 'image').replace(/\.(png|jpe?g|webp|gif)\b/gi, '').normalize('NFKD').replace(/[^\w\s-]/g, '').trim().toLowerCase().replace(/[\s_]+/g, '-').replace(/-+/g, '-').slice(0, 48) || 'image';
+  const ext = (item.file || '').split('.').pop() || 'png';
+  return `${String(item.createdAt || '').slice(0, 10) || 'undated'}_${slug}_${String(item.id).slice(0, 8)}.${ext}`;
+}
+// The image bytes: the local copy, or read back from Azure (and kept locally again).
+async function artifactBytes(item) {
+  let buf = await readFile(join(ARTIFACTS_DIR, item.file)).catch(() => null);
+  if (!buf && artifactBlobUrl(item.blob)) {
+    try {
+      const r = await fetch(artifactBlobUrl(item.blob), { signal: AbortSignal.timeout(15000) });
+      if (r.ok) { buf = Buffer.from(await r.arrayBuffer()); await mkdir(ARTIFACTS_DIR, { recursive: true }); await writeFile(join(ARTIFACTS_DIR, item.file), buf); }
+    } catch { /* fail soft */ }
+  }
+  return buf;
+}
+function artifactMarkdown(items, origin) {
+  const out = [`# 🖼️ Artifact images · ${PKG_NAME}`, '', `${items.length} image(s), exported ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC. The images are in the \`artifacts/\` folder beside this file.`, ''];
+  for (const x of items) {
+    out.push(`## ${x.title}`, '');
+    if (x.before) out.push(x.before.trim(), '');
+    out.push(`![${x.title}](artifacts/${artifactReadable(x)})`, '');
+    if (x.after) out.push(x.after.trim(), '');
+    if (x.ocr && x.ocr.text) out.push('> 🔤 Text in the image:', ...x.ocr.text.trim().split('\n').map((l) => `> ${l}`), '');
+    const meta = [x.note ? `Note: ${x.note}` : '', (x.tags || []).length ? `Tags: ${x.tags.join(', ')}` : '', `Uploaded ${String(x.createdAt).slice(0, 10)}`, origin ? `Online: ${origin}/api/artifact-image?id=${x.id}` : ''].filter(Boolean);
+    out.push(`_${meta.join(' · ')}_`, '', '---', '');
+  }
+  return out.join('\n');
+}
+const ZIP_CRC_TABLE = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+const zlibCrc32 = typeof zlibNs.crc32 === 'function' ? (b) => zlibNs.crc32(b) : (b) => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = ZIP_CRC_TABLE[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+// Minimal streaming ZIP writer (stored, no compression: images are already compressed). Zero dependencies.
+function zipDosTime(d) {
+  return { time: (d.getHours() << 11) | (d.getMinutes() << 5) | Math.floor(d.getSeconds() / 2), date: ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate() };
+}
+function createZipStream(res) {
+  const central = [];
+  let offset = 0;
+  const write = (buf) => { res.write(buf); offset += buf.length; };
+  return {
+    add(name, data, when = new Date()) {
+      const nameBuf = Buffer.from(name, 'utf8');
+      const crc = zlibCrc32(data) >>> 0;
+      const { time, date } = zipDosTime(when);
+      const head = Buffer.alloc(30);
+      head.writeUInt32LE(0x04034b50, 0); head.writeUInt16LE(20, 4); head.writeUInt16LE(0x0800, 6); head.writeUInt16LE(0, 8);
+      head.writeUInt16LE(time, 10); head.writeUInt16LE(date, 12); head.writeUInt32LE(crc, 14);
+      head.writeUInt32LE(data.length, 18); head.writeUInt32LE(data.length, 22); head.writeUInt16LE(nameBuf.length, 26); head.writeUInt16LE(0, 28);
+      const at = offset;
+      write(head); write(nameBuf); write(data);
+      const c = Buffer.alloc(46);
+      c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(20, 4); c.writeUInt16LE(20, 6); c.writeUInt16LE(0x0800, 8); c.writeUInt16LE(0, 10);
+      c.writeUInt16LE(time, 12); c.writeUInt16LE(date, 14); c.writeUInt32LE(crc, 16); c.writeUInt32LE(data.length, 20); c.writeUInt32LE(data.length, 24);
+      c.writeUInt16LE(nameBuf.length, 28); c.writeUInt32LE(at, 42);
+      central.push(Buffer.concat([c, nameBuf]));
+    },
+    end() {
+      const start = offset;
+      const cd = Buffer.concat(central);
+      write(cd);
+      const e = Buffer.alloc(22);
+      e.writeUInt32LE(0x06054b50, 0); e.writeUInt16LE(central.length, 8); e.writeUInt16LE(central.length, 10);
+      e.writeUInt32LE(cd.length, 12); e.writeUInt32LE(start, 16);
+      res.end(e);
+    },
+  };
+}
 function artifactsView(store) {
-  const items = ((store.artifacts || {}).items || []).map((x) => ({ ...x, img: `/api/artifact-image?id=${x.id}` }));
+  const items = ((store.artifacts || {}).items || []).map((x) => ({ ...x, img: `/api/artifact-image?id=${x.id}`, readable: artifactReadable(x) }));
   const bytes = items.reduce((n, x) => n + (x.size || 0), 0);
   return { items, azure: artifactAzureInfo(), ocr: { available: artifactOcrAvailable !== false }, limits: { maxBytes: ARTIFACT_MAX_BYTES, maxCount: ARTIFACT_MAX_COUNT, types: Object.values(ARTIFACT_TYPES) }, summary: { count: items.length, bytes, inAzure: items.filter((x) => x.azure && x.azure.ok).length } };
 }
@@ -4597,12 +4666,13 @@ const server = createServer(async (req, res) => {
       const id = randomUUID();
       const name = txt(body.name, 120).replace(/[^\w .()-]/g, '_') || `image.${ext}`;
       const item = {
-        id, file: `${id}.${ext}`, blob: `${PKG_NAME}/artifacts/${id}.${ext}`, type: ARTIFACT_TYPES[ext], size: buf.length,
+        id, file: `${id}.${ext}`, blob: '', type: ARTIFACT_TYPES[ext], size: buf.length,
         name, title: txt(body.title, 120) || name.replace(/\.[^.]+$/, ''), note: txt(body.note, 600),
         tags: Array.isArray(body.tags) ? body.tags.slice(0, 8).map((t) => txt(t, 30)).filter(Boolean) : [],
         before: txt2(body.before, 4000), after: txt2(body.after, 4000),
         createdAt: at, updatedAt: at,
       };
+      item.blob = `${PKG_NAME}/artifacts/${artifactReadable(item)}`;
       await mkdir(ARTIFACTS_DIR, { recursive: true });
       await writeFile(join(ARTIFACTS_DIR, item.file), buf);
       item.azure = await artifactPushAzure(item, buf);
@@ -4632,19 +4702,35 @@ const server = createServer(async (req, res) => {
       await writeStore(store);
       return send(res, 200, { ok: true, removed: id, azure });
     }
+    // ⬇️ Bulk download: one zip with the images (readable names), index.md (text above/below, OCR, notes) and artifacts.json.
+    if (path === '/api/artifacts.zip' && req.method === 'GET') {
+      const store = await readStore();
+      let items = ((store.artifacts || {}).items || []).slice();
+      const ids = String(url.searchParams.get('ids') || '').split(',').map((s) => s.replace(/[^\w-]/g, '')).filter(Boolean);
+      if (ids.length) items = items.filter((x) => ids.includes(x.id));
+      if (!items.length) return send(res, 404, { error: 'no images to download' });
+      const root = `${PKG_NAME}-artifacts-${new Date().toISOString().slice(0, 10)}`;
+      res.writeHead(200, { 'content-type': 'application/zip', 'content-disposition': `attachment; filename="${root}.zip"`, 'cache-control': 'no-store' });
+      const zip = createZipStream(res);
+      const host = req.headers.host ? `${process.env.FLY_APP_NAME ? 'https' : 'http'}://${req.headers.host}` : '';
+      const kept = [];
+      for (const x of items) {
+        const buf = await artifactBytes(x);
+        if (!buf) continue;
+        zip.add(`${root}/artifacts/${artifactReadable(x)}`, buf, new Date(x.createdAt || Date.now()));
+        kept.push(x);
+      }
+      zip.add(`${root}/index.md`, Buffer.from(artifactMarkdown(kept, host), 'utf8'));
+      zip.add(`${root}/artifacts.json`, Buffer.from(JSON.stringify({ video: PKG_NAME, exportedAt: new Date().toISOString(), items: kept.map(({ azure, ...x }) => ({ ...x, file: `artifacts/${artifactReadable(x)}`, inAzure: !!(azure && azure.ok) })) }, null, 2), 'utf8'));
+      zip.end();
+      return;
+    }
     if (path === '/api/artifact-image' && req.method === 'GET') {
       const id = String(url.searchParams.get('id') || '').replace(/[^\w-]/g, '');
       const store = await readStore();
       const item = (((store.artifacts || {}).items) || []).find((x) => x.id === id);
       if (!item) return send(res, 404, { error: 'no image' });
-      let buf = await readFile(join(ARTIFACTS_DIR, item.file)).catch(() => null);
-      if (!buf && artifactBlobUrl(item.blob)) {
-        // The local copy is gone (new volume): read it back from Azure and keep it locally again.
-        try {
-          const r = await fetch(artifactBlobUrl(item.blob), { signal: AbortSignal.timeout(15000) });
-          if (r.ok) { buf = Buffer.from(await r.arrayBuffer()); await mkdir(ARTIFACTS_DIR, { recursive: true }); await writeFile(join(ARTIFACTS_DIR, item.file), buf); }
-        } catch { /* fail soft */ }
-      }
+      const buf = await artifactBytes(item);
       if (!buf) return send(res, 404, { error: 'image file missing' });
       res.writeHead(200, { 'content-type': item.type, 'content-length': buf.length, 'cache-control': 'private, max-age=3600', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'" });
       return res.end(buf);

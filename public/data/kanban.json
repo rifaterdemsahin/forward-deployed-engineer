@@ -379,6 +379,16 @@
       "prs": [
         24
       ]
+    },
+    {
+      "id": "FDE44",
+      "title": "📁 Artifacts in each video's own Azure folder + ⬇️ bulk zip download",
+      "status": "done",
+      "owner": "claude",
+      "note": "<video>/artifacts/<date>_<title>_<id>.<ext>; /api/artifacts.zip.",
+      "prs": [
+        25
+      ]
     }
   ]
 }

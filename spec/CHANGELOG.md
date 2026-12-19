@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.81 · 📁 Each video's own Azure folder + ⬇️ bulk download (§16.12)
+
+- 📁 Artifact images go to the video's own folder in Azure, `forward-deployed-engineer/artifacts/`, with names you can read: `<date>_<title>_<id>.png`. A video made from the kit gets its own folder automatically. The page shows the folder at the top.
+- ⬇️ **Download all (zip)**, or only the images shown by the filter, or the ones you tick: one zip with the images, an `index.md` with your text above and below each image, the OCR text and notes, and `artifacts.json`.
+- 📌 Kanban: FDE44 done.
+
 ## 0.7.80 · 💡 Why we use artifacts (§16.12)
 
 - 💡 `/artifacts` ends with a **Why we use artifacts** section: artifacts are the visual notes from our research that inspire us. It explains how they are kept with our own words, found through OCR, used in the script, shot list and slides, and backed up to Azure.
