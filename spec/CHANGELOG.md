@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.87 · 🔍 Animations open in a popup with selection (§16.14)
+
+- 🔍 Click any drawing on `/animations` to open it large in a popup; it plays straight away.
+- 🎨 Change its style in the popup (it replays), 🔁 Replay (or click it / press space), and ✅ **Select to use** right there.
+- ◀ ▶ (or ← →) steps through the graphics the filters show, with a count; Esc or a click outside closes it.
+- 📌 Kanban: FDE52 done.
+
 ## 0.7.86 · 💫 Animations page with pick (§16.14)
 
 - 💫 New page `/animations` in 🎥 Shoot & Previs, after 🖌️ Graphics fit: how each graphic of the video moves.
