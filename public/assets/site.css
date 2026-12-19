@@ -172,6 +172,21 @@ footer { color: var(--muted); font-size: 13px; text-align: center; padding: 24px
 #sideNav .side-hide { flex-shrink: 0; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 0; font-size: 11px; line-height: 1; cursor: pointer; opacity: 0; transition: opacity .15s; }
 #sideNav .side-item-row:hover .side-hide, #sideNav .side-hide:focus-visible { opacity: .75; }
 #sideNav .side-hide:hover { opacity: 1; border-color: var(--line); background: rgba(255,255,255,.08); }
+#sideNav .side-search { position: relative; margin: 4px 2px 8px; }
+#sideNav .side-search input { width: 100%; box-sizing: border-box; padding: 7px 28px 7px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; font-size: 13px; }
+#sideNav .side-search input:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+#sideNav .side-search-kbd { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; pointer-events: none; }
+#sideNav .side-search input:focus + .side-search-kbd, #sideNav .side-search input:not(:placeholder-shown) + .side-search-kbd { display: none; }
+#sideNav.searching .side-group, #sideNav.searching .side-footer { display: none; }
+#sideNav .side-search-results { display: flex; flex-direction: column; gap: 2px; padding: 0 2px 8px; }
+#sideNav .side-search-results[hidden] { display: none; }
+#sideNav .side-search-hit { display: flex; flex-direction: column; gap: 1px; padding: 6px 8px; border-radius: 7px; text-decoration: none; color: var(--text); border: 1px solid transparent; }
+#sideNav .side-search-hit.on { background: rgba(255,255,255,.08); border-color: var(--accent); }
+#sideNav .side-search-hit .ssh-label { font-size: 13px; font-weight: 600; }
+#sideNav .side-search-hit .ssh-here { font-size: 10.5px; color: var(--ok); font-weight: 700; }
+#sideNav .side-search-hit .ssh-group { font-size: 11px; color: var(--muted); }
+#sideNav .side-search-hit .ssh-why { font-size: 11px; color: var(--muted); line-height: 1.35; white-space: normal; }
+#sideNav .side-search-empty, #sideNav .side-search-foot { font-size: 11.5px; color: var(--muted); padding: 6px 8px; line-height: 1.4; }
 #sideNav .side-footer { padding: 8px 6px 14px; border-top: 1px solid var(--line); margin-top: 8px; display: none; flex-direction: column; gap: 6px; }
 #sideNav .side-footer.show { display: flex; }
 #sideNav .side-unhide { width: 100%; background: rgba(255,255,255,.05); border: 1px solid var(--line); color: var(--muted); border-radius: 8px; padding: 6px 8px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; text-align: left; }

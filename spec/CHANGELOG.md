@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.64 · 🔍 Search in the menu (§5.7.1) + 📊 table view on `/maturity` (§30)
+
+- 📊 `/maturity` opens with a **table view**: every row with the five levels as columns, Claude's estimate in gold and your level in green, click a cell to set your level (it saves like the cards), plus Estimate, Live, You and your words; **📋 Copy table** pastes straight into Google Sheets.
+- 🔍 The side menu now starts with a **Search pages…** box: type a page name, a group or what the page does ("voice", "thumbnail", "cost") and the menu shows the matching pages, best first, with their group. ↑/↓ and Enter open one, Esc clears.
+- ⌨️ `/` or Ctrl/Cmd+K jumps to the search from any page (opening the side menu if it is closed); a **🔍 Search** button in the top bar does the same.
+- 👁️ Pages hidden on `/menu` still appear in results, marked, so nothing gets lost.
+- 🐛 The top-bar 📌 Mark current and 📄 Export PDF buttons no longer throw a console error when clicked.
+- 📌 Kanban: FDE23 (menu search) and FDE24 (maturity table) done.
+
 ## 0.7.63 · UX audit round 2 built (UX-21–UX-30) + video production maturity matrix `/maturity` (§16.11, §30)
 
 - 🤝 UX-21: **Ask Co-Producer** on every `/ux-audit` item (`window.CoProducer.ask`), and open audit items with an **Ask** button on the Co-Producer Stage tab.

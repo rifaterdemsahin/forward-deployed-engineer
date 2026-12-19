@@ -1,6 +1,6 @@
 {
   "_about": "MASTER_SPEC §27: repo-synced kanban cards merged forward-only on GET /api/kanban. Owner: erdem | claude | both.",
-  "updatedAt": "2026-12-19T12:00:00Z",
+  "updatedAt": "2026-12-19",
   "cards": [
     {
       "id": "FDE1",
@@ -176,6 +176,22 @@
       "status": "todo",
       "owner": "erdem",
       "note": "Open /maturity, pick your level and write where you are now on each row (Claude's estimate is outlined), then Copy all and 📸 Save snapshot.",
+      "prs": []
+    },
+    {
+      "id": "FDE23",
+      "title": "Search in the menu",
+      "status": "done",
+      "owner": "claude",
+      "note": "🔍 box at the top of the side menu; / or Ctrl/Cmd+K or the top-bar 🔍 Search focus it; searches names, groups and what each page does.",
+      "prs": []
+    },
+    {
+      "id": "FDE24",
+      "title": "Table view at the top of /maturity",
+      "status": "done",
+      "owner": "claude",
+      "note": "Levels 1–5 as columns, click a cell to rate, Copy table pastes into Google Sheets.",
       "prs": []
     }
   ]

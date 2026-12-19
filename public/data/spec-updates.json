@@ -9,6 +9,20 @@
   },
   "updates": [
     {
+      "version": "0.7.64",
+      "date": "2026-12-19",
+      "title": "Search in the menu + table view on /maturity",
+      "kind": "pattern",
+      "sections": [
+        "§5.7.1",
+        "§30"
+      ],
+      "change": "A search box at the top of the side menu finds any page by its name, key, group or dependency text, with keyboard navigation; / or Ctrl/Cmd+K and a top-bar 🔍 Search button focus it from any page. Hidden pages still show in results. /maturity now opens with a table: one row per dimension, levels 1–5 as columns (Claude gold, yours green, click to set), estimate/live/you columns and Copy table as tab-separated rows for Google Sheets.",
+      "why": "With about 55 pages in seven groups, finding a page meant opening groups one by one; one box finds it in a keystroke, and searching the dependency text finds pages by what they do, not only by name. The table shows the whole matrix at a glance, the same shape as the creator's original sheet.",
+      "trigger": "Creator asked to add a search to the menu, and a tabular view at the top of /maturity.",
+      "pr": null
+    },
+    {
       "version": "0.7.63",
       "date": "2026-12-19",
       "title": "UX audit round 2 (UX-21–UX-30) + video production maturity matrix",
