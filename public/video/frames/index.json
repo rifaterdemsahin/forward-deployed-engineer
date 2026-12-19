@@ -1,0 +1,11 @@
+{
+  "versions": [
+    {
+      "version": "initial-format-v1",
+      "render": "/video/renders/initial-format-v1.mp4",
+      "frames": 40,
+      "totalDuration": 273.84,
+      "createdAt": "2026-12-19T09:24:59.814Z"
+    }
+  ]
+}

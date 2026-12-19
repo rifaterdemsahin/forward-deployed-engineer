@@ -170,7 +170,7 @@
           "id": "render",
           "t": "Render the HyperFrames / animatic draft",
           "check": "render",
-          "cmd": "npm run build:video"
+          "cmd": "node tools/render/draft-render.mjs initial-format-vN"
         },
         {
           "id": "generations",

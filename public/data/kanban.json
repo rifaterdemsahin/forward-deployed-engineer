@@ -1,6 +1,6 @@
 {
   "_about": "MASTER_SPEC §27: repo-synced kanban cards merged forward-only on GET /api/kanban. Owner: erdem | claude | both.",
-  "updatedAt": "2026-12-19T09:05:00Z",
+  "updatedAt": "2026-12-19T09:30:00Z",
   "cards": [
     {
       "id": "FDE1",
@@ -101,9 +101,17 @@
     {
       "id": "FDE13",
       "title": "Generate Kokoro VO for 6 scenes + first draft render",
-      "status": "todo",
+      "status": "done",
       "owner": "claude",
-      "note": "Kokoro is healthy on :8880; generate the 6-scene VO, render the first draft, extract frames, then review /frames before the MP4.",
+      "note": "Generated 6 Kokoro VO MP3s + word timings, 6 previs mood boards (DeepInfra FLUX-1-schnell, est. $0.06), draft render initial-format-v1.mp4 (4:34, 89 slides, 77 cues) and 40 frames; manifest, generations ledger, spec and templates updated.",
+      "prs": []
+    },
+    {
+      "id": "FDE14",
+      "title": "Review draft frames on /frames?v=initial-format-v1 and approve shots",
+      "status": "todo",
+      "owner": "erdem",
+      "note": "Watch the 4:34 draft, review the 40 storyboard frames on /frames, approve/reject proposed shots, then continue to Shoot & Studio.",
       "prs": []
     }
   ]

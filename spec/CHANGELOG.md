@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.57 · v4 manifest draft render, previs mood boards + 6-scene VO (§4, §6)
+
+- 🎬 Added `tools/render/draft-render.mjs` (zero npm deps): reads `public/previs/manifest.json` + Kokoro VO/word timings + generated previs mood boards, screenshots one 1920×1080 slide per caption beat with headless Chrome (captions drawn in the slide, so no libass needed), and writes `renders/<id>.mp4`, `<id>.json`, `<id>.captions.json` + `<id>.progress.json`. Rendered **`initial-format-v1.mp4`** (4:34, 89 slides, 77 caption cues, 1920×1080/30 fps, AAC audio) and extracted **40 storyboard frames** into `public/video/frames/initial-format-v1/` (indexed for `/frames`).
+- 🎙️ Updated `previs.py` `PROMPTS`/`FEELING` for the v4 six scenes, regenerated the manifest (6 frames, `vo_audio` set), generated the 6 Kokoro VO MP3s + word timings (`public/video/assets/audio/`, copied to `public/previs/audio/`), and generated the 6 previs mood boards (`public/previs/generated/S1..S6.png`, DeepInfra FLUX-1-schnell, est. `$0.06`, `[CONFIRM]` price).
+- 📒 Recorded the 6 images and 6 TTS clips in `public/data/generations.json` (`totalCostUsd: 0.06`) so `/generations` and `/cost` include them; `generate-captioned.mjs` now creates the audio directory; the previs `render` workflow command points at `draft-render.mjs`.
+- 📌 Kanban: FDE13 done (VO + draft render + frames); FDE14 next (creator review of `/frames?v=initial-format-v1` and shot approval).
+
 ## 0.7.56 · Co-Producer right-hand panel + persistent E2B sandbox (§29)
 
 - 🤝 Added the right-hand collapsible **Co-Producer** panel (`public/assets/coproducer.js`, `coproducer.css`, loaded by `nav.js` on every page) with **Stage · Chat · Files · Runs · Learn** tabs: live stage/next task/open kanban, DeepSeek via DeepInfra chat (deterministic local fallback), safe workspace file CRUD (protected paths, 512 KB cap, confirm before overwrite/delete), E2B sandbox controls (create/resume/pause/snapshot/kill) and command runs, and stage self-learning checkpoints.

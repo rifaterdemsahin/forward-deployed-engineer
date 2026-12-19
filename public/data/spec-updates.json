@@ -9,6 +9,21 @@
   },
   "updates": [
     {
+      "version": "0.7.57",
+      "date": "2026-12-19",
+      "title": "v4 manifest draft render, previs mood boards + 6-scene VO",
+      "kind": "pattern",
+      "sections": [
+        "§4",
+        "§6"
+      ],
+      "change": "Added tools/render/draft-render.mjs to render the current previs manifest with Kokoro VO/word timings and generated mood boards into renders/<id>.mp4 + json + captions via headless Chrome and ffmpeg; updated previs.py prompts/feelings for v4, generated 6 mood boards and 6 scene VOs, populated public/data/generations.json, and extracted 40 frames for /frames.",
+      "why": "The v4 script had no matching draft render path: the legacy line-art/screenplay renderers still targeted earlier scripts, so the workspace needed a manifest-driven draft renderer, v4 previs art and word-timed VO to review frames and timing before the shoot.",
+      "trigger": "Continue the video from the Previs & Animatic stage: generate the 6-scene Kokoro VO, render the first draft, and extract frames for review.",
+      "pr": null,
+      "where": "main"
+    },
+    {
       "version": "0.7.56",
       "date": "2026-12-19",
       "title": "Co-Producer right-hand panel + persistent E2B sandbox",

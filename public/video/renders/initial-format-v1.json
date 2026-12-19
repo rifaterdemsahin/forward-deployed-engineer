@@ -1,0 +1,594 @@
+{
+ "render": "initial-format-v1",
+ "title": "Forward Deployed Engineer",
+ "script": "public/previs/manifest.json",
+ "voice": "Kokoro bm_daniel",
+ "total": 273.84,
+ "builtAt": "2026-12-19T09:24:48.657Z",
+ "scenes": [
+  {
+   "scene": "S1",
+   "name": "The hook: Software fails in messy reality",
+   "layout": "A-roll: studio desk, crisp light, direct to camera",
+   "start": 0,
+   "video_s": 48.57,
+   "audio_s": 47.47
+  },
+  {
+   "scene": "S2",
+   "name": "Palantir is moving too fast with FDEs",
+   "layout": "A-roll + lower third (Palantir Technologies · NASDAQ: PLTR) + AIP callout",
+   "start": 48.57,
+   "video_s": 46.68,
+   "audio_s": 45.58
+  },
+  {
+   "scene": "S3",
+   "name": "What FDEs do & Why the role exists",
+   "layout": "A-roll + 4-pillar grid + Why cards",
+   "start": 95.25,
+   "video_s": 49.82,
+   "audio_s": 48.72
+  },
+  {
+   "scene": "S4",
+   "name": "How they work: Human Backpropagation & 5-Step Loop",
+   "layout": "A-roll + flow SVG + 5-step loop + Traits checklist",
+   "start": 145.07,
+   "video_s": 45.28,
+   "audio_s": 44.18
+  },
+  {
+   "scene": "S5",
+   "name": "Delivery Pilots vs FDEs & Small-Increment Spending",
+   "layout": "A-roll + comparison table + incremental spend bar",
+   "start": 190.35,
+   "video_s": 38.97,
+   "audio_s": 37.87
+  },
+  {
+   "scene": "S6",
+   "name": "AI-Age context & Call to action",
+   "layout": "A-roll + end card",
+   "start": 229.32,
+   "video_s": 44.52,
+   "audio_s": 40.92
+  }
+ ],
+ "shots": [
+  {
+   "key": "S1-1",
+   "slide": "S1-THE-HOOK",
+   "start": 0,
+   "end": 0.56
+  },
+  {
+   "key": "S1-2",
+   "slide": "S1-THE-HOOK",
+   "start": 0.56,
+   "end": 2.51
+  },
+  {
+   "key": "S1-3",
+   "slide": "S1-THE-HOOK",
+   "start": 2.51,
+   "end": 5.66
+  },
+  {
+   "key": "S1-4",
+   "slide": "S1-THE-HOOK",
+   "start": 5.66,
+   "end": 11.28
+  },
+  {
+   "key": "S1-5",
+   "slide": "S1-THE-HOOK",
+   "start": 11.28,
+   "end": 13.89
+  },
+  {
+   "key": "S1-6",
+   "slide": "S1-THE-HOOK",
+   "start": 13.89,
+   "end": 16.55
+  },
+  {
+   "key": "S1-7",
+   "slide": "S1-THE-HOOK",
+   "start": 16.55,
+   "end": 20.52
+  },
+  {
+   "key": "S1-8",
+   "slide": "S1-THE-HOOK",
+   "start": 20.52,
+   "end": 25.55
+  },
+  {
+   "key": "S1-9",
+   "slide": "S1-THE-HOOK",
+   "start": 25.55,
+   "end": 28.27
+  },
+  {
+   "key": "S1-10",
+   "slide": "S1-THE-HOOK",
+   "start": 28.27,
+   "end": 32.83
+  },
+  {
+   "key": "S1-11",
+   "slide": "S1-THE-HOOK",
+   "start": 32.83,
+   "end": 35.75
+  },
+  {
+   "key": "S1-12",
+   "slide": "S1-THE-MISSING-LINK",
+   "start": 35.75,
+   "end": 39.97
+  },
+  {
+   "key": "S1-13",
+   "slide": "S1-THE-MISSING-LINK",
+   "start": 39.97,
+   "end": 42.92
+  },
+  {
+   "key": "S1-14",
+   "slide": "S1-THE-MISSING-LINK",
+   "start": 42.92,
+   "end": 46.52
+  },
+  {
+   "key": "S1-15",
+   "slide": "S1-THE-MISSING-LINK",
+   "start": 46.52,
+   "end": 47.87
+  },
+  {
+   "key": "S1-16",
+   "slide": "S1-THE-MISSING-LINK",
+   "start": 47.87,
+   "end": 48.57
+  },
+  {
+   "key": "S2-17",
+   "slide": "S2-PALANTIR",
+   "start": 48.57,
+   "end": 49.11
+  },
+  {
+   "key": "S2-18",
+   "slide": "S2-PALANTIR",
+   "start": 49.11,
+   "end": 51.08
+  },
+  {
+   "key": "S2-19",
+   "slide": "S2-PALANTIR",
+   "start": 51.08,
+   "end": 55.91
+  },
+  {
+   "key": "S2-20",
+   "slide": "S2-PALANTIR",
+   "start": 55.91,
+   "end": 59.31
+  },
+  {
+   "key": "S2-21",
+   "slide": "S2-PALANTIR",
+   "start": 59.31,
+   "end": 63.24
+  },
+  {
+   "key": "S2-22",
+   "slide": "S2-PALANTIR",
+   "start": 63.24,
+   "end": 66.85
+  },
+  {
+   "key": "S2-23",
+   "slide": "S2-PALANTIR",
+   "start": 66.85,
+   "end": 70
+  },
+  {
+   "key": "S2-24",
+   "slide": "S2-PALANTIR",
+   "start": 70,
+   "end": 71.91
+  },
+  {
+   "key": "S2-25",
+   "slide": "S2-PALANTIR",
+   "start": 71.91,
+   "end": 75.9
+  },
+  {
+   "key": "S2-26",
+   "slide": "S2-PALANTIR",
+   "start": 75.9,
+   "end": 79.81
+  },
+  {
+   "key": "S2-27",
+   "slide": "S2-PALANTIR",
+   "start": 79.81,
+   "end": 83.76
+  },
+  {
+   "key": "S2-28",
+   "slide": "S2-PALANTIR",
+   "start": 83.76,
+   "end": 87.25
+  },
+  {
+   "key": "S2-29",
+   "slide": "S2-PALANTIR",
+   "start": 87.25,
+   "end": 89.9
+  },
+  {
+   "key": "S2-30",
+   "slide": "S2-DELIVERY-PILOTS",
+   "start": 89.9,
+   "end": 93.08
+  },
+  {
+   "key": "S2-31",
+   "slide": "S2-DELIVERY-PILOTS",
+   "start": 93.08,
+   "end": 94.53
+  },
+  {
+   "key": "S2-32",
+   "slide": "S2-DELIVERY-PILOTS",
+   "start": 94.53,
+   "end": 95.25
+  },
+  {
+   "key": "S3-33",
+   "slide": "S3-THE-ROLE",
+   "start": 95.25,
+   "end": 95.8
+  },
+  {
+   "key": "S3-34",
+   "slide": "S3-THE-ROLE",
+   "start": 95.8,
+   "end": 99.48
+  },
+  {
+   "key": "S3-35",
+   "slide": "S3-THE-ROLE",
+   "start": 99.48,
+   "end": 102.9
+  },
+  {
+   "key": "S3-36",
+   "slide": "S3-THE-ROLE",
+   "start": 102.9,
+   "end": 105.04
+  },
+  {
+   "key": "S3-37",
+   "slide": "S3-THE-ROLE",
+   "start": 105.04,
+   "end": 108.78
+  },
+  {
+   "key": "S3-38",
+   "slide": "S3-THE-ROLE",
+   "start": 108.78,
+   "end": 111.98
+  },
+  {
+   "key": "S3-39",
+   "slide": "S3-THE-ROLE",
+   "start": 111.98,
+   "end": 114.49
+  },
+  {
+   "key": "S3-40",
+   "slide": "S3-THE-ROLE",
+   "start": 114.49,
+   "end": 118.78
+  },
+  {
+   "key": "S3-41",
+   "slide": "S3-THE-ROLE",
+   "start": 118.78,
+   "end": 122.68
+  },
+  {
+   "key": "S3-42",
+   "slide": "S3-FOUR-PILLARS",
+   "start": 122.68,
+   "end": 126.3
+  },
+  {
+   "key": "S3-43",
+   "slide": "S3-FOUR-PILLARS",
+   "start": 126.3,
+   "end": 129.45
+  },
+  {
+   "key": "S3-44",
+   "slide": "S3-FOUR-PILLARS",
+   "start": 129.45,
+   "end": 132.83
+  },
+  {
+   "key": "S3-45",
+   "slide": "S3-FOUR-PILLARS",
+   "start": 132.83,
+   "end": 135.08
+  },
+  {
+   "key": "S3-46",
+   "slide": "S3-FOUR-PILLARS",
+   "start": 135.08,
+   "end": 138.12
+  },
+  {
+   "key": "S3-47",
+   "slide": "S3-FOUR-PILLARS",
+   "start": 138.12,
+   "end": 142.51
+  },
+  {
+   "key": "S3-48",
+   "slide": "S3-FOUR-PILLARS",
+   "start": 142.51,
+   "end": 144.33
+  },
+  {
+   "key": "S3-49",
+   "slide": "S3-FOUR-PILLARS",
+   "start": 144.33,
+   "end": 145.07
+  },
+  {
+   "key": "S4-50",
+   "slide": "S4-HOW-THEY-WORK",
+   "start": 145.07,
+   "end": 145.61
+  },
+  {
+   "key": "S4-51",
+   "slide": "S4-HOW-THEY-WORK",
+   "start": 145.61,
+   "end": 146.73
+  },
+  {
+   "key": "S4-52",
+   "slide": "S4-HOW-THEY-WORK",
+   "start": 146.73,
+   "end": 149.92
+  },
+  {
+   "key": "S4-53",
+   "slide": "S4-HOW-THEY-WORK",
+   "start": 149.92,
+   "end": 153.58
+  },
+  {
+   "key": "S4-54",
+   "slide": "S4-HOW-THEY-WORK",
+   "start": 153.58,
+   "end": 158.98
+  },
+  {
+   "key": "S4-55",
+   "slide": "S4-HOW-THEY-WORK",
+   "start": 158.98,
+   "end": 162.7
+  },
+  {
+   "key": "S4-56",
+   "slide": "S4-HOW-THEY-WORK",
+   "start": 162.7,
+   "end": 164.88
+  },
+  {
+   "key": "S4-57",
+   "slide": "S4-THE-5-STEP-LOOP",
+   "start": 164.88,
+   "end": 169.34
+  },
+  {
+   "key": "S4-58",
+   "slide": "S4-THE-5-STEP-LOOP",
+   "start": 169.34,
+   "end": 174.44
+  },
+  {
+   "key": "S4-59",
+   "slide": "S4-THE-5-STEP-LOOP",
+   "start": 174.44,
+   "end": 178.49
+  },
+  {
+   "key": "S4-60",
+   "slide": "S4-THE-5-STEP-LOOP",
+   "start": 178.49,
+   "end": 180.72
+  },
+  {
+   "key": "S4-61",
+   "slide": "S4-TRAITS",
+   "start": 180.72,
+   "end": 181.75
+  },
+  {
+   "key": "S4-62",
+   "slide": "S4-TRAITS",
+   "start": 181.75,
+   "end": 186.03
+  },
+  {
+   "key": "S4-63",
+   "slide": "S4-TRAITS",
+   "start": 186.03,
+   "end": 189.65
+  },
+  {
+   "key": "S4-64",
+   "slide": "S4-TRAITS",
+   "start": 189.65,
+   "end": 190.35
+  },
+  {
+   "key": "S5-65",
+   "slide": "S5-ROLE-COMPARISON",
+   "start": 190.35,
+   "end": 190.88
+  },
+  {
+   "key": "S5-66",
+   "slide": "S5-ROLE-COMPARISON",
+   "start": 190.88,
+   "end": 194.89
+  },
+  {
+   "key": "S5-67",
+   "slide": "S5-ROLE-COMPARISON",
+   "start": 194.89,
+   "end": 200.15
+  },
+  {
+   "key": "S5-68",
+   "slide": "S5-ROLE-COMPARISON",
+   "start": 200.15,
+   "end": 204.28
+  },
+  {
+   "key": "S5-69",
+   "slide": "S5-ROLE-COMPARISON",
+   "start": 204.28,
+   "end": 209
+  },
+  {
+   "key": "S5-70",
+   "slide": "S5-ROLE-COMPARISON",
+   "start": 209,
+   "end": 211.83
+  },
+  {
+   "key": "S5-71",
+   "slide": "S5-SMALL-INCREMENTS",
+   "start": 211.83,
+   "end": 215.54
+  },
+  {
+   "key": "S5-72",
+   "slide": "S5-SMALL-INCREMENTS",
+   "start": 215.54,
+   "end": 219.3
+  },
+  {
+   "key": "S5-73",
+   "slide": "S5-SMALL-INCREMENTS",
+   "start": 219.3,
+   "end": 222.97
+  },
+  {
+   "key": "S5-74",
+   "slide": "S5-THE-J-CURVE",
+   "start": 222.97,
+   "end": 226.47
+  },
+  {
+   "key": "S5-75",
+   "slide": "S5-THE-J-CURVE",
+   "start": 226.47,
+   "end": 228.6
+  },
+  {
+   "key": "S5-76",
+   "slide": "S5-THE-J-CURVE",
+   "start": 228.6,
+   "end": 229.32
+  },
+  {
+   "key": "S6-77",
+   "slide": "S6-AI-AGE-CONTEXT",
+   "start": 229.32,
+   "end": 229.84
+  },
+  {
+   "key": "S6-78",
+   "slide": "S6-AI-AGE-CONTEXT",
+   "start": 229.84,
+   "end": 234.46
+  },
+  {
+   "key": "S6-79",
+   "slide": "S6-AI-AGE-CONTEXT",
+   "start": 234.46,
+   "end": 237.89
+  },
+  {
+   "key": "S6-80",
+   "slide": "S6-THE-PREMIUM",
+   "start": 237.89,
+   "end": 243.01
+  },
+  {
+   "key": "S6-81",
+   "slide": "S6-THE-PREMIUM",
+   "start": 243.01,
+   "end": 247.44
+  },
+  {
+   "key": "S6-82",
+   "slide": "S6-YOUR-NEXT-MOVE",
+   "start": 247.44,
+   "end": 252.51
+  },
+  {
+   "key": "S6-83",
+   "slide": "S6-YOUR-NEXT-MOVE",
+   "start": 252.51,
+   "end": 256.99
+  },
+  {
+   "key": "S6-84",
+   "slide": "S6-YOUR-NEXT-MOVE",
+   "start": 256.99,
+   "end": 259.77
+  },
+  {
+   "key": "S6-85",
+   "slide": "S6-YOUR-NEXT-MOVE",
+   "start": 259.77,
+   "end": 263.82
+  },
+  {
+   "key": "S6-86",
+   "slide": "S6-YOUR-NEXT-MOVE",
+   "start": 263.82,
+   "end": 264.73
+  },
+  {
+   "key": "S6-87",
+   "slide": "S6-YOUR-NEXT-MOVE",
+   "start": 264.73,
+   "end": 268.06
+  },
+  {
+   "key": "S6-88",
+   "slide": "S6-YOUR-NEXT-MOVE",
+   "start": 268.06,
+   "end": 269.58
+  },
+  {
+   "key": "S6-89",
+   "slide": "S6-YOUR-NEXT-MOVE",
+   "start": 269.58,
+   "end": 273.84
+  }
+ ]
+}

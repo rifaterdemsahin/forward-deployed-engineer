@@ -1,0 +1,627 @@
+[
+ {
+  "w": "How",
+  "start": 0.036,
+  "end": 0.186
+ },
+ {
+  "w": "do",
+  "start": 0.186,
+  "end": 0.323
+ },
+ {
+  "w": "they",
+  "start": 0.323,
+  "end": 0.461
+ },
+ {
+  "w": "operate?",
+  "start": 0.461,
+  "end": 1.061
+ },
+ {
+  "w": "An",
+  "start": 1.161,
+  "end": 1.261
+ },
+ {
+  "w": "FDE",
+  "start": 1.261,
+  "end": 1.836
+ },
+ {
+  "w": "isn't",
+  "start": 1.836,
+  "end": 2.098
+ },
+ {
+  "w": "free",
+  "start": 2.098,
+  "end": 2.336
+ },
+ {
+  "w": "to",
+  "start": 2.336,
+  "end": 2.461
+ },
+ {
+  "w": "implement",
+  "start": 2.461,
+  "end": 2.948
+ },
+ {
+  "w": "on",
+  "start": 2.948,
+  "end": 3.048
+ },
+ {
+  "w": "a",
+  "start": 3.048,
+  "end": 3.111
+ },
+ {
+  "w": "closed",
+  "start": 3.111,
+  "end": 3.536
+ },
+ {
+  "w": "map",
+  "start": 3.536,
+  "end": 4.148
+ },
+ {
+  "w": "—",
+  "start": 4.148,
+  "end": 4.148
+ },
+ {
+  "w": "an",
+  "start": 4.236,
+  "end": 4.348
+ },
+ {
+  "w": "idea",
+  "start": 4.348,
+  "end": 4.761
+ },
+ {
+  "w": "that",
+  "start": 4.761,
+  "end": 4.911
+ },
+ {
+  "w": "sounds",
+  "start": 4.911,
+  "end": 5.236
+ },
+ {
+  "w": "great",
+  "start": 5.236,
+  "end": 5.473
+ },
+ {
+  "w": "in",
+  "start": 5.473,
+  "end": 5.623
+ },
+ {
+  "w": "theory",
+  "start": 5.623,
+  "end": 6.073
+ },
+ {
+  "w": "doesn't",
+  "start": 6.073,
+  "end": 6.361
+ },
+ {
+  "w": "survive",
+  "start": 6.361,
+  "end": 6.811
+ },
+ {
+  "w": "reality",
+  "start": 6.811,
+  "end": 7.448
+ },
+ {
+  "w": "unless",
+  "start": 7.448,
+  "end": 7.773
+ },
+ {
+  "w": "it",
+  "start": 7.773,
+  "end": 7.861
+ },
+ {
+  "w": "is",
+  "start": 7.861,
+  "end": 8.011
+ },
+ {
+  "w": "planned",
+  "start": 8.011,
+  "end": 8.361
+ },
+ {
+  "w": "well.",
+  "start": 8.361,
+  "end": 9.036
+ },
+ {
+  "w": "Forward",
+  "start": 9.177,
+  "end": 9.502
+ },
+ {
+  "w": "Deployed",
+  "start": 9.502,
+  "end": 9.865
+ },
+ {
+  "w": "Engineering",
+  "start": 9.865,
+  "end": 10.527
+ },
+ {
+  "w": "is",
+  "start": 10.527,
+  "end": 10.677
+ },
+ {
+  "w": "the",
+  "start": 10.677,
+  "end": 10.777
+ },
+ {
+  "w": "human",
+  "start": 10.777,
+  "end": 11.102
+ },
+ {
+  "w": "equivalent",
+  "start": 11.102,
+  "end": 11.59
+ },
+ {
+  "w": "of",
+  "start": 11.59,
+  "end": 11.677
+ },
+ {
+  "w": "backpropagation:",
+  "start": 11.677,
+  "end": 12.777
+ },
+ {
+  "w": "collapsing",
+  "start": 12.877,
+  "end": 13.415
+ },
+ {
+  "w": "the",
+  "start": 13.415,
+  "end": 13.515
+ },
+ {
+  "w": "feedback",
+  "start": 13.515,
+  "end": 14.027
+ },
+ {
+  "w": "loop",
+  "start": 14.027,
+  "end": 14.277
+ },
+ {
+  "w": "and",
+  "start": 14.277,
+  "end": 14.402
+ },
+ {
+  "w": "keeping",
+  "start": 14.402,
+  "end": 14.752
+ },
+ {
+  "w": "secure,",
+  "start": 14.752,
+  "end": 15.327
+ },
+ {
+  "w": "adapt,",
+  "start": 15.402,
+  "end": 15.827
+ },
+ {
+  "w": "and",
+  "start": 15.865,
+  "end": 15.977
+ },
+ {
+  "w": "train",
+  "start": 15.977,
+  "end": 16.24
+ },
+ {
+  "w": "at",
+  "start": 16.24,
+  "end": 16.315
+ },
+ {
+  "w": "the",
+  "start": 16.315,
+  "end": 16.415
+ },
+ {
+  "w": "core.",
+  "start": 16.415,
+  "end": 17.027
+ },
+ {
+  "w": "The",
+  "start": 17.127,
+  "end": 17.277
+ },
+ {
+  "w": "operators",
+  "start": 17.277,
+  "end": 17.902
+ },
+ {
+  "w": "are",
+  "start": 17.902,
+  "end": 17.99
+ },
+ {
+  "w": "the",
+  "start": 17.99,
+  "end": 18.077
+ },
+ {
+  "w": "Delivery",
+  "start": 18.077,
+  "end": 18.477
+ },
+ {
+  "w": "Pilots.",
+  "start": 18.477,
+  "end": 19.202
+ },
+ {
+  "w": "Every",
+  "start": 19.315,
+  "end": 19.652
+ },
+ {
+  "w": "engagement",
+  "start": 19.652,
+  "end": 20.252
+ },
+ {
+  "w": "runs",
+  "start": 20.252,
+  "end": 20.49
+ },
+ {
+  "w": "a",
+  "start": 20.49,
+  "end": 20.59
+ },
+ {
+  "w": "tight",
+  "start": 20.59,
+  "end": 20.902
+ },
+ {
+  "w": "five-step",
+  "start": 20.902,
+  "end": 21.427
+ },
+ {
+  "w": "loop:",
+  "start": 21.427,
+  "end": 22.002
+ },
+ {
+  "w": "Listen",
+  "start": 22.168,
+  "end": 22.468
+ },
+ {
+  "w": "to",
+  "start": 22.468,
+  "end": 22.593
+ },
+ {
+  "w": "operators",
+  "start": 22.593,
+  "end": 23.193
+ },
+ {
+  "w": "to",
+  "start": 23.193,
+  "end": 23.343
+ },
+ {
+  "w": "uncover",
+  "start": 23.343,
+  "end": 23.768
+ },
+ {
+  "w": "the",
+  "start": 23.768,
+  "end": 23.893
+ },
+ {
+  "w": "real",
+  "start": 23.893,
+  "end": 24.168
+ },
+ {
+  "w": "bottleneck;",
+  "start": 24.168,
+  "end": 24.943
+ },
+ {
+  "w": "Build",
+  "start": 25.043,
+  "end": 25.318
+ },
+ {
+  "w": "integrations",
+  "start": 25.318,
+  "end": 26.018
+ },
+ {
+  "w": "directly",
+  "start": 26.018,
+  "end": 26.543
+ },
+ {
+  "w": "against",
+  "start": 26.543,
+  "end": 26.918
+ },
+ {
+  "w": "their",
+  "start": 26.918,
+  "end": 27.093
+ },
+ {
+  "w": "environment;",
+  "start": 27.093,
+  "end": 27.893
+ },
+ {
+  "w": "Deploy",
+  "start": 27.993,
+  "end": 28.343
+ },
+ {
+  "w": "this",
+  "start": 28.343,
+  "end": 28.568
+ },
+ {
+  "w": "week,",
+  "start": 28.568,
+  "end": 28.818
+ },
+ {
+  "w": "not",
+  "start": 28.868,
+  "end": 29.068
+ },
+ {
+  "w": "next",
+  "start": 29.068,
+  "end": 29.343
+ },
+ {
+  "w": "quarter;",
+  "start": 29.343,
+  "end": 29.968
+ },
+ {
+  "w": "Observe",
+  "start": 30.106,
+  "end": 30.568
+ },
+ {
+  "w": "live",
+  "start": 30.568,
+  "end": 30.906
+ },
+ {
+  "w": "edge",
+  "start": 30.906,
+  "end": 31.143
+ },
+ {
+  "w": "cases",
+  "start": 31.143,
+  "end": 31.581
+ },
+ {
+  "w": "and",
+  "start": 31.581,
+  "end": 31.693
+ },
+ {
+  "w": "trust",
+  "start": 31.693,
+  "end": 31.993
+ },
+ {
+  "w": "gaps;",
+  "start": 31.993,
+  "end": 32.468
+ },
+ {
+  "w": "and",
+  "start": 32.543,
+  "end": 32.681
+ },
+ {
+  "w": "Feed",
+  "start": 32.681,
+  "end": 32.918
+ },
+ {
+  "w": "back",
+  "start": 32.918,
+  "end": 33.193
+ },
+ {
+  "w": "patterns",
+  "start": 33.193,
+  "end": 33.618
+ },
+ {
+  "w": "to",
+  "start": 33.618,
+  "end": 33.743
+ },
+ {
+  "w": "core",
+  "start": 33.743,
+  "end": 33.993
+ },
+ {
+  "w": "engineering.",
+  "start": 33.993,
+  "end": 35.043
+ },
+ {
+  "w": "Who",
+  "start": 35.15,
+  "end": 35.262
+ },
+ {
+  "w": "does",
+  "start": 35.262,
+  "end": 35.475
+ },
+ {
+  "w": "this",
+  "start": 35.475,
+  "end": 35.7
+ },
+ {
+  "w": "well?",
+  "start": 35.7,
+  "end": 36.075
+ },
+ {
+  "w": "Builders",
+  "start": 36.175,
+  "end": 36.55
+ },
+ {
+  "w": "comfortable",
+  "start": 36.55,
+  "end": 37.137
+ },
+ {
+  "w": "with",
+  "start": 37.137,
+  "end": 37.275
+ },
+ {
+  "w": "ambiguity,",
+  "start": 37.275,
+  "end": 38.05
+ },
+ {
+  "w": "who",
+  "start": 38.125,
+  "end": 38.275
+ },
+ {
+  "w": "talk",
+  "start": 38.275,
+  "end": 38.525
+ },
+ {
+  "w": "to",
+  "start": 38.525,
+  "end": 38.65
+ },
+ {
+  "w": "humans",
+  "start": 38.65,
+  "end": 39.075
+ },
+ {
+  "w": "not",
+  "start": 39.075,
+  "end": 39.275
+ },
+ {
+  "w": "just",
+  "start": 39.275,
+  "end": 39.475
+ },
+ {
+  "w": "terminals,",
+  "start": 39.475,
+  "end": 40.225
+ },
+ {
+  "w": "have",
+  "start": 40.3,
+  "end": 40.462
+ },
+ {
+  "w": "a",
+  "start": 40.462,
+  "end": 40.537
+ },
+ {
+  "w": "bias",
+  "start": 40.537,
+  "end": 40.925
+ },
+ {
+  "w": "to",
+  "start": 40.925,
+  "end": 41.062
+ },
+ {
+  "w": "ship,",
+  "start": 41.062,
+  "end": 41.375
+ },
+ {
+  "w": "full-stack",
+  "start": 41.45,
+  "end": 42
+ },
+ {
+  "w": "curiosity,",
+  "start": 42,
+  "end": 42.775
+ },
+ {
+  "w": "and",
+  "start": 42.85,
+  "end": 42.975
+ },
+ {
+  "w": "close",
+  "start": 42.975,
+  "end": 43.3
+ },
+ {
+  "w": "the",
+  "start": 43.3,
+  "end": 43.425
+ },
+ {
+  "w": "loop.",
+  "start": 43.425,
+  "end": 44.025
+ }
+]

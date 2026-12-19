@@ -16,6 +16,7 @@ const SPEED = Number(process.env.KOKORO_SPEED || 0.95); // 0.95: a touch slower 
 const AUDIO = join(ROOT, 'public/video/assets/audio');
 const PREVIS_AUDIO = join(ROOT, 'public/previs/audio');
 const only = new Set(process.argv.slice(2));
+await mkdir(AUDIO, { recursive: true });
 await mkdir(PREVIS_AUDIO, { recursive: true });
 
 const norm = (s) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '');

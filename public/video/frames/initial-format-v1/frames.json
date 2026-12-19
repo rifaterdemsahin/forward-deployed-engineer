@@ -1,0 +1,5485 @@
+{
+  "version": "initial-format-v1",
+  "render": "/video/renders/initial-format-v1.mp4",
+  "createdAt": "2026-12-19T09:24:59.814Z",
+  "totalDuration": 273.84,
+  "scenes": [
+    {
+      "id": "s1",
+      "label": "S1 · The hook: Software fails in messy reality",
+      "title": "BUYING AI ≠ PAYING FOR AI · THE MISSING LINK",
+      "start": 0,
+      "end": 48.57,
+      "vo": "Software doesn't fail in the demo. It fails in the customer's messy, specific reality. Complex organizations — hospitals, banks, governments, industrial operators — have data scattered across silos and decades-old systems. In the new world of AI, the sales pitch says we can fix the data, redeploy, lower the cost of change, and cut through red tape with a Forward Deployed Engineer: part engineer, part consultant, part firefighter living inside the customer's world. Yet globally, Forward Deployed Engineers are still a tiny fraction of enterprises — nowhere near the penetration of classical roles. Buying AI and continuously paying for AI are not the same thing. There is a missing link for FDEs in the enterprise — and is the cost of Forward Deployed Engineers even within reach for most organizations?",
+      "shot": {
+        "framing": "A-roll: studio desk, crisp light, direct to camera",
+        "direction": "",
+        "visual": "aroll, quote-card, messy-systems-diagram, cost-question",
+        "feel": "curiosity + stakes: buying AI is not paying for AI",
+        "motion": "messy diagram draws, missing link pulses amber, cost question lands",
+        "broll": []
+      }
+    },
+    {
+      "id": "s2",
+      "label": "S2 · Palantir is moving too fast with FDEs",
+      "title": "LOWER THIRD: Palantir Technologies (NASDAQ: PLTR) · DELIVERY PILOTS OPEN THE MAP",
+      "start": 48.57,
+      "end": 95.25,
+      "vo": "Look at Palantir Technologies. They became a major player in enterprise AI with AIP, helping organizations move beyond chatbots into real operational decisions. But Palantir is moving too fast with Forward Deployed Engineers. We have contractor syndrome: even in your own kitchen, when you pay a contractor and things start changing, you want to watch them doing the work and stay involved. FDEs spend money way too fast unless the prep work is done. Debugging production isn't an easy sign-off process — value has to be signed off during the Delivery Pilot stage by the pilots themselves. An FDE cannot work in a vacuum, discover on Monday, and deploy on Friday. That is wishful thinking. In the real world, Delivery Pilots open the map and spend money in small increments.",
+      "shot": {
+        "framing": "A-roll + lower third (Palantir Technologies · NASDAQ: PLTR) + AIP callout",
+        "direction": "",
+        "visual": "aroll, lower-third-pltr, kitchen-contractor-analogy, speed-warning",
+        "feel": "urgency + caution: speed without prep burns money",
+        "motion": "speedometer climbs, map unfolds, small coin stacks appear",
+        "broll": []
+      }
+    },
+    {
+      "id": "s3",
+      "label": "S3 · What FDEs do & Why the role exists",
+      "title": "MULTIPLE HATS · AI HANDLES INTEGRATION & ADMIN · HIGH TECH + HIGH TOUCH",
+      "start": 95.25,
+      "end": 145.07,
+      "vo": "So what does a Forward Deployed Engineer actually do, in plain terms? Like DevOps in the past, an FDE wears multiple hats — and skill expectations keep rising. First, they connect the dots: working in your own clean GitHub repo is easy, but inside a real company you have to plug into existing systems every single day. Today AI handles much of that integration and admin work, breaking down old silos so teams focus on value rather than red tape. Second, they try ideas fast: not limited by what a team already knows, but driven by the courage to test something new. Third, they fix problems on the spot with AI instead of waiting to ship a fix back from the factory. Fourth, they share what they learn so everyone contributes. Delivery Pilots test safely first, while FDEs work in the live system — high tech meets high touch.",
+      "shot": {
+        "framing": "A-roll + 4-pillar grid + Why cards",
+        "direction": "",
+        "visual": "aroll, four-pillars, github-vs-company-repo, high-tech-high-touch",
+        "feel": "clarity: multiple hats, high tech + high touch",
+        "motion": "four pillars pop in, repo panels slide, high-touch line connects",
+        "broll": []
+      }
+    },
+    {
+      "id": "s4",
+      "label": "S4 · How they work: Human Backpropagation & 5-Step Loop",
+      "title": "LISTEN → BUILD → DEPLOY → OBSERVE → FEED BACK",
+      "start": 145.07,
+      "end": 190.35,
+      "vo": "How do they operate? An FDE isn't free to implement on a closed map — an idea that sounds great in theory doesn't survive reality unless it is planned well. Forward Deployed Engineering is the human equivalent of backpropagation: collapsing the feedback loop and keeping secure, adapt, and train at the core. The operators are the Delivery Pilots. Every engagement runs a tight five-step loop: Listen to operators to uncover the real bottleneck; Build integrations directly against their environment; Deploy this week, not next quarter; Observe live edge cases and trust gaps; and Feed back patterns to core engineering. Who does this well? Builders comfortable with ambiguity, who talk to humans not just terminals, have a bias to ship, full-stack curiosity, and close the loop.",
+      "shot": {
+        "framing": "A-roll + flow SVG + 5-step loop + Traits checklist",
+        "direction": "",
+        "visual": "aroll, flow-svg, loop-diagram, traits-list",
+        "feel": "trust through a tight loop",
+        "motion": "loop draws node by node, backprop curve traces, traits check off",
+        "broll": []
+      }
+    },
+    {
+      "id": "s5",
+      "label": "S5 · Delivery Pilots vs FDEs & Small-Increment Spending",
+      "title": "FOCUS ON VALUE (OPEX ≠ CAPEX) · OTHER END OF THE J-CURVE",
+      "start": 190.35,
+      "end": 229.32,
+      "vo": "Look at how FDEs differ from adjacent roles: Core Product Engineers build generalizable features on a sprint roadmap, Solutions Architects design pre-sales fit, Delivery Pilots test AI and integration use cases in small, bounded increments to prove ROI and safety before scaling spend, and Forward Deployed Engineers ship live production code embedded with the customer. Rather than chasing pure speed, an FDE needs to slow down and focus on why a new deployment creates value — because new AI systems run on ongoing OpEx, not one-time CapEx. That's why FDEs sit on the other end of the J-curve: emerging right now, which gives real hope.",
+      "shot": {
+        "framing": "A-roll + comparison table + incremental spend bar",
+        "direction": "",
+        "visual": "aroll, role-comparison-table, incremental-spend",
+        "feel": "objective comparison, hope on the J-curve",
+        "motion": "comparison columns fill, spend bar grows in increments, J-curve draws",
+        "broll": []
+      }
+    },
+    {
+      "id": "s6",
+      "label": "S6 · AI-Age context & Call to action",
+      "title": "VALUE RECOGNITION SPECIALIST · BRIDGE AI TO EXECUTION",
+      "start": 229.32,
+      "end": 273.84,
+      "vo": "McKinsey's research shows AI's real value comes from redesigning whole workflows around people and agents — the exact job of an FDE. And PwC reports a 56 percent average wage premium for AI-fluent roles, rewarding engineers who bridge AI capability to real-world execution. As expectations rise, building pilots becomes even more important, and the Forward Deployed Engineer has to operate as a value recognition specialist inside the company. Do you want to learn the new roles coming up with AI — like the AI Implementer / Forward-Deployed Builder, one of the six resilient archetypes? Tell me in the comments whether you'd start with a Delivery Pilot or jump straight to an FDE.",
+      "shot": {
+        "framing": "A-roll + end card",
+        "direction": "",
+        "visual": "endscreen, mckinsey-callout, archetype-a3",
+        "feel": "opportunity + invitation",
+        "motion": "workflow nodes connect, wage bars rise, archetype badges snap, end card holds",
+        "broll": []
+      }
+    }
+  ],
+  "frames": [
+    {
+      "key": "s1-1",
+      "t": 1.48,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s1-1.jpg",
+      "first": true,
+      "sceneId": "s1",
+      "sceneLabel": "S1 · The hook: Software fails in messy reality",
+      "sceneTitle": "BUYING AI ≠ PAYING FOR AI · THE MISSING LINK",
+      "sceneStart": 0,
+      "sceneEnd": 48.57,
+      "line": "Software doesn't fail in the demo.",
+      "lineStart": 0.56,
+      "lineEnd": 2.39,
+      "shotKey": "S1-2",
+      "slide": "S1-THE-HOOK",
+      "shot": {
+        "framing": "A-roll: studio desk, crisp light, direct to camera",
+        "direction": "",
+        "visual": "aroll, quote-card, messy-systems-diagram, cost-question",
+        "feel": "curiosity + stakes: buying AI is not paying for AI",
+        "motion": "messy diagram draws, missing link pulses amber, cost question lands",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s1-1-sm.jpg"
+    },
+    {
+      "key": "s1-2",
+      "t": 4.03,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s1-2.jpg",
+      "sceneId": "s1",
+      "sceneLabel": "S1 · The hook: Software fails in messy reality",
+      "sceneTitle": "BUYING AI ≠ PAYING FOR AI · THE MISSING LINK",
+      "sceneStart": 0,
+      "sceneEnd": 48.57,
+      "line": "It fails in the customer's messy, specific reality.",
+      "lineStart": 2.51,
+      "lineEnd": 5.54,
+      "shotKey": "S1-3",
+      "slide": "S1-THE-HOOK",
+      "shot": {
+        "framing": "A-roll: studio desk, crisp light, direct to camera",
+        "direction": "",
+        "visual": "aroll, quote-card, messy-systems-diagram, cost-question",
+        "feel": "curiosity + stakes: buying AI is not paying for AI",
+        "motion": "messy diagram draws, missing link pulses amber, cost question lands",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s1-2-sm.jpg"
+    },
+    {
+      "key": "s1-3",
+      "t": 9.72,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s1-3.jpg",
+      "sceneId": "s1",
+      "sceneLabel": "S1 · The hook: Software fails in messy reality",
+      "sceneTitle": "BUYING AI ≠ PAYING FOR AI · THE MISSING LINK",
+      "sceneStart": 0,
+      "sceneEnd": 48.57,
+      "line": "Complex organizations — hospitals, banks, governments, industrial operators — have data scattered across silos and decades-old systems.",
+      "lineStart": 5.66,
+      "lineEnd": 13.79,
+      "shotKey": "S1-4",
+      "slide": "S1-THE-HOOK",
+      "shot": {
+        "framing": "A-roll: studio desk, crisp light, direct to camera",
+        "direction": "",
+        "visual": "aroll, quote-card, messy-systems-diagram, cost-question",
+        "feel": "curiosity + stakes: buying AI is not paying for AI",
+        "motion": "messy diagram draws, missing link pulses amber, cost question lands",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s1-3-sm.jpg"
+    },
+    {
+      "key": "s1-4",
+      "t": 21.03,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s1-4.jpg",
+      "sceneId": "s1",
+      "sceneLabel": "S1 · The hook: Software fails in messy reality",
+      "sceneTitle": "BUYING AI ≠ PAYING FOR AI · THE MISSING LINK",
+      "sceneStart": 0,
+      "sceneEnd": 48.57,
+      "line": "In the new world of AI, the sales pitch says we can fix the data, redeploy, lower the cost of change, and cut through red tape with a Forward Deployed Engineer: part engineer, part consultant, part firefighter living inside the customer's world.",
+      "lineStart": 13.89,
+      "lineEnd": 28.17,
+      "shotKey": "S1-8",
+      "slide": "S1-THE-HOOK",
+      "shot": {
+        "framing": "A-roll: studio desk, crisp light, direct to camera",
+        "direction": "",
+        "visual": "aroll, quote-card, messy-systems-diagram, cost-question",
+        "feel": "curiosity + stakes: buying AI is not paying for AI",
+        "motion": "messy diagram draws, missing link pulses amber, cost question lands",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s1-4-sm.jpg"
+    },
+    {
+      "key": "s1-5",
+      "t": 31.97,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s1-5.jpg",
+      "sceneId": "s1",
+      "sceneLabel": "S1 · The hook: Software fails in messy reality",
+      "sceneTitle": "BUYING AI ≠ PAYING FOR AI · THE MISSING LINK",
+      "sceneStart": 0,
+      "sceneEnd": 48.57,
+      "line": "Yet globally, Forward Deployed Engineers are still a tiny fraction of enterprises — nowhere near the penetration of classical roles.",
+      "lineStart": 28.27,
+      "lineEnd": 35.67,
+      "shotKey": "S1-10",
+      "slide": "S1-THE-HOOK",
+      "shot": {
+        "framing": "A-roll: studio desk, crisp light, direct to camera",
+        "direction": "",
+        "visual": "aroll, quote-card, messy-systems-diagram, cost-question",
+        "feel": "curiosity + stakes: buying AI is not paying for AI",
+        "motion": "messy diagram draws, missing link pulses amber, cost question lands",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s1-5-sm.jpg"
+    },
+    {
+      "key": "s1-6",
+      "t": 37.81,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s1-6.jpg",
+      "sceneId": "s1",
+      "sceneLabel": "S1 · The hook: Software fails in messy reality",
+      "sceneTitle": "BUYING AI ≠ PAYING FOR AI · THE MISSING LINK",
+      "sceneStart": 0,
+      "sceneEnd": 48.57,
+      "line": "Buying AI and continuously paying for AI are not the same thing.",
+      "lineStart": 35.75,
+      "lineEnd": 39.87,
+      "shotKey": "S1-12",
+      "slide": "S1-THE-MISSING-LINK",
+      "shot": {
+        "framing": "A-roll: studio desk, crisp light, direct to camera",
+        "direction": "",
+        "visual": "aroll, quote-card, messy-systems-diagram, cost-question",
+        "feel": "curiosity + stakes: buying AI is not paying for AI",
+        "motion": "messy diagram draws, missing link pulses amber, cost question lands",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s1-6-sm.jpg"
+    },
+    {
+      "key": "s1-7",
+      "t": 43.89,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s1-7.jpg",
+      "sceneId": "s1",
+      "sceneLabel": "S1 · The hook: Software fails in messy reality",
+      "sceneTitle": "BUYING AI ≠ PAYING FOR AI · THE MISSING LINK",
+      "sceneStart": 0,
+      "sceneEnd": 48.57,
+      "line": "There is a missing link for FDEs in the enterprise — and is the cost of Forward Deployed Engineers even within reach for most organizations?",
+      "lineStart": 39.97,
+      "lineEnd": 47.82,
+      "shotKey": "S1-14",
+      "slide": "S1-THE-MISSING-LINK",
+      "shot": {
+        "framing": "A-roll: studio desk, crisp light, direct to camera",
+        "direction": "",
+        "visual": "aroll, quote-card, messy-systems-diagram, cost-question",
+        "feel": "curiosity + stakes: buying AI is not paying for AI",
+        "motion": "messy diagram draws, missing link pulses amber, cost question lands",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s1-7-sm.jpg"
+    },
+    {
+      "key": "s2-1",
+      "t": 50.06,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s2-1.jpg",
+      "first": true,
+      "sceneId": "s2",
+      "sceneLabel": "S2 · Palantir is moving too fast with FDEs",
+      "sceneTitle": "LOWER THIRD: Palantir Technologies (NASDAQ: PLTR) · DELIVERY PILOTS OPEN THE MAP",
+      "sceneStart": 48.57,
+      "sceneEnd": 95.25,
+      "line": "Look at Palantir Technologies.",
+      "lineStart": 49.11,
+      "lineEnd": 51.01,
+      "shotKey": "S2-18",
+      "slide": "S2-PALANTIR",
+      "shot": {
+        "framing": "A-roll + lower third (Palantir Technologies · NASDAQ: PLTR) + AIP callout",
+        "direction": "",
+        "visual": "aroll, lower-third-pltr, kitchen-contractor-analogy, speed-warning",
+        "feel": "urgency + caution: speed without prep burns money",
+        "motion": "speedometer climbs, map unfolds, small coin stacks appear",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s2-1-sm.jpg"
+    },
+    {
+      "key": "s2-2",
+      "t": 55.16,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s2-2.jpg",
+      "sceneId": "s2",
+      "sceneLabel": "S2 · Palantir is moving too fast with FDEs",
+      "sceneTitle": "LOWER THIRD: Palantir Technologies (NASDAQ: PLTR) · DELIVERY PILOTS OPEN THE MAP",
+      "sceneStart": 48.57,
+      "sceneEnd": 95.25,
+      "line": "They became a major player in enterprise AI with AIP, helping organizations move beyond chatbots into real operational decisions.",
+      "lineStart": 51.08,
+      "lineEnd": 59.23,
+      "shotKey": "S2-19",
+      "slide": "S2-PALANTIR",
+      "shot": {
+        "framing": "A-roll + lower third (Palantir Technologies · NASDAQ: PLTR) + AIP callout",
+        "direction": "",
+        "visual": "aroll, lower-third-pltr, kitchen-contractor-analogy, speed-warning",
+        "feel": "urgency + caution: speed without prep burns money",
+        "motion": "speedometer climbs, map unfolds, small coin stacks appear",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s2-2-sm.jpg"
+    },
+    {
+      "key": "s2-3",
+      "t": 61.23,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s2-3.jpg",
+      "sceneId": "s2",
+      "sceneLabel": "S2 · Palantir is moving too fast with FDEs",
+      "sceneTitle": "LOWER THIRD: Palantir Technologies (NASDAQ: PLTR) · DELIVERY PILOTS OPEN THE MAP",
+      "sceneStart": 48.57,
+      "sceneEnd": 95.25,
+      "line": "But Palantir is moving too fast with Forward Deployed Engineers.",
+      "lineStart": 59.31,
+      "lineEnd": 63.14,
+      "shotKey": "S2-21",
+      "slide": "S2-PALANTIR",
+      "shot": {
+        "framing": "A-roll + lower third (Palantir Technologies · NASDAQ: PLTR) + AIP callout",
+        "direction": "",
+        "visual": "aroll, lower-third-pltr, kitchen-contractor-analogy, speed-warning",
+        "feel": "urgency + caution: speed without prep burns money",
+        "motion": "speedometer climbs, map unfolds, small coin stacks appear",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s2-3-sm.jpg"
+    },
+    {
+      "key": "s2-4",
+      "t": 67.52,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s2-4.jpg",
+      "sceneId": "s2",
+      "sceneLabel": "S2 · Palantir is moving too fast with FDEs",
+      "sceneTitle": "LOWER THIRD: Palantir Technologies (NASDAQ: PLTR) · DELIVERY PILOTS OPEN THE MAP",
+      "sceneStart": 48.57,
+      "sceneEnd": 95.25,
+      "line": "We have contractor syndrome: even in your own kitchen, when you pay a contractor and things start changing, you want to watch them doing the work and stay involved.",
+      "lineStart": 63.24,
+      "lineEnd": 71.79,
+      "shotKey": "S2-23",
+      "slide": "S2-PALANTIR",
+      "shot": {
+        "framing": "A-roll + lower third (Palantir Technologies · NASDAQ: PLTR) + AIP callout",
+        "direction": "",
+        "visual": "aroll, lower-third-pltr, kitchen-contractor-analogy, speed-warning",
+        "feel": "urgency + caution: speed without prep burns money",
+        "motion": "speedometer climbs, map unfolds, small coin stacks appear",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s2-4-sm.jpg"
+    },
+    {
+      "key": "s2-5",
+      "t": 73.85,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s2-5.jpg",
+      "sceneId": "s2",
+      "sceneLabel": "S2 · Palantir is moving too fast with FDEs",
+      "sceneTitle": "LOWER THIRD: Palantir Technologies (NASDAQ: PLTR) · DELIVERY PILOTS OPEN THE MAP",
+      "sceneStart": 48.57,
+      "sceneEnd": 95.25,
+      "line": "FDEs spend money way too fast unless the prep work is done.",
+      "lineStart": 71.91,
+      "lineEnd": 75.79,
+      "shotKey": "S2-25",
+      "slide": "S2-PALANTIR",
+      "shot": {
+        "framing": "A-roll + lower third (Palantir Technologies · NASDAQ: PLTR) + AIP callout",
+        "direction": "",
+        "visual": "aroll, lower-third-pltr, kitchen-contractor-analogy, speed-warning",
+        "feel": "urgency + caution: speed without prep burns money",
+        "motion": "speedometer climbs, map unfolds, small coin stacks appear",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s2-5-sm.jpg"
+    },
+    {
+      "key": "s2-6",
+      "t": 79.77,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s2-6.jpg",
+      "sceneId": "s2",
+      "sceneLabel": "S2 · Palantir is moving too fast with FDEs",
+      "sceneTitle": "LOWER THIRD: Palantir Technologies (NASDAQ: PLTR) · DELIVERY PILOTS OPEN THE MAP",
+      "sceneStart": 48.57,
+      "sceneEnd": 95.25,
+      "line": "Debugging production isn't an easy sign-off process — value has to be signed off during the Delivery Pilot stage by the pilots themselves.",
+      "lineStart": 75.9,
+      "lineEnd": 83.64,
+      "shotKey": "S2-26",
+      "slide": "S2-PALANTIR",
+      "shot": {
+        "framing": "A-roll + lower third (Palantir Technologies · NASDAQ: PLTR) + AIP callout",
+        "direction": "",
+        "visual": "aroll, lower-third-pltr, kitchen-contractor-analogy, speed-warning",
+        "feel": "urgency + caution: speed without prep burns money",
+        "motion": "speedometer climbs, map unfolds, small coin stacks appear",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s2-6-sm.jpg"
+    },
+    {
+      "key": "s2-7",
+      "t": 85.96,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s2-7.jpg",
+      "sceneId": "s2",
+      "sceneLabel": "S2 · Palantir is moving too fast with FDEs",
+      "sceneTitle": "LOWER THIRD: Palantir Technologies (NASDAQ: PLTR) · DELIVERY PILOTS OPEN THE MAP",
+      "sceneStart": 48.57,
+      "sceneEnd": 95.25,
+      "line": "An FDE cannot work in a vacuum, discover on Monday, and deploy on Friday.",
+      "lineStart": 83.76,
+      "lineEnd": 88.16,
+      "shotKey": "S2-28",
+      "slide": "S2-PALANTIR",
+      "shot": {
+        "framing": "A-roll + lower third (Palantir Technologies · NASDAQ: PLTR) + AIP callout",
+        "direction": "",
+        "visual": "aroll, lower-third-pltr, kitchen-contractor-analogy, speed-warning",
+        "feel": "urgency + caution: speed without prep burns money",
+        "motion": "speedometer climbs, map unfolds, small coin stacks appear",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s2-7-sm.jpg"
+    },
+    {
+      "key": "s2-8",
+      "t": 89.03,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s2-8.jpg",
+      "sceneId": "s2",
+      "sceneLabel": "S2 · Palantir is moving too fast with FDEs",
+      "sceneTitle": "LOWER THIRD: Palantir Technologies (NASDAQ: PLTR) · DELIVERY PILOTS OPEN THE MAP",
+      "sceneStart": 48.57,
+      "sceneEnd": 95.25,
+      "line": "That is wishful thinking.",
+      "lineStart": 88.28,
+      "lineEnd": 89.78,
+      "shotKey": "S2-29",
+      "slide": "S2-PALANTIR",
+      "shot": {
+        "framing": "A-roll + lower third (Palantir Technologies · NASDAQ: PLTR) + AIP callout",
+        "direction": "",
+        "visual": "aroll, lower-third-pltr, kitchen-contractor-analogy, speed-warning",
+        "feel": "urgency + caution: speed without prep burns money",
+        "motion": "speedometer climbs, map unfolds, small coin stacks appear",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s2-8-sm.jpg"
+    },
+    {
+      "key": "s2-9",
+      "t": 92.19,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s2-9.jpg",
+      "sceneId": "s2",
+      "sceneLabel": "S2 · Palantir is moving too fast with FDEs",
+      "sceneTitle": "LOWER THIRD: Palantir Technologies (NASDAQ: PLTR) · DELIVERY PILOTS OPEN THE MAP",
+      "sceneStart": 48.57,
+      "sceneEnd": 95.25,
+      "line": "In the real world, Delivery Pilots open the map and spend money in small increments.",
+      "lineStart": 89.9,
+      "lineEnd": 94.48,
+      "shotKey": "S2-30",
+      "slide": "S2-DELIVERY-PILOTS",
+      "shot": {
+        "framing": "A-roll + lower third (Palantir Technologies · NASDAQ: PLTR) + AIP callout",
+        "direction": "",
+        "visual": "aroll, lower-third-pltr, kitchen-contractor-analogy, speed-warning",
+        "feel": "urgency + caution: speed without prep burns money",
+        "motion": "speedometer climbs, map unfolds, small coin stacks appear",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s2-9-sm.jpg"
+    },
+    {
+      "key": "s3-1",
+      "t": 97.59,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s3-1.jpg",
+      "first": true,
+      "sceneId": "s3",
+      "sceneLabel": "S3 · What FDEs do & Why the role exists",
+      "sceneTitle": "MULTIPLE HATS · AI HANDLES INTEGRATION & ADMIN · HIGH TECH + HIGH TOUCH",
+      "sceneStart": 95.25,
+      "sceneEnd": 145.07,
+      "line": "So what does a Forward Deployed Engineer actually do, in plain terms?",
+      "lineStart": 95.8,
+      "lineEnd": 99.38,
+      "shotKey": "S3-34",
+      "slide": "S3-THE-ROLE",
+      "shot": {
+        "framing": "A-roll + 4-pillar grid + Why cards",
+        "direction": "",
+        "visual": "aroll, four-pillars, github-vs-company-repo, high-tech-high-touch",
+        "feel": "clarity: multiple hats, high tech + high touch",
+        "motion": "four pillars pop in, repo panels slide, high-touch line connects",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s3-1-sm.jpg"
+    },
+    {
+      "key": "s3-2",
+      "t": 102.21,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s3-2.jpg",
+      "sceneId": "s3",
+      "sceneLabel": "S3 · What FDEs do & Why the role exists",
+      "sceneTitle": "MULTIPLE HATS · AI HANDLES INTEGRATION & ADMIN · HIGH TECH + HIGH TOUCH",
+      "sceneStart": 95.25,
+      "sceneEnd": 145.07,
+      "line": "Like DevOps in the past, an FDE wears multiple hats — and skill expectations keep rising.",
+      "lineStart": 99.48,
+      "lineEnd": 104.93,
+      "shotKey": "S3-35",
+      "slide": "S3-THE-ROLE",
+      "shot": {
+        "framing": "A-roll + 4-pillar grid + Why cards",
+        "direction": "",
+        "visual": "aroll, four-pillars, github-vs-company-repo, high-tech-high-touch",
+        "feel": "clarity: multiple hats, high tech + high touch",
+        "motion": "four pillars pop in, repo panels slide, high-touch line connects",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s3-2-sm.jpg"
+    },
+    {
+      "key": "s3-3",
+      "t": 109.69,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s3-3.jpg",
+      "sceneId": "s3",
+      "sceneLabel": "S3 · What FDEs do & Why the role exists",
+      "sceneTitle": "MULTIPLE HATS · AI HANDLES INTEGRATION & ADMIN · HIGH TECH + HIGH TOUCH",
+      "sceneStart": 95.25,
+      "sceneEnd": 145.07,
+      "line": "First, they connect the dots: working in your own clean GitHub repo is easy, but inside a real company you have to plug into existing systems every single day.",
+      "lineStart": 105.04,
+      "lineEnd": 114.35,
+      "shotKey": "S3-38",
+      "slide": "S3-THE-ROLE",
+      "shot": {
+        "framing": "A-roll + 4-pillar grid + Why cards",
+        "direction": "",
+        "visual": "aroll, four-pillars, github-vs-company-repo, high-tech-high-touch",
+        "feel": "clarity: multiple hats, high tech + high touch",
+        "motion": "four pillars pop in, repo panels slide, high-touch line connects",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s3-3-sm.jpg"
+    },
+    {
+      "key": "s3-4",
+      "t": 118.51,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s3-4.jpg",
+      "sceneId": "s3",
+      "sceneLabel": "S3 · What FDEs do & Why the role exists",
+      "sceneTitle": "MULTIPLE HATS · AI HANDLES INTEGRATION & ADMIN · HIGH TECH + HIGH TOUCH",
+      "sceneStart": 95.25,
+      "sceneEnd": 145.07,
+      "line": "Today AI handles much of that integration and admin work, breaking down old silos so teams focus on value rather than red tape.",
+      "lineStart": 114.49,
+      "lineEnd": 122.53,
+      "shotKey": "S3-40",
+      "slide": "S3-THE-ROLE",
+      "shot": {
+        "framing": "A-roll + 4-pillar grid + Why cards",
+        "direction": "",
+        "visual": "aroll, four-pillars, github-vs-company-repo, high-tech-high-touch",
+        "feel": "clarity: multiple hats, high tech + high touch",
+        "motion": "four pillars pop in, repo panels slide, high-touch line connects",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s3-4-sm.jpg"
+    },
+    {
+      "key": "s3-5",
+      "t": 126.01,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s3-5.jpg",
+      "sceneId": "s3",
+      "sceneLabel": "S3 · What FDEs do & Why the role exists",
+      "sceneTitle": "MULTIPLE HATS · AI HANDLES INTEGRATION & ADMIN · HIGH TECH + HIGH TOUCH",
+      "sceneStart": 95.25,
+      "sceneEnd": 145.07,
+      "line": "Second, they try ideas fast: not limited by what a team already knows, but driven by the courage to test something new.",
+      "lineStart": 122.68,
+      "lineEnd": 129.33,
+      "shotKey": "S3-42",
+      "slide": "S3-FOUR-PILLARS",
+      "shot": {
+        "framing": "A-roll + 4-pillar grid + Why cards",
+        "direction": "",
+        "visual": "aroll, four-pillars, github-vs-company-repo, high-tech-high-touch",
+        "feel": "clarity: multiple hats, high tech + high touch",
+        "motion": "four pillars pop in, repo panels slide, high-touch line connects",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s3-5-sm.jpg"
+    },
+    {
+      "key": "s3-6",
+      "t": 132.2,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s3-6.jpg",
+      "sceneId": "s3",
+      "sceneLabel": "S3 · What FDEs do & Why the role exists",
+      "sceneTitle": "MULTIPLE HATS · AI HANDLES INTEGRATION & ADMIN · HIGH TECH + HIGH TOUCH",
+      "sceneStart": 95.25,
+      "sceneEnd": 145.07,
+      "line": "Third, they fix problems on the spot with AI instead of waiting to ship a fix back from the factory.",
+      "lineStart": 129.45,
+      "lineEnd": 134.95,
+      "shotKey": "S3-44",
+      "slide": "S3-FOUR-PILLARS",
+      "shot": {
+        "framing": "A-roll + 4-pillar grid + Why cards",
+        "direction": "",
+        "visual": "aroll, four-pillars, github-vs-company-repo, high-tech-high-touch",
+        "feel": "clarity: multiple hats, high tech + high touch",
+        "motion": "four pillars pop in, repo panels slide, high-touch line connects",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s3-6-sm.jpg"
+    },
+    {
+      "key": "s3-7",
+      "t": 136.55,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s3-7.jpg",
+      "sceneId": "s3",
+      "sceneLabel": "S3 · What FDEs do & Why the role exists",
+      "sceneTitle": "MULTIPLE HATS · AI HANDLES INTEGRATION & ADMIN · HIGH TECH + HIGH TOUCH",
+      "sceneStart": 95.25,
+      "sceneEnd": 145.07,
+      "line": "Fourth, they share what they learn so everyone contributes.",
+      "lineStart": 135.08,
+      "lineEnd": 138.01,
+      "shotKey": "S3-46",
+      "slide": "S3-FOUR-PILLARS",
+      "shot": {
+        "framing": "A-roll + 4-pillar grid + Why cards",
+        "direction": "",
+        "visual": "aroll, four-pillars, github-vs-company-repo, high-tech-high-touch",
+        "feel": "clarity: multiple hats, high tech + high touch",
+        "motion": "four pillars pop in, repo panels slide, high-touch line connects",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s3-7-sm.jpg"
+    },
+    {
+      "key": "s3-8",
+      "t": 141.2,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s3-8.jpg",
+      "sceneId": "s3",
+      "sceneLabel": "S3 · What FDEs do & Why the role exists",
+      "sceneTitle": "MULTIPLE HATS · AI HANDLES INTEGRATION & ADMIN · HIGH TECH + HIGH TOUCH",
+      "sceneStart": 95.25,
+      "sceneEnd": 145.07,
+      "line": "Delivery Pilots test safely first, while FDEs work in the live system — high tech meets high touch.",
+      "lineStart": 138.12,
+      "lineEnd": 144.28,
+      "shotKey": "S3-47",
+      "slide": "S3-FOUR-PILLARS",
+      "shot": {
+        "framing": "A-roll + 4-pillar grid + Why cards",
+        "direction": "",
+        "visual": "aroll, four-pillars, github-vs-company-repo, high-tech-high-touch",
+        "feel": "clarity: multiple hats, high tech + high touch",
+        "motion": "four pillars pop in, repo panels slide, high-touch line connects",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s3-8-sm.jpg"
+    },
+    {
+      "key": "s4-1",
+      "t": 146.12,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s4-1.jpg",
+      "first": true,
+      "sceneId": "s4",
+      "sceneLabel": "S4 · How they work: Human Backpropagation & 5-Step Loop",
+      "sceneTitle": "LISTEN → BUILD → DEPLOY → OBSERVE → FEED BACK",
+      "sceneStart": 145.07,
+      "sceneEnd": 190.35,
+      "line": "How do they operate?",
+      "lineStart": 145.61,
+      "lineEnd": 146.63,
+      "shotKey": "S4-51",
+      "slide": "S4-HOW-THEY-WORK",
+      "shot": {
+        "framing": "A-roll + flow SVG + 5-step loop + Traits checklist",
+        "direction": "",
+        "visual": "aroll, flow-svg, loop-diagram, traits-list",
+        "feel": "trust through a tight loop",
+        "motion": "loop draws node by node, backprop curve traces, traits check off",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s4-1-sm.jpg"
+    },
+    {
+      "key": "s4-2",
+      "t": 150.67,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s4-2.jpg",
+      "sceneId": "s4",
+      "sceneLabel": "S4 · How they work: Human Backpropagation & 5-Step Loop",
+      "sceneTitle": "LISTEN → BUILD → DEPLOY → OBSERVE → FEED BACK",
+      "sceneStart": 145.07,
+      "sceneEnd": 190.35,
+      "line": "An FDE isn't free to implement on a closed map — an idea that sounds great in theory doesn't survive reality unless it is planned well.",
+      "lineStart": 146.73,
+      "lineEnd": 154.61,
+      "shotKey": "S4-53",
+      "slide": "S4-HOW-THEY-WORK",
+      "shot": {
+        "framing": "A-roll + flow SVG + 5-step loop + Traits checklist",
+        "direction": "",
+        "visual": "aroll, flow-svg, loop-diagram, traits-list",
+        "feel": "trust through a tight loop",
+        "motion": "loop draws node by node, backprop curve traces, traits check off",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s4-2-sm.jpg"
+    },
+    {
+      "key": "s4-3",
+      "t": 158.68,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s4-3.jpg",
+      "sceneId": "s4",
+      "sceneLabel": "S4 · How they work: Human Backpropagation & 5-Step Loop",
+      "sceneTitle": "LISTEN → BUILD → DEPLOY → OBSERVE → FEED BACK",
+      "sceneStart": 145.07,
+      "sceneEnd": 190.35,
+      "line": "Forward Deployed Engineering is the human equivalent of backpropagation: collapsing the feedback loop and keeping secure, adapt, and train at the core.",
+      "lineStart": 154.75,
+      "lineEnd": 162.6,
+      "shotKey": "S4-54",
+      "slide": "S4-HOW-THEY-WORK",
+      "shot": {
+        "framing": "A-roll + flow SVG + 5-step loop + Traits checklist",
+        "direction": "",
+        "visual": "aroll, flow-svg, loop-diagram, traits-list",
+        "feel": "trust through a tight loop",
+        "motion": "loop draws node by node, backprop curve traces, traits check off",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s4-3-sm.jpg"
+    },
+    {
+      "key": "s4-4",
+      "t": 163.74,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s4-4.jpg",
+      "sceneId": "s4",
+      "sceneLabel": "S4 · How they work: Human Backpropagation & 5-Step Loop",
+      "sceneTitle": "LISTEN → BUILD → DEPLOY → OBSERVE → FEED BACK",
+      "sceneStart": 145.07,
+      "sceneEnd": 190.35,
+      "line": "The operators are the Delivery Pilots.",
+      "lineStart": 162.7,
+      "lineEnd": 164.77,
+      "shotKey": "S4-56",
+      "slide": "S4-HOW-THEY-WORK",
+      "shot": {
+        "framing": "A-roll + flow SVG + 5-step loop + Traits checklist",
+        "direction": "",
+        "visual": "aroll, flow-svg, loop-diagram, traits-list",
+        "feel": "trust through a tight loop",
+        "motion": "loop draws node by node, backprop curve traces, traits check off",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s4-4-sm.jpg"
+    },
+    {
+      "key": "s4-5",
+      "t": 172.75,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s4-5.jpg",
+      "sceneId": "s4",
+      "sceneLabel": "S4 · How they work: Human Backpropagation & 5-Step Loop",
+      "sceneTitle": "LISTEN → BUILD → DEPLOY → OBSERVE → FEED BACK",
+      "sceneStart": 145.07,
+      "sceneEnd": 190.35,
+      "line": "Every engagement runs a tight five-step loop: Listen to operators to uncover the real bottleneck; Build integrations directly against their environment; Deploy this week, not next quarter; Observe live edge cases and trust gaps; and Feed back patterns to core engineering.",
+      "lineStart": 164.88,
+      "lineEnd": 180.61,
+      "shotKey": "S4-58",
+      "slide": "S4-THE-5-STEP-LOOP",
+      "shot": {
+        "framing": "A-roll + flow SVG + 5-step loop + Traits checklist",
+        "direction": "",
+        "visual": "aroll, flow-svg, loop-diagram, traits-list",
+        "feel": "trust through a tight loop",
+        "motion": "loop draws node by node, backprop curve traces, traits check off",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s4-5-sm.jpg"
+    },
+    {
+      "key": "s4-6",
+      "t": 181.18,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s4-6.jpg",
+      "sceneId": "s4",
+      "sceneLabel": "S4 · How they work: Human Backpropagation & 5-Step Loop",
+      "sceneTitle": "LISTEN → BUILD → DEPLOY → OBSERVE → FEED BACK",
+      "sceneStart": 145.07,
+      "sceneEnd": 190.35,
+      "line": "Who does this well?",
+      "lineStart": 180.72,
+      "lineEnd": 181.64,
+      "shotKey": "S4-61",
+      "slide": "S4-TRAITS",
+      "shot": {
+        "framing": "A-roll + flow SVG + 5-step loop + Traits checklist",
+        "direction": "",
+        "visual": "aroll, flow-svg, loop-diagram, traits-list",
+        "feel": "trust through a tight loop",
+        "motion": "loop draws node by node, backprop curve traces, traits check off",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s4-6-sm.jpg"
+    },
+    {
+      "key": "s4-7",
+      "t": 185.67,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s4-7.jpg",
+      "sceneId": "s4",
+      "sceneLabel": "S4 · How they work: Human Backpropagation & 5-Step Loop",
+      "sceneTitle": "LISTEN → BUILD → DEPLOY → OBSERVE → FEED BACK",
+      "sceneStart": 145.07,
+      "sceneEnd": 190.35,
+      "line": "Builders comfortable with ambiguity, who talk to humans not just terminals, have a bias to ship, full-stack curiosity, and close the loop.",
+      "lineStart": 181.75,
+      "lineEnd": 189.59,
+      "shotKey": "S4-62",
+      "slide": "S4-TRAITS",
+      "shot": {
+        "framing": "A-roll + flow SVG + 5-step loop + Traits checklist",
+        "direction": "",
+        "visual": "aroll, flow-svg, loop-diagram, traits-list",
+        "feel": "trust through a tight loop",
+        "motion": "loop draws node by node, backprop curve traces, traits check off",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s4-7-sm.jpg"
+    },
+    {
+      "key": "s5-1",
+      "t": 201.31,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s5-1.jpg",
+      "first": true,
+      "sceneId": "s5",
+      "sceneLabel": "S5 · Delivery Pilots vs FDEs & Small-Increment Spending",
+      "sceneTitle": "FOCUS ON VALUE (OPEX ≠ CAPEX) · OTHER END OF THE J-CURVE",
+      "sceneStart": 190.35,
+      "sceneEnd": 229.32,
+      "line": "Look at how FDEs differ from adjacent roles: Core Product Engineers build generalizable features on a sprint roadmap, Solutions Architects design pre-sales fit, Delivery Pilots test AI and integration use cases in small, bounded increments to prove ROI and safety before scaling spend, and Forward Deployed Engineers ship live production code embedded with the customer.",
+      "lineStart": 190.88,
+      "lineEnd": 211.73,
+      "shotKey": "S5-68",
+      "slide": "S5-ROLE-COMPARISON",
+      "shot": {
+        "framing": "A-roll + comparison table + incremental spend bar",
+        "direction": "",
+        "visual": "aroll, role-comparison-table, incremental-spend",
+        "feel": "objective comparison, hope on the J-curve",
+        "motion": "comparison columns fill, spend bar grows in increments, J-curve draws",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s5-1-sm.jpg"
+    },
+    {
+      "key": "s5-2",
+      "t": 217.36,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s5-2.jpg",
+      "sceneId": "s5",
+      "sceneLabel": "S5 · Delivery Pilots vs FDEs & Small-Increment Spending",
+      "sceneTitle": "FOCUS ON VALUE (OPEX ≠ CAPEX) · OTHER END OF THE J-CURVE",
+      "sceneStart": 190.35,
+      "sceneEnd": 229.32,
+      "line": "Rather than chasing pure speed, an FDE needs to slow down and focus on why a new deployment creates value — because new AI systems run on ongoing OpEx, not one-time CapEx.",
+      "lineStart": 211.83,
+      "lineEnd": 222.88,
+      "shotKey": "S5-72",
+      "slide": "S5-SMALL-INCREMENTS",
+      "shot": {
+        "framing": "A-roll + comparison table + incremental spend bar",
+        "direction": "",
+        "visual": "aroll, role-comparison-table, incremental-spend",
+        "feel": "objective comparison, hope on the J-curve",
+        "motion": "comparison columns fill, spend bar grows in increments, J-curve draws",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s5-2-sm.jpg"
+    },
+    {
+      "key": "s5-3",
+      "t": 225.76,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s5-3.jpg",
+      "sceneId": "s5",
+      "sceneLabel": "S5 · Delivery Pilots vs FDEs & Small-Increment Spending",
+      "sceneTitle": "FOCUS ON VALUE (OPEX ≠ CAPEX) · OTHER END OF THE J-CURVE",
+      "sceneStart": 190.35,
+      "sceneEnd": 229.32,
+      "line": "That's why FDEs sit on the other end of the J-curve: emerging right now, which gives real hope.",
+      "lineStart": 222.97,
+      "lineEnd": 228.55,
+      "shotKey": "S5-74",
+      "slide": "S5-THE-J-CURVE",
+      "shot": {
+        "framing": "A-roll + comparison table + incremental spend bar",
+        "direction": "",
+        "visual": "aroll, role-comparison-table, incremental-spend",
+        "feel": "objective comparison, hope on the J-curve",
+        "motion": "comparison columns fill, spend bar grows in increments, J-curve draws",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s5-3-sm.jpg"
+    },
+    {
+      "key": "s6-1",
+      "t": 233.81,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s6-1.jpg",
+      "first": true,
+      "sceneId": "s6",
+      "sceneLabel": "S6 · AI-Age context & Call to action",
+      "sceneTitle": "VALUE RECOGNITION SPECIALIST · BRIDGE AI TO EXECUTION",
+      "sceneStart": 229.32,
+      "sceneEnd": 273.84,
+      "line": "McKinsey's research shows AI's real value comes from redesigning whole workflows around people and agents — the exact job of an FDE.",
+      "lineStart": 229.84,
+      "lineEnd": 237.79,
+      "shotKey": "S6-78",
+      "slide": "S6-AI-AGE-CONTEXT",
+      "shot": {
+        "framing": "A-roll + end card",
+        "direction": "",
+        "visual": "endscreen, mckinsey-callout, archetype-a3",
+        "feel": "opportunity + invitation",
+        "motion": "workflow nodes connect, wage bars rise, archetype badges snap, end card holds",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s6-1-sm.jpg"
+    },
+    {
+      "key": "s6-2",
+      "t": 242.63,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s6-2.jpg",
+      "sceneId": "s6",
+      "sceneLabel": "S6 · AI-Age context & Call to action",
+      "sceneTitle": "VALUE RECOGNITION SPECIALIST · BRIDGE AI TO EXECUTION",
+      "sceneStart": 229.32,
+      "sceneEnd": 273.84,
+      "line": "And PwC reports a 56 percent average wage premium for AI-fluent roles, rewarding engineers who bridge AI capability to real-world execution.",
+      "lineStart": 237.89,
+      "lineEnd": 247.36,
+      "shotKey": "S6-80",
+      "slide": "S6-THE-PREMIUM",
+      "shot": {
+        "framing": "A-roll + end card",
+        "direction": "",
+        "visual": "endscreen, mckinsey-callout, archetype-a3",
+        "feel": "opportunity + invitation",
+        "motion": "workflow nodes connect, wage bars rise, archetype badges snap, end card holds",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s6-2-sm.jpg"
+    },
+    {
+      "key": "s6-3",
+      "t": 252.64,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s6-3.jpg",
+      "sceneId": "s6",
+      "sceneLabel": "S6 · AI-Age context & Call to action",
+      "sceneTitle": "VALUE RECOGNITION SPECIALIST · BRIDGE AI TO EXECUTION",
+      "sceneStart": 229.32,
+      "sceneEnd": 273.84,
+      "line": "As expectations rise, building pilots becomes even more important, and the Forward Deployed Engineer has to operate as a value recognition specialist inside the company.",
+      "lineStart": 247.44,
+      "lineEnd": 257.84,
+      "shotKey": "S6-83",
+      "slide": "S6-YOUR-NEXT-MOVE",
+      "shot": {
+        "framing": "A-roll + end card",
+        "direction": "",
+        "visual": "endscreen, mckinsey-callout, archetype-a3",
+        "feel": "opportunity + invitation",
+        "motion": "workflow nodes connect, wage bars rise, archetype badges snap, end card holds",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s6-3-sm.jpg"
+    },
+    {
+      "key": "s6-4",
+      "t": 261.31,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s6-4.jpg",
+      "sceneId": "s6",
+      "sceneLabel": "S6 · AI-Age context & Call to action",
+      "sceneTitle": "VALUE RECOGNITION SPECIALIST · BRIDGE AI TO EXECUTION",
+      "sceneStart": 229.32,
+      "sceneEnd": 273.84,
+      "line": "Do you want to learn the new roles coming up with AI — like the AI Implementer / Forward-Deployed Builder, one of the six resilient archetypes?",
+      "lineStart": 257.88,
+      "lineEnd": 264.73,
+      "shotKey": "S6-85",
+      "slide": "S6-YOUR-NEXT-MOVE",
+      "shot": {
+        "framing": "A-roll + end card",
+        "direction": "",
+        "visual": "endscreen, mckinsey-callout, archetype-a3",
+        "feel": "opportunity + invitation",
+        "motion": "workflow nodes connect, wage bars rise, archetype badges snap, end card holds",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s6-4-sm.jpg"
+    },
+    {
+      "key": "s6-5",
+      "t": 267.13,
+      "kind": "sentence",
+      "img": "/video/frames/initial-format-v1/s6-5.jpg",
+      "sceneId": "s6",
+      "sceneLabel": "S6 · AI-Age context & Call to action",
+      "sceneTitle": "VALUE RECOGNITION SPECIALIST · BRIDGE AI TO EXECUTION",
+      "sceneStart": 229.32,
+      "sceneEnd": 273.84,
+      "line": "Tell me in the comments whether you'd start with a Delivery Pilot or jump straight to an FDE.",
+      "lineStart": 264.73,
+      "lineEnd": 269.53,
+      "shotKey": "S6-87",
+      "slide": "S6-YOUR-NEXT-MOVE",
+      "shot": {
+        "framing": "A-roll + end card",
+        "direction": "",
+        "visual": "endscreen, mckinsey-callout, archetype-a3",
+        "feel": "opportunity + invitation",
+        "motion": "workflow nodes connect, wage bars rise, archetype badges snap, end card holds",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/s6-5-sm.jpg"
+    },
+    {
+      "key": "end",
+      "t": 273.74,
+      "kind": "end",
+      "img": "/video/frames/initial-format-v1/end.jpg",
+      "sceneId": "s6",
+      "sceneLabel": "S6 · AI-Age context & Call to action",
+      "sceneTitle": "VALUE RECOGNITION SPECIALIST · BRIDGE AI TO EXECUTION",
+      "sceneStart": 229.32,
+      "sceneEnd": 273.84,
+      "line": "",
+      "lineStart": 273.84,
+      "lineEnd": 273.84,
+      "shotKey": "end",
+      "slide": "outro",
+      "shot": {
+        "framing": "A-roll + end card",
+        "direction": "",
+        "visual": "endscreen, mckinsey-callout, archetype-a3",
+        "feel": "opportunity + invitation",
+        "motion": "workflow nodes connect, wage bars rise, archetype badges snap, end card holds",
+        "broll": []
+      },
+      "thumb": "/video/frames/initial-format-v1/end-sm.jpg"
+    }
+  ],
+  "captions": [
+    {
+      "start": 0.56,
+      "end": 2.44,
+      "text": "Software doesn't fail in the demo.",
+      "words": [
+        {
+          "w": "Software",
+          "s": 0.56,
+          "e": 0.96
+        },
+        {
+          "w": "doesn't",
+          "s": 0.96,
+          "e": 1.25
+        },
+        {
+          "w": "fail",
+          "s": 1.25,
+          "e": 1.57
+        },
+        {
+          "w": "in",
+          "s": 1.57,
+          "e": 1.65
+        },
+        {
+          "w": "the",
+          "s": 1.65,
+          "e": 1.74
+        },
+        {
+          "w": "demo.",
+          "s": 1.74,
+          "e": 2.39
+        }
+      ],
+      "scene": "S1"
+    },
+    {
+      "start": 2.51,
+      "end": 5.59,
+      "text": "It fails in the customer's messy, specific reality.",
+      "words": [
+        {
+          "w": "It",
+          "s": 2.51,
+          "e": 2.69
+        },
+        {
+          "w": "fails",
+          "s": 2.69,
+          "e": 3.08
+        },
+        {
+          "w": "in",
+          "s": 3.08,
+          "e": 3.15
+        },
+        {
+          "w": "the",
+          "s": 3.15,
+          "e": 3.24
+        },
+        {
+          "w": "customer's",
+          "s": 3.24,
+          "e": 3.76
+        },
+        {
+          "w": "messy,",
+          "s": 3.76,
+          "e": 4.06
+        },
+        {
+          "w": "specific",
+          "s": 4.11,
+          "e": 4.64
+        },
+        {
+          "w": "reality.",
+          "s": 4.64,
+          "e": 5.54
+        }
+      ],
+      "scene": "S1"
+    },
+    {
+      "start": 5.66,
+      "end": 11.33,
+      "text": "Complex organizations — hospitals, banks, governments, industrial operators — have data scattered",
+      "words": [
+        {
+          "w": "Complex",
+          "s": 5.66,
+          "e": 6.16
+        },
+        {
+          "w": "organizations",
+          "s": 6.16,
+          "e": 7.11
+        },
+        {
+          "w": "—",
+          "s": 7.11,
+          "e": 7.11
+        },
+        {
+          "w": "hospitals,",
+          "s": 7.19,
+          "e": 7.79
+        },
+        {
+          "w": "banks,",
+          "s": 7.84,
+          "e": 8.21
+        },
+        {
+          "w": "governments,",
+          "s": 8.26,
+          "e": 8.79
+        },
+        {
+          "w": "industrial",
+          "s": 8.84,
+          "e": 9.44
+        },
+        {
+          "w": "operators",
+          "s": 9.44,
+          "e": 10.29
+        },
+        {
+          "w": "—",
+          "s": 10.29,
+          "e": 10.29
+        },
+        {
+          "w": "have",
+          "s": 10.36,
+          "e": 10.56
+        },
+        {
+          "w": "data",
+          "s": 10.56,
+          "e": 10.91
+        },
+        {
+          "w": "scattered",
+          "s": 10.91,
+          "e": 11.28
+        }
+      ],
+      "scene": "S1"
+    },
+    {
+      "start": 11.28,
+      "end": 13.84,
+      "text": "across silos and decades-old systems.",
+      "words": [
+        {
+          "w": "across",
+          "s": 11.28,
+          "e": 11.57
+        },
+        {
+          "w": "silos",
+          "s": 11.57,
+          "e": 12.09
+        },
+        {
+          "w": "and",
+          "s": 12.09,
+          "e": 12.21
+        },
+        {
+          "w": "decades-old",
+          "s": 12.21,
+          "e": 12.89
+        },
+        {
+          "w": "systems.",
+          "s": 12.89,
+          "e": 13.79
+        }
+      ],
+      "scene": "S1"
+    },
+    {
+      "start": 13.89,
+      "end": 16.6,
+      "text": "In the new world of AI, the sales pitch says we can",
+      "words": [
+        {
+          "w": "In",
+          "s": 13.89,
+          "e": 13.98
+        },
+        {
+          "w": "the",
+          "s": 13.98,
+          "e": 14.07
+        },
+        {
+          "w": "new",
+          "s": 14.07,
+          "e": 14.24
+        },
+        {
+          "w": "world",
+          "s": 14.24,
+          "e": 14.5
+        },
+        {
+          "w": "of",
+          "s": 14.5,
+          "e": 14.59
+        },
+        {
+          "w": "AI,",
+          "s": 14.59,
+          "e": 15.07
+        },
+        {
+          "w": "the",
+          "s": 15.14,
+          "e": 15.28
+        },
+        {
+          "w": "sales",
+          "s": 15.28,
+          "e": 15.7
+        },
+        {
+          "w": "pitch",
+          "s": 15.7,
+          "e": 15.99
+        },
+        {
+          "w": "says",
+          "s": 15.99,
+          "e": 16.24
+        },
+        {
+          "w": "we",
+          "s": 16.24,
+          "e": 16.37
+        },
+        {
+          "w": "can",
+          "s": 16.37,
+          "e": 16.55
+        }
+      ],
+      "scene": "S1"
+    },
+    {
+      "start": 16.55,
+      "end": 20.57,
+      "text": "fix the data, redeploy, lower the cost of change, and cut through",
+      "words": [
+        {
+          "w": "fix",
+          "s": 16.55,
+          "e": 16.82
+        },
+        {
+          "w": "the",
+          "s": 16.82,
+          "e": 16.92
+        },
+        {
+          "w": "data,",
+          "s": 16.92,
+          "e": 17.47
+        },
+        {
+          "w": "redeploy,",
+          "s": 17.6,
+          "e": 18.27
+        },
+        {
+          "w": "lower",
+          "s": 18.34,
+          "e": 18.63
+        },
+        {
+          "w": "the",
+          "s": 18.63,
+          "e": 18.72
+        },
+        {
+          "w": "cost",
+          "s": 18.72,
+          "e": 18.98
+        },
+        {
+          "w": "of",
+          "s": 18.98,
+          "e": 19.1
+        },
+        {
+          "w": "change,",
+          "s": 19.1,
+          "e": 19.79
+        },
+        {
+          "w": "and",
+          "s": 19.89,
+          "e": 20.02
+        },
+        {
+          "w": "cut",
+          "s": 20.02,
+          "e": 20.27
+        },
+        {
+          "w": "through",
+          "s": 20.27,
+          "e": 20.52
+        }
+      ],
+      "scene": "S1"
+    },
+    {
+      "start": 20.52,
+      "end": 25.61,
+      "text": "red tape with a Forward Deployed Engineer: part engineer, part consultant, part",
+      "words": [
+        {
+          "w": "red",
+          "s": 20.52,
+          "e": 20.75
+        },
+        {
+          "w": "tape",
+          "s": 20.75,
+          "e": 21.08
+        },
+        {
+          "w": "with",
+          "s": 21.08,
+          "e": 21.2
+        },
+        {
+          "w": "a",
+          "s": 21.2,
+          "e": 21.28
+        },
+        {
+          "w": "Forward",
+          "s": 21.28,
+          "e": 21.67
+        },
+        {
+          "w": "Deployed",
+          "s": 21.67,
+          "e": 22.03
+        },
+        {
+          "w": "Engineer:",
+          "s": 22.03,
+          "e": 22.99
+        },
+        {
+          "w": "part",
+          "s": 23.07,
+          "e": 23.34
+        },
+        {
+          "w": "engineer,",
+          "s": 23.34,
+          "e": 23.94
+        },
+        {
+          "w": "part",
+          "s": 24.02,
+          "e": 24.34
+        },
+        {
+          "w": "consultant,",
+          "s": 24.34,
+          "e": 25.12
+        },
+        {
+          "w": "part",
+          "s": 25.22,
+          "e": 25.55
+        }
+      ],
+      "scene": "S1"
+    },
+    {
+      "start": 25.55,
+      "end": 28.22,
+      "text": "firefighter living inside the customer's world.",
+      "words": [
+        {
+          "w": "firefighter",
+          "s": 25.55,
+          "e": 26.19
+        },
+        {
+          "w": "living",
+          "s": 26.19,
+          "e": 26.45
+        },
+        {
+          "w": "inside",
+          "s": 26.45,
+          "e": 26.83
+        },
+        {
+          "w": "the",
+          "s": 26.83,
+          "e": 26.92
+        },
+        {
+          "w": "customer's",
+          "s": 26.92,
+          "e": 27.43
+        },
+        {
+          "w": "world.",
+          "s": 27.43,
+          "e": 28.17
+        }
+      ],
+      "scene": "S1"
+    },
+    {
+      "start": 28.27,
+      "end": 32.88,
+      "text": "Yet globally, Forward Deployed Engineers are still a tiny fraction of enterprises",
+      "words": [
+        {
+          "w": "Yet",
+          "s": 28.27,
+          "e": 28.47
+        },
+        {
+          "w": "globally,",
+          "s": 28.47,
+          "e": 28.99
+        },
+        {
+          "w": "Forward",
+          "s": 29.08,
+          "e": 29.42
+        },
+        {
+          "w": "Deployed",
+          "s": 29.42,
+          "e": 29.78
+        },
+        {
+          "w": "Engineers",
+          "s": 29.78,
+          "e": 30.39
+        },
+        {
+          "w": "are",
+          "s": 30.39,
+          "e": 30.49
+        },
+        {
+          "w": "still",
+          "s": 30.49,
+          "e": 30.75
+        },
+        {
+          "w": "a",
+          "s": 30.75,
+          "e": 30.86
+        },
+        {
+          "w": "tiny",
+          "s": 30.86,
+          "e": 31.28
+        },
+        {
+          "w": "fraction",
+          "s": 31.28,
+          "e": 31.7
+        },
+        {
+          "w": "of",
+          "s": 31.7,
+          "e": 31.79
+        },
+        {
+          "w": "enterprises",
+          "s": 31.79,
+          "e": 32.83
+        }
+      ],
+      "scene": "S1"
+    },
+    {
+      "start": 32.83,
+      "end": 35.72,
+      "text": "— nowhere near the penetration of classical roles.",
+      "words": [
+        {
+          "w": "—",
+          "s": 32.83,
+          "e": 32.83
+        },
+        {
+          "w": "nowhere",
+          "s": 32.92,
+          "e": 33.27
+        },
+        {
+          "w": "near",
+          "s": 33.27,
+          "e": 33.45
+        },
+        {
+          "w": "the",
+          "s": 33.45,
+          "e": 33.54
+        },
+        {
+          "w": "penetration",
+          "s": 33.54,
+          "e": 34.23
+        },
+        {
+          "w": "of",
+          "s": 34.23,
+          "e": 34.32
+        },
+        {
+          "w": "classical",
+          "s": 34.32,
+          "e": 34.82
+        },
+        {
+          "w": "roles.",
+          "s": 34.82,
+          "e": 35.67
+        }
+      ],
+      "scene": "S1"
+    },
+    {
+      "start": 35.75,
+      "end": 39.92,
+      "text": "Buying AI and continuously paying for AI are not the same thing.",
+      "words": [
+        {
+          "w": "Buying",
+          "s": 35.75,
+          "e": 36.08
+        },
+        {
+          "w": "AI",
+          "s": 36.08,
+          "e": 36.62
+        },
+        {
+          "w": "and",
+          "s": 36.62,
+          "e": 36.75
+        },
+        {
+          "w": "continuously",
+          "s": 36.75,
+          "e": 37.47
+        },
+        {
+          "w": "paying",
+          "s": 37.47,
+          "e": 37.85
+        },
+        {
+          "w": "for",
+          "s": 37.85,
+          "e": 38.01
+        },
+        {
+          "w": "AI",
+          "s": 38.01,
+          "e": 38.5
+        },
+        {
+          "w": "are",
+          "s": 38.5,
+          "e": 38.6
+        },
+        {
+          "w": "not",
+          "s": 38.6,
+          "e": 38.78
+        },
+        {
+          "w": "the",
+          "s": 38.78,
+          "e": 38.91
+        },
+        {
+          "w": "same",
+          "s": 38.91,
+          "e": 39.23
+        },
+        {
+          "w": "thing.",
+          "s": 39.23,
+          "e": 39.87
+        }
+      ],
+      "scene": "S1"
+    },
+    {
+      "start": 39.97,
+      "end": 42.97,
+      "text": "There is a missing link for FDEs in the enterprise — and",
+      "words": [
+        {
+          "w": "There",
+          "s": 39.97,
+          "e": 40.12
+        },
+        {
+          "w": "is",
+          "s": 40.12,
+          "e": 40.23
+        },
+        {
+          "w": "a",
+          "s": 40.23,
+          "e": 40.3
+        },
+        {
+          "w": "missing",
+          "s": 40.3,
+          "e": 40.62
+        },
+        {
+          "w": "link",
+          "s": 40.62,
+          "e": 40.9
+        },
+        {
+          "w": "for",
+          "s": 40.9,
+          "e": 41.02
+        },
+        {
+          "w": "FDEs",
+          "s": 41.02,
+          "e": 41.63
+        },
+        {
+          "w": "in",
+          "s": 41.63,
+          "e": 41.71
+        },
+        {
+          "w": "the",
+          "s": 41.71,
+          "e": 41.8
+        },
+        {
+          "w": "enterprise",
+          "s": 41.8,
+          "e": 42.72
+        },
+        {
+          "w": "—",
+          "s": 42.72,
+          "e": 42.72
+        },
+        {
+          "w": "and",
+          "s": 42.8,
+          "e": 42.92
+        }
+      ],
+      "scene": "S1"
+    },
+    {
+      "start": 42.92,
+      "end": 46.57,
+      "text": "is the cost of Forward Deployed Engineers even within reach for most",
+      "words": [
+        {
+          "w": "is",
+          "s": 42.92,
+          "e": 43.07
+        },
+        {
+          "w": "the",
+          "s": 43.07,
+          "e": 43.2
+        },
+        {
+          "w": "cost",
+          "s": 43.2,
+          "e": 43.48
+        },
+        {
+          "w": "of",
+          "s": 43.48,
+          "e": 43.61
+        },
+        {
+          "w": "Forward",
+          "s": 43.61,
+          "e": 43.97
+        },
+        {
+          "w": "Deployed",
+          "s": 43.97,
+          "e": 44.35
+        },
+        {
+          "w": "Engineers",
+          "s": 44.35,
+          "e": 45.15
+        },
+        {
+          "w": "even",
+          "s": 45.15,
+          "e": 45.47
+        },
+        {
+          "w": "within",
+          "s": 45.47,
+          "e": 45.8
+        },
+        {
+          "w": "reach",
+          "s": 45.8,
+          "e": 46.1
+        },
+        {
+          "w": "for",
+          "s": 46.1,
+          "e": 46.22
+        },
+        {
+          "w": "most",
+          "s": 46.22,
+          "e": 46.52
+        }
+      ],
+      "scene": "S1"
+    },
+    {
+      "start": 46.52,
+      "end": 47.87,
+      "text": "organizations?",
+      "words": [
+        {
+          "w": "organizations?",
+          "s": 46.52,
+          "e": 47.82
+        }
+      ],
+      "scene": "S1"
+    },
+    {
+      "start": 49.11,
+      "end": 51.06,
+      "text": "Look at Palantir Technologies.",
+      "words": [
+        {
+          "w": "Look",
+          "s": 49.11,
+          "e": 49.25
+        },
+        {
+          "w": "at",
+          "s": 49.25,
+          "e": 49.33
+        },
+        {
+          "w": "Palantir",
+          "s": 49.33,
+          "e": 49.93
+        },
+        {
+          "w": "Technologies.",
+          "s": 49.93,
+          "e": 51.01
+        }
+      ],
+      "scene": "S2"
+    },
+    {
+      "start": 51.08,
+      "end": 55.96,
+      "text": "They became a major player in enterprise AI with AIP, helping organizations",
+      "words": [
+        {
+          "w": "They",
+          "s": 51.08,
+          "e": 51.23
+        },
+        {
+          "w": "became",
+          "s": 51.23,
+          "e": 51.55
+        },
+        {
+          "w": "a",
+          "s": 51.55,
+          "e": 51.61
+        },
+        {
+          "w": "major",
+          "s": 51.61,
+          "e": 51.91
+        },
+        {
+          "w": "player",
+          "s": 51.91,
+          "e": 52.26
+        },
+        {
+          "w": "in",
+          "s": 52.26,
+          "e": 52.41
+        },
+        {
+          "w": "enterprise",
+          "s": 52.41,
+          "e": 52.97
+        },
+        {
+          "w": "AI",
+          "s": 52.97,
+          "e": 53.46
+        },
+        {
+          "w": "with",
+          "s": 53.46,
+          "e": 53.65
+        },
+        {
+          "w": "AIP,",
+          "s": 53.65,
+          "e": 54.56
+        },
+        {
+          "w": "helping",
+          "s": 54.66,
+          "e": 55.03
+        },
+        {
+          "w": "organizations",
+          "s": 55.03,
+          "e": 55.91
+        }
+      ],
+      "scene": "S2"
+    },
+    {
+      "start": 55.91,
+      "end": 59.28,
+      "text": "move beyond chatbots into real operational decisions.",
+      "words": [
+        {
+          "w": "move",
+          "s": 55.91,
+          "e": 56.18
+        },
+        {
+          "w": "beyond",
+          "s": 56.18,
+          "e": 56.57
+        },
+        {
+          "w": "chatbots",
+          "s": 56.57,
+          "e": 57.1
+        },
+        {
+          "w": "into",
+          "s": 57.1,
+          "e": 57.33
+        },
+        {
+          "w": "real",
+          "s": 57.33,
+          "e": 57.63
+        },
+        {
+          "w": "operational",
+          "s": 57.63,
+          "e": 58.28
+        },
+        {
+          "w": "decisions.",
+          "s": 58.28,
+          "e": 59.23
+        }
+      ],
+      "scene": "S2"
+    },
+    {
+      "start": 59.31,
+      "end": 63.19,
+      "text": "But Palantir is moving too fast with Forward Deployed Engineers.",
+      "words": [
+        {
+          "w": "But",
+          "s": 59.31,
+          "e": 59.44
+        },
+        {
+          "w": "Palantir",
+          "s": 59.44,
+          "e": 60.06
+        },
+        {
+          "w": "is",
+          "s": 60.06,
+          "e": 60.22
+        },
+        {
+          "w": "moving",
+          "s": 60.22,
+          "e": 60.58
+        },
+        {
+          "w": "too",
+          "s": 60.58,
+          "e": 60.83
+        },
+        {
+          "w": "fast",
+          "s": 60.83,
+          "e": 61.25
+        },
+        {
+          "w": "with",
+          "s": 61.25,
+          "e": 61.43
+        },
+        {
+          "w": "Forward",
+          "s": 61.43,
+          "e": 61.77
+        },
+        {
+          "w": "Deployed",
+          "s": 61.77,
+          "e": 62.13
+        },
+        {
+          "w": "Engineers.",
+          "s": 62.13,
+          "e": 63.14
+        }
+      ],
+      "scene": "S2"
+    },
+    {
+      "start": 63.24,
+      "end": 66.9,
+      "text": "We have contractor syndrome: even in your own kitchen, when you pay",
+      "words": [
+        {
+          "w": "We",
+          "s": 63.24,
+          "e": 63.38
+        },
+        {
+          "w": "have",
+          "s": 63.38,
+          "e": 63.56
+        },
+        {
+          "w": "contractor",
+          "s": 63.56,
+          "e": 64.13
+        },
+        {
+          "w": "syndrome:",
+          "s": 64.13,
+          "e": 64.84
+        },
+        {
+          "w": "even",
+          "s": 64.94,
+          "e": 65.24
+        },
+        {
+          "w": "in",
+          "s": 65.24,
+          "e": 65.34
+        },
+        {
+          "w": "your",
+          "s": 65.34,
+          "e": 65.54
+        },
+        {
+          "w": "own",
+          "s": 65.54,
+          "e": 65.79
+        },
+        {
+          "w": "kitchen,",
+          "s": 65.79,
+          "e": 66.31
+        },
+        {
+          "w": "when",
+          "s": 66.39,
+          "e": 66.53
+        },
+        {
+          "w": "you",
+          "s": 66.53,
+          "e": 66.64
+        },
+        {
+          "w": "pay",
+          "s": 66.64,
+          "e": 66.85
+        }
+      ],
+      "scene": "S2"
+    },
+    {
+      "start": 66.85,
+      "end": 70.05,
+      "text": "a contractor and things start changing, you want to watch them doing",
+      "words": [
+        {
+          "w": "a",
+          "s": 66.85,
+          "e": 66.91
+        },
+        {
+          "w": "contractor",
+          "s": 66.91,
+          "e": 67.48
+        },
+        {
+          "w": "and",
+          "s": 67.48,
+          "e": 67.59
+        },
+        {
+          "w": "things",
+          "s": 67.59,
+          "e": 67.89
+        },
+        {
+          "w": "start",
+          "s": 67.89,
+          "e": 68.18
+        },
+        {
+          "w": "changing,",
+          "s": 68.18,
+          "e": 68.87
+        },
+        {
+          "w": "you",
+          "s": 68.97,
+          "e": 69.08
+        },
+        {
+          "w": "want",
+          "s": 69.08,
+          "e": 69.23
+        },
+        {
+          "w": "to",
+          "s": 69.23,
+          "e": 69.31
+        },
+        {
+          "w": "watch",
+          "s": 69.31,
+          "e": 69.55
+        },
+        {
+          "w": "them",
+          "s": 69.55,
+          "e": 69.74
+        },
+        {
+          "w": "doing",
+          "s": 69.74,
+          "e": 70
+        }
+      ],
+      "scene": "S2"
+    },
+    {
+      "start": 70,
+      "end": 71.84,
+      "text": "the work and stay involved.",
+      "words": [
+        {
+          "w": "the",
+          "s": 70,
+          "e": 70.09
+        },
+        {
+          "w": "work",
+          "s": 70.09,
+          "e": 70.41
+        },
+        {
+          "w": "and",
+          "s": 70.41,
+          "e": 70.54
+        },
+        {
+          "w": "stay",
+          "s": 70.54,
+          "e": 70.84
+        },
+        {
+          "w": "involved.",
+          "s": 70.84,
+          "e": 71.79
+        }
+      ],
+      "scene": "S2"
+    },
+    {
+      "start": 71.91,
+      "end": 75.84,
+      "text": "FDEs spend money way too fast unless the prep work is done.",
+      "words": [
+        {
+          "w": "FDEs",
+          "s": 71.91,
+          "e": 72.51
+        },
+        {
+          "w": "spend",
+          "s": 72.51,
+          "e": 72.76
+        },
+        {
+          "w": "money",
+          "s": 72.76,
+          "e": 72.99
+        },
+        {
+          "w": "way",
+          "s": 72.99,
+          "e": 73.2
+        },
+        {
+          "w": "too",
+          "s": 73.2,
+          "e": 73.45
+        },
+        {
+          "w": "fast",
+          "s": 73.45,
+          "e": 74.06
+        },
+        {
+          "w": "unless",
+          "s": 74.06,
+          "e": 74.41
+        },
+        {
+          "w": "the",
+          "s": 74.41,
+          "e": 74.51
+        },
+        {
+          "w": "prep",
+          "s": 74.51,
+          "e": 74.79
+        },
+        {
+          "w": "work",
+          "s": 74.79,
+          "e": 75.04
+        },
+        {
+          "w": "is",
+          "s": 75.04,
+          "e": 75.19
+        },
+        {
+          "w": "done.",
+          "s": 75.19,
+          "e": 75.79
+        }
+      ],
+      "scene": "S2"
+    },
+    {
+      "start": 75.9,
+      "end": 79.86,
+      "text": "Debugging production isn't an easy sign-off process — value has to be",
+      "words": [
+        {
+          "w": "Debugging",
+          "s": 75.9,
+          "e": 76.41
+        },
+        {
+          "w": "production",
+          "s": 76.41,
+          "e": 76.94
+        },
+        {
+          "w": "isn't",
+          "s": 76.94,
+          "e": 77.22
+        },
+        {
+          "w": "an",
+          "s": 77.22,
+          "e": 77.35
+        },
+        {
+          "w": "easy",
+          "s": 77.35,
+          "e": 77.67
+        },
+        {
+          "w": "sign-off",
+          "s": 77.67,
+          "e": 78.14
+        },
+        {
+          "w": "process",
+          "s": 78.14,
+          "e": 78.97
+        },
+        {
+          "w": "—",
+          "s": 78.97,
+          "e": 78.97
+        },
+        {
+          "w": "value",
+          "s": 79.06,
+          "e": 79.44
+        },
+        {
+          "w": "has",
+          "s": 79.44,
+          "e": 79.61
+        },
+        {
+          "w": "to",
+          "s": 79.61,
+          "e": 79.7
+        },
+        {
+          "w": "be",
+          "s": 79.7,
+          "e": 79.81
+        }
+      ],
+      "scene": "S2"
+    },
+    {
+      "start": 79.81,
+      "end": 83.69,
+      "text": "signed off during the Delivery Pilot stage by the pilots themselves.",
+      "words": [
+        {
+          "w": "signed",
+          "s": 79.81,
+          "e": 80.1
+        },
+        {
+          "w": "off",
+          "s": 80.1,
+          "e": 80.31
+        },
+        {
+          "w": "during",
+          "s": 80.31,
+          "e": 80.55
+        },
+        {
+          "w": "the",
+          "s": 80.55,
+          "e": 80.64
+        },
+        {
+          "w": "Delivery",
+          "s": 80.64,
+          "e": 81.07
+        },
+        {
+          "w": "Pilot",
+          "s": 81.07,
+          "e": 81.46
+        },
+        {
+          "w": "stage",
+          "s": 81.46,
+          "e": 81.94
+        },
+        {
+          "w": "by",
+          "s": 81.94,
+          "e": 82.07
+        },
+        {
+          "w": "the",
+          "s": 82.07,
+          "e": 82.16
+        },
+        {
+          "w": "pilots",
+          "s": 82.16,
+          "e": 82.61
+        },
+        {
+          "w": "themselves.",
+          "s": 82.61,
+          "e": 83.64
+        }
+      ],
+      "scene": "S2"
+    },
+    {
+      "start": 83.76,
+      "end": 87.3,
+      "text": "An FDE cannot work in a vacuum, discover on Monday, and deploy",
+      "words": [
+        {
+          "w": "An",
+          "s": 83.76,
+          "e": 83.86
+        },
+        {
+          "w": "FDE",
+          "s": 83.86,
+          "e": 84.43
+        },
+        {
+          "w": "cannot",
+          "s": 84.43,
+          "e": 84.73
+        },
+        {
+          "w": "work",
+          "s": 84.73,
+          "e": 84.97
+        },
+        {
+          "w": "in",
+          "s": 84.97,
+          "e": 85.05
+        },
+        {
+          "w": "a",
+          "s": 85.05,
+          "e": 85.11
+        },
+        {
+          "w": "vacuum,",
+          "s": 85.11,
+          "e": 85.58
+        },
+        {
+          "w": "discover",
+          "s": 85.63,
+          "e": 86.1
+        },
+        {
+          "w": "on",
+          "s": 86.1,
+          "e": 86.26
+        },
+        {
+          "w": "Monday,",
+          "s": 86.26,
+          "e": 86.71
+        },
+        {
+          "w": "and",
+          "s": 86.76,
+          "e": 86.87
+        },
+        {
+          "w": "deploy",
+          "s": 86.87,
+          "e": 87.25
+        }
+      ],
+      "scene": "S2"
+    },
+    {
+      "start": 87.25,
+      "end": 89.83,
+      "text": "on Friday. That is wishful thinking.",
+      "words": [
+        {
+          "w": "on",
+          "s": 87.25,
+          "e": 87.42
+        },
+        {
+          "w": "Friday.",
+          "s": 87.42,
+          "e": 88.16
+        },
+        {
+          "w": "That",
+          "s": 88.28,
+          "e": 88.48
+        },
+        {
+          "w": "is",
+          "s": 88.48,
+          "e": 88.63
+        },
+        {
+          "w": "wishful",
+          "s": 88.63,
+          "e": 89.05
+        },
+        {
+          "w": "thinking.",
+          "s": 89.05,
+          "e": 89.78
+        }
+      ],
+      "scene": "S2"
+    },
+    {
+      "start": 89.9,
+      "end": 93.13,
+      "text": "In the real world, Delivery Pilots open the map and spend money",
+      "words": [
+        {
+          "w": "In",
+          "s": 89.9,
+          "e": 90.02
+        },
+        {
+          "w": "the",
+          "s": 90.02,
+          "e": 90.11
+        },
+        {
+          "w": "real",
+          "s": 90.11,
+          "e": 90.38
+        },
+        {
+          "w": "world,",
+          "s": 90.38,
+          "e": 90.76
+        },
+        {
+          "w": "Delivery",
+          "s": 90.81,
+          "e": 91.21
+        },
+        {
+          "w": "Pilots",
+          "s": 91.21,
+          "e": 91.66
+        },
+        {
+          "w": "open",
+          "s": 91.66,
+          "e": 91.95
+        },
+        {
+          "w": "the",
+          "s": 91.95,
+          "e": 92.03
+        },
+        {
+          "w": "map",
+          "s": 92.03,
+          "e": 92.36
+        },
+        {
+          "w": "and",
+          "s": 92.36,
+          "e": 92.48
+        },
+        {
+          "w": "spend",
+          "s": 92.48,
+          "e": 92.78
+        },
+        {
+          "w": "money",
+          "s": 92.78,
+          "e": 93.08
+        }
+      ],
+      "scene": "S2"
+    },
+    {
+      "start": 93.08,
+      "end": 94.53,
+      "text": "in small increments.",
+      "words": [
+        {
+          "w": "in",
+          "s": 93.08,
+          "e": 93.25
+        },
+        {
+          "w": "small",
+          "s": 93.25,
+          "e": 93.61
+        },
+        {
+          "w": "increments.",
+          "s": 93.61,
+          "e": 94.48
+        }
+      ],
+      "scene": "S2"
+    },
+    {
+      "start": 95.8,
+      "end": 99.43,
+      "text": "So what does a Forward Deployed Engineer actually do, in plain terms?",
+      "words": [
+        {
+          "w": "So",
+          "s": 95.8,
+          "e": 95.95
+        },
+        {
+          "w": "what",
+          "s": 95.95,
+          "e": 96.09
+        },
+        {
+          "w": "does",
+          "s": 96.09,
+          "e": 96.22
+        },
+        {
+          "w": "a",
+          "s": 96.22,
+          "e": 96.32
+        },
+        {
+          "w": "Forward",
+          "s": 96.32,
+          "e": 96.65
+        },
+        {
+          "w": "Deployed",
+          "s": 96.65,
+          "e": 97.02
+        },
+        {
+          "w": "Engineer",
+          "s": 97.02,
+          "e": 97.52
+        },
+        {
+          "w": "actually",
+          "s": 97.52,
+          "e": 97.95
+        },
+        {
+          "w": "do,",
+          "s": 97.95,
+          "e": 98.13
+        },
+        {
+          "w": "in",
+          "s": 98.18,
+          "e": 98.33
+        },
+        {
+          "w": "plain",
+          "s": 98.33,
+          "e": 98.65
+        },
+        {
+          "w": "terms?",
+          "s": 98.65,
+          "e": 99.38
+        }
+      ],
+      "scene": "S3"
+    },
+    {
+      "start": 99.48,
+      "end": 102.95,
+      "text": "Like DevOps in the past, an FDE wears multiple hats — and",
+      "words": [
+        {
+          "w": "Like",
+          "s": 99.48,
+          "e": 99.68
+        },
+        {
+          "w": "DevOps",
+          "s": 99.68,
+          "e": 100.12
+        },
+        {
+          "w": "in",
+          "s": 100.12,
+          "e": 100.19
+        },
+        {
+          "w": "the",
+          "s": 100.19,
+          "e": 100.28
+        },
+        {
+          "w": "past,",
+          "s": 100.28,
+          "e": 100.75
+        },
+        {
+          "w": "an",
+          "s": 100.83,
+          "e": 100.93
+        },
+        {
+          "w": "FDE",
+          "s": 100.93,
+          "e": 101.5
+        },
+        {
+          "w": "wears",
+          "s": 101.5,
+          "e": 101.79
+        },
+        {
+          "w": "multiple",
+          "s": 101.79,
+          "e": 102.28
+        },
+        {
+          "w": "hats",
+          "s": 102.28,
+          "e": 102.7
+        },
+        {
+          "w": "—",
+          "s": 102.7,
+          "e": 102.7
+        },
+        {
+          "w": "and",
+          "s": 102.78,
+          "e": 102.9
+        }
+      ],
+      "scene": "S3"
+    },
+    {
+      "start": 102.9,
+      "end": 104.98,
+      "text": "skill expectations keep rising.",
+      "words": [
+        {
+          "w": "skill",
+          "s": 102.9,
+          "e": 103.19
+        },
+        {
+          "w": "expectations",
+          "s": 103.19,
+          "e": 104
+        },
+        {
+          "w": "keep",
+          "s": 104,
+          "e": 104.23
+        },
+        {
+          "w": "rising.",
+          "s": 104.23,
+          "e": 104.93
+        }
+      ],
+      "scene": "S3"
+    },
+    {
+      "start": 105.04,
+      "end": 108.83,
+      "text": "First, they connect the dots: working in your own clean GitHub repo",
+      "words": [
+        {
+          "w": "First,",
+          "s": 105.04,
+          "e": 105.38
+        },
+        {
+          "w": "they",
+          "s": 105.42,
+          "e": 105.55
+        },
+        {
+          "w": "connect",
+          "s": 105.55,
+          "e": 105.92
+        },
+        {
+          "w": "the",
+          "s": 105.92,
+          "e": 106
+        },
+        {
+          "w": "dots:",
+          "s": 106,
+          "e": 106.75
+        },
+        {
+          "w": "working",
+          "s": 106.88,
+          "e": 107.19
+        },
+        {
+          "w": "in",
+          "s": 107.19,
+          "e": 107.27
+        },
+        {
+          "w": "your",
+          "s": 107.27,
+          "e": 107.45
+        },
+        {
+          "w": "own",
+          "s": 107.45,
+          "e": 107.7
+        },
+        {
+          "w": "clean",
+          "s": 107.7,
+          "e": 108.03
+        },
+        {
+          "w": "GitHub",
+          "s": 108.03,
+          "e": 108.4
+        },
+        {
+          "w": "repo",
+          "s": 108.4,
+          "e": 108.78
+        }
+      ],
+      "scene": "S3"
+    },
+    {
+      "start": 108.78,
+      "end": 112.03,
+      "text": "is easy, but inside a real company you have to plug into",
+      "words": [
+        {
+          "w": "is",
+          "s": 108.78,
+          "e": 108.94
+        },
+        {
+          "w": "easy,",
+          "s": 108.94,
+          "e": 109.58
+        },
+        {
+          "w": "but",
+          "s": 109.68,
+          "e": 109.81
+        },
+        {
+          "w": "inside",
+          "s": 109.81,
+          "e": 110.24
+        },
+        {
+          "w": "a",
+          "s": 110.24,
+          "e": 110.33
+        },
+        {
+          "w": "real",
+          "s": 110.33,
+          "e": 110.6
+        },
+        {
+          "w": "company",
+          "s": 110.6,
+          "e": 111.1
+        },
+        {
+          "w": "you",
+          "s": 111.1,
+          "e": 111.22
+        },
+        {
+          "w": "have",
+          "s": 111.22,
+          "e": 111.4
+        },
+        {
+          "w": "to",
+          "s": 111.4,
+          "e": 111.53
+        },
+        {
+          "w": "plug",
+          "s": 111.53,
+          "e": 111.77
+        },
+        {
+          "w": "into",
+          "s": 111.77,
+          "e": 111.98
+        }
+      ],
+      "scene": "S3"
+    },
+    {
+      "start": 111.98,
+      "end": 114.4,
+      "text": "existing systems every single day.",
+      "words": [
+        {
+          "w": "existing",
+          "s": 111.98,
+          "e": 112.45
+        },
+        {
+          "w": "systems",
+          "s": 112.45,
+          "e": 112.98
+        },
+        {
+          "w": "every",
+          "s": 112.98,
+          "e": 113.29
+        },
+        {
+          "w": "single",
+          "s": 113.29,
+          "e": 113.68
+        },
+        {
+          "w": "day.",
+          "s": 113.68,
+          "e": 114.35
+        }
+      ],
+      "scene": "S3"
+    },
+    {
+      "start": 114.49,
+      "end": 118.83,
+      "text": "Today AI handles much of that integration and admin work, breaking down",
+      "words": [
+        {
+          "w": "Today",
+          "s": 114.49,
+          "e": 114.86
+        },
+        {
+          "w": "AI",
+          "s": 114.86,
+          "e": 115.28
+        },
+        {
+          "w": "handles",
+          "s": 115.28,
+          "e": 115.73
+        },
+        {
+          "w": "much",
+          "s": 115.73,
+          "e": 115.97
+        },
+        {
+          "w": "of",
+          "s": 115.97,
+          "e": 116.05
+        },
+        {
+          "w": "that",
+          "s": 116.05,
+          "e": 116.25
+        },
+        {
+          "w": "integration",
+          "s": 116.25,
+          "e": 116.95
+        },
+        {
+          "w": "and",
+          "s": 116.95,
+          "e": 117.08
+        },
+        {
+          "w": "admin",
+          "s": 117.08,
+          "e": 117.48
+        },
+        {
+          "w": "work,",
+          "s": 117.48,
+          "e": 118
+        },
+        {
+          "w": "breaking",
+          "s": 118.1,
+          "e": 118.5
+        },
+        {
+          "w": "down",
+          "s": 118.5,
+          "e": 118.78
+        }
+      ],
+      "scene": "S3"
+    },
+    {
+      "start": 118.78,
+      "end": 122.58,
+      "text": "old silos so teams focus on value rather than red tape.",
+      "words": [
+        {
+          "w": "old",
+          "s": 118.78,
+          "e": 119.04
+        },
+        {
+          "w": "silos",
+          "s": 119.04,
+          "e": 119.55
+        },
+        {
+          "w": "so",
+          "s": 119.55,
+          "e": 119.74
+        },
+        {
+          "w": "teams",
+          "s": 119.74,
+          "e": 120.13
+        },
+        {
+          "w": "focus",
+          "s": 120.13,
+          "e": 120.52
+        },
+        {
+          "w": "on",
+          "s": 120.52,
+          "e": 120.68
+        },
+        {
+          "w": "value",
+          "s": 120.68,
+          "e": 121.1
+        },
+        {
+          "w": "rather",
+          "s": 121.1,
+          "e": 121.45
+        },
+        {
+          "w": "than",
+          "s": 121.45,
+          "e": 121.63
+        },
+        {
+          "w": "red",
+          "s": 121.63,
+          "e": 121.86
+        },
+        {
+          "w": "tape.",
+          "s": 121.86,
+          "e": 122.53
+        }
+      ],
+      "scene": "S3"
+    },
+    {
+      "start": 122.68,
+      "end": 126.35,
+      "text": "Second, they try ideas fast: not limited by what a team already",
+      "words": [
+        {
+          "w": "Second,",
+          "s": 122.68,
+          "e": 123.03
+        },
+        {
+          "w": "they",
+          "s": 123.07,
+          "e": 123.2
+        },
+        {
+          "w": "try",
+          "s": 123.2,
+          "e": 123.47
+        },
+        {
+          "w": "ideas",
+          "s": 123.47,
+          "e": 123.89
+        },
+        {
+          "w": "fast:",
+          "s": 123.89,
+          "e": 124.55
+        },
+        {
+          "w": "not",
+          "s": 124.65,
+          "e": 124.85
+        },
+        {
+          "w": "limited",
+          "s": 124.85,
+          "e": 125.28
+        },
+        {
+          "w": "by",
+          "s": 125.28,
+          "e": 125.45
+        },
+        {
+          "w": "what",
+          "s": 125.45,
+          "e": 125.59
+        },
+        {
+          "w": "a",
+          "s": 125.59,
+          "e": 125.67
+        },
+        {
+          "w": "team",
+          "s": 125.67,
+          "e": 125.98
+        },
+        {
+          "w": "already",
+          "s": 125.98,
+          "e": 126.3
+        }
+      ],
+      "scene": "S3"
+    },
+    {
+      "start": 126.3,
+      "end": 129.38,
+      "text": "knows, but driven by the courage to test something new.",
+      "words": [
+        {
+          "w": "knows,",
+          "s": 126.3,
+          "e": 126.73
+        },
+        {
+          "w": "but",
+          "s": 126.78,
+          "e": 126.93
+        },
+        {
+          "w": "driven",
+          "s": 126.93,
+          "e": 127.25
+        },
+        {
+          "w": "by",
+          "s": 127.25,
+          "e": 127.43
+        },
+        {
+          "w": "the",
+          "s": 127.43,
+          "e": 127.53
+        },
+        {
+          "w": "courage",
+          "s": 127.53,
+          "e": 127.93
+        },
+        {
+          "w": "to",
+          "s": 127.93,
+          "e": 128.05
+        },
+        {
+          "w": "test",
+          "s": 128.05,
+          "e": 128.3
+        },
+        {
+          "w": "something",
+          "s": 128.3,
+          "e": 128.68
+        },
+        {
+          "w": "new.",
+          "s": 128.68,
+          "e": 129.33
+        }
+      ],
+      "scene": "S3"
+    },
+    {
+      "start": 129.45,
+      "end": 132.88,
+      "text": "Third, they fix problems on the spot with AI instead of waiting",
+      "words": [
+        {
+          "w": "Third,",
+          "s": 129.45,
+          "e": 129.88
+        },
+        {
+          "w": "they",
+          "s": 129.93,
+          "e": 130.09
+        },
+        {
+          "w": "fix",
+          "s": 130.09,
+          "e": 130.38
+        },
+        {
+          "w": "problems",
+          "s": 130.38,
+          "e": 130.82
+        },
+        {
+          "w": "on",
+          "s": 130.82,
+          "e": 130.92
+        },
+        {
+          "w": "the",
+          "s": 130.92,
+          "e": 131
+        },
+        {
+          "w": "spot",
+          "s": 131,
+          "e": 131.37
+        },
+        {
+          "w": "with",
+          "s": 131.37,
+          "e": 131.54
+        },
+        {
+          "w": "AI",
+          "s": 131.54,
+          "e": 132.07
+        },
+        {
+          "w": "instead",
+          "s": 132.07,
+          "e": 132.44
+        },
+        {
+          "w": "of",
+          "s": 132.44,
+          "e": 132.53
+        },
+        {
+          "w": "waiting",
+          "s": 132.53,
+          "e": 132.83
+        }
+      ],
+      "scene": "S3"
+    },
+    {
+      "start": 132.83,
+      "end": 135,
+      "text": "to ship a fix back from the factory.",
+      "words": [
+        {
+          "w": "to",
+          "s": 132.83,
+          "e": 132.97
+        },
+        {
+          "w": "ship",
+          "s": 132.97,
+          "e": 133.19
+        },
+        {
+          "w": "a",
+          "s": 133.19,
+          "e": 133.29
+        },
+        {
+          "w": "fix",
+          "s": 133.29,
+          "e": 133.6
+        },
+        {
+          "w": "back",
+          "s": 133.6,
+          "e": 133.8
+        },
+        {
+          "w": "from",
+          "s": 133.8,
+          "e": 133.94
+        },
+        {
+          "w": "the",
+          "s": 133.94,
+          "e": 134.04
+        },
+        {
+          "w": "factory.",
+          "s": 134.04,
+          "e": 134.95
+        }
+      ],
+      "scene": "S3"
+    },
+    {
+      "start": 135.08,
+      "end": 138.06,
+      "text": "Fourth, they share what they learn so everyone contributes.",
+      "words": [
+        {
+          "w": "Fourth,",
+          "s": 135.08,
+          "e": 135.41
+        },
+        {
+          "w": "they",
+          "s": 135.44,
+          "e": 135.59
+        },
+        {
+          "w": "share",
+          "s": 135.59,
+          "e": 135.82
+        },
+        {
+          "w": "what",
+          "s": 135.82,
+          "e": 135.96
+        },
+        {
+          "w": "they",
+          "s": 135.96,
+          "e": 136.11
+        },
+        {
+          "w": "learn",
+          "s": 136.11,
+          "e": 136.38
+        },
+        {
+          "w": "so",
+          "s": 136.38,
+          "e": 136.56
+        },
+        {
+          "w": "everyone",
+          "s": 136.56,
+          "e": 137.03
+        },
+        {
+          "w": "contributes.",
+          "s": 137.03,
+          "e": 138.01
+        }
+      ],
+      "scene": "S3"
+    },
+    {
+      "start": 138.12,
+      "end": 142.56,
+      "text": "Delivery Pilots test safely first, while FDEs work in the live system",
+      "words": [
+        {
+          "w": "Delivery",
+          "s": 138.12,
+          "e": 138.53
+        },
+        {
+          "w": "Pilots",
+          "s": 138.53,
+          "e": 138.98
+        },
+        {
+          "w": "test",
+          "s": 138.98,
+          "e": 139.3
+        },
+        {
+          "w": "safely",
+          "s": 139.3,
+          "e": 139.75
+        },
+        {
+          "w": "first,",
+          "s": 139.75,
+          "e": 140.31
+        },
+        {
+          "w": "while",
+          "s": 140.41,
+          "e": 140.63
+        },
+        {
+          "w": "FDEs",
+          "s": 140.63,
+          "e": 141.28
+        },
+        {
+          "w": "work",
+          "s": 141.28,
+          "e": 141.5
+        },
+        {
+          "w": "in",
+          "s": 141.5,
+          "e": 141.57
+        },
+        {
+          "w": "the",
+          "s": 141.57,
+          "e": 141.66
+        },
+        {
+          "w": "live",
+          "s": 141.66,
+          "e": 141.98
+        },
+        {
+          "w": "system",
+          "s": 141.98,
+          "e": 142.51
+        }
+      ],
+      "scene": "S3"
+    },
+    {
+      "start": 142.51,
+      "end": 144.33,
+      "text": "— high tech meets high touch.",
+      "words": [
+        {
+          "w": "—",
+          "s": 142.51,
+          "e": 142.51
+        },
+        {
+          "w": "high",
+          "s": 142.58,
+          "e": 142.82
+        },
+        {
+          "w": "tech",
+          "s": 142.82,
+          "e": 143.08
+        },
+        {
+          "w": "meets",
+          "s": 143.08,
+          "e": 143.36
+        },
+        {
+          "w": "high",
+          "s": 143.36,
+          "e": 143.57
+        },
+        {
+          "w": "touch.",
+          "s": 143.57,
+          "e": 144.28
+        }
+      ],
+      "scene": "S3"
+    },
+    {
+      "start": 145.61,
+      "end": 146.68,
+      "text": "How do they operate?",
+      "words": [
+        {
+          "w": "How",
+          "s": 145.61,
+          "e": 145.76
+        },
+        {
+          "w": "do",
+          "s": 145.76,
+          "e": 145.89
+        },
+        {
+          "w": "they",
+          "s": 145.89,
+          "e": 146.03
+        },
+        {
+          "w": "operate?",
+          "s": 146.03,
+          "e": 146.63
+        }
+      ],
+      "scene": "S4"
+    },
+    {
+      "start": 146.73,
+      "end": 149.97,
+      "text": "An FDE isn't free to implement on a closed map — an",
+      "words": [
+        {
+          "w": "An",
+          "s": 146.73,
+          "e": 146.83
+        },
+        {
+          "w": "FDE",
+          "s": 146.83,
+          "e": 147.41
+        },
+        {
+          "w": "isn't",
+          "s": 147.41,
+          "e": 147.67
+        },
+        {
+          "w": "free",
+          "s": 147.67,
+          "e": 147.91
+        },
+        {
+          "w": "to",
+          "s": 147.91,
+          "e": 148.03
+        },
+        {
+          "w": "implement",
+          "s": 148.03,
+          "e": 148.52
+        },
+        {
+          "w": "on",
+          "s": 148.52,
+          "e": 148.62
+        },
+        {
+          "w": "a",
+          "s": 148.62,
+          "e": 148.68
+        },
+        {
+          "w": "closed",
+          "s": 148.68,
+          "e": 149.11
+        },
+        {
+          "w": "map",
+          "s": 149.11,
+          "e": 149.72
+        },
+        {
+          "w": "—",
+          "s": 149.72,
+          "e": 149.72
+        },
+        {
+          "w": "an",
+          "s": 149.81,
+          "e": 149.92
+        }
+      ],
+      "scene": "S4"
+    },
+    {
+      "start": 149.92,
+      "end": 153.63,
+      "text": "idea that sounds great in theory doesn't survive reality unless it is",
+      "words": [
+        {
+          "w": "idea",
+          "s": 149.92,
+          "e": 150.33
+        },
+        {
+          "w": "that",
+          "s": 150.33,
+          "e": 150.48
+        },
+        {
+          "w": "sounds",
+          "s": 150.48,
+          "e": 150.81
+        },
+        {
+          "w": "great",
+          "s": 150.81,
+          "e": 151.04
+        },
+        {
+          "w": "in",
+          "s": 151.04,
+          "e": 151.19
+        },
+        {
+          "w": "theory",
+          "s": 151.19,
+          "e": 151.64
+        },
+        {
+          "w": "doesn't",
+          "s": 151.64,
+          "e": 151.93
+        },
+        {
+          "w": "survive",
+          "s": 151.93,
+          "e": 152.38
+        },
+        {
+          "w": "reality",
+          "s": 152.38,
+          "e": 153.02
+        },
+        {
+          "w": "unless",
+          "s": 153.02,
+          "e": 153.34
+        },
+        {
+          "w": "it",
+          "s": 153.34,
+          "e": 153.43
+        },
+        {
+          "w": "is",
+          "s": 153.43,
+          "e": 153.58
+        }
+      ],
+      "scene": "S4"
+    },
+    {
+      "start": 153.58,
+      "end": 159.03,
+      "text": "planned well. Forward Deployed Engineering is the human equivalent of backpropagation: collapsing",
+      "words": [
+        {
+          "w": "planned",
+          "s": 153.58,
+          "e": 153.93
+        },
+        {
+          "w": "well.",
+          "s": 153.93,
+          "e": 154.61
+        },
+        {
+          "w": "Forward",
+          "s": 154.75,
+          "e": 155.07
+        },
+        {
+          "w": "Deployed",
+          "s": 155.07,
+          "e": 155.44
+        },
+        {
+          "w": "Engineering",
+          "s": 155.44,
+          "e": 156.1
+        },
+        {
+          "w": "is",
+          "s": 156.1,
+          "e": 156.25
+        },
+        {
+          "w": "the",
+          "s": 156.25,
+          "e": 156.35
+        },
+        {
+          "w": "human",
+          "s": 156.35,
+          "e": 156.67
+        },
+        {
+          "w": "equivalent",
+          "s": 156.67,
+          "e": 157.16
+        },
+        {
+          "w": "of",
+          "s": 157.16,
+          "e": 157.25
+        },
+        {
+          "w": "backpropagation:",
+          "s": 157.25,
+          "e": 158.35
+        },
+        {
+          "w": "collapsing",
+          "s": 158.45,
+          "e": 158.98
+        }
+      ],
+      "scene": "S4"
+    },
+    {
+      "start": 158.98,
+      "end": 162.65,
+      "text": "the feedback loop and keeping secure, adapt, and train at the core.",
+      "words": [
+        {
+          "w": "the",
+          "s": 158.98,
+          "e": 159.08
+        },
+        {
+          "w": "feedback",
+          "s": 159.08,
+          "e": 159.6
+        },
+        {
+          "w": "loop",
+          "s": 159.6,
+          "e": 159.85
+        },
+        {
+          "w": "and",
+          "s": 159.85,
+          "e": 159.97
+        },
+        {
+          "w": "keeping",
+          "s": 159.97,
+          "e": 160.32
+        },
+        {
+          "w": "secure,",
+          "s": 160.32,
+          "e": 160.9
+        },
+        {
+          "w": "adapt,",
+          "s": 160.97,
+          "e": 161.4
+        },
+        {
+          "w": "and",
+          "s": 161.44,
+          "e": 161.55
+        },
+        {
+          "w": "train",
+          "s": 161.55,
+          "e": 161.81
+        },
+        {
+          "w": "at",
+          "s": 161.81,
+          "e": 161.88
+        },
+        {
+          "w": "the",
+          "s": 161.88,
+          "e": 161.98
+        },
+        {
+          "w": "core.",
+          "s": 161.98,
+          "e": 162.6
+        }
+      ],
+      "scene": "S4"
+    },
+    {
+      "start": 162.7,
+      "end": 164.82,
+      "text": "The operators are the Delivery Pilots.",
+      "words": [
+        {
+          "w": "The",
+          "s": 162.7,
+          "e": 162.85
+        },
+        {
+          "w": "operators",
+          "s": 162.85,
+          "e": 163.47
+        },
+        {
+          "w": "are",
+          "s": 163.47,
+          "e": 163.56
+        },
+        {
+          "w": "the",
+          "s": 163.56,
+          "e": 163.65
+        },
+        {
+          "w": "Delivery",
+          "s": 163.65,
+          "e": 164.05
+        },
+        {
+          "w": "Pilots.",
+          "s": 164.05,
+          "e": 164.77
+        }
+      ],
+      "scene": "S4"
+    },
+    {
+      "start": 164.88,
+      "end": 169.39,
+      "text": "Every engagement runs a tight five-step loop: Listen to operators to uncover",
+      "words": [
+        {
+          "w": "Every",
+          "s": 164.88,
+          "e": 165.22
+        },
+        {
+          "w": "engagement",
+          "s": 165.22,
+          "e": 165.82
+        },
+        {
+          "w": "runs",
+          "s": 165.82,
+          "e": 166.06
+        },
+        {
+          "w": "a",
+          "s": 166.06,
+          "e": 166.16
+        },
+        {
+          "w": "tight",
+          "s": 166.16,
+          "e": 166.47
+        },
+        {
+          "w": "five-step",
+          "s": 166.47,
+          "e": 167
+        },
+        {
+          "w": "loop:",
+          "s": 167,
+          "e": 167.57
+        },
+        {
+          "w": "Listen",
+          "s": 167.74,
+          "e": 168.04
+        },
+        {
+          "w": "to",
+          "s": 168.04,
+          "e": 168.16
+        },
+        {
+          "w": "operators",
+          "s": 168.16,
+          "e": 168.76
+        },
+        {
+          "w": "to",
+          "s": 168.76,
+          "e": 168.91
+        },
+        {
+          "w": "uncover",
+          "s": 168.91,
+          "e": 169.34
+        }
+      ],
+      "scene": "S4"
+    },
+    {
+      "start": 169.34,
+      "end": 174.44,
+      "text": "the real bottleneck; Build integrations directly against their environment; Deploy this week,",
+      "words": [
+        {
+          "w": "the",
+          "s": 169.34,
+          "e": 169.46
+        },
+        {
+          "w": "real",
+          "s": 169.46,
+          "e": 169.74
+        },
+        {
+          "w": "bottleneck;",
+          "s": 169.74,
+          "e": 170.51
+        },
+        {
+          "w": "Build",
+          "s": 170.61,
+          "e": 170.89
+        },
+        {
+          "w": "integrations",
+          "s": 170.89,
+          "e": 171.59
+        },
+        {
+          "w": "directly",
+          "s": 171.59,
+          "e": 172.11
+        },
+        {
+          "w": "against",
+          "s": 172.11,
+          "e": 172.49
+        },
+        {
+          "w": "their",
+          "s": 172.49,
+          "e": 172.66
+        },
+        {
+          "w": "environment;",
+          "s": 172.66,
+          "e": 173.46
+        },
+        {
+          "w": "Deploy",
+          "s": 173.56,
+          "e": 173.91
+        },
+        {
+          "w": "this",
+          "s": 173.91,
+          "e": 174.14
+        },
+        {
+          "w": "week,",
+          "s": 174.14,
+          "e": 174.39
+        }
+      ],
+      "scene": "S4"
+    },
+    {
+      "start": 174.44,
+      "end": 178.54,
+      "text": "not next quarter; Observe live edge cases and trust gaps; and Feed",
+      "words": [
+        {
+          "w": "not",
+          "s": 174.44,
+          "e": 174.64
+        },
+        {
+          "w": "next",
+          "s": 174.64,
+          "e": 174.91
+        },
+        {
+          "w": "quarter;",
+          "s": 174.91,
+          "e": 175.54
+        },
+        {
+          "w": "Observe",
+          "s": 175.68,
+          "e": 176.14
+        },
+        {
+          "w": "live",
+          "s": 176.14,
+          "e": 176.48
+        },
+        {
+          "w": "edge",
+          "s": 176.48,
+          "e": 176.71
+        },
+        {
+          "w": "cases",
+          "s": 176.71,
+          "e": 177.15
+        },
+        {
+          "w": "and",
+          "s": 177.15,
+          "e": 177.26
+        },
+        {
+          "w": "trust",
+          "s": 177.26,
+          "e": 177.56
+        },
+        {
+          "w": "gaps;",
+          "s": 177.56,
+          "e": 178.04
+        },
+        {
+          "w": "and",
+          "s": 178.11,
+          "e": 178.25
+        },
+        {
+          "w": "Feed",
+          "s": 178.25,
+          "e": 178.49
+        }
+      ],
+      "scene": "S4"
+    },
+    {
+      "start": 178.49,
+      "end": 180.66,
+      "text": "back patterns to core engineering.",
+      "words": [
+        {
+          "w": "back",
+          "s": 178.49,
+          "e": 178.76
+        },
+        {
+          "w": "patterns",
+          "s": 178.76,
+          "e": 179.19
+        },
+        {
+          "w": "to",
+          "s": 179.19,
+          "e": 179.31
+        },
+        {
+          "w": "core",
+          "s": 179.31,
+          "e": 179.56
+        },
+        {
+          "w": "engineering.",
+          "s": 179.56,
+          "e": 180.61
+        }
+      ],
+      "scene": "S4"
+    },
+    {
+      "start": 180.72,
+      "end": 181.69,
+      "text": "Who does this well?",
+      "words": [
+        {
+          "w": "Who",
+          "s": 180.72,
+          "e": 180.83
+        },
+        {
+          "w": "does",
+          "s": 180.83,
+          "e": 181.04
+        },
+        {
+          "w": "this",
+          "s": 181.04,
+          "e": 181.27
+        },
+        {
+          "w": "well?",
+          "s": 181.27,
+          "e": 181.64
+        }
+      ],
+      "scene": "S4"
+    },
+    {
+      "start": 181.75,
+      "end": 186.08,
+      "text": "Builders comfortable with ambiguity, who talk to humans not just terminals, have",
+      "words": [
+        {
+          "w": "Builders",
+          "s": 181.75,
+          "e": 182.12
+        },
+        {
+          "w": "comfortable",
+          "s": 182.12,
+          "e": 182.71
+        },
+        {
+          "w": "with",
+          "s": 182.71,
+          "e": 182.84
+        },
+        {
+          "w": "ambiguity,",
+          "s": 182.84,
+          "e": 183.62
+        },
+        {
+          "w": "who",
+          "s": 183.69,
+          "e": 183.84
+        },
+        {
+          "w": "talk",
+          "s": 183.84,
+          "e": 184.09
+        },
+        {
+          "w": "to",
+          "s": 184.09,
+          "e": 184.22
+        },
+        {
+          "w": "humans",
+          "s": 184.22,
+          "e": 184.64
+        },
+        {
+          "w": "not",
+          "s": 184.64,
+          "e": 184.84
+        },
+        {
+          "w": "just",
+          "s": 184.84,
+          "e": 185.04
+        },
+        {
+          "w": "terminals,",
+          "s": 185.04,
+          "e": 185.79
+        },
+        {
+          "w": "have",
+          "s": 185.87,
+          "e": 186.03
+        }
+      ],
+      "scene": "S4"
+    },
+    {
+      "start": 186.03,
+      "end": 189.65,
+      "text": "a bias to ship, full-stack curiosity, and close the loop.",
+      "words": [
+        {
+          "w": "a",
+          "s": 186.03,
+          "e": 186.11
+        },
+        {
+          "w": "bias",
+          "s": 186.11,
+          "e": 186.5
+        },
+        {
+          "w": "to",
+          "s": 186.5,
+          "e": 186.63
+        },
+        {
+          "w": "ship,",
+          "s": 186.63,
+          "e": 186.94
+        },
+        {
+          "w": "full-stack",
+          "s": 187.02,
+          "e": 187.57
+        },
+        {
+          "w": "curiosity,",
+          "s": 187.57,
+          "e": 188.34
+        },
+        {
+          "w": "and",
+          "s": 188.42,
+          "e": 188.54
+        },
+        {
+          "w": "close",
+          "s": 188.54,
+          "e": 188.87
+        },
+        {
+          "w": "the",
+          "s": 188.87,
+          "e": 189
+        },
+        {
+          "w": "loop.",
+          "s": 189,
+          "e": 189.59
+        }
+      ],
+      "scene": "S4"
+    },
+    {
+      "start": 190.88,
+      "end": 194.94,
+      "text": "Look at how FDEs differ from adjacent roles: Core Product Engineers build",
+      "words": [
+        {
+          "w": "Look",
+          "s": 190.88,
+          "e": 191.01
+        },
+        {
+          "w": "at",
+          "s": 191.01,
+          "e": 191.1
+        },
+        {
+          "w": "how",
+          "s": 191.1,
+          "e": 191.28
+        },
+        {
+          "w": "FDEs",
+          "s": 191.28,
+          "e": 191.85
+        },
+        {
+          "w": "differ",
+          "s": 191.85,
+          "e": 192.13
+        },
+        {
+          "w": "from",
+          "s": 192.13,
+          "e": 192.28
+        },
+        {
+          "w": "adjacent",
+          "s": 192.28,
+          "e": 192.78
+        },
+        {
+          "w": "roles:",
+          "s": 192.78,
+          "e": 193.5
+        },
+        {
+          "w": "Core",
+          "s": 193.6,
+          "e": 193.78
+        },
+        {
+          "w": "Product",
+          "s": 193.78,
+          "e": 194.11
+        },
+        {
+          "w": "Engineers",
+          "s": 194.11,
+          "e": 194.63
+        },
+        {
+          "w": "build",
+          "s": 194.63,
+          "e": 194.89
+        }
+      ],
+      "scene": "S5"
+    },
+    {
+      "start": 194.89,
+      "end": 200.2,
+      "text": "generalizable features on a sprint roadmap, Solutions Architects design pre-sales fit, Delivery",
+      "words": [
+        {
+          "w": "generalizable",
+          "s": 194.89,
+          "e": 195.59
+        },
+        {
+          "w": "features",
+          "s": 195.59,
+          "e": 195.96
+        },
+        {
+          "w": "on",
+          "s": 195.96,
+          "e": 196.06
+        },
+        {
+          "w": "a",
+          "s": 196.06,
+          "e": 196.13
+        },
+        {
+          "w": "sprint",
+          "s": 196.13,
+          "e": 196.4
+        },
+        {
+          "w": "roadmap,",
+          "s": 196.4,
+          "e": 197.13
+        },
+        {
+          "w": "Solutions",
+          "s": 197.24,
+          "e": 197.73
+        },
+        {
+          "w": "Architects",
+          "s": 197.73,
+          "e": 198.2
+        },
+        {
+          "w": "design",
+          "s": 198.2,
+          "e": 198.6
+        },
+        {
+          "w": "pre-sales",
+          "s": 198.6,
+          "e": 199.14
+        },
+        {
+          "w": "fit,",
+          "s": 199.14,
+          "e": 199.65
+        },
+        {
+          "w": "Delivery",
+          "s": 199.75,
+          "e": 200.15
+        }
+      ],
+      "scene": "S5"
+    },
+    {
+      "start": 200.15,
+      "end": 204.33,
+      "text": "Pilots test AI and integration use cases in small, bounded increments to",
+      "words": [
+        {
+          "w": "Pilots",
+          "s": 200.15,
+          "e": 200.58
+        },
+        {
+          "w": "test",
+          "s": 200.58,
+          "e": 200.89
+        },
+        {
+          "w": "AI",
+          "s": 200.89,
+          "e": 201.33
+        },
+        {
+          "w": "and",
+          "s": 201.33,
+          "e": 201.44
+        },
+        {
+          "w": "integration",
+          "s": 201.44,
+          "e": 202.08
+        },
+        {
+          "w": "use",
+          "s": 202.08,
+          "e": 202.3
+        },
+        {
+          "w": "cases",
+          "s": 202.3,
+          "e": 202.75
+        },
+        {
+          "w": "in",
+          "s": 202.75,
+          "e": 202.91
+        },
+        {
+          "w": "small,",
+          "s": 202.91,
+          "e": 203.25
+        },
+        {
+          "w": "bounded",
+          "s": 203.3,
+          "e": 203.7
+        },
+        {
+          "w": "increments",
+          "s": 203.7,
+          "e": 204.18
+        },
+        {
+          "w": "to",
+          "s": 204.18,
+          "e": 204.28
+        }
+      ],
+      "scene": "S5"
+    },
+    {
+      "start": 204.28,
+      "end": 209.05,
+      "text": "prove ROI and safety before scaling spend, and Forward Deployed Engineers ship",
+      "words": [
+        {
+          "w": "prove",
+          "s": 204.28,
+          "e": 204.56
+        },
+        {
+          "w": "ROI",
+          "s": 204.56,
+          "e": 205.06
+        },
+        {
+          "w": "and",
+          "s": 205.06,
+          "e": 205.19
+        },
+        {
+          "w": "safety",
+          "s": 205.19,
+          "e": 205.63
+        },
+        {
+          "w": "before",
+          "s": 205.63,
+          "e": 205.93
+        },
+        {
+          "w": "scaling",
+          "s": 205.93,
+          "e": 206.38
+        },
+        {
+          "w": "spend,",
+          "s": 206.38,
+          "e": 207.13
+        },
+        {
+          "w": "and",
+          "s": 207.23,
+          "e": 207.36
+        },
+        {
+          "w": "Forward",
+          "s": 207.36,
+          "e": 207.7
+        },
+        {
+          "w": "Deployed",
+          "s": 207.7,
+          "e": 208.1
+        },
+        {
+          "w": "Engineers",
+          "s": 208.1,
+          "e": 208.74
+        },
+        {
+          "w": "ship",
+          "s": 208.74,
+          "e": 209
+        }
+      ],
+      "scene": "S5"
+    },
+    {
+      "start": 209,
+      "end": 211.78,
+      "text": "live production code embedded with the customer.",
+      "words": [
+        {
+          "w": "live",
+          "s": 209,
+          "e": 209.25
+        },
+        {
+          "w": "production",
+          "s": 209.25,
+          "e": 209.74
+        },
+        {
+          "w": "code",
+          "s": 209.74,
+          "e": 210.19
+        },
+        {
+          "w": "embedded",
+          "s": 210.19,
+          "e": 210.66
+        },
+        {
+          "w": "with",
+          "s": 210.66,
+          "e": 210.79
+        },
+        {
+          "w": "the",
+          "s": 210.79,
+          "e": 210.88
+        },
+        {
+          "w": "customer.",
+          "s": 210.88,
+          "e": 211.73
+        }
+      ],
+      "scene": "S5"
+    },
+    {
+      "start": 211.83,
+      "end": 215.59,
+      "text": "Rather than chasing pure speed, an FDE needs to slow down and",
+      "words": [
+        {
+          "w": "Rather",
+          "s": 211.83,
+          "e": 212.15
+        },
+        {
+          "w": "than",
+          "s": 212.15,
+          "e": 212.33
+        },
+        {
+          "w": "chasing",
+          "s": 212.33,
+          "e": 212.75
+        },
+        {
+          "w": "pure",
+          "s": 212.75,
+          "e": 213.03
+        },
+        {
+          "w": "speed,",
+          "s": 213.03,
+          "e": 213.65
+        },
+        {
+          "w": "an",
+          "s": 213.75,
+          "e": 213.85
+        },
+        {
+          "w": "FDE",
+          "s": 213.85,
+          "e": 214.4
+        },
+        {
+          "w": "needs",
+          "s": 214.4,
+          "e": 214.65
+        },
+        {
+          "w": "to",
+          "s": 214.65,
+          "e": 214.78
+        },
+        {
+          "w": "slow",
+          "s": 214.78,
+          "e": 215.08
+        },
+        {
+          "w": "down",
+          "s": 215.08,
+          "e": 215.41
+        },
+        {
+          "w": "and",
+          "s": 215.41,
+          "e": 215.54
+        }
+      ],
+      "scene": "S5"
+    },
+    {
+      "start": 215.54,
+      "end": 219.35,
+      "text": "focus on why a new deployment creates value — because new AI",
+      "words": [
+        {
+          "w": "focus",
+          "s": 215.54,
+          "e": 215.98
+        },
+        {
+          "w": "on",
+          "s": 215.98,
+          "e": 216.18
+        },
+        {
+          "w": "why",
+          "s": 216.18,
+          "e": 216.38
+        },
+        {
+          "w": "a",
+          "s": 216.38,
+          "e": 216.45
+        },
+        {
+          "w": "new",
+          "s": 216.45,
+          "e": 216.65
+        },
+        {
+          "w": "deployment",
+          "s": 216.65,
+          "e": 217.13
+        },
+        {
+          "w": "creates",
+          "s": 217.13,
+          "e": 217.55
+        },
+        {
+          "w": "value",
+          "s": 217.55,
+          "e": 218.28
+        },
+        {
+          "w": "—",
+          "s": 218.28,
+          "e": 218.28
+        },
+        {
+          "w": "because",
+          "s": 218.35,
+          "e": 218.65
+        },
+        {
+          "w": "new",
+          "s": 218.65,
+          "e": 218.89
+        },
+        {
+          "w": "AI",
+          "s": 218.89,
+          "e": 219.3
+        }
+      ],
+      "scene": "S5"
+    },
+    {
+      "start": 219.3,
+      "end": 222.93,
+      "text": "systems run on ongoing OpEx, not one-time CapEx.",
+      "words": [
+        {
+          "w": "systems",
+          "s": 219.3,
+          "e": 219.73
+        },
+        {
+          "w": "run",
+          "s": 219.73,
+          "e": 219.94
+        },
+        {
+          "w": "on",
+          "s": 219.94,
+          "e": 220.09
+        },
+        {
+          "w": "ongoing",
+          "s": 220.09,
+          "e": 220.58
+        },
+        {
+          "w": "OpEx,",
+          "s": 220.58,
+          "e": 221.2
+        },
+        {
+          "w": "not",
+          "s": 221.28,
+          "e": 221.48
+        },
+        {
+          "w": "one-time",
+          "s": 221.48,
+          "e": 221.93
+        },
+        {
+          "w": "CapEx.",
+          "s": 221.93,
+          "e": 222.88
+        }
+      ],
+      "scene": "S5"
+    },
+    {
+      "start": 222.97,
+      "end": 226.52,
+      "text": "That's why FDEs sit on the other end of the J-curve: emerging",
+      "words": [
+        {
+          "w": "That's",
+          "s": 222.97,
+          "e": 223.22
+        },
+        {
+          "w": "why",
+          "s": 223.22,
+          "e": 223.42
+        },
+        {
+          "w": "FDEs",
+          "s": 223.42,
+          "e": 224.11
+        },
+        {
+          "w": "sit",
+          "s": 224.11,
+          "e": 224.31
+        },
+        {
+          "w": "on",
+          "s": 224.31,
+          "e": 224.41
+        },
+        {
+          "w": "the",
+          "s": 224.41,
+          "e": 224.52
+        },
+        {
+          "w": "other",
+          "s": 224.52,
+          "e": 224.77
+        },
+        {
+          "w": "end",
+          "s": 224.77,
+          "e": 224.98
+        },
+        {
+          "w": "of",
+          "s": 224.98,
+          "e": 225.06
+        },
+        {
+          "w": "the",
+          "s": 225.06,
+          "e": 225.15
+        },
+        {
+          "w": "J-curve:",
+          "s": 225.15,
+          "e": 225.92
+        },
+        {
+          "w": "emerging",
+          "s": 226.03,
+          "e": 226.47
+        }
+      ],
+      "scene": "S5"
+    },
+    {
+      "start": 226.47,
+      "end": 228.6,
+      "text": "right now, which gives real hope.",
+      "words": [
+        {
+          "w": "right",
+          "s": 226.47,
+          "e": 226.75
+        },
+        {
+          "w": "now,",
+          "s": 226.75,
+          "e": 227.05
+        },
+        {
+          "w": "which",
+          "s": 227.08,
+          "e": 227.27
+        },
+        {
+          "w": "gives",
+          "s": 227.27,
+          "e": 227.56
+        },
+        {
+          "w": "real",
+          "s": 227.56,
+          "e": 227.87
+        },
+        {
+          "w": "hope.",
+          "s": 227.87,
+          "e": 228.55
+        }
+      ],
+      "scene": "S5"
+    },
+    {
+      "start": 229.84,
+      "end": 234.51,
+      "text": "McKinsey's research shows AI's real value comes from redesigning whole workflows around",
+      "words": [
+        {
+          "w": "McKinsey's",
+          "s": 229.84,
+          "e": 230.39
+        },
+        {
+          "w": "research",
+          "s": 230.39,
+          "e": 230.85
+        },
+        {
+          "w": "shows",
+          "s": 230.85,
+          "e": 231.18
+        },
+        {
+          "w": "AI's",
+          "s": 231.18,
+          "e": 231.61
+        },
+        {
+          "w": "real",
+          "s": 231.61,
+          "e": 231.89
+        },
+        {
+          "w": "value",
+          "s": 231.89,
+          "e": 232.31
+        },
+        {
+          "w": "comes",
+          "s": 232.31,
+          "e": 232.61
+        },
+        {
+          "w": "from",
+          "s": 232.61,
+          "e": 232.79
+        },
+        {
+          "w": "redesigning",
+          "s": 232.79,
+          "e": 233.39
+        },
+        {
+          "w": "whole",
+          "s": 233.39,
+          "e": 233.61
+        },
+        {
+          "w": "workflows",
+          "s": 233.61,
+          "e": 234.14
+        },
+        {
+          "w": "around",
+          "s": 234.14,
+          "e": 234.46
+        }
+      ],
+      "scene": "S6"
+    },
+    {
+      "start": 234.46,
+      "end": 237.84,
+      "text": "people and agents — the exact job of an FDE.",
+      "words": [
+        {
+          "w": "people",
+          "s": 234.46,
+          "e": 234.86
+        },
+        {
+          "w": "and",
+          "s": 234.86,
+          "e": 234.99
+        },
+        {
+          "w": "agents",
+          "s": 234.99,
+          "e": 235.71
+        },
+        {
+          "w": "—",
+          "s": 235.71,
+          "e": 235.71
+        },
+        {
+          "w": "the",
+          "s": 235.78,
+          "e": 235.91
+        },
+        {
+          "w": "exact",
+          "s": 235.91,
+          "e": 236.35
+        },
+        {
+          "w": "job",
+          "s": 236.35,
+          "e": 236.66
+        },
+        {
+          "w": "of",
+          "s": 236.66,
+          "e": 236.75
+        },
+        {
+          "w": "an",
+          "s": 236.75,
+          "e": 236.84
+        },
+        {
+          "w": "FDE.",
+          "s": 236.84,
+          "e": 237.79
+        }
+      ],
+      "scene": "S6"
+    },
+    {
+      "start": 237.89,
+      "end": 242.96,
+      "text": "And PwC reports a 56 percent average wage premium for AI-fluent roles,",
+      "words": [
+        {
+          "w": "And",
+          "s": 237.89,
+          "e": 238.04
+        },
+        {
+          "w": "PwC",
+          "s": 238.04,
+          "e": 238.96
+        },
+        {
+          "w": "reports",
+          "s": 238.96,
+          "e": 239.35
+        },
+        {
+          "w": "a",
+          "s": 239.35,
+          "e": 239.43
+        },
+        {
+          "w": "56",
+          "s": 239.43,
+          "e": 239.99
+        },
+        {
+          "w": "percent",
+          "s": 239.99,
+          "e": 240.46
+        },
+        {
+          "w": "average",
+          "s": 240.46,
+          "e": 240.79
+        },
+        {
+          "w": "wage",
+          "s": 240.79,
+          "e": 241.11
+        },
+        {
+          "w": "premium",
+          "s": 241.11,
+          "e": 241.56
+        },
+        {
+          "w": "for",
+          "s": 241.56,
+          "e": 241.69
+        },
+        {
+          "w": "AI-fluent",
+          "s": 241.69,
+          "e": 242.21
+        },
+        {
+          "w": "roles,",
+          "s": 242.21,
+          "e": 242.91
+        }
+      ],
+      "scene": "S6"
+    },
+    {
+      "start": 243.01,
+      "end": 247.41,
+      "text": "rewarding engineers who bridge AI capability to real-world execution.",
+      "words": [
+        {
+          "w": "rewarding",
+          "s": 243.01,
+          "e": 243.46
+        },
+        {
+          "w": "engineers",
+          "s": 243.46,
+          "e": 244.08
+        },
+        {
+          "w": "who",
+          "s": 244.08,
+          "e": 244.21
+        },
+        {
+          "w": "bridge",
+          "s": 244.21,
+          "e": 244.55
+        },
+        {
+          "w": "AI",
+          "s": 244.55,
+          "e": 244.91
+        },
+        {
+          "w": "capability",
+          "s": 244.91,
+          "e": 245.63
+        },
+        {
+          "w": "to",
+          "s": 245.63,
+          "e": 245.76
+        },
+        {
+          "w": "real-world",
+          "s": 245.76,
+          "e": 246.33
+        },
+        {
+          "w": "execution.",
+          "s": 246.33,
+          "e": 247.36
+        }
+      ],
+      "scene": "S6"
+    },
+    {
+      "start": 247.44,
+      "end": 252.56,
+      "text": "As expectations rise, building pilots becomes even more important, and the Forward",
+      "words": [
+        {
+          "w": "As",
+          "s": 247.44,
+          "e": 247.58
+        },
+        {
+          "w": "expectations",
+          "s": 247.58,
+          "e": 248.44
+        },
+        {
+          "w": "rise,",
+          "s": 248.44,
+          "e": 249.01
+        },
+        {
+          "w": "building",
+          "s": 249.12,
+          "e": 249.49
+        },
+        {
+          "w": "pilots",
+          "s": 249.49,
+          "e": 249.94
+        },
+        {
+          "w": "becomes",
+          "s": 249.94,
+          "e": 250.39
+        },
+        {
+          "w": "even",
+          "s": 250.39,
+          "e": 250.72
+        },
+        {
+          "w": "more",
+          "s": 250.72,
+          "e": 250.94
+        },
+        {
+          "w": "important,",
+          "s": 250.94,
+          "e": 251.84
+        },
+        {
+          "w": "and",
+          "s": 251.94,
+          "e": 252.05
+        },
+        {
+          "w": "the",
+          "s": 252.05,
+          "e": 252.15
+        },
+        {
+          "w": "Forward",
+          "s": 252.15,
+          "e": 252.51
+        }
+      ],
+      "scene": "S6"
+    },
+    {
+      "start": 252.51,
+      "end": 257.04,
+      "text": "Deployed Engineer has to operate as a value recognition specialist inside the",
+      "words": [
+        {
+          "w": "Deployed",
+          "s": 252.51,
+          "e": 252.97
+        },
+        {
+          "w": "Engineer",
+          "s": 252.97,
+          "e": 253.54
+        },
+        {
+          "w": "has",
+          "s": 253.54,
+          "e": 253.74
+        },
+        {
+          "w": "to",
+          "s": 253.74,
+          "e": 253.88
+        },
+        {
+          "w": "operate",
+          "s": 253.88,
+          "e": 254.43
+        },
+        {
+          "w": "as",
+          "s": 254.43,
+          "e": 254.56
+        },
+        {
+          "w": "a",
+          "s": 254.56,
+          "e": 254.66
+        },
+        {
+          "w": "value",
+          "s": 254.66,
+          "e": 255.04
+        },
+        {
+          "w": "recognition",
+          "s": 255.04,
+          "e": 255.66
+        },
+        {
+          "w": "specialist",
+          "s": 255.66,
+          "e": 256.4
+        },
+        {
+          "w": "inside",
+          "s": 256.4,
+          "e": 256.9
+        },
+        {
+          "w": "the",
+          "s": 256.9,
+          "e": 256.99
+        }
+      ],
+      "scene": "S6"
+    },
+    {
+      "start": 256.99,
+      "end": 259.82,
+      "text": "company. Do you want to learn the new roles coming up with",
+      "words": [
+        {
+          "w": "company.",
+          "s": 256.99,
+          "e": 257.84
+        },
+        {
+          "w": "Do",
+          "s": 257.88,
+          "e": 258
+        },
+        {
+          "w": "you",
+          "s": 258,
+          "e": 258.1
+        },
+        {
+          "w": "want",
+          "s": 258.1,
+          "e": 258.25
+        },
+        {
+          "w": "to",
+          "s": 258.25,
+          "e": 258.33
+        },
+        {
+          "w": "learn",
+          "s": 258.33,
+          "e": 258.57
+        },
+        {
+          "w": "the",
+          "s": 258.57,
+          "e": 258.66
+        },
+        {
+          "w": "new",
+          "s": 258.66,
+          "e": 258.83
+        },
+        {
+          "w": "roles",
+          "s": 258.83,
+          "e": 259.23
+        },
+        {
+          "w": "coming",
+          "s": 259.23,
+          "e": 259.47
+        },
+        {
+          "w": "up",
+          "s": 259.47,
+          "e": 259.6
+        },
+        {
+          "w": "with",
+          "s": 259.6,
+          "e": 259.77
+        }
+      ],
+      "scene": "S6"
+    },
+    {
+      "start": 259.77,
+      "end": 263.87,
+      "text": "AI — like the AI Implementer / Forward-Deployed Builder, one of the",
+      "words": [
+        {
+          "w": "AI",
+          "s": 259.77,
+          "e": 260.45
+        },
+        {
+          "w": "—",
+          "s": 260.45,
+          "e": 260.45
+        },
+        {
+          "w": "like",
+          "s": 260.53,
+          "e": 260.72
+        },
+        {
+          "w": "the",
+          "s": 260.72,
+          "e": 260.87
+        },
+        {
+          "w": "AI",
+          "s": 260.87,
+          "e": 261.28
+        },
+        {
+          "w": "Implementer",
+          "s": 261.28,
+          "e": 261.8
+        },
+        {
+          "w": "/",
+          "s": 261.8,
+          "e": 261.8
+        },
+        {
+          "w": "Forward-Deployed",
+          "s": 261.8,
+          "e": 262.25
+        },
+        {
+          "w": "Builder,",
+          "s": 262.25,
+          "e": 262.93
+        },
+        {
+          "w": "one",
+          "s": 262.93,
+          "e": 263.51
+        },
+        {
+          "w": "of",
+          "s": 263.61,
+          "e": 263.75
+        },
+        {
+          "w": "the",
+          "s": 263.75,
+          "e": 263.82
+        }
+      ],
+      "scene": "S6"
+    },
+    {
+      "start": 263.82,
+      "end": 264.78,
+      "text": "six resilient archetypes?",
+      "words": [
+        {
+          "w": "six",
+          "s": 263.82,
+          "e": 263.95
+        },
+        {
+          "w": "resilient",
+          "s": 263.95,
+          "e": 264.26
+        },
+        {
+          "w": "archetypes?",
+          "s": 264.26,
+          "e": 264.73
+        }
+      ],
+      "scene": "S6"
+    },
+    {
+      "start": 264.73,
+      "end": 268.11,
+      "text": "Tell me in the comments whether you'd start with a Delivery Pilot",
+      "words": [
+        {
+          "w": "Tell",
+          "s": 264.73,
+          "e": 265.68
+        },
+        {
+          "w": "me",
+          "s": 265.8,
+          "e": 266.02
+        },
+        {
+          "w": "in",
+          "s": 266.02,
+          "e": 266.15
+        },
+        {
+          "w": "the",
+          "s": 266.15,
+          "e": 266.22
+        },
+        {
+          "w": "comments",
+          "s": 266.22,
+          "e": 266.31
+        },
+        {
+          "w": "whether",
+          "s": 266.31,
+          "e": 266.73
+        },
+        {
+          "w": "you'd",
+          "s": 266.73,
+          "e": 266.96
+        },
+        {
+          "w": "start",
+          "s": 266.96,
+          "e": 267.13
+        },
+        {
+          "w": "with",
+          "s": 267.13,
+          "e": 267.47
+        },
+        {
+          "w": "a",
+          "s": 267.47,
+          "e": 267.6
+        },
+        {
+          "w": "Delivery",
+          "s": 267.6,
+          "e": 267.66
+        },
+        {
+          "w": "Pilot",
+          "s": 267.66,
+          "e": 268.06
+        }
+      ],
+      "scene": "S6"
+    },
+    {
+      "start": 268.06,
+      "end": 269.58,
+      "text": "or jump straight to an FDE.",
+      "words": [
+        {
+          "w": "or",
+          "s": 268.06,
+          "e": 268.5
+        },
+        {
+          "w": "jump",
+          "s": 268.5,
+          "e": 268.67
+        },
+        {
+          "w": "straight",
+          "s": 268.67,
+          "e": 268.98
+        },
+        {
+          "w": "to",
+          "s": 268.98,
+          "e": 269.36
+        },
+        {
+          "w": "an",
+          "s": 269.36,
+          "e": 269.45
+        },
+        {
+          "w": "FDE.",
+          "s": 269.45,
+          "e": 269.53
+        }
+      ],
+      "scene": "S6"
+    }
+  ]
+}

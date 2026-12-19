@@ -34,36 +34,22 @@ PRESENTER_SCENES = set()
 STYLE = ('minimal technical line-art illustration, thin white outline icons, charcoal background #121417, '
          'amber #f5b301 and cyan #38bdf8 accents, wide 16:9 composition, lots of empty space, no text, no logos, no real people, no faces')
 PROMPTS = {
-    'S1': 'a smartphone in a hand with a glowing notification card sliding in over a simple app grid, a faint world map behind it',
-    'S2': 'a rising step chart next to a three-step looping ring with arrows, a small glowing orb in the middle',
-    'S3': 'two panels side by side: on the left a person typing into a chat bubble, on the right a chat bubble arriving on its own with a sun and clock icon',
-    'S4': 'a closed laptop on a desk connected by a dotted line to a cloud server with a spinning progress ring, a small permission dialog floating beside it',
-    'S5': 'three change cards floating above an outline world map with scattered glowing dots, a crossed-out hourglass',
-    'S6': 'a phone screen with a vertical list of chat channels, a microphone button and three colored status dots',
-    'S7': 'a phone with an app store search bar and a download arrow, a key and a login form beside it',
-    'S8': 'three result cards stacked, the middle one highlighted in amber with a magnifying glass over it',
-    'S9': 'three prompt cards fanned out, a calendar page with a check mark and two inbox columns beside them',
-    'S10': 'three vertical bars of different heights on a baseline, the shortest one highlighted in amber',
-    'S11': 'a three-step podium with a small trophy on the middle step, arrows showing the order',
-    'S12': 'a three-column comparison table drawn as empty cells, with a branching decision line below it',
-    'S13': 'five numbered cards snapping into a row above a dark end card with an empty button shape',
+    'S1': 'a tangled enterprise systems diagram with disconnected database cylinders, legacy servers and permission locks linked by dotted lines, one bright amber missing link between a purchase card and a recurring cost meter',
+    'S2': 'a split illustration: a half-finished kitchen remodel on one side and a folded roadmap with small stepped coin stacks on the other, a warning speedometer needle in amber',
+    'S3': 'four connected pillars around a generic engineer silhouette with no face: plugging into legacy systems, a fast idea lightbulb, a wrench fixing a problem on the spot, and shared knowledge nodes; a tidy repo grid on the left versus a tangled enterprise repo on the right',
+    'S4': 'a five-node circular feedback loop with arrows, a central neural backpropagation curve, and a small checklist of five trait icons, wide 16:9, thin white outline icons',
+    'S5': 'four role columns as empty cards above a comparison table, a stepped incremental spending bar rising in small segments, and a J-curve with one highlighted emerging point',
+    'S6': 'a workflow map with people and agent nodes, a rising wage-premium bar chart, six hexagonal archetype badges with one highlighted in amber, and a clean end-card panel with an empty button shape',
 }
 
 # The feeling each scene should leave with the viewer, plus the audio and motion that carry it.
 FEELING = {
-    'S1': {'feel': 'curiosity + proof: "it already found something"', 'audio': 'soft notification ping, low pulse', 'motion': 'notification slides in, then cut to the lead card'},
-    'S2': {'feel': 'the thesis lands: expectations rise, so learn the loop', 'audio': 'rising ticks, then a warm loop chord', 'motion': 'steps climb, then the ring draws and spins'},
-    'S3': {'feel': 'inversion: it comes to you', 'audio': 'two-note motif, message pop', 'motion': 'split panels draw, bubble arrives on its own'},
-    'S4': {'feel': 'trust through control', 'audio': 'steady pad, single click on allow', 'motion': 'laptop closes, cloud ring spins, dialog appears'},
-    'S5': {'feel': 'this is genuinely available now', 'audio': 'map dots tick, light whoosh', 'motion': 'cards drop, map dots light up'},
-    'S6': {'feel': 'hands-on, "I can see it"', 'audio': 'UI clicks, mic blip', 'motion': 'callout circles pop one by one over the capture'},
-    'S7': {'feel': 'effortless, one minute', 'audio': 'timer ticks, install chime', 'motion': 'timer counts 0:00 to 1:00'},
-    'S8': {'feel': 'honest surprise: it saved me', 'audio': 'email whoosh, beat on the lead card', 'motion': 'cards flip, the lead card scales up'},
-    'S9': {'feel': 'copyable, practical', 'audio': 'typing, calendar confirm', 'motion': 'prompts type, invite and columns slide in'},
-    'S10': {'feel': 'objective comparison', 'audio': 'bar ticks, bass on the price', 'motion': 'bars grow to their prices'},
-    'S11': {'feel': 'a ranking you can act on', 'audio': 'three-note ascending motif', 'motion': 'podium steps build bottom to top'},
-    'S12': {'feel': 'balanced verdict, no hype', 'audio': 'resolving chord', 'motion': 'table cells fill, decision line draws'},
-    'S13': {'feel': 'generous, urgent but calm', 'audio': 'card snaps, end-card hit', 'motion': 'five cards snap, end card holds'},
+    'S1': {'feel': 'curiosity + stakes: buying AI is not paying for AI', 'audio': 'low pulse, soft system clicks', 'motion': 'messy diagram draws, missing link pulses amber, cost question lands'},
+    'S2': {'feel': 'urgency + caution: speed without prep burns money', 'audio': 'ticking speedometer, coin drops', 'motion': 'speedometer climbs, map unfolds, small coin stacks appear'},
+    'S3': {'feel': 'clarity: multiple hats, high tech + high touch', 'audio': 'four ascending ticks, warm pad', 'motion': 'four pillars pop in, repo panels slide, high-touch line connects'},
+    'S4': {'feel': 'trust through a tight loop', 'audio': 'five steady beats, loop chord', 'motion': 'loop draws node by node, backprop curve traces, traits check off'},
+    'S5': {'feel': 'objective comparison, hope on the J-curve', 'audio': 'bar ticks, resolving chord', 'motion': 'comparison columns fill, spend bar grows in increments, J-curve draws'},
+    'S6': {'feel': 'opportunity + invitation', 'audio': 'rising motif, end-card hit', 'motion': 'workflow nodes connect, wage bars rise, archetype badges snap, end card holds'},
 }
 
 

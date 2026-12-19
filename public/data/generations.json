@@ -1,4 +1,149 @@
 {
-  "items": [],
-  "totalCostUsd": 0
+  "items": [
+    {
+      "id": "previs-S1",
+      "kind": "image",
+      "scene": "S1 · The hook: Software fails in messy reality",
+      "model": "black-forest-labs/FLUX-1-schnell",
+      "file": "/previs/generated/S1.png",
+      "prompt": "a tangled enterprise systems diagram with disconnected database cylinders, legacy servers and permission locks linked by dotted lines, one bright amber missing link between a purchase card and a recurring cost meter, minimal technical line-art illustration, thin white outline icons, charcoal background #121417, amber #f5b301 and cyan #38bdf8 accents, wide 16:9 composition, lots of empty space, no text, no logos, no real people, no faces",
+      "rationale": "Previs mood board for the S1 messy-systems hook. Estimated $0.01/image; [CONFIRM] DeepInfra dashboard.",
+      "costUsd": 0.01,
+      "usedIn": ["previs", "draft-render"],
+      "createdAt": "2026-12-19T09:20:00Z"
+    },
+    {
+      "id": "previs-S2",
+      "kind": "image",
+      "scene": "S2 · Palantir is moving too fast with FDEs",
+      "model": "black-forest-labs/FLUX-1-schnell",
+      "file": "/previs/generated/S2.png",
+      "prompt": "a split illustration: a half-finished kitchen remodel on one side and a folded roadmap with small stepped coin stacks on the other, a warning speedometer needle in amber, minimal technical line-art illustration, thin white outline icons, charcoal background #121417, amber #f5b301 and cyan #38bdf8 accents, wide 16:9 composition, lots of empty space, no text, no logos, no real people, no faces",
+      "rationale": "Previs mood board for S2 contractor syndrome and small-increment Delivery Pilots. Estimated $0.01/image; [CONFIRM] DeepInfra dashboard.",
+      "costUsd": 0.01,
+      "usedIn": ["previs", "draft-render"],
+      "createdAt": "2026-12-19T09:20:00Z"
+    },
+    {
+      "id": "previs-S3",
+      "kind": "image",
+      "scene": "S3 · What FDEs do & Why the role exists",
+      "model": "black-forest-labs/FLUX-1-schnell",
+      "file": "/previs/generated/S3.png",
+      "prompt": "four connected pillars around a generic engineer silhouette with no face: plugging into legacy systems, a fast idea lightbulb, a wrench fixing a problem on the spot, and shared knowledge nodes; a tidy repo grid on the left versus a tangled enterprise repo on the right, minimal technical line-art illustration, thin white outline icons, charcoal background #121417, amber #f5b301 and cyan #38bdf8 accents, wide 16:9 composition, lots of empty space, no text, no logos, no real people, no faces",
+      "rationale": "Previs mood board for S3 multiple hats and high tech + high touch. Estimated $0.01/image; [CONFIRM] DeepInfra dashboard.",
+      "costUsd": 0.01,
+      "usedIn": ["previs", "draft-render"],
+      "createdAt": "2026-12-19T09:20:00Z"
+    },
+    {
+      "id": "previs-S4",
+      "kind": "image",
+      "scene": "S4 · How they work: Human Backpropagation & 5-Step Loop",
+      "model": "black-forest-labs/FLUX-1-schnell",
+      "file": "/previs/generated/S4.png",
+      "prompt": "a five-node circular feedback loop with arrows, a central neural backpropagation curve, and a small checklist of five trait icons, wide 16:9, thin white outline icons, minimal technical line-art illustration, thin white outline icons, charcoal background #121417, amber #f5b301 and cyan #38bdf8 accents, wide 16:9 composition, lots of empty space, no text, no logos, no real people, no faces",
+      "rationale": "Previs mood board for the S4 human-backpropagation five-step loop. Estimated $0.01/image; [CONFIRM] DeepInfra dashboard.",
+      "costUsd": 0.01,
+      "usedIn": ["previs", "draft-render"],
+      "createdAt": "2026-12-19T09:20:00Z"
+    },
+    {
+      "id": "previs-S5",
+      "kind": "image",
+      "scene": "S5 · Delivery Pilots vs FDEs & Small-Increment Spending",
+      "model": "black-forest-labs/FLUX-1-schnell",
+      "file": "/previs/generated/S5.png",
+      "prompt": "four role columns as empty cards above a comparison table, a stepped incremental spending bar rising in small segments, and a J-curve with one highlighted emerging point, minimal technical line-art illustration, thin white outline icons, charcoal background #121417, amber #f5b301 and cyan #38bdf8 accents, wide 16:9 composition, lots of empty space, no text, no logos, no real people, no faces",
+      "rationale": "Previs mood board for S5 role comparison and the J-curve. Estimated $0.01/image; [CONFIRM] DeepInfra dashboard.",
+      "costUsd": 0.01,
+      "usedIn": ["previs", "draft-render"],
+      "createdAt": "2026-12-19T09:20:00Z"
+    },
+    {
+      "id": "previs-S6",
+      "kind": "image",
+      "scene": "S6 · AI-Age context & Call to action",
+      "model": "black-forest-labs/FLUX-1-schnell",
+      "file": "/previs/generated/S6.png",
+      "prompt": "a workflow map with people and agent nodes, a rising wage-premium bar chart, six hexagonal archetype badges with one highlighted in amber, and a clean end-card panel with an empty button shape, minimal technical line-art illustration, thin white outline icons, charcoal background #121417, amber #f5b301 and cyan #38bdf8 accents, wide 16:9 composition, lots of empty space, no text, no logos, no real people, no faces",
+      "rationale": "Previs mood board for S6 AI-age context and the closing question. Estimated $0.01/image; [CONFIRM] DeepInfra dashboard.",
+      "costUsd": 0.01,
+      "usedIn": ["previs", "draft-render"],
+      "createdAt": "2026-12-19T09:20:00Z"
+    },
+    {
+      "id": "tts-S1",
+      "kind": "tts",
+      "scene": "S1 · The hook: Software fails in messy reality",
+      "model": "kokoro bm_daniel (captioned_speech, speed 0.95)",
+      "file": "/video/assets/audio/S1.mp3",
+      "prompt": "Kokoro captioned speech with word timings",
+      "rationale": "Draft voice-over for S1; local Kokoro on :8880, no API spend.",
+      "costUsd": 0,
+      "usedIn": ["previs", "draft-render"],
+      "createdAt": "2026-12-19T09:18:00Z"
+    },
+    {
+      "id": "tts-S2",
+      "kind": "tts",
+      "scene": "S2 · Palantir is moving too fast with FDEs",
+      "model": "kokoro bm_daniel (captioned_speech, speed 0.95)",
+      "file": "/video/assets/audio/S2.mp3",
+      "prompt": "Kokoro captioned speech with word timings",
+      "rationale": "Draft voice-over for S2; local Kokoro on :8880, no API spend.",
+      "costUsd": 0,
+      "usedIn": ["previs", "draft-render"],
+      "createdAt": "2026-12-19T09:18:00Z"
+    },
+    {
+      "id": "tts-S3",
+      "kind": "tts",
+      "scene": "S3 · What FDEs do & Why the role exists",
+      "model": "kokoro bm_daniel (captioned_speech, speed 0.95)",
+      "file": "/video/assets/audio/S3.mp3",
+      "prompt": "Kokoro captioned speech with word timings",
+      "rationale": "Draft voice-over for S3; local Kokoro on :8880, no API spend.",
+      "costUsd": 0,
+      "usedIn": ["previs", "draft-render"],
+      "createdAt": "2026-12-19T09:18:00Z"
+    },
+    {
+      "id": "tts-S4",
+      "kind": "tts",
+      "scene": "S4 · How they work: Human Backpropagation & 5-Step Loop",
+      "model": "kokoro bm_daniel (captioned_speech, speed 0.95)",
+      "file": "/video/assets/audio/S4.mp3",
+      "prompt": "Kokoro captioned speech with word timings",
+      "rationale": "Draft voice-over for S4; local Kokoro on :8880, no API spend.",
+      "costUsd": 0,
+      "usedIn": ["previs", "draft-render"],
+      "createdAt": "2026-12-19T09:18:00Z"
+    },
+    {
+      "id": "tts-S5",
+      "kind": "tts",
+      "scene": "S5 · Delivery Pilots vs FDEs & Small-Increment Spending",
+      "model": "kokoro bm_daniel (captioned_speech, speed 0.95)",
+      "file": "/video/assets/audio/S5.mp3",
+      "prompt": "Kokoro captioned speech with word timings",
+      "rationale": "Draft voice-over for S5; local Kokoro on :8880, no API spend.",
+      "costUsd": 0,
+      "usedIn": ["previs", "draft-render"],
+      "createdAt": "2026-12-19T09:18:00Z"
+    },
+    {
+      "id": "tts-S6",
+      "kind": "tts",
+      "scene": "S6 · AI-Age context & Call to action",
+      "model": "kokoro bm_daniel (captioned_speech, speed 0.95)",
+      "file": "/video/assets/audio/S6.mp3",
+      "prompt": "Kokoro captioned speech with word timings",
+      "rationale": "Draft voice-over for S6; local Kokoro on :8880, no API spend.",
+      "costUsd": 0,
+      "usedIn": ["previs", "draft-render"],
+      "createdAt": "2026-12-19T09:18:00Z"
+    }
+  ],
+  "totalCostUsd": 0.06
 }
