@@ -309,9 +309,9 @@
     {
       "id": "FDE36",
       "title": "Put the Fish Audio / HeyGen (or OpenRouter) key on Fly so the hosted site can read aloud",
-      "status": "todo",
+      "status": "doing",
       "owner": "erdem",
-      "note": "fly secrets set FISH_API_KEY=… HEYGEN_API_KEY=… (or OPENROUTER_API_KEY=…) -a forward-deployed-engineer, from Key Vault; check /api/tts/providers.",
+      "note": "Key stored in Key Vault openrouter-api-key (2026-12-19); copy to Fly with the /prerequisites step and check 🧪 Test voices.",
       "prs": []
     },
     {
@@ -320,6 +320,16 @@
       "status": "done",
       "owner": "claude",
       "note": "/api/tts/test + result panel with ▶ Play; voice picker and word highlight in the focus view (spec §17.1).",
+      "prs": [
+        19
+      ]
+    },
+    {
+      "id": "FDE38",
+      "title": "Read-aloud key setup steps on /prerequisites + spec §8.0",
+      "status": "done",
+      "owner": "claude",
+      "note": "read -s → Key Vault openrouter-api-key → Fly OPENROUTER_API_KEY → 🧪 Test voices.",
       "prs": []
     }
   ]
