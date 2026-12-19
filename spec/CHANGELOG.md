@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.75 · 🧪 Test voices on the focus view (§17.1)
+
+- 🧪 `/script?view=focus` has **🧪 Test voices**: it reads one short line with Kokoro, Fish Audio and HeyGen on the server and shows ✅ (time, size, direct or OpenRouter) or ❌ with the exact reason, plus ▶ Play to hear it. `?test=voices` runs it when the page opens; `POST /api/tts/test` gives the same answer.
+- 🔊 The focus view has the voice picker too, and its 🔊 Read / Read all highlight each word as it is read.
+- 📌 Kanban: FDE37 done.
+
 ## 0.7.74 · 🐟🎙️ Fish Audio and HeyGen read-aloud voices + word highlight (§17.1)
 
 - 🔊 Highlight text on any page and pick a voice: **🔊 Kokoro**, **🐟 Fish Audio S3 Pro (free)** or **🎙️ HeyGen Voice Turbo (free)**. The dock's 🔊 Read has the same voice picker.

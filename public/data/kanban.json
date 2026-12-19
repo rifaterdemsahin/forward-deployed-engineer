@@ -302,7 +302,9 @@
       "status": "done",
       "owner": "claude",
       "note": "/api/tts/speak + voice buttons in the selection popup and dock; spoken word highlighted (spec §17.1).",
-      "prs": []
+      "prs": [
+        18
+      ]
     },
     {
       "id": "FDE36",
@@ -310,6 +312,14 @@
       "status": "todo",
       "owner": "erdem",
       "note": "fly secrets set FISH_API_KEY=… HEYGEN_API_KEY=… (or OPENROUTER_API_KEY=…) -a forward-deployed-engineer, from Key Vault; check /api/tts/providers.",
+      "prs": []
+    },
+    {
+      "id": "FDE37",
+      "title": "🧪 Test voices on /script?view=focus (Kokoro, Fish, HeyGen)",
+      "status": "done",
+      "owner": "claude",
+      "note": "/api/tts/test + result panel with ▶ Play; voice picker and word highlight in the focus view (spec §17.1).",
       "prs": []
     }
   ]
