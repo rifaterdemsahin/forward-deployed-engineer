@@ -1,6 +1,6 @@
 {
   "name": "forward-deployed-engineer",
-  "version": "0.1.29",
+  "version": "0.1.30",
   "description": "Workspace for the \"Forward Deployed Engineer\" video. Created from the reusable video kit (kit v0.7.60).",
   "type": "module",
   "main": "server.mjs",

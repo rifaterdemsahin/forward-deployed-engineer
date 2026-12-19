@@ -32,6 +32,7 @@ function machine(m) {
   if (os === 'Darwin') stub('xcode-select', m.xcodeTools === false ? 'exit 2' : 'echo /Library/Developer/CommandLineTools');
   for (const t of ['ffmpeg', 'ffprobe']) if (!missing.has(t)) stub(t, `echo "${t} version 7.1 Copyright"`);
   if (!missing.has('python3')) stub('python3', `case "$*" in *"import PIL"*) exit ${m.pillow === false ? 1 : 0} ;; *--version*) echo "Python 3.12.4" ;; esac`);
+  if (!missing.has('tesseract')) stub('tesseract', 'echo "tesseract 5.3.0"');
   if (!missing.has('docker')) stub('docker', `[ "$1" = info ] && exit ${m.docker === 'stopped' ? 1 : 0}; exit 0`);
   if (os === 'Darwin' && !missing.has('colima')) stub('colima', 'exit 0');
   if (!missing.has('fly')) stub('fly', 'exit 0');

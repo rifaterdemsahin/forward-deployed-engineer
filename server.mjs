@@ -24,6 +24,7 @@ const PORT = Number(process.env.PORT || 8080);
 const DOCS_KEYS = ['ours', 'competitor', 'competitor2'];
 const KOKORO_BASE = (process.env.KOKORO_BASE || 'http://localhost:8880').replace(/\/$/, '');
 const APP_VERSION = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
+const PKG_NAME = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).name;
 const SERVER_STARTED_AT = new Date().toISOString();
 let DEPLOY = null;
 
@@ -50,7 +51,7 @@ const MIME = {
   '.jpeg': 'image/jpeg',
 };
 
-const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'pinned-comment', 'framework', 'ads', 'ads-runbook', 'retro', 'questions', 'emojis', 'notes', 'prompter', 'dependencies', 'studio', 'production', 'generations', 'lessons', 'checkpoints', 'spec-updates', 'ux-audit', 'coproducer', 'maturity', 'risks']);
+const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'pinned-comment', 'framework', 'ads', 'ads-runbook', 'retro', 'questions', 'emojis', 'notes', 'prompter', 'dependencies', 'studio', 'production', 'generations', 'lessons', 'checkpoints', 'spec-updates', 'ux-audit', 'coproducer', 'maturity', 'risks', 'artifacts']);
 
 
 // ---------- Auto-favorite: a render starting pins /render in ⭐ Favorites (spec §6) ----------
@@ -1682,6 +1683,7 @@ async function pageReadiness(store) {
     base('inspiration', '💡 Script inspiration', '/inspiration', inspirationScore, 'Rival beats beside your notes; notes and direction now save on the server.', [inspNotes ? '' : 'No inspiration notes saved yet'], 'Write beat notes and save them on /inspiration.'),
     base('competitor', '🆚 Competitor', '/competitor', competitorScore, 'Audience attention map with live script lines beside D1–D7.', [`${answered}/${dPoints.length} distraction points answered in the latest script`], 'Make sure every D1–D7 counter-argument is in the latest script.'),
     base('framework', '💎 Value Proposition', '/framework', 80, 'Audience segments linked straight into /why and /ads targeting.', ['Audience links are in place'], 'Pick a viewer type and carry it into /why and /ads.'),
+    (() => { const av = artifactsView(store); const n = av.summary.count; return base('artifacts', '🖼️ Artifact images', '/artifacts', !av.azure.configured ? 40 : n ? (av.summary.inAzure === n ? 95 : 60) : 70, `${n} image(s), ${av.summary.inAzure} saved in Azure.`, [av.azure.configured ? '' : 'Azure Storage SAS not set on this server', n && av.summary.inAzure < n ? `${n - av.summary.inAzure} not in Azure yet` : ''], av.azure.configured ? 'Upload research images and retry any that missed Azure.' : 'Set AZURE_ARTIFACTS_SAS_URL (see /artifacts).'); })(),
     base('script', '✍️ Script', '/script', scriptScore, `${scenes.length} scenes · ${words} words · ${latest ? latest.label : 'no version'}`, [gaps ? `${gaps} [CONFIRM]/[PROOF] markers` : '', latestAutosave ? 'Latest version is an autosave: save a named version' : ''], 'Resolve markers and save a named version.'),
     base('screenplay', '🎞️ Screenplay', '/script?view=play', scriptScore, 'Screenplay view reads the latest script and server-saved notes.', [], 'Save the latest script version.'),
     base('why', '❓ Why', '/why', whyPlanned ? Math.min(100, whyPlanned) : 15, `Planned score ${whyPlanned ?? '–'}/100.`, [whyPlanned >= 80 ? '' : 'Planned score below 80'], 'Score the planned column to 80+.'),
@@ -1766,6 +1768,69 @@ async function syncJsonToAzure(blobName, payload) {
   }
 }
 const syncMenuStateToAzure = (menu) => syncJsonToAzure('menu-state.json', menu);
+
+// ---------- Artifact images (spec §16.12): upload → DATA_DIR/artifacts + Azure Blob Storage ----------
+const ARTIFACTS_DIR = join(DATA_DIR, 'artifacts');
+const ARTIFACT_MAX_BYTES = 8 * 1024 * 1024;
+const ARTIFACT_MAX_COUNT = 300;
+const ARTIFACT_TYPES = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' };
+// Sniff the real type from the first bytes; the browser's claimed type is never trusted.
+function artifactSniff(buf) {
+  if (buf.length > 8 && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4E && buf[3] === 0x47) return 'png';
+  if (buf.length > 3 && buf[0] === 0xFF && buf[1] === 0xD8 && buf[2] === 0xFF) return 'jpg';
+  if (buf.length > 12 && buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP') return 'webp';
+  if (buf.length > 6 && /^GIF8[79]a$/.test(buf.toString('ascii', 0, 6))) return 'gif';
+  return null;
+}
+function artifactSas() {
+  const sas = process.env.AZURE_ARTIFACTS_SAS_URL || process.env.AZURE_SAS_URL || '';
+  return sas && sas.includes('?') ? sas : '';
+}
+function artifactBlobUrl(blobName) {
+  const sas = artifactSas();
+  if (!sas) return '';
+  const [base, query] = sas.split('?');
+  return `${base.replace(/\/+$/, '')}/${blobName.split('/').map(encodeURIComponent).join('/')}?${query}`;
+}
+// Where blobs land, without the token (safe to show on the page).
+function artifactAzureInfo() {
+  const sas = artifactSas();
+  if (!sas) return { configured: false, env: 'AZURE_ARTIFACTS_SAS_URL (or AZURE_SAS_URL)' };
+  const u = new URL(sas);
+  return { configured: true, account: u.hostname.split('.')[0], container: u.pathname.replace(/^\/+|\/+$/g, ''), prefix: `${PKG_NAME}/artifacts/`, env: process.env.AZURE_ARTIFACTS_SAS_URL ? 'AZURE_ARTIFACTS_SAS_URL' : 'AZURE_SAS_URL' };
+}
+async function artifactPushAzure(item, buf) {
+  const url = artifactBlobUrl(item.blob);
+  if (!url) return { ok: false, reason: 'Azure not configured', at: new Date().toISOString() };
+  try {
+    const r = await fetch(url, { method: 'PUT', headers: { 'content-type': item.type, 'x-ms-blob-type': 'BlockBlob' }, body: buf, signal: AbortSignal.timeout(30000) });
+    return { ok: r.ok, status: r.status, at: new Date().toISOString(), ...(r.ok ? {} : { reason: `Azure answered ${r.status}` }) };
+  } catch (err) {
+    return { ok: false, reason: String(err.message || err).replace(/sig=[^&\s]+/g, 'sig=…'), at: new Date().toISOString() };
+  }
+}
+// 🔤 OCR with the tesseract CLI (in the Fly image; optional on the Mac). One at a time, fails soft.
+let artifactOcrChain = Promise.resolve();
+let artifactOcrAvailable = null;
+function artifactOcrReady() {
+  if (artifactOcrAvailable !== null) return Promise.resolve(artifactOcrAvailable);
+  return new Promise((done) => execFile('tesseract', ['--version'], { timeout: 4000 }, (err) => done(artifactOcrAvailable = !err)));
+}
+function artifactOcr(file) {
+  const run = () => new Promise((done) => execFile('tesseract', [file, 'stdout', '-l', 'eng'], { timeout: 60000, maxBuffer: 2 * 1024 * 1024 }, (err, out) => {
+    if (err) return done({ ok: false, error: err.code === 'ENOENT' ? 'tesseract is not installed on this server' : 'OCR could not read this image', at: new Date().toISOString() });
+    const text = String(out).replace(/\f/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, 20000);
+    done({ ok: true, text, words: text ? text.split(/\s+/).length : 0, at: new Date().toISOString() });
+  }));
+  const p = artifactOcrChain.then(run, run);
+  artifactOcrChain = p.catch(() => {});
+  return p;
+}
+function artifactsView(store) {
+  const items = ((store.artifacts || {}).items || []).map((x) => ({ ...x, img: `/api/artifact-image?id=${x.id}` }));
+  const bytes = items.reduce((n, x) => n + (x.size || 0), 0);
+  return { items, azure: artifactAzureInfo(), ocr: { available: artifactOcrAvailable !== false }, limits: { maxBytes: ARTIFACT_MAX_BYTES, maxCount: ARTIFACT_MAX_COUNT, types: Object.values(ARTIFACT_TYPES) }, summary: { count: items.length, bytes, inAzure: items.filter((x) => x.azure && x.azure.ok).length } };
+}
 
 // Minimal, dependency-free PDF writer for the Canva direction brief (text-only, Helvetica).
 const PDF_ASCII = { '“': '"', '”': '"', '‘': "'", '’': "'", '—': '-', '–': '-', '→': '->', '←': '<-', '↑': '^', '↓': 'v', '…': '...', '·': '-', '⚠': '!', '×': 'x', ' ': ' ' };
@@ -2909,7 +2974,7 @@ async function uxAuditTelemetry(store) {
 
 async function scanProjectPages() {
   const PAGE_GROUP = {
-    research: 'Research & topic', questions: 'Research & topic', inspiration: 'Research & topic', competitor: 'Research & topic', framework: 'Research & topic',
+    research: 'Research & topic', questions: 'Research & topic', inspiration: 'Research & topic', competitor: 'Research & topic', framework: 'Research & topic', artifacts: 'Research & topic',
     script: 'Plan & Script', why: 'Plan & Script', shotlist: 'Plan & Script', strategy: 'Plan & Script', okr: 'Plan & Script', design: 'Plan & Script', emojis: 'Plan & Script', canva: 'Plan & Script', index: 'Plan & Script',
     prompter: 'Shoot & Previs', production: 'Shoot & Previs', studio: 'Shoot & Previs', storyboard: 'Shoot & Previs', broll: 'Shoot & Previs', previs: 'Shoot & Previs', format: 'Shoot & Previs', avatar: 'Shoot & Previs',
     frames: 'Video & Review', generations: 'Video & Review', review: 'Video & Review', render: 'Video & Review', player: 'Video & Review', critic: 'Video & Review', recommendations: 'Video & Review', 'ai-studio-feedback': 'Video & Review', 'animatic-render': 'Video & Review',
@@ -4485,6 +4550,105 @@ const server = createServer(async (req, res) => {
     }
 
     // ---------- ⚠️ Risk register (/risks, spec §31) ----------
+    // Artifact images (spec §16.12): list, upload (images only, ≤ 8 MB, sniffed), retry Azure, edit note, delete.
+    if (path === '/api/artifacts' && req.method === 'GET') {
+      await artifactOcrReady();
+      return send(res, 200, artifactsView(await readStore()));
+    }
+    if (path === '/api/artifacts' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, Math.ceil(ARTIFACT_MAX_BYTES * 1.4) + 64 * 1024)); } catch (err) { return send(res, err.message === 'payload too large' ? 413 : 400, { error: err.message === 'payload too large' ? 'image must be 8 MB or less' : 'bad json' }); }
+      const txt = (v, n) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
+      const txt2 = (v, n) => String(v ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').slice(0, n); // keeps line breaks
+      const store = await readStore();
+      store.artifacts = store.artifacts || { items: [] };
+      const list = store.artifacts.items;
+      const at = new Date().toISOString();
+      if (body && body.id) {
+        const item = list.find((x) => x.id === String(body.id));
+        if (!item) return send(res, 404, { error: 'unknown artifact id' });
+        if (body.retry) {
+          const buf = await readFile(join(ARTIFACTS_DIR, item.file)).catch(() => null);
+          if (!buf) return send(res, 404, { error: 'local copy missing' });
+          item.azure = await artifactPushAzure(item, buf);
+        }
+        if (body.ocr) {
+          if (!(await artifactOcrReady())) item.ocr = { ok: false, error: 'tesseract is not installed on this server', at: new Date().toISOString() };
+          else item.ocr = await artifactOcr(join(ARTIFACTS_DIR, item.file));
+        }
+        if (typeof body.ocrText === 'string') item.ocr = { ...(item.ocr || {}), ok: true, text: txt2(body.ocrText, 20000), edited: true, at: new Date().toISOString() };
+        if (typeof body.note === 'string') item.note = txt(body.note, 600);
+        if (typeof body.before === 'string') item.before = txt2(body.before, 4000);
+        if (typeof body.after === 'string') item.after = txt2(body.after, 4000);
+        if (typeof body.title === 'string') item.title = txt(body.title, 120) || item.title;
+        if (Array.isArray(body.tags)) item.tags = body.tags.slice(0, 8).map((t) => txt(t, 30)).filter(Boolean);
+        item.updatedAt = at;
+        await writeStore(store);
+        return send(res, 200, { ok: true, item: { ...item, img: `/api/artifact-image?id=${item.id}` }, azure: artifactAzureInfo() });
+      }
+      if (list.length >= ARTIFACT_MAX_COUNT) return send(res, 409, { error: `limit of ${ARTIFACT_MAX_COUNT} images reached; delete some first` });
+      const raw = String((body && body.data) || '').replace(/^data:[^,]*,/, '').replace(/\s+/g, '');
+      if (!raw || !/^[A-Za-z0-9+/=]+$/.test(raw)) return send(res, 400, { error: 'image data (base64) required' });
+      const buf = Buffer.from(raw, 'base64');
+      if (!buf.length) return send(res, 400, { error: 'empty image' });
+      if (buf.length > ARTIFACT_MAX_BYTES) return send(res, 413, { error: 'image must be 8 MB or less' });
+      const ext = artifactSniff(buf);
+      if (!ext) return send(res, 415, { error: 'only PNG, JPEG, WebP or GIF images' });
+      const id = randomUUID();
+      const name = txt(body.name, 120).replace(/[^\w .()-]/g, '_') || `image.${ext}`;
+      const item = {
+        id, file: `${id}.${ext}`, blob: `${PKG_NAME}/artifacts/${id}.${ext}`, type: ARTIFACT_TYPES[ext], size: buf.length,
+        name, title: txt(body.title, 120) || name.replace(/\.[^.]+$/, ''), note: txt(body.note, 600),
+        tags: Array.isArray(body.tags) ? body.tags.slice(0, 8).map((t) => txt(t, 30)).filter(Boolean) : [],
+        before: txt2(body.before, 4000), after: txt2(body.after, 4000),
+        createdAt: at, updatedAt: at,
+      };
+      await mkdir(ARTIFACTS_DIR, { recursive: true });
+      await writeFile(join(ARTIFACTS_DIR, item.file), buf);
+      item.azure = await artifactPushAzure(item, buf);
+      if (body.ocr !== false && (await artifactOcrReady())) item.ocr = await artifactOcr(join(ARTIFACTS_DIR, item.file));
+      list.push(item);
+      store.activity.push({ id: randomUUID(), at, action: 'artifacts', detail: `🖼️ artifact uploaded: ${item.title}${item.azure.ok ? ' (Azure ✓)' : ''}` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 201, { ok: true, item: { ...item, img: `/api/artifact-image?id=${id}` }, azure: artifactAzureInfo() });
+    }
+    if (path === '/api/artifacts' && req.method === 'DELETE') {
+      const id = String(url.searchParams.get('id') || '').replace(/[^\w-]/g, '');
+      const store = await readStore();
+      const list = ((store.artifacts || {}).items || []);
+      const item = list.find((x) => x.id === id);
+      if (!item) return send(res, 404, { error: 'unknown artifact id' });
+      if (url.searchParams.get('confirm') !== '1') return send(res, 409, { error: 'confirm=1 required', needsConfirm: true });
+      await rm(join(ARTIFACTS_DIR, item.file), { force: true });
+      let azure = { ok: false, reason: 'Azure not configured' };
+      const blobUrl = artifactBlobUrl(item.blob);
+      if (blobUrl) {
+        try { const r = await fetch(blobUrl, { method: 'DELETE', signal: AbortSignal.timeout(10000) }); azure = { ok: r.ok || r.status === 404, status: r.status }; } catch (err) { azure = { ok: false, reason: 'Azure delete failed' }; }
+      }
+      store.artifacts.items = list.filter((x) => x.id !== id);
+      store.activity.push({ id: randomUUID(), at: new Date().toISOString(), action: 'artifacts', detail: `🖼️ artifact deleted: ${item.title}` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, { ok: true, removed: id, azure });
+    }
+    if (path === '/api/artifact-image' && req.method === 'GET') {
+      const id = String(url.searchParams.get('id') || '').replace(/[^\w-]/g, '');
+      const store = await readStore();
+      const item = (((store.artifacts || {}).items) || []).find((x) => x.id === id);
+      if (!item) return send(res, 404, { error: 'no image' });
+      let buf = await readFile(join(ARTIFACTS_DIR, item.file)).catch(() => null);
+      if (!buf && artifactBlobUrl(item.blob)) {
+        // The local copy is gone (new volume): read it back from Azure and keep it locally again.
+        try {
+          const r = await fetch(artifactBlobUrl(item.blob), { signal: AbortSignal.timeout(15000) });
+          if (r.ok) { buf = Buffer.from(await r.arrayBuffer()); await mkdir(ARTIFACTS_DIR, { recursive: true }); await writeFile(join(ARTIFACTS_DIR, item.file), buf); }
+        } catch { /* fail soft */ }
+      }
+      if (!buf) return send(res, 404, { error: 'image file missing' });
+      res.writeHead(200, { 'content-type': item.type, 'content-length': buf.length, 'cache-control': 'private, max-age=3600', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'" });
+      return res.end(buf);
+    }
     if (path === '/api/risks' && req.method === 'GET') {
       const store = await readStore();
       return send(res, 200, await risksView(store));

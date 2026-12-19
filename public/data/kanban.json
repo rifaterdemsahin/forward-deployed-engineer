@@ -351,6 +351,22 @@
       "prs": [
         22
       ]
+    },
+    {
+      "id": "FDE41",
+      "title": "🖼️ Artifact images page (/artifacts): multi-upload, OCR, text around, Azure",
+      "status": "done",
+      "owner": "claude",
+      "note": "Images only, ≤ 8 MB, sniffed; server + Azure Blob; retry, notes, tags, delete.",
+      "prs": []
+    },
+    {
+      "id": "FDE42",
+      "title": "Set AZURE_ARTIFACTS_SAS_URL on Fly (commands on /artifacts)",
+      "status": "todo",
+      "owner": "erdem",
+      "note": "Run the copyable commands on /artifacts on the Mac, then ☁️ Retry any image marked Server only.",
+      "prs": []
     }
   ]
 }

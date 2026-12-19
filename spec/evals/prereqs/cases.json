@@ -48,6 +48,9 @@
       "expect": { "exit": 0, "checks": { "E2B_API_KEY": { "ok": true } }, "outputExcludes": ["EVAL_SECRET"] } },
     { "id": "unknown-option", "why": "A typo in the options fails fast with exit 2 instead of running half the checks.",
       "machine": { "os": "Darwin" }, "args": ["--jsn"],
-      "expect": { "exit": 2, "outputHas": ["unknown option"] } }
+      "expect": { "exit": 2, "outputHas": ["unknown option"] } },
+    { "id": "tesseract-missing", "why": "No tesseract still passes (OCR is optional) and gets the install command for the /artifacts OCR.",
+      "machine": { "os": "Darwin", "missing": ["tesseract"] }, "args": ["--json", "--no-network"],
+      "expect": { "exit": 0, "checks": { "tesseract": { "ok": false, "fix": "brew install tesseract" } } } }
   ]
 }
