@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" font-family="Inter, 'Segoe UI', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif" data-graphic="s2-spend-fast">
+<title>S2 · 📈 Spend line rising fast without a plan (shape only).</title>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#38bdf8"/></marker></defs>
+<rect width="1920" height="1080" fill="#0b1020"/>
+<text x="40" y="52" font-size="22" fill="#9aa6c4" text-anchor="start" font-weight="600">✏️ DRAFT · S2 · s2-spend-fast</text>
+<text x="960" y="120" font-size="58" fill="#e7ecf7" text-anchor="middle" font-weight="800">💸 Spend without groundwork</text>
+<line x1="240" y1="780" x2="1700" y2="780" stroke="#22304f" stroke-width="4"/><line x1="240" y1="200" x2="240" y2="780" stroke="#22304f" stroke-width="4"/><text x="1700" y="830" font-size="30" fill="#9aa6c4" text-anchor="end" font-weight="700">⏳ time</text><text x="200" y="490" font-size="30" fill="#9aa6c4" text-anchor="middle" transform="rotate(-90 200 490)" font-weight="700">💸 money (shape only)</text>
+<g class="build" data-step="1" data-cue="burn"><path d="M 260 760 C 700 740 1000 600 1660 220" fill="none" stroke="#f87171" stroke-width="10" stroke-linecap="round"/></g>
+<g class="build" data-step="2" data-cue="burn"><text x="1150" y="300" font-size="40" fill="#f87171" text-anchor="middle" font-weight="700">🔥 burns fast</text></g>
+<rect x="0" y="875" width="1920" height="205" fill="none" stroke="#22304f" stroke-width="2" stroke-dasharray="10 10"/>
+<text x="960" y="915" font-size="22" fill="#22304f" text-anchor="middle" font-weight="600">💬 caption band: keep clear</text>
+</svg>

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.84 · ✏️ Draft SVG graphics on /graphics (§16.13)
+
+- ✏️ 19 draft graphics drawn as SVG, one for each script line that a drawing can carry: demo vs real life, messy systems, three hats, the "Buying AI ≠ paying for AI" card, the five-step loop, the Palantir lower third, spend charts, the Monday → Friday strip, four hats, tidy vs wired, backpropagation, traits checklist, four-roles table, running cost, J-curve, McKinsey card and the end card.
+- 🖼️ `/graphics` shows each draft beside its script line; click to open it large. A new tile counts the drafts.
+- 📏 Every draft uses the video palette, starts each word with an emoji, keeps the caption band clear, has no logos and no made-up numbers, and marks each part as a build step for the animation plan.
+- 🛠️ `node tools/graphics/draft-svgs.mjs` draws them; `npm run check` fails if a planned draft is missing.
+- 📌 Kanban: FDE48 done.
+
 ## 0.7.83 · 🖌️ Which graphics fit this video + 😀 Emojis moves to Shoot & Previs (§16.13, §16.2)
 
 - 🖌️ New page `/graphics` in 🎥 Shoot & Previs: which kinds of graphics make sense for this video. 21 types, each with ✅ use / 🤔 try / ⛔ skip, why, how it is made and the cost. Click a verdict to make it yours and add a note; your picks are saved on the server.

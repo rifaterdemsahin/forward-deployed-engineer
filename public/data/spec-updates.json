@@ -9,6 +9,19 @@
   },
   "updates": [
     {
+      "version": "0.7.84",
+      "date": "2026-12-19",
+      "title": "Draft SVG graphics on /graphics",
+      "kind": "pattern",
+      "sections": [
+        "§16.13"
+      ],
+      "change": "tools/graphics/draft-svgs.mjs (zero dependencies) draws one 1920×1080 SVG per graphics beat that names an svg, into public/video/assets/graphics/draft/ with index.json; /graphics shows each beside its script line; npm run check runs draft-svgs.mjs --check.",
+      "why": "A plan of graphic types is easier to judge when you can see each one on its line; drawing them as code keeps them in the palette, out of the caption band and free of logos and invented numbers, and gives the animation plan ready build steps.",
+      "trigger": "Creator asked to create the draft graphics with SVG on /graphics and update the spec.",
+      "pr": 28
+    },
+    {
       "version": "0.7.83",
       "date": "2026-12-19",
       "title": "Which graphics fit this video + Emojis in Shoot & Previs + script references",

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" font-family="Inter, 'Segoe UI', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif" data-graphic="s6-end-card">
+<title>S6 · 🏁 Small test run 🧪 or hire an FDE 🧑‍💻?</title>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#38bdf8"/></marker></defs>
+<rect width="1920" height="1080" fill="#0b1020"/>
+<text x="40" y="52" font-size="22" fill="#9aa6c4" text-anchor="start" font-weight="600">✏️ DRAFT · S6 · s6-end-card</text>
+<text x="960" y="120" font-size="58" fill="#e7ecf7" text-anchor="middle" font-weight="800">💬 Tell me in the comments</text>
+<g class="build" data-step="1" data-cue="small test run"><rect x="200" y="260" width="700" height="420" rx="22" fill="#101a33" stroke="#34d399" stroke-width="4"/><text x="550" y="430" font-size="130" fill="#e7ecf7" text-anchor="middle" font-weight="700">🧪</text><text x="550" y="580" font-size="44" fill="#e7ecf7" text-anchor="middle" font-weight="700">🧪 Small test run first</text></g>
+<text x="960" y="490" font-size="48" fill="#9aa6c4" text-anchor="middle" font-weight="700">or</text>
+<g class="build" data-step="2" data-cue="hiring"><rect x="1020" y="260" width="700" height="420" rx="22" fill="#101a33" stroke="#f59e0b" stroke-width="4"/><text x="1370" y="430" font-size="130" fill="#e7ecf7" text-anchor="middle" font-weight="700">🧑‍💻</text><text x="1370" y="580" font-size="44" fill="#e7ecf7" text-anchor="middle" font-weight="700">🧑‍💻 Hire an FDE now</text></g>
+<g class="build" data-step="3" data-cue="new jobs"><text x="960" y="800" font-size="40" fill="#38bdf8" text-anchor="middle" font-weight="700">▶️ Next: the new jobs AI is creating</text></g>
+<rect x="0" y="875" width="1920" height="205" fill="none" stroke="#22304f" stroke-width="2" stroke-dasharray="10 10"/>
+<text x="960" y="915" font-size="22" fill="#22304f" text-anchor="middle" font-weight="600">💬 caption band: keep clear</text>
+</svg>

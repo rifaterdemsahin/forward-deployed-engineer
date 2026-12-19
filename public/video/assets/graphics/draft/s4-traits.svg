@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" font-family="Inter, 'Segoe UI', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif" data-graphic="s4-traits">
+<title>S4 · ✅ Five traits ticked as spoken.</title>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#38bdf8"/></marker></defs>
+<rect width="1920" height="1080" fill="#0b1020"/>
+<text x="40" y="52" font-size="22" fill="#9aa6c4" text-anchor="start" font-weight="600">✏️ DRAFT · S4 · s4-traits</text>
+<text x="960" y="120" font-size="58" fill="#e7ecf7" text-anchor="middle" font-weight="800">✅ Who is good at this?</text>
+<g class="build" data-step="1" data-cue="answers"><rect x="420" y="215" width="1080" height="100" rx="16" fill="#101a33" stroke="#22304f" stroke-width="3"/><text x="480" y="282" font-size="46" fill="#e7ecf7" text-anchor="start" font-weight="700">☑️</text><text x="570" y="280" font-size="42" fill="#e7ecf7" text-anchor="start" font-weight="700">🤷 Fine without all the answers</text></g>
+<g class="build" data-step="2" data-cue="person"><rect x="420" y="340" width="1080" height="100" rx="16" fill="#101a33" stroke="#22304f" stroke-width="3"/><text x="480" y="407" font-size="46" fill="#e7ecf7" text-anchor="start" font-weight="700">☑️</text><text x="570" y="405" font-size="42" fill="#e7ecf7" text-anchor="start" font-weight="700">🗣️ Talks to people, not screens</text></g>
+<g class="build" data-step="3" data-cue="done"><rect x="420" y="465" width="1080" height="100" rx="16" fill="#101a33" stroke="#22304f" stroke-width="3"/><text x="480" y="532" font-size="46" fill="#e7ecf7" text-anchor="start" font-weight="700">☑️</text><text x="570" y="530" font-size="42" fill="#e7ecf7" text-anchor="start" font-weight="700">🏁 Loves getting things done</text></g>
+<g class="build" data-step="4" data-cue="curious"><rect x="420" y="590" width="1080" height="100" rx="16" fill="#101a33" stroke="#22304f" stroke-width="3"/><text x="480" y="657" font-size="46" fill="#e7ecf7" text-anchor="start" font-weight="700">☑️</text><text x="570" y="655" font-size="42" fill="#e7ecf7" text-anchor="start" font-weight="700">🔎 Curious about everything</text></g>
+<g class="build" data-step="5" data-cue="follow"><rect x="420" y="715" width="1080" height="100" rx="16" fill="#101a33" stroke="#22304f" stroke-width="3"/><text x="480" y="782" font-size="46" fill="#e7ecf7" text-anchor="start" font-weight="700">☑️</text><text x="570" y="780" font-size="42" fill="#e7ecf7" text-anchor="start" font-weight="700">🤝 Always follows through</text></g>
+<rect x="0" y="875" width="1920" height="205" fill="none" stroke="#22304f" stroke-width="2" stroke-dasharray="10 10"/>
+<text x="960" y="915" font-size="22" fill="#22304f" text-anchor="middle" font-weight="600">💬 caption band: keep clear</text>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" font-family="Inter, 'Segoe UI', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif" data-graphic="s1-messy-systems">
+<title>S1 · 🧩 Scattered systems, some labelled 'decades old'.</title>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#38bdf8"/></marker></defs>
+<rect width="1920" height="1080" fill="#0b1020"/>
+<text x="40" y="52" font-size="22" fill="#9aa6c4" text-anchor="start" font-weight="600">✏️ DRAFT · S1 · s1-messy-systems</text>
+<text x="960" y="120" font-size="58" fill="#e7ecf7" text-anchor="middle" font-weight="800">🧩 Data in lots of separate places</text>
+<g class="build" data-step="1" data-cue="hospital"><rect x="170" y="230" width="420" height="150" rx="22" fill="#101a33" stroke="#22304f" stroke-width="3"/><text x="380" y="322" font-size="38" fill="#e7ecf7" text-anchor="middle" font-weight="700">🏥 Hospital</text></g>
+<g class="build" data-step="2" data-cue="bank"><rect x="760" y="200" width="420" height="150" rx="22" fill="#101a33" stroke="#22304f" stroke-width="3"/><text x="970" y="292" font-size="38" fill="#e7ecf7" text-anchor="middle" font-weight="700">🏦 Bank</text></g>
+<g class="build" data-step="3" data-cue="government"><rect x="1330" y="260" width="420" height="150" rx="22" fill="#101a33" stroke="#22304f" stroke-width="3"/><text x="1540" y="352" font-size="38" fill="#e7ecf7" text-anchor="middle" font-weight="700">🏛️ Government</text></g>
+<g class="build" data-step="4" data-cue="factory"><rect x="260" y="560" width="420" height="150" rx="22" fill="#101a33" stroke="#22304f" stroke-width="3"/><text x="470" y="652" font-size="38" fill="#e7ecf7" text-anchor="middle" font-weight="700">🏭 Factory</text></g>
+<g class="build" data-step="5" data-cue="decades"><rect x="840" y="600" width="420" height="150" rx="22" fill="#101a33" stroke="#f59e0b" stroke-width="3" stroke-dasharray="14 10"/><text x="1050" y="692" font-size="38" fill="#e7ecf7" text-anchor="middle" font-weight="700">🗄️ Decades-old system</text></g>
+<g class="build" data-step="6" data-cue="decades"><rect x="1400" y="560" width="420" height="150" rx="22" fill="#101a33" stroke="#22304f" stroke-width="3"/><text x="1610" y="652" font-size="38" fill="#e7ecf7" text-anchor="middle" font-weight="700">📊 Spreadsheet</text></g>
+<g class="build" data-step="7" data-cue="AI arrives"><text x="960" y="820" font-size="38" fill="#38bdf8" text-anchor="middle" font-weight="700">🤖 AI promise: fix the data · move faster · cut red tape</text></g>
+<rect x="0" y="875" width="1920" height="205" fill="none" stroke="#22304f" stroke-width="2" stroke-dasharray="10 10"/>
+<text x="960" y="915" font-size="22" fill="#22304f" text-anchor="middle" font-weight="600">💬 caption band: keep clear</text>
+</svg>
