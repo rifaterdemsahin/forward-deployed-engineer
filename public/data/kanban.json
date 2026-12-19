@@ -476,7 +476,9 @@
       "status": "done",
       "owner": "claude",
       "note": "Row + popup + Copy prompts (selected).",
-      "prs": []
+      "prs": [
+        32
+      ]
     }
   ]
 }
