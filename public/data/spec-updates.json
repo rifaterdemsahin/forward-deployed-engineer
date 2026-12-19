@@ -9,6 +9,20 @@
   },
   "updates": [
     {
+      "version": "0.7.85",
+      "date": "2026-12-19",
+      "title": "Selected to use on emojis and graphics",
+      "kind": "pattern",
+      "sections": [
+        "§16.13",
+        "§16.2"
+      ],
+      "change": "/graphics beats and /emojis dictionary rows get a ✅ Selected to use choice (layouts graphics.selected, emojis item use), Only selected filters, counts and markdown; GET /api/selected returns the selected emojis and graphics with their SVG files.",
+      "why": "The pages list every option; the video should carry only what the creator chose. One selected list keeps the animation plan and render from picking up options that were never approved.",
+      "trigger": "Creator asked for a selected-to-be-used feature in emojis and graphics.",
+      "pr": 29
+    },
+    {
       "version": "0.7.84",
       "date": "2026-12-19",
       "title": "Draft SVG graphics on /graphics",

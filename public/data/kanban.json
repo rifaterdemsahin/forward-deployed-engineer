@@ -429,6 +429,26 @@
       "prs": [
         28
       ]
+    },
+    {
+      "id": "FDE49",
+      "title": "✅ Selected to use on /emojis and /graphics + /api/selected",
+      "status": "done",
+      "owner": "claude",
+      "note": "Creator selects; plan/render read /api/selected.",
+      "prs": [
+        29
+      ]
+    },
+    {
+      "id": "FDE50",
+      "title": "✅ Select the emojis and graphics to use in the video",
+      "status": "todo",
+      "owner": "erdem",
+      "note": "Tick ✅ on /emojis and /graphics.",
+      "prs": [
+        29
+      ]
     }
   ]
 }

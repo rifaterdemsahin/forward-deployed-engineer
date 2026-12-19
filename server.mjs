@@ -619,6 +619,7 @@ function sanitizeEmojis(body) {
       emoji: str(e && e.emoji, 16),
       word: str(e && e.word, 40),
       note: str(e && e.note, 200),
+      ...(e && e.use === true ? { use: true } : {}), // ✅ selected to be used (v0.7.85, spec §16.2)
     })).filter((e) => e.emoji && e.word),
     updatedAt: new Date().toISOString(),
   };
@@ -4370,6 +4371,20 @@ const server = createServer(async (req, res) => {
     }
 
     // ---------- Emoji dictionary (/emojis, spec §16.2) ----------
+    // ---------- ✅ Selected to be used (v0.7.85, spec §16.13): one list of the emojis and graphics the creator picked ----------
+    // Consumers (animation plan, slides, render, Co-Producer) read this instead of the two pages' raw state.
+    if (path === '/api/selected' && req.method === 'GET') {
+      const store = await readStore();
+      const emojis = ((store.emojis || defaultEmojis()).items || []).filter((e) => e.use).map(({ emoji, word, note }) => ({ emoji, word, note }));
+      let seed = { beats: [], types: [] };
+      try { seed = JSON.parse(await readFile(join(PUBLIC, 'data', 'graphics.json'), 'utf8')); } catch { /* seed missing: no graphics */ }
+      const gl = (store.layouts && store.layouts.graphics) || {};
+      const sel = gl.selected && typeof gl.selected === 'object' ? gl.selected : {};
+      const typeName = Object.fromEntries((seed.types || []).map((t) => [t.id, `${t.emoji} ${t.name}`]));
+      const graphics = (seed.beats || []).filter((b) => sel[`${b.scene}|${b.cue}`]).map((b) => ({ scene: b.scene, cue: b.cue, type: b.type, typeName: typeName[b.type] || b.type, note: b.note, svg: b.svg || null, file: b.svg ? `/video/assets/graphics/draft/${b.svg}.svg` : null }));
+      return send(res, 200, { emojis, graphics, counts: { emojis: emojis.length, graphics: graphics.length }, updatedAt: gl.updatedAt || null });
+    }
+
     if (path === '/api/emojis' && req.method === 'GET') {
       const store = await readStore();
       return send(res, 200, store.emojis || defaultEmojis());

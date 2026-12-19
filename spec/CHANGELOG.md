@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.85 · ✅ Selected to use on emojis and graphics (§16.13, §16.2)
+
+- ✅ `/graphics`: every script line's graphic has a **Select to use** button. Filter to ✅ Only selected, or ✅ Select all shown. A tile counts them and 📋 Markdown lists them first.
+- ✅ `/emojis`: a ✅ Use tick on each dictionary row, a ✅ Only selected filter (also on the script reference), a tile count and a ✅ column in 📋 Markdown.
+- 🔗 `GET /api/selected` lists everything you selected (emojis and graphics with their draft SVG), so the animation plan and render use only those.
+- 📌 Kanban: FDE49 done.
+
 ## 0.7.84 · ✏️ Draft SVG graphics on /graphics (§16.13)
 
 - ✏️ 19 draft graphics drawn as SVG, one for each script line that a drawing can carry: demo vs real life, messy systems, three hats, the "Buying AI ≠ paying for AI" card, the five-step loop, the Palantir lower third, spend charts, the Monday → Friday strip, four hats, tidy vs wired, backpropagation, traits checklist, four-roles table, running cost, J-curve, McKinsey card and the end card.

@@ -20,6 +20,8 @@
     .dict input.w { width: 150px; }
     .dict input.n { width: 100%; }
     .dict .used { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .dict tr.sel td { background: color-mix(in srgb, var(--ok) 8%, transparent); }
+    .dict input.use { width: 18px; height: 18px; accent-color: var(--ok); }
     .dict .del { background: none; border: 0; cursor: pointer; font-size: 15px; }
     .grid-e { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
     .eb { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px; cursor: pointer; text-align: left; color: var(--text); font: inherit; }
@@ -50,13 +52,14 @@
     <section class="card" data-feedback="Emojis · dictionary" data-fb-section="📖 Emoji dictionary">
       <div class="toolbar" style="margin:0 0 8px">
         <h2 style="margin:0;flex:1">📖 Our emoji dictionary</h2>
+        <label class="stat"><input type="checkbox" id="onlyUse"> ✅ Only selected</label>
         <input id="q" type="search" placeholder="🔎 Filter…" style="width:160px">
         <button class="btn" type="button" id="addRow">➕ Add</button>
         <button class="btn" type="button" id="copyMd">📋 Markdown</button>
         <span id="status"></span>
       </div>
-      <p class="stat" style="margin:0 0 6px">The agreed emoji for each concept. Use these in <code>spec/animation/plan.json</code> labels, Short cards and thumbnails. Saved automatically to <code>/api/emojis</code>.</p>
-      <table class="dict"><thead><tr><th>Emoji</th><th>Concept</th><th>Meaning / when to use</th><th>On screen</th><th>📜 Script</th><th></th></tr></thead><tbody id="dict"></tbody></table>
+      <p class="stat" style="margin:0 0 6px">Tick ✅ <b>Use</b> for each emoji selected to be used in the video (only selected shows just those; the animation plan and render read them from <code>/api/selected</code>). The agreed emoji for each concept. Use these in <code>spec/animation/plan.json</code> labels, Short cards and thumbnails. Saved automatically to <code>/api/emojis</code>.</p>
+      <table class="dict"><thead><tr><th title="Selected to be used in the video">✅ Use</th><th>Emoji</th><th>Concept</th><th>Meaning / when to use</th><th>On screen</th><th>📜 Script</th><th></th></tr></thead><tbody id="dict"></tbody></table>
     </section>
 
     <section class="card" data-fb-section="📜 Script reference">
@@ -133,11 +136,11 @@
     function paintScriptRefs() {
       if (!scriptScenes.length) { $('scriptRefs').innerHTML = '<span class="stat">Could not load the latest script.</span>'; return; }
       $('scriptRefs').innerHTML = scriptScenes.map((sc) => {
-        const hits = D.items.filter((it) => sceneRefs(it.word).includes(sc));
+        const hits = D.items.filter((it) => sceneRefs(it.word).includes(sc)).filter((it) => !$('onlyUse').checked || it.use);
         const inScript = pairs(`${sc.vo || ''} ${sc.onscreen || ''} ${sc.visual || ''}`);
         return `<div class="sref-row" id="script-${esc(sc.id)}">
           <div><a href="/script#scene-${esc(sc.id)}"><b>📜 ${esc(sc.id)}</b></a> <span class="stat">${esc(sc.name || '')}</span> · <a class="stat" href="/graphics#scene-${esc(sc.id)}">🖌️ graphics</a></div>
-          <div>${hits.length ? hits.map((it) => `<button type="button" class="chip" data-e="${esc(it.emoji)}" title="${esc(it.note || '')}">${esc(it.emoji)} ${esc(it.word)}</button>`).join(' ') : '<span class="stat">No dictionary concept named in this scene yet.</span>'}
+          <div>${hits.length ? hits.map((it) => `<button type="button" class="chip${it.use ? ' on' : ''}" data-e="${esc(it.emoji)}" title="${esc(it.note || '')}">${esc(it.emoji)} ${esc(it.word)}</button>`).join(' ') : '<span class="stat">No dictionary concept named in this scene yet.</span>'}
           ${inScript.length ? `<span class="stat"> · already in the script: ${inScript.map((p) => esc(p.emoji)).join(' ')}</span>` : ''}</div>
         </div>`;
       }).join('');
@@ -145,17 +148,21 @@
     const countOf = (e) => uses.filter((u) => u.src === 'plan' && norm(u.emoji) === norm(e)).length;
     function paintDict() {
       const q = $('q').value.trim().toLowerCase();
-      $('dict').innerHTML = D.items.map((it, i) => ({ it, i })).filter(({ it }) => !q || `${it.emoji} ${it.word} ${it.note}`.toLowerCase().includes(q)).map(({ it, i }) => `<tr data-i="${i}">
+      const onlyUse = $('onlyUse').checked;
+      $('dict').innerHTML = D.items.map((it, i) => ({ it, i })).filter(({ it }) => (!q || `${it.emoji} ${it.word} ${it.note}`.toLowerCase().includes(q)) && (!onlyUse || it.use)).map(({ it, i }) => `<tr data-i="${i}"${it.use ? ' class="sel"' : ''}>
+        <td><input type="checkbox" class="use" data-f="use" ${it.use ? 'checked' : ''} title="Selected to be used in the video"></td>
         <td><input class="e" data-f="emoji" value="${esc(it.emoji)}" title="Click the emoji to copy; type to change"></td>
         <td><input class="w" data-f="word" value="${esc(it.word)}"></td>
         <td><input class="n" data-f="note" value="${esc(it.note)}"></td>
         <td class="used">${countOf(it.emoji) ? `🎬 ×${countOf(it.emoji)}` : '–'}</td>
         <td class="used">${sceneRefs(it.word).map((sc) => `<a href="/script#scene-${esc(sc.id)}" title="${esc(sc.name || '')}">${esc(sc.id)}</a>`).join(' ') || '–'}</td>
-        <td><button class="del" type="button" title="Remove">🗑️</button></td></tr>`).join('') || '<tr><td colspan="6" class="stat">No entries.</td></tr>';
+        <td><button class="del" type="button" title="Remove">🗑️</button></td></tr>`).join('') || '<tr><td colspan="7" class="stat">No entries.</td></tr>';
     }
     $('dict').addEventListener('input', (ev) => {
       const tr = ev.target.closest('tr[data-i]'); const f = ev.target.dataset.f; if (!tr || !f) return;
-      D.items[+tr.dataset.i][f] = ev.target.value; save(); if (f === 'word') paintScriptRefs();
+      const it = D.items[+tr.dataset.i];
+      if (f === 'use') { if (ev.target.checked) it.use = true; else delete it.use; tr.classList.toggle('sel', !!it.use); paintTiles(); paintScriptRefs(); save(); return; }
+      it[f] = ev.target.value; save(); if (f === 'word') paintScriptRefs();
     });
     $('dict').addEventListener('click', (ev) => {
       const tr = ev.target.closest('tr[data-i]'); if (!tr) return;
@@ -164,7 +171,8 @@
     });
     $('addRow').onclick = () => { D.items.unshift({ emoji: '', word: '', note: '' }); $('q').value = ''; paintDict(); $('dict').querySelector('input.e')?.focus(); };
     $('q').oninput = paintDict;
-    $('copyMd').onclick = () => copy(['| Emoji | Concept | Meaning |', '|---|---|---|', ...D.items.map((it) => `| ${it.emoji} | ${it.word} | ${it.note} |`)].join('\n'));
+    $('onlyUse').onchange = () => { paintDict(); paintScriptRefs(); };
+    $('copyMd').onclick = () => copy(['| ✅ Use | Emoji | Concept | Meaning |', '|---|---|---|---|', ...D.items.map((it) => `| ${it.use ? '✅' : ''} | ${it.emoji} | ${it.word} | ${it.note} |`)].join('\n'));
 
     // ---------- usage ----------
     function collectPlan(plan) {
@@ -245,6 +253,7 @@
       const nIssues = issues().length;
       $('tiles').innerHTML = [
         [D.items.length, '📖 in the dictionary'],
+        [D.items.filter((it) => it.use).length, '✅ selected to use'],
         [distinct, '🎬 distinct emojis in the plan'],
         [distinct ? `${Math.round(covered / distinct * 100)}%` : '–', '✅ plan emojis in the dictionary'],
         [missing.length, '🚫 on-screen strings without an emoji', missing.length > 0],
