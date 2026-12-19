@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.78 · 🖼️ Google Images slideshow in the Research menu (§5)
+
+- 🖼️ The 🔎 Research & topic menu has a new external link, **🖼️ Google Images slideshow ↗** (<https://google-images-slideshow.fly.dev/>). It opens in a new tab and menu search finds it.
+- 📌 Kanban: FDE40 done.
+
 ## 0.7.77 · 📖 Script v5: a friendly story in plain words (§5.4)
 
 - 📖 The whole voice-over now reads like a story told to a friend, in everyday words, saved as a new script version **v5 · Friendly story (plain language)**. The older versions stay in the version list on `/script`.
