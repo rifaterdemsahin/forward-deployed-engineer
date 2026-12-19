@@ -479,6 +479,24 @@
       "prs": [
         32
       ]
+    },
+    {
+      "id": "FDE54",
+      "title": "📼 Media page: upload any file type and link it to script lines",
+      "status": "done",
+      "owner": "claude",
+      "note": "/media in Shoot & Previs, /api/media*, Azure <video>/media/ when the SAS is set.",
+      "prs": [
+        33
+      ]
+    },
+    {
+      "id": "FDE55",
+      "title": "📼 Upload this video's footage, audio and docs on /media and link them to the script",
+      "status": "todo",
+      "owner": "erdem",
+      "note": "Set the Azure SAS first (commands on /media or /artifacts, kanban FDE42) so files are also kept in Azure.",
+      "prs": []
     }
   ]
 }

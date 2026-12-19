@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>📼 Media · Forward Deployed Engineer video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 0 0 14px; }
+    .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+    .tile .n { font-size: 26px; font-weight: 800; line-height: 1.1; }
+    .drop { border: 2px dashed var(--line); border-radius: 14px; padding: 26px 16px; text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
+    .drop.over { border-color: var(--brand); background: rgba(127,127,255,.06); }
+    .drop b { font-size: 16px; }
+    .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin-top: 10px; }
+    .queue { display: grid; gap: 6px; margin-top: 10px; }
+    .queue .q { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+    .queue .q .bar { flex: 1; height: 6px; border-radius: 4px; background: var(--line); overflow: hidden; }
+    .queue .q .bar i { display: block; height: 100%; width: 0; background: var(--brand); transition: width .2s; }
+    .gal { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+    .med { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--panel); display: flex; flex-direction: column; }
+    .med .th { aspect-ratio: 16 / 9; background: #0003; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: zoom-in; position: relative; }
+    .med .th img, .med .th video { width: 100%; height: 100%; object-fit: contain; }
+    .med .th .big { font-size: 54px; }
+    .med .th .kind { position: absolute; top: 6px; left: 6px; font-size: 11px; padding: 2px 7px; border-radius: 10px; background: #000a; color: #fff; }
+    .med .th audio { position: absolute; left: 8px; right: 8px; bottom: 8px; width: calc(100% - 16px); }
+    .med .bd { padding: 8px 10px; display: grid; gap: 6px; font-size: 12.5px; }
+    .med input, .med textarea { width: 100%; box-sizing: border-box; font-size: 12.5px; }
+    .med textarea { min-height: 40px; }
+    .med .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .med .row .btn { padding: 3px 8px; font-size: 12px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+    .chip { display: inline-flex; gap: 4px; align-items: center; border: 1px solid var(--line); border-radius: 12px; padding: 2px 8px; font-size: 12px; max-width: 100%; }
+    .chip a { color: inherit; text-decoration: none; }
+    .chip .q { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200px; }
+    .chip.stale { border-color: var(--bad); color: var(--bad); }
+    .chip button { background: none; border: 0; color: var(--muted); cursor: pointer; padding: 0 2px; }
+    .az-ok { color: var(--ok); } .az-no { color: #facc15; }
+    pre.cmd { white-space: pre-wrap; font-size: 12px; background: #0004; border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+    .scene { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; background: var(--panel); scroll-margin-top: 80px; }
+    .scene h3 { margin: 0 0 6px; font-size: 15px; }
+    .line { display: grid; grid-template-columns: 34px 1fr; gap: 8px; padding: 5px 0; border-top: 1px dashed var(--line); font-size: 13.5px; }
+    .line .n { color: var(--muted); font-size: 12px; text-align: right; padding-top: 1px; }
+    .line .mchips { margin-top: 4px; }
+    .mchip { display: inline-flex; gap: 4px; align-items: center; border: 1px solid var(--brand); border-radius: 12px; padding: 1px 8px; font-size: 12px; margin: 2px 4px 0 0; cursor: pointer; background: transparent; color: var(--text); }
+    .line.has { background: rgba(127,127,255,.04); }
+    .modal { position: fixed; inset: 0; background: #000b; display: none; align-items: center; justify-content: center; z-index: 2147483150; padding: 20px; }
+    .modal.open { display: flex; }
+    .modal .box { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; width: min(1100px, 100%); max-height: 92vh; display: flex; flex-direction: column; overflow: hidden; }
+    .modal .hd { display: flex; gap: 8px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+    .modal .hd b { font-size: 15px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .modal .ct { padding: 12px 14px; overflow: auto; }
+    #viewer .ct { display: flex; justify-content: center; align-items: center; min-height: 50vh; }
+    #viewer img, #viewer video { max-width: 100%; max-height: 74vh; }
+    #viewer iframe { width: 100%; height: 74vh; border: 0; background: #fff; border-radius: 6px; }
+    #viewer pre { white-space: pre-wrap; width: 100%; max-height: 74vh; overflow: auto; font-size: 13px; margin: 0; }
+    #picker .pscene { margin-bottom: 12px; }
+    #picker .pscene > label { font-weight: 700; display: flex; gap: 6px; align-items: center; }
+    #picker .pline { display: flex; gap: 8px; align-items: flex-start; padding: 3px 0 3px 22px; font-size: 13px; cursor: pointer; }
+    #picker .pline input { margin-top: 3px; }
+  </style>
+</head>
+<body data-page="media">
+  <div id="nav"></div>
+  <main>
+    <h1>📼 Media</h1>
+    <p class="lead">Upload the files for this video, any kind: footage, audio, stills, PDFs, subtitles, notes or slides. Then link each one to the scenes and lines of the script it belongs to, so every part of the script shows the media that goes with it.</p>
+
+    <div class="tiles" id="tiles"></div>
+
+    <div class="card" style="border-left:4px solid var(--brand)">
+      <div class="toolbar" style="margin:0;flex-wrap:wrap;gap:10px">
+        <b>☁️ Azure</b>
+        <span class="pill" id="azPill">Checking…</span>
+        <span class="pill" id="sFolder" title="Every video keeps its media in its own folder, named after the video">📁 …</span>
+        <span style="flex:1"></span>
+        <span id="saveStatus" class="status"></span>
+      </div>
+      <div id="azSetup" hidden>
+        <p class="stat" style="margin:10px 0 6px">Azure Storage isn't set on this server yet, so uploads are kept on the server only. When it is set, use ☁️ Retry on each file to copy it across. It is the same setting as <a href="/artifacts">/artifacts</a>, so you only do this once. Run it on the Mac (signed in with <code>az</code>); the token stays in Key Vault and the Fly secret, never in chat or the repo:</p>
+        <pre class="cmd" id="azCmd"></pre>
+        <div class="toolbar" style="margin:0"><button class="btn" type="button" id="copyCmd">📋 Copy commands</button><span class="status" id="cmdMsg"></span></div>
+      </div>
+    </div>
+
+    <p class="stat">⚠️ This site has no login and anyone with a file's link can open it. Don't upload private documents, raw footage of people who haven't agreed, emails, account numbers or anything with keys in it.</p>
+
+    <h2>⬆️ Upload</h2>
+    <div class="card">
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Pick or drop files">
+        <b>Drop files here or click to pick</b>
+        <div class="stat">Many at once is fine; they upload one after another. Images, video (MP4, MOV, WebM), audio (MP3, WAV, M4A, OGG, FLAC), PDF, text (TXT, MD, SRT, VTT, CSV, JSON) and Office files (DOCX, PPTX, XLSX), up to 200 MB each. The real type is checked from the file itself.</div>
+      </div>
+      <input type="file" id="pick" multiple hidden>
+      <div class="meta-grid">
+        <input type="text" id="mTitle" placeholder="Title (optional, else the file name)" maxlength="120">
+        <input type="text" id="mTags" placeholder="Tags, comma separated (e.g. a-roll, take 2)" maxlength="200">
+        <input type="text" id="mNote" placeholder="Note: where it came from, what it's for" maxlength="600">
+        <select id="mScene" title="Link every file in this batch to this part of the script"><option value="">📜 Link to… (optional)</option></select>
+      </div>
+      <div class="queue" id="queue"></div>
+    </div>
+
+    <h2>🗂️ Library</h2>
+    <div class="toolbar" style="gap:8px;flex-wrap:wrap">
+      <input type="text" id="fText" placeholder="🔍 Filter by title, note, tag or file name" style="max-width:300px">
+      <label class="stat">Kind <select id="fKind"><option value="">all</option><option value="video">🎬 video</option><option value="audio">🎧 audio</option><option value="image">🖼️ image</option><option value="pdf">📄 PDF</option><option value="text">📝 text</option><option value="doc">📎 Office</option></select></label>
+      <label class="stat">Script <select id="fScene"><option value="">any</option><option value="-">not linked</option></select></label>
+      <span style="flex:1"></span>
+      <button class="btn" type="button" id="copyMd" title="Every scene and line with the media linked to it, as markdown">📋 Copy script + media as markdown</button>
+    </div>
+    <div class="gal" id="gal"><p class="stat">Loading…</p></div>
+
+    <h2>📜 Script with its media</h2>
+    <p class="stat">The latest script (<code>/api/scripts?doc=ours</code>), line by line, with the media linked to each line or to the whole scene. Click a file to open it. A red link means that line has changed since you linked it: open 🔗 on the file and pick the line again.</p>
+    <div id="byScript"><p class="stat">Loading…</p></div>
+  </main>
+
+  <div class="modal" id="viewer" role="dialog" aria-modal="true" aria-label="Media viewer">
+    <div class="box">
+      <div class="hd"><b id="vTitle"></b><a class="btn" id="vDl" href="#">⬇️ Download</a><button class="btn" type="button" id="vClose" title="Close (Esc)">✕</button></div>
+      <div class="ct" id="vBody"></div>
+    </div>
+  </div>
+  <div class="modal" id="picker" role="dialog" aria-modal="true" aria-label="Link to script">
+    <div class="box">
+      <div class="hd"><b id="pTitle"></b><button class="btn primary" type="button" id="pSave">💾 Save links</button><button class="btn" type="button" id="pClose" title="Close (Esc)">✕</button></div>
+      <div class="ct"><p class="stat" style="margin-top:0">Tick the whole scene, or the exact lines this file belongs to.</p><div id="pBody"></div></div>
+    </div>
+  </div>
+
+  <footer>Backed by <code>/api/media</code> (list, edit, links, retry, delete), <code>/api/media/upload</code> (raw bytes) and <code>/api/media-file</code> (inline, byte ranges). Files sit in <code>DATA_DIR/media/</code> and in Azure Blob Storage in this video's own folder <code>&lt;video&gt;/media/&lt;date&gt;_&lt;title&gt;_&lt;id&gt;.&lt;ext&gt;</code>. Spec §16.15.</footer>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const kb = (n) => n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`;
+    const KIND = { video: '🎬', audio: '🎧', image: '🖼️', pdf: '📄', text: '📝', doc: '📎' };
+    const status = (msg, ok = true) => { const s = $('saveStatus'); s.textContent = msg; s.className = 'status ' + (ok ? 'ok' : 'flag'); };
+    const AZ_CMD = [
+      '# 1. A private container for the files (once; the same one /artifacts uses)',
+      'az storage container create --account-name dpprojects --name artifacts --auth-mode key',
+      '# 2. A container SAS for one year: read, add, create, write, delete, list',
+      'end=$(date -u -v+1y +%Y-%m-%dT%H:%MZ)',
+      'sas=$(az storage container generate-sas --account-name dpprojects --name artifacts --permissions racwdl --expiry "$end" --auth-mode key --https-only -o tsv)',
+      'url="https://dpprojects.blob.core.windows.net/artifacts?$sas"',
+      '# 3. Keep it in Key Vault and give it to the site (nothing is printed)',
+      'az keyvault secret set --vault-name dp-kv-deliverypilot --name artifacts-sas-url --value "$url" -o none',
+      'fly secrets set -a forward-deployed-engineer AZURE_ARTIFACTS_SAS_URL="$url" >/dev/null && echo "secret set"',
+      'unset sas url',
+    ].join('\n');
+
+    let view = { items: [], summary: {}, azure: {} };
+    let scenes = [];
+    const sentences = (vo) => String(vo || '').replace(/\s+/g, ' ').trim().split(/(?<=[.!?])\s+(?=[A-Z0-9"“'‘(])/).filter(Boolean);
+    const lineMap = {}; // scene id -> sentences
+
+    // Where a link points now: the same line, the line its quote moved to, or stale.
+    function resolve(l) {
+      const lines = lineMap[l.scene];
+      if (!lines) return { ok: false, why: 'scene no longer in the script' };
+      if (l.line === null || l.line === undefined) return { ok: true, line: null };
+      if (!l.quote || lines[l.line] === l.quote) return lines[l.line] !== undefined ? { ok: true, line: l.line } : { ok: false, why: 'line no longer in the scene' };
+      const moved = lines.indexOf(l.quote);
+      return moved >= 0 ? { ok: true, line: moved, moved: true } : { ok: false, why: 'this line has changed since it was linked' };
+    }
+    const linkLabel = (l, r) => `📜 ${l.scene}${(r.ok ? r.line : l.line) !== null && (r.ok ? r.line : l.line) !== undefined ? ' · line ' + ((r.ok ? r.line : l.line) + 1) : ' · whole scene'}`;
+
+    function paintTiles() {
+      const s = view.summary || {};
+      const k = s.kinds || {};
+      const tiles = [
+        [s.count || 0, '🗂️ files', kb(s.bytes || 0)],
+        [s.linked || 0, '📜 linked to the script', `${(s.count || 0) - (s.linked || 0)} not linked`],
+        [s.inAzure || 0, '☁️ in Azure', view.azure.configured ? 'Azure set' : 'Azure not set'],
+        ...Object.keys(KIND).filter((x) => k[x]).map((x) => [k[x], `${KIND[x]} ${x}`, '']),
+      ];
+      $('tiles').innerHTML = tiles.map(([n, t, sub]) => `<div class="tile"><div class="n">${esc(n)}</div><div>${esc(t)}</div><div class="stat">${esc(sub)}</div></div>`).join('');
+      const az = view.azure || {};
+      $('azPill').textContent = az.configured ? `✅ ${az.account}/${az.container}` : '⚠️ Not set: server only';
+      $('azPill').className = 'pill ' + (az.configured ? 'green' : 'gold');
+      $('sFolder').textContent = `📁 ${az.prefix || '…'}`;
+      $('azSetup').hidden = !!az.configured;
+      $('azCmd').textContent = AZ_CMD;
+    }
+
+    function thumb(x) {
+      const k = `<span class="kind">${KIND[x.kind] || ''} ${esc(x.ext)}</span>`;
+      if (x.kind === 'image') return `<img src="${esc(x.src)}" alt="${esc(x.title)}" loading="lazy">${k}`;
+      if (x.kind === 'video') return `<video src="${esc(x.src)}#t=0.5" preload="metadata" muted playsinline></video>${k}`;
+      if (x.kind === 'audio') return `<span class="big">🎧</span>${k}<audio src="${esc(x.src)}" controls preload="none"></audio>`;
+      return `<span class="big">${KIND[x.kind] || '📎'}</span>${k}`;
+    }
+    function chips(x) {
+      const ls = x.links || [];
+      if (!ls.length) return '<span class="stat">Not linked to the script yet</span>';
+      return ls.map((l, i) => {
+        const r = resolve(l);
+        return `<span class="chip${r.ok ? '' : ' stale'}" title="${esc(r.ok ? (l.quote || 'Whole scene') + (r.moved ? ' (the line moved; still found)' : '') : r.why)}"><a href="#scene-${esc(l.scene)}">${esc(linkLabel(l, r))}</a>${l.quote ? `<span class="q">${esc(l.quote)}</span>` : ''}<button type="button" data-unlink="${i}" title="Remove this link">✕</button></span>`;
+      }).join('');
+    }
+    function filtered() {
+      const t = $('fText').value.trim().toLowerCase();
+      const kind = $('fKind').value;
+      const sc = $('fScene').value;
+      return view.items.filter((x) => (!kind || x.kind === kind)
+        && (!sc || (sc === '-' ? !(x.links || []).length : (x.links || []).some((l) => l.scene === sc)))
+        && (!t || [x.title, x.note, x.name, ...(x.tags || [])].join(' ').toLowerCase().includes(t)));
+    }
+    function paintGallery() {
+      const items = filtered().slice().reverse();
+      $('gal').innerHTML = items.length ? items.map((x) => {
+        const az = x.azure || {};
+        return `<div class="med" data-id="${esc(x.id)}">
+          <div class="th" data-open="${esc(x.id)}" title="Open">${thumb(x)}</div>
+          <div class="bd">
+            <input type="text" data-f="title" value="${esc(x.title)}" maxlength="120" aria-label="Title">
+            <textarea data-f="note" maxlength="600" placeholder="Note" aria-label="Note">${esc(x.note || '')}</textarea>
+            <input type="text" data-f="tags" value="${esc((x.tags || []).join(', '))}" placeholder="Tags, comma separated" maxlength="200" aria-label="Tags">
+            <div class="chips">${chips(x)}</div>
+            <div class="row">
+              <button class="btn primary" type="button" data-link="${esc(x.id)}">🔗 Link to script</button>
+              <a class="btn" href="${esc(x.src)}&download=1">⬇️</a>
+              ${az.ok ? '' : `<button class="btn" type="button" data-retry="${esc(x.id)}" title="${esc(az.reason || 'Copy to Azure')}">☁️ Retry</button>`}
+              <button class="btn" type="button" data-del="${esc(x.id)}" title="Delete from the server and Azure">🗑️</button>
+              <span style="flex:1"></span>
+              <span class="${az.ok ? 'az-ok' : 'az-no'}" title="${esc(az.ok ? 'Saved in Azure ' + (az.at || '') : (az.reason || 'Not in Azure'))}">${az.ok ? '☁️' : '⚠️ server only'}</span>
+              <span class="stat" title="${esc(x.name)}">${kb(x.size || 0)}</span>
+            </div>
+          </div>
+        </div>`;
+      }).join('') : `<p class="stat">${view.items.length ? 'Nothing matches the filter.' : 'No media yet. Drop files above.'}</p>`;
+    }
+    function byLine() {
+      const map = {};
+      for (const x of view.items) for (const l of x.links || []) {
+        const r = resolve(l);
+        const key = `${l.scene}|${r.ok ? (r.line === null ? 'all' : r.line) : 'stale'}`;
+        (map[key] = map[key] || []).push({ x, r });
+      }
+      return map;
+    }
+    function paintScript() {
+      if (!scenes.length) { $('byScript').innerHTML = '<p class="stat">⚠️ Could not load the latest script.</p>'; return; }
+      const map = byLine();
+      const m = (key) => (map[key] || []).map(({ x, r }) => `<button type="button" class="mchip" data-open="${esc(x.id)}" title="${esc(r.ok ? x.title : r.why)}"${r.ok ? '' : ' style="border-color:var(--bad);color:var(--bad)"'}>${KIND[x.kind] || ''} ${esc(x.title)}</button>`).join('');
+      $('byScript').innerHTML = scenes.map((s) => {
+        const lines = lineMap[s.id] || [];
+        const whole = m(`${s.id}|all`);
+        const stale = m(`${s.id}|stale`);
+        return `<div class="scene" id="scene-${esc(s.id)}">
+          <h3>${esc(s.id)} · ${esc(s.name || '')} <a class="stat" href="/script#scene-${esc(s.id)}" style="font-weight:400">📜 open in /script</a></h3>
+          ${whole ? `<div class="stat">Whole scene: ${whole}</div>` : ''}
+          ${stale ? `<div class="stat">⚠️ Linked to a line that changed: ${stale}</div>` : ''}
+          ${lines.map((t, i) => { const c = m(`${s.id}|${i}`); return `<div class="line${c ? ' has' : ''}"><span class="n">${i + 1}</span><div>${esc(t)}${c ? `<div class="mchips">${c}</div>` : ''}</div></div>`; }).join('')}
+        </div>`;
+      }).join('');
+    }
+    function paintAll() { paintTiles(); paintGallery(); paintScript(); }
+
+    async function load() {
+      const r = await fetch('/api/media').catch(() => null);
+      view = r && r.ok ? await r.json() : { items: [], summary: {}, azure: {} };
+      paintAll();
+    }
+    async function save(id, patch, quiet) {
+      const r = await fetch('/api/media', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id, ...patch }) }).catch(() => null);
+      const out = r ? await r.json().catch(() => ({})) : {};
+      if (!r || !r.ok) { status(`❌ ${out.error || 'not saved'}`, false); return null; }
+      const i = view.items.findIndex((x) => x.id === id);
+      if (i >= 0) view.items[i] = out.item;
+      status(`Saved ${new Date().toLocaleTimeString()}`);
+      if (!quiet) { await load(); }
+      return out;
+    }
+
+    // ⬆️ Upload: raw bytes, one file at a time, with a progress bar each.
+    const uploadQ = [];
+    let busy = false;
+    function addFiles(files) {
+      for (const f of files) {
+        const row = document.createElement('div');
+        row.className = 'q';
+        row.innerHTML = `<span>${esc(f.name)}</span><span class="bar"><i></i></span><span class="st stat">waiting</span>`;
+        $('queue').prepend(row);
+        uploadQ.push({ f, row });
+      }
+      pump();
+    }
+    function upOne({ f, row }) {
+      return new Promise((done) => {
+        const st = row.querySelector('.st');
+        const bar = row.querySelector('i');
+        if (f.size > 200 * 1024 * 1024) { st.textContent = '❌ over 200 MB'; return done(); }
+        const p = new URLSearchParams({ name: f.name, title: $('mTitle').value, note: $('mNote').value, tags: $('mTags').value });
+        const sc = $('mScene').value;
+        if (sc) {
+          const [scene, line] = sc.split('|');
+          p.set('links', JSON.stringify([{ scene, line: line === 'all' ? null : Number(line), quote: line === 'all' ? '' : (lineMap[scene] || [])[Number(line)] || '' }]));
+        }
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', `/api/media/upload?${p}`);
+        xhr.setRequestHeader('content-type', 'application/octet-stream');
+        xhr.upload.onprogress = (e) => { if (e.lengthComputable) { bar.style.width = `${Math.round(e.loaded / e.total * 100)}%`; st.textContent = `${Math.round(e.loaded / e.total * 100)}%`; } };
+        xhr.onload = () => {
+          let out = {};
+          try { out = JSON.parse(xhr.responseText); } catch { /* not json */ }
+          if (xhr.status === 201) { bar.style.width = '100%'; st.textContent = out.item.azure && out.item.azure.ok ? '✅ saved + ☁️ Azure' : '✅ saved (server only)'; }
+          else st.textContent = `❌ ${out.error || xhr.status}`;
+          done();
+        };
+        xhr.onerror = () => { st.textContent = '❌ network error'; done(); };
+        st.textContent = 'uploading…';
+        xhr.send(f);
+      });
+    }
+    async function pump() {
+      if (busy) return;
+      busy = true;
+      while (uploadQ.length) await upOne(uploadQ.shift());
+      busy = false;
+      status(`Uploaded at ${new Date().toLocaleTimeString()}`);
+      await load();
+    }
+    $('drop').addEventListener('click', () => $('pick').click());
+    $('drop').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('pick').click(); } });
+    $('pick').addEventListener('change', () => { addFiles([...$('pick').files]); $('pick').value = ''; });
+    ['dragenter', 'dragover'].forEach((t) => $('drop').addEventListener(t, (e) => { e.preventDefault(); $('drop').classList.add('over'); }));
+    ['dragleave', 'drop'].forEach((t) => $('drop').addEventListener(t, (e) => { e.preventDefault(); $('drop').classList.remove('over'); }));
+    $('drop').addEventListener('drop', (e) => addFiles([...(e.dataTransfer.files || [])]));
+
+    // 🔍 Viewer: images, video, audio, PDF and text open in the popup; Office files download.
+    let viewing = null;
+    async function openViewer(id) {
+      const x = view.items.find((i) => i.id === id);
+      if (!x) return;
+      if (x.kind === 'doc') { location.href = `${x.src}&download=1`; return; }
+      viewing = x;
+      $('vTitle').textContent = `${KIND[x.kind] || ''} ${x.title}`;
+      $('vDl').href = `${x.src}&download=1`;
+      const b = $('vBody');
+      if (x.kind === 'image') b.innerHTML = `<img src="${esc(x.src)}" alt="${esc(x.title)}">`;
+      else if (x.kind === 'video') b.innerHTML = `<video src="${esc(x.src)}" controls autoplay playsinline></video>`;
+      else if (x.kind === 'audio') b.innerHTML = `<audio src="${esc(x.src)}" controls autoplay style="width:100%"></audio>`;
+      else if (x.kind === 'pdf') b.innerHTML = `<iframe src="${esc(x.src)}" title="${esc(x.title)}"></iframe>`;
+      else { b.innerHTML = '<pre>Loading…</pre>'; const t = await fetch(x.src).then((r) => r.text()).catch(() => '⚠️ Could not load the text.'); if (viewing === x) b.querySelector('pre').textContent = t.slice(0, 200000); }
+      $('viewer').classList.add('open');
+      $('vClose').focus();
+    }
+    function closeViewer() { $('viewer').classList.remove('open'); $('vBody').innerHTML = ''; viewing = null; }
+    $('vClose').addEventListener('click', closeViewer);
+    $('viewer').addEventListener('click', (e) => { if (e.target === $('viewer')) closeViewer(); });
+
+    // 🔗 Picker: tick the whole scene or its lines.
+    let picking = null;
+    function openPicker(id) {
+      const x = view.items.find((i) => i.id === id);
+      if (!x) return;
+      picking = x;
+      $('pTitle').textContent = `🔗 Link “${x.title}” to the script`;
+      const have = new Set();
+      for (const l of x.links || []) { const r = resolve(l); if (r.ok) have.add(`${l.scene}|${r.line === null ? 'all' : r.line}`); }
+      $('pBody').innerHTML = scenes.map((s) => `<div class="pscene">
+          <label><input type="checkbox" data-k="${esc(s.id)}|all"${have.has(`${s.id}|all`) ? ' checked' : ''}> ${esc(s.id)} · ${esc(s.name || '')} <span class="stat" style="font-weight:400">(whole scene)</span></label>
+          ${(lineMap[s.id] || []).map((t, i) => `<label class="pline"><input type="checkbox" data-k="${esc(s.id)}|${i}"${have.has(`${s.id}|${i}`) ? ' checked' : ''}><span><span class="stat">${i + 1}.</span> ${esc(t)}</span></label>`).join('')}
+        </div>`).join('') || '<p class="stat">⚠️ Could not load the latest script.</p>';
+      $('picker').classList.add('open');
+      $('pClose').focus();
+    }
+    function closePicker() { $('picker').classList.remove('open'); picking = null; }
+    $('pClose').addEventListener('click', closePicker);
+    $('picker').addEventListener('click', (e) => { if (e.target === $('picker')) closePicker(); });
+    $('pSave').addEventListener('click', async () => {
+      if (!picking) return;
+      const keep = (picking.links || []).filter((l) => !resolve(l).ok); // stale links stay until removed by hand
+      const links = [...$('pBody').querySelectorAll('input[data-k]:checked')].map((el) => {
+        const [scene, line] = el.dataset.k.split('|');
+        return line === 'all' ? { scene, line: null, quote: '' } : { scene, line: Number(line), quote: (lineMap[scene] || [])[Number(line)] || '' };
+      });
+      const id = picking.id;
+      closePicker();
+      await save(id, { links: [...links, ...keep] });
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if ($('viewer').classList.contains('open')) closeViewer(); else if ($('picker').classList.contains('open')) closePicker(); } });
+
+    // Library actions
+    document.addEventListener('click', async (e) => {
+      const t = e.target.closest('[data-open],[data-link],[data-retry],[data-del],[data-unlink]');
+      if (!t) return;
+      if (t.dataset.open && !e.target.closest('audio')) return openViewer(t.dataset.open);
+      if (t.dataset.link) return openPicker(t.dataset.link);
+      if (t.dataset.retry) { status('Copying to Azure…'); const out = await save(t.dataset.retry, { retry: true }); if (out && !(out.item.azure && out.item.azure.ok)) status(`⚠️ ${out.item.azure?.reason || 'Azure not reached'}`, false); return; }
+      if (t.dataset.del) {
+        const x = view.items.find((i) => i.id === t.dataset.del);
+        if (!x || !confirm(`Delete “${x.title}” from the server${view.azure.configured ? ' and Azure' : ''}? This can't be undone.`)) return;
+        const r = await fetch(`/api/media?id=${encodeURIComponent(x.id)}&confirm=1`, { method: 'DELETE' }).catch(() => null);
+        status(r && r.ok ? `Deleted ${x.title}` : '❌ not deleted', !!(r && r.ok));
+        return load();
+      }
+      if (t.dataset.unlink !== undefined) {
+        const card = t.closest('.med');
+        const x = view.items.find((i) => i.id === card.dataset.id);
+        const links = (x.links || []).filter((_, i) => i !== Number(t.dataset.unlink));
+        return save(x.id, { links });
+      }
+    });
+    $('gal').addEventListener('change', (e) => {
+      const f = e.target.dataset.f;
+      if (!f) return;
+      const id = e.target.closest('.med').dataset.id;
+      save(id, { [f]: f === 'tags' ? e.target.value.split(',').map((s) => s.trim()).filter(Boolean) : e.target.value }, true);
+    });
+    ['fText', 'fKind', 'fScene'].forEach((id) => $(id).addEventListener('input', paintGallery));
+    $('copyCmd').addEventListener('click', async () => { await navigator.clipboard.writeText(AZ_CMD); $('cmdMsg').textContent = '✅ Copied'; });
+    $('copyMd').addEventListener('click', async () => {
+      const map = byLine();
+      const host = location.origin;
+      const f = (key) => (map[key] || []).filter(({ r }) => r.ok).map(({ x }) => `  - ${KIND[x.kind] || ''} [${x.title}](${host}${x.src})`).join('\n');
+      const md = [`# 📼 Script with its media`, ''];
+      for (const s of scenes) {
+        md.push(`## ${s.id} · ${s.name || ''}`);
+        const w = f(`${s.id}|all`); if (w) md.push('Whole scene:', w);
+        (lineMap[s.id] || []).forEach((t, i) => { const c = f(`${s.id}|${i}`); if (c) md.push(`${i + 1}. ${t}`, c); });
+        md.push('');
+      }
+      try { await navigator.clipboard.writeText(md.join('\n')); status('Markdown copied'); } catch { status('❌ copy failed', false); }
+    });
+
+    (async function init() {
+      const s = await fetch('/api/scripts?doc=ours').then((r) => r.json()).catch(() => null);
+      const v = s && s.versions && s.versions[s.versions.length - 1];
+      scenes = (v && v.scenes) || [];
+      for (const sc of scenes) lineMap[sc.id] = sentences(sc.vo);
+      $('mScene').innerHTML += scenes.map((sc) => `<optgroup label="${esc(sc.id)} · ${esc(sc.name || '')}"><option value="${esc(sc.id)}|all">${esc(sc.id)} · whole scene</option>${(lineMap[sc.id] || []).map((t, i) => `<option value="${esc(sc.id)}|${i}">${esc(sc.id)} · ${i + 1}. ${esc(t.slice(0, 70))}${t.length > 70 ? '…' : ''}</option>`).join('')}</optgroup>`).join('');
+      $('fScene').innerHTML += scenes.map((sc) => `<option value="${esc(sc.id)}">${esc(sc.id)} · ${esc(sc.name || '')}</option>`).join('');
+      await load();
+      if (location.hash) document.querySelector(location.hash)?.scrollIntoView({ block: 'start' });
+    })();
+  </script>
+</body>
+</html>

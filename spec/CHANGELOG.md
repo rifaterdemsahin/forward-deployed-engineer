@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.89 · 📼 Media page linked to the script (§16.15)
+
+- 📼 New page `/media` in 🎥 Shoot & Previs, after 💫 Animations: upload any kind of file the video uses (video, audio, images, PDF, subtitles and notes, Word/PowerPoint/Excel), many at once with a progress bar each, up to 200 MB a file.
+- 🔗 Link each file to the whole scene or the exact lines of the latest script; a link turns red when its line has been rewritten.
+- 📜 The script, line by line, shows the media linked to each line; `/script` scene cards link to it (📼 Media for S1…).
+- 🔍 Files open in a popup on the page (image, video, audio, PDF, text); Office files download.
+- ☁️ Each file is also copied to Azure in this video's own folder `<video>/media/` once the Azure key is set (the same one as `/artifacts`, still to do).
+- 🔐 The type is checked from the file itself; web pages, scripts and programs are refused.
+- 📌 Kanban: FDE54 done.
+
 ## 0.7.88 · 🤖 A prompt to generate each animation (§16.14)
 
 - 🤖 Every animation on `/animations` has a ready-to-paste prompt for an AI tool (Claude Code with HyperFrames) to build it: the draft SVG link, its script line and cue words, the chosen style, the build order read from the drawing, the length, the motion rules, the colours and the caption band.
