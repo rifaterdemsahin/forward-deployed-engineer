@@ -46,6 +46,28 @@
     .sum-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
     .fb-point { border-left: 3px solid var(--brand); padding: 6px 12px; margin: 10px 0; }
     .fb-point b { display: block; margin-bottom: 2px; }
+    .print-only { display: none; }
+    .gap-up { color: var(--ok); } .gap-down { color: var(--brand); }
+    @media print {
+      body.print-matrix main > *:not(h1):not(#matrixCard):not(#summaryHead):not(#summaryCard) { display: none !important; }
+      body.print-matrix #matrixCard .toolbar, body.print-matrix #matrixCard .stat.hint { display: none !important; }
+      body.print-matrix .mx tr.hide-row { display: table-row !important; }
+      body.print-matrix .mx textarea { display: none !important; }
+      body.print-matrix .print-only { display: inline !important; white-space: pre-wrap; }
+      body.print-matrix .mx td.sq span { -webkit-line-clamp: unset; display: block; }
+      body.print-matrix .mx td.lv button { border: 1px solid #999; }
+      body.print-matrix .mx-wrap { overflow: visible; }
+      body.print-matrix .mx { font-size: 10px; }
+      body.print-matrix .mx thead th { position: static; }
+      body.print-matrix, body.print-matrix main, body.print-matrix .card, body.print-matrix .mx thead th, body.print-matrix .mx td, body.print-matrix .fb-point { background: #fff !important; color: #111827 !important; border-color: #d0d5e0 !important; }
+      body.print-matrix .mx tr.ctx-row td { background: #f3f4f6 !important; }
+      body.print-matrix .stat, body.print-matrix .mx td.sq { color: #374151 !important; }
+      body.print-matrix .mx td.lv button { background: #fff !important; color: #6b7280 !important; }
+      body.print-matrix .mx td.lv button.est { border: 2px solid #b45309 !important; color: #b45309 !important; }
+      body.print-matrix .mx td.lv button.sel { background: #d1fae5 !important; border: 2px solid #047857 !important; color: #047857 !important; }
+      body.print-matrix .fb-point { border-left: 3px solid #b45309 !important; }
+      body.print-matrix h1, body.print-matrix h2 { color: #111827 !important; }
+    }
     .mx td.note textarea { width: 100%; min-height: 34px; box-sizing: border-box; font: 12.5px/1.4 inherit; padding: 5px 7px; resize: vertical; }
     .mx tr.ctx-row td:first-child { cursor: pointer; user-select: none; }
     .mx .ctx-caret { display: inline-block; width: 14px; transition: transform .15s; color: var(--muted); }
@@ -98,6 +120,10 @@
       <div class="toolbar" style="margin:8px 0 0;gap:10px">
         <button class="btn primary" type="button" id="copyTable" title="Copy every row with your levels and notes as tab-separated rows: paste straight into Google Sheets">📋 Copy table to clipboard</button>
         <button class="btn" type="button" id="copyWhere" title="Copy only the Where you are now notes, one line per row">📋 Copy where you are now</button>
+        <button class="btn" type="button" id="updateNow" title="Save your levels and notes now and refresh the summary">💾 Update</button>
+        <button class="btn" type="button" id="clearWhere" title="Delete every Where you are now note (your levels stay). Asks once more before it deletes.">🗑️ Clear where you are now</button>
+        <button class="btn" type="button" id="undoClear" hidden title="Put back the notes you just cleared">↩️ Undo clear</button>
+        <button class="btn" type="button" id="pdfMatrix" title="Download the table and the summary as a PDF (print dialog → Save as PDF)">📄 Download table + summary (PDF)</button>
         <span class="status" id="copyTableMsg"></span>
       </div>
     </details>
@@ -110,7 +136,7 @@
     <div class="toolbar"><input id="snapLabel" placeholder="Label, e.g. 2026 December" style="width:auto;min-width:220px"><button class="btn" id="snapBtn" type="button">📸 Save snapshot</button></div>
     <div id="snaps"></div>
 
-    <h2>🧾 Summary &amp; feedback</h2>
+    <h2 id="summaryHead">🧾 Summary &amp; feedback</h2>
     <div class="card" id="summaryCard"><p class="stat">Loading the summary…</p></div>
 
     <div class="copy-bar">
@@ -177,7 +203,8 @@
           const ai = avg(ds.map((d) => (d.estimate || {}).level || 1));
           const you = avg(mineLv);
           const gap = you === '–' ? '' : (Number(you) - Number(ai)).toFixed(1);
-          return `<tr><td>${esc(c.emoji)} ${esc(c.id)}</td><td>${ai}</td><td><b>${you}</b></td><td>${gap === '' ? '–' : (gap > 0 ? '+' : '') + gap}</td><td>${mineLv.length}/${ds.length}</td></tr>`;
+          const arrow = gap === '' ? '' : Number(gap) > 0 ? '<span class="gap-up">⬆️ +' + gap + '</span>' : Number(gap) < 0 ? '<span class="gap-down">⬇️ ' + gap + '</span>' : '➡️ 0.0';
+          return `<tr><td>${esc(c.emoji)} ${esc(c.id)}</td><td>${ai}</td><td><b>${you}</b></td><td>${arrow || '–'}</td><td>${mineLv.length === ds.length ? '✅' : '⏳'} ${mineLv.length}/${ds.length}</td></tr>`;
         }).join('');
         const name = (d) => `${esc(d.emoji)} ${esc(d.title)}`;
         const strong = rated.filter((d) => mine[d.id].level >= 4).map(name);
@@ -187,14 +214,14 @@
         const fb = view.feedback;
         $('summaryCard').innerHTML = `
           <div class="sum-grid">
-            <div><b>🧭 Overall</b><p class="stat" style="margin:4px 0">You <b style="color:var(--ok)">${avg(rated.map((d) => mine[d.id].level))}/5</b> over ${rated.length} of ${dims.length} rows · AI estimated ${esc(view.overall.estimate)}/5</p>
-              <table class="snap-table"><thead><tr><th>Context</th><th>AI</th><th>You</th><th>Gap</th><th>Rated</th></tr></thead><tbody>${ctxRows}</tbody></table></div>
+            <div><b>🧭 Overall</b><p class="stat" style="margin:4px 0">🙋 You <b style="color:var(--ok)">${avg(rated.map((d) => mine[d.id].level))}/5</b> over ${rated.length} of ${dims.length} rows · 🤖 AI estimated ${esc(view.overall.estimate)}/5 · 📡 Live ${esc(view.overall.live || '–')}/5</p>
+              <table class="snap-table"><thead><tr><th>📂 Context</th><th>🤖 AI</th><th>🙋 You</th><th>⚖️ Gap</th><th>📝 Rated</th></tr></thead><tbody>${ctxRows}</tbody></table></div>
             <div><b>💪 Strongest (your 4–5)</b><p class="stat">${strong.join(' · ') || '—'}</p>
               <b>🧱 Weakest (your 1)</b><p class="stat">${weak.join(' · ') || '—'}</p>
-              <b>⚖️ Biggest gaps you vs AI</b><p class="stat">${gaps.map((x) => `${name(x.d)} ${x.g > 0 ? '+' : ''}${x.g}`).join(' · ') || '—'}</p>
+              <b>⚖️ Biggest gaps you vs AI</b><p class="stat">${gaps.map((x) => `${name(x.d)} ${x.g > 0 ? '⬆️ +' : '⬇️ '}${x.g}`).join(' · ') || '—'}</p>
               <b>❔ Not rated yet</b><p class="stat">${unrated.join(' · ') || 'none'}</p></div>
           </div>
-          ${fb && fb.points ? `<h3 style="margin:16px 0 4px">💬 Feedback <span class="stat">· ${esc(fb.asOf || '')} · ${esc(fb.basedOn || '')}</span></h3>${fb.points.map((p) => `<div class="fb-point"><b>${esc(p.title)}</b><span class="stat">${esc(p.text)}</span></div>`).join('')}` : ''}`;
+          ${fb && fb.points ? `<h3 style="margin:16px 0 4px">💬 Feedback <span class="stat">· ${esc(fb.asOf || '')} · ${esc(fb.basedOn || '')}</span></h3>${fb.points.map((p) => `<div class="fb-point"><b>${esc(p.emoji || '💬')} ${esc(p.title)}</b><span class="stat">${esc(p.text)}</span></div>`).join('')}` : ''}`;
       }
 
       function renderRows() {
@@ -257,7 +284,7 @@
         sq: { head: () => `<th draggable="true" data-col="sq" title="Drag to move · your own status quo when you have written one (✍️), otherwise the AI's reading; hover a cell to read all of it">Status quo</th>`, span: () => 1, cell: (d, est, my) => { const own = String(my.note || '').trim(); return `<td class="sq${own ? ' own' : ''}" title="${esc(sqTip(d, own))}"><span>${own ? '✍️ ' + esc(own) : esc((d.estimate || {}).why || '—')}</span></td>`; } },
         live: { head: () => '<th draggable="true" data-col="live" title="Drag to move · live signals from this workspace">Live</th>', span: () => 1, cell: (d) => `<td>${d.auto && d.auto.level ? esc(d.auto.level) : '–'}</td>` },
         you: { head: () => '<th draggable="true" data-col="you" title="Drag to move">You</th>', span: () => 1, cell: (d, est, my) => `<td>${my.level ? `<b style="color:var(--ok)">${esc(my.level)}</b>` : '–'}</td>` },
-        note: { head: () => '<th draggable="true" data-col="note" title="Drag to move">Where you are now</th>', span: () => 1, cell: (d, est, my) => `<td class="note"><textarea data-tnote="${esc(d.id)}" rows="1" aria-label="Your note for ${esc(d.title)}" placeholder="Your note…">${esc(my.note || '')}</textarea></td>` },
+        note: { head: () => '<th draggable="true" data-col="note" title="Drag to move">Where you are now</th>', span: () => 1, cell: (d, est, my) => `<td class="note"><textarea data-tnote="${esc(d.id)}" rows="1" aria-label="Your note for ${esc(d.title)}" placeholder="Your note…">${esc(my.note || '')}</textarea><span class="print-only">${esc(my.note || '—')}</span></td>` },
       };
       function renderTable() {
         const total = 1 + cols.reduce((n, k) => n + COLDEF[k].span(), 0);
@@ -351,6 +378,50 @@
         }
         return lines.join('\n');
       }
+      async function saveNow(msg) {
+        clearTimeout(timer);
+        status('Saving…');
+        try {
+          const r = await fetch('/api/maturity', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ levels: mine }) });
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          view = await r.json();
+          renderTable(); renderRows(); paintSummary();
+          status(msg || `✅ Updated ${new Date().toLocaleTimeString()}`, 'ok');
+          return true;
+        } catch (e) { status('✗ Not saved: ' + e.message, 'err'); return false; }
+      }
+      $('updateNow').onclick = () => saveNow();
+      // 🗑️ Clear where you are now: asks once more on the button itself (no browser dialog), keeps the levels, offers Undo.
+      let clearArmed = null; let lastCleared = null;
+      $('clearWhere').onclick = async () => {
+        const withNotes = Object.keys(mine).filter((id) => String((mine[id] || {}).note || '').trim());
+        if (!withNotes.length) { $('copyTableMsg').textContent = 'There are no notes to clear.'; return; }
+        if (!clearArmed) {
+          $('clearWhere').textContent = `⚠️ Click again to delete ${withNotes.length} notes`;
+          clearArmed = setTimeout(() => { clearArmed = null; $('clearWhere').textContent = '🗑️ Clear where you are now'; }, 5000);
+          return;
+        }
+        clearTimeout(clearArmed); clearArmed = null;
+        $('clearWhere').textContent = '🗑️ Clear where you are now';
+        lastCleared = Object.fromEntries(withNotes.map((id) => [id, mine[id].note]));
+        withNotes.forEach((id) => { mine[id] = { ...mine[id], note: '' }; });
+        if (await saveNow(`🗑️ Cleared ${withNotes.length} notes · levels kept`)) { $('undoClear').hidden = false; }
+      };
+      $('undoClear').onclick = async () => {
+        if (!lastCleared) return;
+        for (const [id, note] of Object.entries(lastCleared)) mine[id] = { ...(mine[id] || {}), note };
+        if (await saveNow(`↩️ Put back ${Object.keys(lastCleared).length} notes`)) { lastCleared = null; $('undoClear').hidden = true; }
+      };
+      // 📄 Download table + summary: the browser print dialog → Save as PDF, showing only the title, the table (all rows unfolded) and the summary.
+      $('pdfMatrix').onclick = () => {
+        const card = $('matrixCard'); const wasOpen = card.open; card.open = true;
+        const title = document.title;
+        document.title = `Video production maturity matrix · ${new Date().toISOString().slice(0, 10)}`;
+        document.body.classList.add('print-matrix');
+        const done = () => { document.body.classList.remove('print-matrix'); card.open = wasOpen; document.title = title; window.removeEventListener('afterprint', done); };
+        window.addEventListener('afterprint', done);
+        window.print();
+      };
       $('copyWhere').onclick = async () => {
         try { await navigator.clipboard.writeText(whereText()); $('copyTableMsg').textContent = '✅ Copied your Where you are now notes.'; }
         catch { $('copyTableMsg').textContent = '✗ Clipboard blocked by the browser.'; }

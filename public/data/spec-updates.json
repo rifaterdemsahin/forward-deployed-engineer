@@ -9,6 +9,19 @@
   },
   "updates": [
     {
+      "version": "0.7.70",
+      "date": "2026-12-19",
+      "title": "Maturity matrix recorded in the spec; clear, update and PDF on /maturity",
+      "kind": "pattern",
+      "sections": [
+        "§30"
+      ],
+      "change": "tools/spec/maturity-snapshot.mjs writes spec/maturity/<date>.md (emoji summary, per-context gaps, full table, feedback); the first record is 2026-12-19. /maturity gets Update, Clear where you are now (second click, Undo) and a table + summary PDF; the summary uses emojis.",
+      "why": "The creator's self-rating is part of how the kit improves, so each round belongs in the spec next to the rules it should change; clearing and exporting make the next round easy to start and to share.",
+      "trigger": "Creator asked to put the table in the spec, add a delete and update button for Where you are now, a PDF download of the table and summary, and emojis in the summary.",
+      "pr": null
+    },
+    {
       "version": "0.7.69",
       "date": "2026-12-19",
       "title": "/maturity: your status quo + Summary & feedback",

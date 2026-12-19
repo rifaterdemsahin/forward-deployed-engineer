@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.70 · Maturity matrix in the spec + clear, update and PDF on `/maturity` (§30)
+
+- 📚 The matrix is now part of the spec: `spec/maturity/2026-12-19.md` holds today's table (your levels and words, the AI estimate, status quo and next steps), the summary and the feedback. `node tools/spec/maturity-snapshot.mjs` writes the next one after each rating round.
+- 💾 **Update** saves now and refreshes the summary; 🗑️ **Clear where you are now** deletes all notes (levels stay) after a second click, with ↩️ **Undo clear**.
+- 📄 **Download table + summary (PDF)**: the table (every context unfolded) and the summary on light pages, via Save as PDF.
+- 😀 The summary uses emojis: 🙋 you, 🤖 AI, 📡 live, ⬆️/⬇️ gaps, ✅/⏳ rated, and an emoji per feedback point. Feedback rewritten for 23 of 24 rated rows.
+- 📌 Kanban: FDE30 done.
+
 ## 0.7.69 · `/maturity`: your status quo + Summary & feedback (§30)
 
 - ✍️ The table's Status quo column now shows your own words where you have written them; hover to see them next to the AI's reading.
