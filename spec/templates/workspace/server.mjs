@@ -1,8 +1,8 @@
 // Skool intro video workspace: static site + versioned script store.
 // Zero dependencies. Runs on Fly.io (see fly.toml) or locally with `npm start`.
 import { createServer } from 'node:http';
-import { readFile, writeFile, mkdir, stat, readdir, rm, rename } from 'node:fs/promises';
-import { existsSync, readFileSync, createReadStream } from 'node:fs';
+import { readFile, writeFile, mkdir, stat, statfs, readdir, rm, rename, open as fsOpen } from 'node:fs/promises';
+import { existsSync, readFileSync, createReadStream, createWriteStream } from 'node:fs';
 import { dirname, extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { randomUUID } from 'node:crypto';
@@ -52,7 +52,7 @@ const MIME = {
   '.jpeg': 'image/jpeg',
 };
 
-const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'pinned-comment', 'framework', 'ads', 'ads-runbook', 'retro', 'questions', 'emojis', 'notes', 'prompter', 'dependencies', 'studio', 'production', 'generations', 'lessons', 'checkpoints', 'spec-updates', 'ux-audit', 'coproducer', 'maturity', 'risks', 'artifacts', 'graphics', 'animations']);
+const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'pinned-comment', 'framework', 'ads', 'ads-runbook', 'retro', 'questions', 'emojis', 'notes', 'prompter', 'dependencies', 'studio', 'production', 'generations', 'lessons', 'checkpoints', 'spec-updates', 'ux-audit', 'coproducer', 'maturity', 'risks', 'artifacts', 'graphics', 'animations', 'media']);
 
 
 // ---------- Auto-favorite: a render starting pins /render in ⭐ Favorites (spec §6) ----------
@@ -1685,6 +1685,7 @@ async function pageReadiness(store) {
     base('inspiration', '💡 Script inspiration', '/inspiration', inspirationScore, 'Rival beats beside your notes; notes and direction now save on the server.', [inspNotes ? '' : 'No inspiration notes saved yet'], 'Write beat notes and save them on /inspiration.'),
     base('competitor', '🆚 Competitor', '/competitor', competitorScore, 'Audience attention map with live script lines beside D1–D7.', [`${answered}/${dPoints.length} distraction points answered in the latest script`], 'Make sure every D1–D7 counter-argument is in the latest script.'),
     base('framework', '💎 Value Proposition', '/framework', 80, 'Audience segments linked straight into /why and /ads targeting.', ['Audience links are in place'], 'Pick a viewer type and carry it into /why and /ads.'),
+    (() => { const mv = mediaView(store); const n = mv.summary.count; return base('media', '📼 Media', '/media', !n ? 50 : (mv.summary.linked === n ? 90 : 70) - (mv.azure.configured ? 0 : 10), `${n} file(s), ${mv.summary.linked} linked to the script, ${mv.summary.inAzure} in Azure.`, [n && mv.summary.linked < n ? `${n - mv.summary.linked} file(s) not linked to a script line` : '', mv.azure.configured ? '' : 'Azure Storage SAS not set on this server'], n ? 'Link each file to the script lines it belongs to.' : 'Upload the footage, audio and docs for this video.'); })(),
     (() => { const av = artifactsView(store); const n = av.summary.count; return base('artifacts', '🖼️ Artifact images', '/artifacts', !av.azure.configured ? 40 : n ? (av.summary.inAzure === n ? 95 : 60) : 70, `${n} image(s), ${av.summary.inAzure} saved in Azure.`, [av.azure.configured ? '' : 'Azure Storage SAS not set on this server', n && av.summary.inAzure < n ? `${n - av.summary.inAzure} not in Azure yet` : ''], av.azure.configured ? 'Upload research images and retry any that missed Azure.' : 'Set AZURE_ARTIFACTS_SAS_URL (see /artifacts).'); })(),
     base('script', '✍️ Script', '/script', scriptScore, `${scenes.length} scenes · ${words} words · ${latest ? latest.label : 'no version'}`, [gaps ? `${gaps} [CONFIRM]/[PROOF] markers` : '', latestAutosave ? 'Latest version is an autosave: save a named version' : ''], 'Resolve markers and save a named version.'),
     base('screenplay', '🎞️ Screenplay', '/script?view=play', scriptScore, 'Screenplay view reads the latest script and server-saved notes.', [], 'Save the latest script version.'),
@@ -1902,6 +1903,111 @@ function artifactsView(store) {
   const items = ((store.artifacts || {}).items || []).map((x) => ({ ...x, img: `/api/artifact-image?id=${x.id}`, readable: artifactReadable(x) }));
   const bytes = items.reduce((n, x) => n + (x.size || 0), 0);
   return { items, azure: artifactAzureInfo(), ocr: { available: artifactOcrAvailable !== false }, limits: { maxBytes: ARTIFACT_MAX_BYTES, maxCount: ARTIFACT_MAX_COUNT, types: Object.values(ARTIFACT_TYPES) }, summary: { count: items.length, bytes, inAzure: items.filter((x) => x.azure && x.azure.ok).length } };
+}
+
+// ---------- 📼 Media library (spec §16.15): many file types → DATA_DIR/media + Azure, each linked to script lines ----------
+const MEDIA_DIR = join(DATA_DIR, 'media');
+const MEDIA_MAX_BYTES = 200 * 1024 * 1024;
+const MEDIA_MAX_COUNT = 500;
+const MEDIA_MIN_FREE = 300 * 1024 * 1024; // never fill the volume: keep this much free after a save
+// ext → [mime, kind]. Only these are kept; the type comes from the bytes (or, for text, from a clean UTF-8 body).
+const MEDIA_TYPES = {
+  png: ['image/png', 'image'], jpg: ['image/jpeg', 'image'], webp: ['image/webp', 'image'], gif: ['image/gif', 'image'],
+  mp4: ['video/mp4', 'video'], mov: ['video/quicktime', 'video'], webm: ['video/webm', 'video'],
+  mp3: ['audio/mpeg', 'audio'], wav: ['audio/wav', 'audio'], m4a: ['audio/mp4', 'audio'], ogg: ['audio/ogg', 'audio'], flac: ['audio/flac', 'audio'],
+  pdf: ['application/pdf', 'pdf'],
+  txt: ['text/plain; charset=utf-8', 'text'], md: ['text/plain; charset=utf-8', 'text'], srt: ['text/plain; charset=utf-8', 'text'], vtt: ['text/plain; charset=utf-8', 'text'], csv: ['text/plain; charset=utf-8', 'text'], json: ['text/plain; charset=utf-8', 'text'],
+  docx: ['application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'doc'], pptx: ['application/vnd.openxmlformats-officedocument.presentationml.presentation', 'doc'], xlsx: ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'doc'],
+};
+const MEDIA_TEXT_EXT = new Set(['txt', 'md', 'srt', 'vtt', 'csv', 'json']);
+const MEDIA_DOC_EXT = new Set(['docx', 'pptx', 'xlsx']);
+function mediaSniff(head, name) {
+  const img = artifactSniff(head);
+  if (img) return img;
+  const a = (s, e) => head.toString('latin1', s, e);
+  const ext = String(name || '').toLowerCase().split('.').pop();
+  if (head.length > 12 && a(4, 8) === 'ftyp') {
+    const brand = a(8, 12);
+    if (brand === 'qt  ') return 'mov';
+    if (/^M4A |^M4B /.test(brand)) return 'm4a';
+    return ext === 'm4a' ? 'm4a' : 'mp4';
+  }
+  if (head.length > 4 && head[0] === 0x1A && head[1] === 0x45 && head[2] === 0xDF && head[3] === 0xA3) return 'webm';
+  if (head.length > 12 && a(0, 4) === 'RIFF' && a(8, 12) === 'WAVE') return 'wav';
+  if (head.length > 3 && (a(0, 3) === 'ID3' || (head[0] === 0xFF && (head[1] & 0xE0) === 0xE0))) return 'mp3';
+  if (head.length > 4 && a(0, 4) === 'OggS') return 'ogg';
+  if (head.length > 4 && a(0, 4) === 'fLaC') return 'flac';
+  if (head.length > 5 && a(0, 5) === '%PDF-') return 'pdf';
+  if (head.length > 4 && head[0] === 0x50 && head[1] === 0x4B && head[2] === 0x03 && head[3] === 0x04) return MEDIA_DOC_EXT.has(ext) ? ext : null;
+  return null;
+}
+// Text files: only when the name says so and the bytes are clean UTF-8 (no NUL, no broken sequences).
+function mediaIsText(buf, name) {
+  const ext = String(name || '').toLowerCase().split('.').pop();
+  if (!MEDIA_TEXT_EXT.has(ext) || buf.includes(0)) return null;
+  try { new TextDecoder('utf-8', { fatal: true }).decode(buf); return ext; } catch { return null; }
+}
+function mediaReadable(item) {
+  const slug = String(item.title || item.name || 'file').replace(/\.[a-z0-9]{2,4}$/i, '').normalize('NFKD').replace(/[^\w\s-]/g, '').trim().toLowerCase().replace(/[\s_]+/g, '-').replace(/-+/g, '-').slice(0, 48) || 'file';
+  return `${String(item.createdAt || '').slice(0, 10) || 'undated'}_${slug}_${String(item.id).slice(0, 8)}.${item.ext}`;
+}
+async function mediaPushAzure(item) {
+  const url = artifactBlobUrl(item.blob);
+  if (!url) return { ok: false, reason: 'Azure not configured', at: new Date().toISOString() };
+  try {
+    const file = join(MEDIA_DIR, item.file);
+    const info = await stat(file);
+    const r = await fetch(url, { method: 'PUT', duplex: 'half', headers: { 'content-type': item.type, 'content-length': String(info.size), 'x-ms-blob-type': 'BlockBlob', 'x-ms-version': '2021-08-06' }, body: createReadStream(file), signal: AbortSignal.timeout(600000) });
+    return { ok: r.ok, status: r.status, at: new Date().toISOString(), ...(r.ok ? {} : { reason: `Azure answered ${r.status}` }) };
+  } catch (err) {
+    return { ok: false, reason: String(err.message || err).replace(/sig=[^&\s]+/g, 'sig=…'), at: new Date().toISOString() };
+  }
+}
+// The local copy, or read back from Azure once (and kept locally again).
+async function mediaLocalPath(item) {
+  const file = join(MEDIA_DIR, item.file);
+  if (existsSync(file)) return file;
+  const url = artifactBlobUrl(item.blob);
+  if (!url) return null;
+  try {
+    const r = await fetch(url, { signal: AbortSignal.timeout(120000) });
+    if (!r.ok) return null;
+    await mkdir(MEDIA_DIR, { recursive: true });
+    await writeFile(file, Buffer.from(await r.arrayBuffer()));
+    return file;
+  } catch { return null; }
+}
+async function mediaFreeBytes() {
+  try { const s = await statfs(DATA_DIR); return Number(s.bavail) * Number(s.bsize); } catch { return Infinity; }
+}
+function mediaSanitizeLinks(v) {
+  if (!Array.isArray(v)) return [];
+  const seen = new Set();
+  const out = [];
+  for (const l of v.slice(0, 60)) {
+    const scene = String((l && l.scene) || '').replace(/[^\w-]/g, '').slice(0, 20);
+    if (!scene) continue;
+    const n = l.line === null || l.line === undefined || l.line === '' ? null : Math.round(Number(l.line));
+    const line = Number.isFinite(n) && n >= 0 && n < 500 ? n : null;
+    const key = `${scene}|${line}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ scene, line, quote: String(l.quote || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 400) });
+  }
+  return out;
+}
+function mediaView(store) {
+  const items = ((store.media || {}).items || []).map((x) => ({ ...x, src: `/api/media-file?id=${x.id}`, readable: mediaReadable(x) }));
+  const bytes = items.reduce((n, x) => n + (x.size || 0), 0);
+  const kinds = {};
+  for (const x of items) kinds[x.kind] = (kinds[x.kind] || 0) + 1;
+  const az = artifactAzureInfo();
+  return {
+    items,
+    azure: { ...az, prefix: `${PKG_NAME}/media/` },
+    limits: { maxBytes: MEDIA_MAX_BYTES, maxCount: MEDIA_MAX_COUNT, types: Object.keys(MEDIA_TYPES) },
+    summary: { count: items.length, bytes, kinds, inAzure: items.filter((x) => x.azure && x.azure.ok).length, linked: items.filter((x) => (x.links || []).length).length },
+  };
 }
 
 // Minimal, dependency-free PDF writer for the Canva direction brief (text-only, Helvetica).
@@ -3055,7 +3161,7 @@ async function uxAuditTelemetry(store) {
 
 async function scanProjectPages() {
   const PAGE_GROUP = {
-    research: 'Research & topic', questions: 'Research & topic', inspiration: 'Research & topic', competitor: 'Research & topic', framework: 'Research & topic', artifacts: 'Research & topic',
+    research: 'Research & topic', questions: 'Research & topic', inspiration: 'Research & topic', competitor: 'Research & topic', framework: 'Research & topic', artifacts: 'Research & topic', graphics: 'Shoot & Previs', animations: 'Shoot & Previs', media: 'Shoot & Previs',
     script: 'Plan & Script', why: 'Plan & Script', shotlist: 'Plan & Script', strategy: 'Plan & Script', okr: 'Plan & Script', design: 'Plan & Script', emojis: 'Plan & Script', canva: 'Plan & Script', index: 'Plan & Script',
     prompter: 'Shoot & Previs', production: 'Shoot & Previs', studio: 'Shoot & Previs', storyboard: 'Shoot & Previs', broll: 'Shoot & Previs', previs: 'Shoot & Previs', format: 'Shoot & Previs', avatar: 'Shoot & Previs',
     frames: 'Video & Review', generations: 'Video & Review', review: 'Video & Review', render: 'Video & Review', player: 'Video & Review', critic: 'Video & Review', recommendations: 'Video & Review', 'ai-studio-feedback': 'Video & Review', 'animatic-render': 'Video & Review',
@@ -4772,6 +4878,128 @@ const server = createServer(async (req, res) => {
       if (!buf) return send(res, 404, { error: 'image file missing' });
       res.writeHead(200, { 'content-type': item.type, 'content-length': buf.length, 'cache-control': 'private, max-age=3600', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'" });
       return res.end(buf);
+    }
+    // 📼 Media library (spec §16.15): list, upload (raw bytes, type sniffed, ≤ 200 MB), edit + script links, retry Azure, delete, serve.
+    if (path === '/api/media' && req.method === 'GET') {
+      return send(res, 200, mediaView(await readStore()));
+    }
+    if (path === '/api/media/upload' && req.method === 'POST') {
+      const q = url.searchParams;
+      const txt = (v, n) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
+      const declared = Number(req.headers['content-length'] || 0);
+      if (declared > MEDIA_MAX_BYTES) { req.resume(); return send(res, 413, { error: 'files must be 200 MB or less' }); }
+      let store = await readStore();
+      if ((((store.media || {}).items) || []).length >= MEDIA_MAX_COUNT) { req.resume(); return send(res, 409, { error: `limit of ${MEDIA_MAX_COUNT} files reached; delete some first` }); }
+      if (declared && (await mediaFreeBytes()) - declared < MEDIA_MIN_FREE) { req.resume(); return send(res, 507, { error: 'not enough free space on the server volume for this file' }); }
+      const id = randomUUID();
+      await mkdir(MEDIA_DIR, { recursive: true });
+      const tmp = join(MEDIA_DIR, `.${id}.part`);
+      let size = 0;
+      let head = Buffer.alloc(0);
+      try {
+        await new Promise((ok, fail) => {
+          const out = createWriteStream(tmp);
+          req.on('data', (c) => {
+            size += c.length;
+            if (head.length < 64) head = Buffer.concat([head, c.subarray(0, 64 - head.length)]);
+            if (size > MEDIA_MAX_BYTES) { req.destroy(); out.destroy(); fail(new Error('too large')); return; }
+            if (!out.write(c)) { req.pause(); out.once('drain', () => req.resume()); }
+          });
+          req.on('end', () => out.end(ok));
+          req.on('error', fail);
+          out.on('error', fail);
+        });
+      } catch (err) {
+        await rm(tmp, { force: true });
+        if (err.message === 'too large') return send(res, 413, { error: 'files must be 200 MB or less' });
+        return send(res, 400, { error: 'upload interrupted' });
+      }
+      const name = txt(q.get('name'), 120).replace(/[^\w .()-]/g, '_') || 'file';
+      if (!size) { await rm(tmp, { force: true }); return send(res, 400, { error: 'empty file' }); }
+      let ext = mediaSniff(head, name);
+      if (!ext && size <= 2 * 1024 * 1024) ext = mediaIsText(await readFile(tmp), name);
+      if (!ext) { await rm(tmp, { force: true }); return send(res, 415, { error: 'this file type is not allowed: use images, video (MP4, MOV, WebM), audio (MP3, WAV, M4A, OGG, FLAC), PDF, text (TXT, MD, SRT, VTT, CSV, JSON ≤ 2 MB) or Office (DOCX, PPTX, XLSX)' }); }
+      const at = new Date().toISOString();
+      let links = [];
+      try { links = mediaSanitizeLinks(JSON.parse(q.get('links') || '[]')); } catch { links = []; }
+      const [type, kind] = MEDIA_TYPES[ext];
+      const item = {
+        id, file: `${id}.${ext}`, ext, blob: '', type, kind, size, name,
+        title: txt(q.get('title'), 120) || name.replace(/\.[^.]+$/, ''), note: txt(q.get('note'), 600),
+        tags: String(q.get('tags') || '').split(',').slice(0, 8).map((t) => txt(t, 30)).filter(Boolean),
+        links, createdAt: at, updatedAt: at,
+      };
+      item.blob = `${PKG_NAME}/media/${mediaReadable(item)}`;
+      await rename(tmp, join(MEDIA_DIR, item.file));
+      item.azure = await mediaPushAzure(item);
+      store = await readStore();
+      store.media = store.media || { items: [] };
+      store.media.items.push(item);
+      store.activity.push({ id: randomUUID(), at, action: 'media', detail: `📼 media uploaded: ${item.title} (${kind})${item.azure.ok ? ' (Azure ✓)' : ''}` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 201, { ok: true, item: { ...item, src: `/api/media-file?id=${id}`, readable: mediaReadable(item) }, azure: mediaView(store).azure });
+    }
+    if (path === '/api/media' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 64 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
+      const txt = (v, n) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
+      const store = await readStore();
+      const item = (((store.media || {}).items) || []).find((x) => x.id === String((body && body.id) || ''));
+      if (!item) return send(res, 404, { error: 'unknown media id' });
+      if (body.retry) item.azure = existsSync(join(MEDIA_DIR, item.file)) ? await mediaPushAzure(item) : { ok: false, reason: 'local copy missing', at: new Date().toISOString() };
+      if (typeof body.title === 'string') item.title = txt(body.title, 120) || item.title;
+      if (typeof body.note === 'string') item.note = txt(body.note, 600);
+      if (Array.isArray(body.tags)) item.tags = body.tags.slice(0, 8).map((t) => txt(t, 30)).filter(Boolean);
+      if (Array.isArray(body.links)) item.links = mediaSanitizeLinks(body.links);
+      item.updatedAt = new Date().toISOString();
+      await writeStore(store);
+      return send(res, 200, { ok: true, item: { ...item, src: `/api/media-file?id=${item.id}`, readable: mediaReadable(item) } });
+    }
+    if (path === '/api/media' && req.method === 'DELETE') {
+      const id = String(url.searchParams.get('id') || '').replace(/[^\w-]/g, '');
+      const store = await readStore();
+      const list = ((store.media || {}).items || []);
+      const item = list.find((x) => x.id === id);
+      if (!item) return send(res, 404, { error: 'unknown media id' });
+      if (url.searchParams.get('confirm') !== '1') return send(res, 409, { error: 'confirm=1 required', needsConfirm: true });
+      await rm(join(MEDIA_DIR, item.file), { force: true });
+      let azure = { ok: false, reason: 'Azure not configured' };
+      const blobUrl = artifactBlobUrl(item.blob);
+      if (blobUrl) {
+        try { const r = await fetch(blobUrl, { method: 'DELETE', signal: AbortSignal.timeout(10000) }); azure = { ok: r.ok || r.status === 404, status: r.status }; } catch { azure = { ok: false, reason: 'Azure delete failed' }; }
+      }
+      store.media.items = list.filter((x) => x.id !== id);
+      store.activity.push({ id: randomUUID(), at: new Date().toISOString(), action: 'media', detail: `📼 media deleted: ${item.title}` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, { ok: true, removed: id, azure });
+    }
+    if (path === '/api/media-file' && req.method === 'GET') {
+      const id = String(url.searchParams.get('id') || '').replace(/[^\w-]/g, '');
+      const store = await readStore();
+      const item = (((store.media || {}).items) || []).find((x) => x.id === id);
+      if (!item) return send(res, 404, { error: 'no file' });
+      const file = await mediaLocalPath(item);
+      if (!file) return send(res, 404, { error: 'file missing' });
+      const info = await stat(file);
+      // Office files always download; everything else opens inline. nosniff + a sandbox CSP so nothing served here runs as a page.
+      const head = {
+        'content-type': item.type, 'accept-ranges': 'bytes', 'cache-control': 'private, max-age=3600', 'x-content-type-options': 'nosniff',
+        'content-disposition': `${item.kind === 'doc' || url.searchParams.get('download') === '1' ? 'attachment' : 'inline'}; filename="${mediaReadable(item)}"`,
+        ...(item.kind === 'pdf' ? {} : { 'content-security-policy': "default-src 'none'; media-src 'self'; img-src 'self'; sandbox" }),
+      };
+      const m = /bytes=(\d*)-(\d*)/.exec(req.headers.range || '');
+      if (m && (m[1] || m[2])) {
+        let a = m[1] ? Number(m[1]) : info.size - Number(m[2]);
+        let b = m[1] && m[2] ? Number(m[2]) : info.size - 1;
+        a = Math.max(0, a); b = Math.min(b, info.size - 1);
+        if (a > b) { res.writeHead(416, { 'content-range': `bytes */${info.size}` }); return res.end(); }
+        res.writeHead(206, { ...head, 'content-range': `bytes ${a}-${b}/${info.size}`, 'content-length': b - a + 1 });
+        return createReadStream(file, { start: a, end: b }).pipe(res);
+      }
+      res.writeHead(200, { ...head, 'content-length': info.size });
+      return createReadStream(file).pipe(res);
     }
     if (path === '/api/risks' && req.method === 'GET') {
       const store = await readStore();

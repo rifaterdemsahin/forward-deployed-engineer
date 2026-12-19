@@ -273,6 +273,14 @@ Reuse: copy `public/notes.html`, register `notes` in CLEAN_PAGES/nav/critic, sta
 | Data | `public/data/animations.json` | `{rules, styles:[{id,emoji,name,fx,verdict,how,why}], byGraphicType:{graphicsType: styleId}}`. |
 | State | `/api/layouts?kind=animations` | `{styles:{id:true}, beats:{"<scene>|<cue>":{style, selected}}}`; `GET /api/selected` adds `animations` + `styles`. |
 
+## Media linked to the script (v0.7.89, MASTER_SPEC §16.15)
+
+| Part | Files | Contract / how to reuse |
+|---|---|---|
+| Page | `public/media.html` (🎥 Shoot & Previs → 📼 Media) | Drop/pick many files (XHR raw upload with progress), library cards with preview by kind, 🔗 script picker (whole scene or lines, sentences split in the browser), chips that go red when a linked line changed, 📜 script view with its media (`#scene-<id>`), in-page viewer, filters, 📋 markdown. |
+| Server | `server.mjs` `mediaSniff`, `mediaIsText`, `mediaReadable`, `mediaPushAzure`, `mediaLocalPath`, `mediaFreeBytes`, `mediaSanitizeLinks`, `mediaView`; routes `/api/media`, `/api/media/upload`, `/api/media-file` | Types from the bytes (`MEDIA_TYPES`), ≤ 200 MB streamed to `DATA_DIR/media/`, free-space guard, Azure `<video>/media/` via the §16.12 SAS (streamed PUT), byte-range serving with nosniff + sandbox CSP. |
+| State | `store.media.items[]` | `{id, file, ext, type, kind, size, name, title, note, tags, links:[{scene, line, quote}], blob, azure, createdAt, updatedAt}`. |
+
 ## Co-Producer panel + persistent E2B sandbox (v0.7.56, Fly cloud mode v0.7.60, MASTER_SPEC §29)
 
 | Part | Files | Contract / how to reuse |

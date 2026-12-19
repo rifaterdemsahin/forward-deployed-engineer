@@ -200,7 +200,7 @@
         <textarea data-f="onscreen" style="min-height:44px">${esc(s.onscreen)}</textarea>
         <label>Visual / shot</label>
         <textarea data-f="visual" style="min-height:44px">${esc(s.visual)}</textarea>
-        <div class="toolbar" style="margin:8px 0 4px"><span class="stat">🎨 Visual refs:</span><a class="pill gold" href="/graphics#scene-${esc(s.id)}" style="text-decoration:none">🖌️ Graphics for ${esc(s.id)}</a> <a class="pill gold" href="/emojis#script-${esc(s.id)}" style="text-decoration:none">😀 Emojis for ${esc(s.id)}</a></div>
+        <div class="toolbar" style="margin:8px 0 4px"><span class="stat">🎨 Visual refs:</span><a class="pill gold" href="/graphics#scene-${esc(s.id)}" style="text-decoration:none">🖌️ Graphics for ${esc(s.id)}</a> <a class="pill gold" href="/emojis#script-${esc(s.id)}" style="text-decoration:none">😀 Emojis for ${esc(s.id)}</a> <a class="pill gold" href="/media#scene-${esc(s.id)}" style="text-decoration:none">📼 Media for ${esc(s.id)}</a></div>
         ${(s.researchRefs && s.researchRefs.length) ? `<div class="toolbar" style="margin:8px 0 4px"><span class="stat">🔎 Research refs:</span>${s.researchRefs.map(r => `<a class="pill green" href="/research#${esc(r.anchor)}" style="text-decoration:none">${esc(r.label || r.anchor)}</a>`).join(' ')}</div>` : ''}
         <label>Feedback on this scene <span class="stat">(not saved into the script)</span></label>
         <textarea class="scene-note" data-note="${esc(s.id)}" placeholder="Feedback for ${esc(s.id)}…" style="min-height:48px">${esc(notes.scenes[s.id] || '')}</textarea>
