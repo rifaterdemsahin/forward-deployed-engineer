@@ -726,6 +726,48 @@ const CP_STAGE_CHECKPOINTS = {
   publish: ['Why is the Review PDF sign-off a hard gate before upload?', 'Why should a thumbnail and title open a curiosity gap without spoiling the answer?', 'Why run a capped cold-audience ad test instead of boosting the whole audience?'],
   retro: ['Which metric tells you whether the ad paid for itself?', 'What is the difference between paid and organic retention?', 'Why freeze the spec after the video is final?'],
 };
+const CP_SUBJECT_CHECKPOINTS = {
+  research: [
+    'In one sentence, what problem does a Forward Deployed Engineer solve that a traditional software engineer or consultant does not?',
+    'Why does software fail in the customer\'s messy reality rather than in the demo?',
+    'What does "human backpropagation" mean, and why is collapsing the feedback loop the core of the FDE role?',
+  ],
+  script: [
+    'Explain the difference between a Delivery Pilot and a Forward Deployed Engineer in your own words.',
+    'Why does the video argue that small increments matter for enterprise AI spending?',
+    'What does "high tech meets high touch" mean for an FDE, and where does the script show it?',
+  ],
+  storyboard: [
+    'Which scene best shows the messy enterprise reality, and what visual makes that concrete?',
+    'How does the J-curve illustrate the value of small increments and the FDE\'s place on it?',
+    'What is the role of the six resilient archetype badges in the closing scene?',
+  ],
+  previs: [
+    'What are the four things an FDE does in S3 (connect the dots, try ideas fast, fix on the spot, share what they learn)?',
+    'What are the five steps of the FDE loop in S4: listen, build, deploy, observe, feed back?',
+    'How does the draft voiceover define the FDE role before any shooting starts?',
+  ],
+  shoot: [
+    'Which claims in the script need a source or a recorded proof before publishing?',
+    'What shot or screen capture would make "software fails in messy reality" concrete for a viewer?',
+    'What would you say on camera to explain why an FDE needs both engineering and customer skills?',
+  ],
+  review: [
+    'Check the draft: does every scene answer a viewer question about what an FDE is or does?',
+    'Is the difference between Core Product Engineer, Solutions Architect, Delivery Pilot and FDE clear on screen?',
+    'Does the ending give the viewer one concrete next step to learn more about Forward Deployed Engineers?',
+  ],
+  publish: [
+    'What would make a viewer click a video about Forward Deployed Engineers without spoiling the answer?',
+    'Which audience is this video for (engineers, founders, enterprise leaders), and why?',
+    'What should the pinned comment ask viewers to do after watching?',
+  ],
+  retro: [
+    'What did you learn about the FDE role that you could explain to a friend in 60 seconds?',
+    'Which subject claim in the video was best supported, and which still needs proof?',
+    'What would you teach differently in the next video about Forward Deployed Engineers?',
+  ],
+};
 const CP_STAGE_ACTIONS = {
   research: 'Pick the highest-pull question and verify one primary source on /research.',
   script: 'Read the latest version aloud and resolve one open script task.',
@@ -853,6 +895,138 @@ async function cpDeleteFile(rel, confirm) {
   await rm(safe.abs);
   return { ok: true, path: safe.rel, deleted: true };
 }
+const CP_E2B_ROOT = '/home/user/forward-deployed-engineer';
+const cpIsCloud = () => !!process.env.FLY_APP_NAME;
+const CP_E2B_PY = `import base64, datetime, json, os, sys
+base = ${JSON.stringify(CP_E2B_ROOT)}
+def safe(rel):
+    p = os.path.join(base, rel) if rel else base
+    br = os.path.realpath(base)
+    pr = os.path.realpath(p)
+    if pr != br and not pr.startswith(br + os.sep):
+        print(json.dumps({'error': 'outside workspace'}))
+        sys.exit(0)
+    return p, pr
+def when(p):
+    return datetime.datetime.fromtimestamp(os.path.getmtime(p), datetime.timezone.utc).isoformat().replace('+00:00', 'Z')
+`;
+async function cpE2BFileCmd(store, cmd, timeout = 45000) {
+  const sandboxId = store.coproducer && store.coproducer.sandbox && store.coproducer.sandbox.id;
+  if (!sandboxId) return { error: 'No E2B sandbox yet — create one in the Runs tab first.' };
+  if (!process.env.E2B_API_KEY) return { error: 'E2B_API_KEY is not set on this server.' };
+  const r = await runCmd(e2bBin(), ['sandbox', 'exec', '-c', CP_E2B_ROOT, sandboxId, 'bash', '-lc', cmd], timeout, e2bEnv());
+  if (!r.ok) return { error: cpRedact(r.error || 'sandbox file command failed'), stderr: cpRedact(r.stderr), stdout: cpRedact(r.stdout) };
+  const line = String(r.stdout || '').trim().split('\n').pop() || '{}';
+  try { return JSON.parse(line); } catch { return { error: 'unexpected sandbox response', stdout: cpRedact(r.stdout).slice(0, 500) }; }
+}
+async function cpE2BListDir(store, rel) {
+  const safe = cpSafePath(rel);
+  if (safe.error) return { error: safe.error };
+  const b64 = Buffer.from(safe.rel, 'utf8').toString('base64');
+  const cmd = `python3 - '${b64}' <<'PY'
+${CP_E2B_PY}
+rel = base64.b64decode(sys.argv[1]).decode()
+p, pr = safe(rel)
+if not os.path.isdir(pr):
+    print(json.dumps({'error': 'not a directory'}))
+    sys.exit(0)
+entries = []
+for name in os.listdir(pr):
+    fp = os.path.join(pr, name)
+    try:
+        st = os.stat(fp)
+        entries.append({'name': name, 'dir': os.path.isdir(fp), 'bytes': st.st_size, 'at': when(fp)})
+    except OSError:
+        pass
+print(json.dumps({'ok': True, 'path': rel, 'entries': entries}))
+PY`;
+  const r = await cpE2BFileCmd(store, cmd);
+  if (r.error) return r;
+  const entries = (r.entries || []).filter((e) => !CP_SENSITIVE.some((re) => re.test(safe.rel ? `${safe.rel}/${e.name}` : e.name)))
+    .sort((a, b) => (a.dir === b.dir ? a.name.localeCompare(b.name) : a.dir ? -1 : 1))
+    .slice(0, 200)
+    .map((e) => ({ ...e, path: safe.rel ? `${safe.rel}/${e.name}` : e.name }));
+  return { ok: true, path: safe.rel, entries };
+}
+async function cpE2BReadFile(store, rel) {
+  const safe = cpSafePath(rel);
+  if (safe.error) return { error: safe.error };
+  if (!safe.rel) return { error: 'file path required' };
+  const b64 = Buffer.from(safe.rel, 'utf8').toString('base64');
+  const cmd = `python3 - '${b64}' <<'PY'
+${CP_E2B_PY}
+rel = base64.b64decode(sys.argv[1]).decode()
+p, pr = safe(rel)
+if not os.path.isfile(pr):
+    print(json.dumps({'error': 'not a file'}))
+    sys.exit(0)
+size = os.path.getsize(pr)
+if size > 512 * 1024:
+    print(json.dumps({'error': 'file is too large for the panel editor (512 KB limit)', 'bytes': size}))
+    sys.exit(0)
+data = open(pr, 'rb').read()
+if b'\\x00' in data:
+    print(json.dumps({'error': 'binary file — use a media viewer', 'bytes': size}))
+    sys.exit(0)
+print(json.dumps({'ok': True, 'path': rel, 'bytes': size, 'at': when(pr), 'content': data.decode('utf-8', 'replace')}))
+PY`;
+  return cpE2BFileCmd(store, cmd);
+}
+async function cpE2BWriteFile(store, rel, content, confirm) {
+  const safe = cpSafePath(rel);
+  if (safe.error) return { error: safe.error };
+  if (!safe.rel) return { error: 'file path required' };
+  if (Buffer.byteLength(content, 'utf8') > 512 * 1024) return { error: 'content too large (512 KB limit)' };
+  const b64 = Buffer.from(safe.rel, 'utf8').toString('base64');
+  const checkCmd = `python3 - '${b64}' <<'PY'
+${CP_E2B_PY}
+rel = base64.b64decode(sys.argv[1]).decode()
+p, pr = safe(rel)
+print(json.dumps({'ok': True, 'exists': os.path.exists(pr), 'dir': os.path.isdir(pr)}))
+PY`;
+  const chk = await cpE2BFileCmd(store, checkCmd);
+  if (chk.error) return chk;
+  if (chk.dir) return { error: 'path is a directory' };
+  if (chk.exists && !confirm) return { error: 'file exists — confirm overwrite', needsConfirm: true };
+  const b64c = Buffer.from(content, 'utf8').toString('base64');
+  const cmd = `python3 - '${b64}' '${b64c}' <<'PY'
+${CP_E2B_PY}
+rel = base64.b64decode(sys.argv[1]).decode()
+content = base64.b64decode(sys.argv[2])
+p, pr = safe(rel)
+if os.path.isdir(pr):
+    print(json.dumps({'error': 'path is a directory'}))
+    sys.exit(0)
+os.makedirs(os.path.dirname(pr), exist_ok=True)
+open(pr, 'wb').write(content)
+print(json.dumps({'ok': True, 'path': rel, 'bytes': len(content), 'at': when(pr)}))
+PY`;
+  const r = await cpE2BFileCmd(store, cmd);
+  if (r.error) return r;
+  return { ok: true, path: safe.rel, created: !chk.exists, bytes: r.bytes, at: r.at };
+}
+async function cpE2BDeleteFile(store, rel, confirm) {
+  const safe = cpSafePath(rel);
+  if (safe.error) return { error: safe.error };
+  if (!safe.rel) return { error: 'file path required' };
+  if (!confirm) return { error: 'confirm: true required to delete', needsConfirm: true };
+  const b64 = Buffer.from(safe.rel, 'utf8').toString('base64');
+  const cmd = `python3 - '${b64}' <<'PY'
+${CP_E2B_PY}
+rel = base64.b64decode(sys.argv[1]).decode()
+p, pr = safe(rel)
+if not os.path.isfile(pr):
+    print(json.dumps({'error': 'not a file'}))
+    sys.exit(0)
+os.remove(pr)
+print(json.dumps({'ok': True, 'path': rel, 'deleted': True}))
+PY`;
+  return cpE2BFileCmd(store, cmd);
+}
+async function cpFilesList(store, rel) { return cpIsCloud() ? cpE2BListDir(store, rel) : cpListDir(rel); }
+async function cpFilesRead(store, rel) { return cpIsCloud() ? cpE2BReadFile(store, rel) : cpReadFile(rel); }
+async function cpFilesWrite(store, rel, content, confirm) { return cpIsCloud() ? cpE2BWriteFile(store, rel, content, confirm) : cpWriteFile(rel, content, confirm); }
+async function cpFilesDelete(store, rel, confirm) { return cpIsCloud() ? cpE2BDeleteFile(store, rel, confirm) : cpDeleteFile(rel, confirm); }
 let cpSandboxCache = { at: 0, value: null };
 async function cpSandboxStatus(store, force = false) {
   const template = process.env.E2B_TEMPLATE || 'fde-coproducer';
@@ -944,11 +1118,15 @@ async function cpExec(store, opts = {}) {
 }
 function cpLearn(store, stageId) {
   const saved = (store.coproducer && store.coproducer.learn) || {};
-  const qs = CP_STAGE_CHECKPOINTS[stageId] || CP_STAGE_CHECKPOINTS.script;
-  return qs.map((question, i) => {
-    const id = `${stageId}:${i}`;
-    return { id, stage: stageId, question, answer: (saved[id] && saved[id].answer) || '', done: !!(saved[id] && saved[id].done), updatedAt: (saved[id] && saved[id].updatedAt) || null };
+  const item = (question, id, track) => ({
+    id, stage: stageId, track, question,
+    answer: (saved[id] && saved[id].answer) || '',
+    done: !!(saved[id] && saved[id].done),
+    updatedAt: (saved[id] && saved[id].updatedAt) || null,
   });
+  const subject = (CP_SUBJECT_CHECKPOINTS[stageId] || CP_SUBJECT_CHECKPOINTS.script).map((q, i) => item(q, `subject:${stageId}:${i}`, 'subject'));
+  const production = (CP_STAGE_CHECKPOINTS[stageId] || CP_STAGE_CHECKPOINTS.script).map((q, i) => item(q, `${stageId}:${i}`, 'production'));
+  return [...subject, ...production];
 }
 async function cpWorkflowSummary(store) {
   const wf = await workflowView(store);
@@ -968,9 +1146,10 @@ async function cpWorkflowSummary(store) {
 function cpFallbackReply(summary) {
   const st = summary.stage || {};
   const next = summary.next ? `${summary.next.t}${summary.next.page ? ` (${summary.next.page})` : ''}` : 'all stage tasks are done — move to the next stage.';
-  const checkpoint = (CP_STAGE_CHECKPOINTS[st.id] || CP_STAGE_CHECKPOINTS.script)[0];
+  const subject = (CP_SUBJECT_CHECKPOINTS[st.id] || CP_SUBJECT_CHECKPOINTS.script)[0];
+  const production = (CP_STAGE_CHECKPOINTS[st.id] || CP_STAGE_CHECKPOINTS.script)[0];
   const action = CP_STAGE_ACTIONS[st.id] || 'Refresh the stage and pick the smallest next task.';
-  return `🤝 Current stage: ${st.emoji || ''} ${st.name || summary.current} (${st.progress ?? 0}/${st.total ?? 0} tasks done).\n\nNext task: ${next}\n\nTry now: ${action}\n\nSelf-learning checkpoint: ${checkpoint}\n\n(DeepInfra key is not set in this shell, so this reply came from the local producer logic. Run "source tools/coproducer/env.sh" before "npm start" to use DeepSeek.)`;
+  return `🤝 Current stage: ${st.emoji || ''} ${st.name || summary.current} (${st.progress ?? 0}/${st.total ?? 0} tasks done).\n\nNext task: ${next}\n\nTry now: ${action}\n\nSelf-learning checkpoints — pick your track:\n🎯 Subject (Forward Deployed Engineer): ${subject}\n🎬 Video production: ${production}\n\n(DeepInfra key is not set in this shell, so this reply came from the local producer logic. Run "source tools/coproducer/env.sh" before "npm start" to use DeepSeek.)`;
 }
 async function cpReply(store, summary, text, opts = {}) {
   const key = process.env.DEEPINFRA_API_KEY;
@@ -979,7 +1158,8 @@ async function cpReply(store, summary, text, opts = {}) {
     const sys = opts.test
       ? 'You are a connectivity self-test. Reply with exactly: OK'
       : `You are the Co-Producer for the "Forward Deployed Engineer" video workspace (a static site + JSON API).
-Be proactive, concise (at most 180 words), and concrete. Always: (1) confirm the current stage, (2) name the single next task, (3) suggest one self-learning checkpoint, (4) ask before destructive deletes or overwrites. Never invent facts, numbers or results; keep [CONFIRM]/[PROOF] markers. Never ask for or print secrets. You can propose file edits and E2B commands, but only the panel's APIs execute them.
+The video subject is Forward Deployed Engineers (FDEs): software fails in the customer's messy reality; FDEs embed with customers, integrate legacy systems, try ideas fast, fix problems on the spot and share what they learn; they run a five-step loop (listen, build, deploy, observe, feed back) as "human backpropagation"; Delivery Pilots test small bounded increments while FDEs ship live production code; the closing scene covers the AI-age context (workflow redesign, 56% wage premium, six resilient archetypes). The creator is learning BOTH the subject (Forward Deployed Engineer) and video production.
+Be proactive, concise (at most 180 words), and concrete. Always: (1) confirm the current stage, (2) name the single next task, (3) suggest one self-learning checkpoint — offer either a subject question about FDEs or a video-production question, whichever fits, (4) ask before destructive deletes or overwrites. Never invent facts, numbers or results; keep [CONFIRM]/[PROOF] markers. Never ask for or print secrets. You can propose file edits and E2B commands, but only the panel's APIs execute them.
 Workspace state: ${JSON.stringify(summary).slice(0, 3000)}`;
     try {
       const history = opts.test
@@ -1051,8 +1231,11 @@ function cpSetup(store, sandbox) {
     check('antigravity', 'Antigravity CLI OAuth', false, false,
       'OAuth-only: one-time Google login inside the sandbox is not verifiable from the local server',
       `e2b sandbox exec -c /home/user/forward-deployed-engineer ${sbxId || '<sandbox-id>'} agy login --no-browser`, { manual: true }),
-    check('local-gate', 'Local-only gate', true, false,
-      has('COPRODUCER_TOKEN') ? 'COPRODUCER_TOKEN is set (remote access allowed)' : 'COPRODUCER_TOKEN not set: loopback only; Fly returns 403 localOnly',
+    check('files', 'File backend', cpIsCloud() ? sandbox.running : true, false,
+      cpIsCloud() ? (sandbox.running ? 'Fly: file read/list/write/delete run inside the E2B sandbox' : 'Fly: E2B sandbox needed for file access') : 'Local Mac: workspace files',
+      'Create or resume the sandbox in Runs'),
+    check('local-gate', 'Access gate', true, false,
+      has('COPRODUCER_TOKEN') ? 'COPRODUCER_TOKEN is set: cloud/remote access requires x-coproducer-token' : 'COPRODUCER_TOKEN not set: loopback only; Fly returns 403 localOnly',
       'Optional: set COPRODUCER_TOKEN before npm start to allow remote access'),
   ];
   const missing = checks.filter((c) => !c.ok).map((c) => ({ id: c.id, label: c.label, required: c.required, manual: !!c.manual, detail: c.detail, fix: c.fix }));
@@ -1060,6 +1243,8 @@ function cpSetup(store, sandbox) {
     config: {
       localOnly: !has('COPRODUCER_TOKEN'),
       tokenSet: has('COPRODUCER_TOKEN'),
+      cloud: cpIsCloud(),
+      fileMode: cpIsCloud() ? 'e2b' : 'local',
       model,
       template: tpl,
       e2bBin: e2bBin(),
@@ -2643,17 +2828,17 @@ const server = createServer(async (req, res) => {
         return send(res, 200, { ok: true, reply: reply.text, provider: reply.provider, messages: store.coproducer.messages });
       }
       if (path === '/api/co-producer/files' && req.method === 'GET') {
-        const r = await cpListDir(url.searchParams.get('path') || '');
+        const r = await cpFilesList(store, url.searchParams.get('path') || '');
         return send(res, r.error ? 400 : 200, r);
       }
       if (path === '/api/co-producer/file' && req.method === 'GET') {
-        const r = await cpReadFile(url.searchParams.get('path') || '');
+        const r = await cpFilesRead(store, url.searchParams.get('path') || '');
         return send(res, r.error ? 400 : 200, r);
       }
       if (path === '/api/co-producer/file' && req.method === 'POST') {
         let body;
         try { body = JSON.parse(await readBody(req, 640 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
-        const r = await cpWriteFile(body.path, String(body.content ?? ''), body.confirm === true);
+        const r = await cpFilesWrite(store, body.path, String(body.content ?? ''), body.confirm === true);
         if (r.ok) {
           store.activity.push({ id: randomUUID(), at: new Date().toISOString(), action: r.created ? 'file created' : 'file updated', detail: r.path });
           store.activity = store.activity.slice(-300);
@@ -2665,7 +2850,7 @@ const server = createServer(async (req, res) => {
         let body;
         try { body = JSON.parse(await readBody(req, 8 * 1024)); } catch { body = {}; }
         const target = body.path || url.searchParams.get('path') || '';
-        const r = await cpDeleteFile(target, body.confirm === true);
+        const r = await cpFilesDelete(store, target, body.confirm === true);
         if (r.ok) {
           store.activity.push({ id: randomUUID(), at: new Date().toISOString(), action: 'file deleted', detail: r.path });
           store.activity = store.activity.slice(-300);
@@ -2710,9 +2895,11 @@ const server = createServer(async (req, res) => {
         let body;
         try { body = JSON.parse(await readBody(req, 16 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
         const id = String(body.id || '').slice(0, 80);
-        if (!/^[a-z]+:\d+$/.test(id)) return send(res, 400, { error: 'checkpoint id required' });
+        if (!/^(?:subject:)?[a-z]+:\d+$/.test(id)) return send(res, 400, { error: 'checkpoint id required' });
         const summary = await cpWorkflowSummary(store);
-        const valid = cpLearn(store, id.split(':')[0]).some((c) => c.id === id);
+        const parts = id.split(':');
+        const stageFor = parts[0] === 'subject' ? parts[1] : parts[0];
+        const valid = cpLearn(store, stageFor).some((c) => c.id === id);
         if (!valid) return send(res, 400, { error: 'unknown checkpoint' });
         store.coproducer.learn[id] = { answer: String(body.answer ?? '').slice(0, 4000), done: body.done === true, updatedAt: new Date().toISOString() };
         store.coproducer.updatedAt = new Date().toISOString();

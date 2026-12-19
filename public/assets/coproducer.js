@@ -31,7 +31,7 @@
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       if (res.status === 401 && data.needsToken && !opts._retry) {
-        const t = window.prompt('Co-Producer token:');
+        const t = window.prompt('Co-Producer token (Key Vault coproducer-token):');
         if (t) { sessionStorage.setItem('dp_cp_token', t); return api(path, { ...opts, _retry: true }); }
       }
       const err = new Error(data.error || `HTTP ${res.status}`);
@@ -47,6 +47,7 @@
   let currentFile = null;
   let jobs = [];
   let activeTab = 'stage';
+  let learnTrack = localStorage.getItem('dp_cp_learn_track') || 'all';
   let chatPending = false;
   let chatError = '';
   let filesEditor = null;
@@ -215,7 +216,7 @@
     };
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
     p.appendChild(h('div', { class: 'cp-chips' },
-      ...[['What’s next?', 'What is the next concrete step?'], ['Explain this stage', 'Explain the current stage and why it matters.'], ['Self-learning checkpoint', 'Give me one self-learning checkpoint for this stage.']].map(([label, prompt]) =>
+      ...[['What’s next?', 'What is the next concrete step?'], ['Explain this stage', 'Explain the current stage and why it matters.'], ['Teach me the subject', 'Teach me one concept about Forward Deployed Engineers from the current scene in plain words.'], ['Self-learning checkpoint', 'Give me one self-learning checkpoint for this stage.']].map(([label, prompt]) =>
         h('button', { class: 'cp-chip', type: 'button', text: label, onclick: () => send(prompt) })
       )
     ));
@@ -389,30 +390,49 @@
   function renderLearn() {
     const p = panes.learn; p.textContent = '';
     const cps = (state && state.learn) || [];
+    const groups = [
+      { id: 'subject', title: '🎯 Subject · Forward Deployed Engineer', note: 'Learn the ideas in the video: what FDEs do, how they work, and why the role exists.' },
+      { id: 'production', title: '🎬 Video production', note: 'Learn the production craft: research, script, previs, shoot, review, publish.' },
+    ];
+    const setTrack = (id) => { learnTrack = id; localStorage.setItem('dp_cp_learn_track', id); renderLearn(); };
     p.appendChild(h('div', { class: 'cp-card' },
       h('h3', { text: '🧠 Self-learning checkpoints' }),
-      h('div', { class: 'cp-muted', text: 'Answer in your own words. These are saved with the project so you can review them at the next stage.' })
+      h('div', { class: 'cp-muted', text: 'Choose a track: the subject (Forward Deployed Engineer) or video production. Answers save with the project.' }),
+      h('div', { class: 'cp-row', style: 'margin-top:8px;flex-wrap:wrap' },
+        ...[['all', 'All'], ['subject', '🎯 Subject'], ['production', '🎬 Video production']].map(([id, label]) =>
+          h('button', { class: 'cp-btn' + (learnTrack === id ? ' cp-primary' : ''), type: 'button', text: label, onclick: () => setTrack(id) })
+        )
+      )
     ));
-    for (const cp of cps) {
-      const ta = h('textarea', { class: 'cp-textarea', rows: '3', placeholder: 'Your answer…', text: cp.answer || '' });
-      const status = h('div', { class: 'cp-status' });
-      const done = h('input', { type: 'checkbox' });
-      done.checked = !!cp.done;
-      const save = async () => {
-        try {
-          const r = await api('/api/co-producer/learn', { method: 'POST', body: JSON.stringify({ id: cp.id, answer: ta.value, done: done.checked }) });
-          if (state) state.learn = r.checkpoints;
-          setStatus(status, 'Saved', 'ok');
-        } catch (err) { setStatus(status, err.message, 'bad'); }
-      };
-      p.appendChild(h('div', { class: 'cp-card' },
-        h('h3', { text: (cp.done ? '✅ ' : '⬜ ') + cp.question }),
-        ta,
-        h('div', { class: 'cp-row', style: 'margin-top:6px' },
-          h('label', { class: 'cp-muted', style: 'display:flex;gap:5px;align-items:center' }, done, 'I can explain this'),
-          h('button', { class: 'cp-btn cp-primary', type: 'button', text: '💾 Save answer', onclick: save })
-        ), status
-      ));
+    const shown = cps.filter((cp) => learnTrack === 'all' || (cp.track || 'production') === learnTrack);
+    if (!shown.length) p.appendChild(h('div', { class: 'cp-muted', text: 'No checkpoints for this track yet.' }));
+    for (const g of groups) {
+      const list = shown.filter((cp) => (cp.track || 'production') === g.id);
+      if (!list.length) continue;
+      p.appendChild(h('div', { class: 'cp-muted', style: 'margin:12px 0 4px;font-weight:700', text: g.title }));
+      p.appendChild(h('div', { class: 'cp-muted', style: 'margin-bottom:6px', text: g.note }));
+      for (const cp of list) {
+        const ta = h('textarea', { class: 'cp-textarea', rows: '3', placeholder: 'Your answer…', text: cp.answer || '' });
+        const status = h('div', { class: 'cp-status' });
+        const done = h('input', { type: 'checkbox' });
+        done.checked = !!cp.done;
+        const save = async () => {
+          try {
+            const r = await api('/api/co-producer/learn', { method: 'POST', body: JSON.stringify({ id: cp.id, answer: ta.value, done: done.checked }) });
+            if (state) state.learn = r.checkpoints;
+            cp.answer = ta.value; cp.done = done.checked;
+            setStatus(status, 'Saved', 'ok');
+          } catch (err) { setStatus(status, err.message, 'bad'); }
+        };
+        p.appendChild(h('div', { class: 'cp-card' },
+          h('h3', { text: (cp.done ? '✅ ' : '⬜ ') + cp.question }),
+          ta,
+          h('div', { class: 'cp-row', style: 'margin-top:6px' },
+            h('label', { class: 'cp-muted', style: 'display:flex;gap:5px;align-items:center' }, done, 'I can explain this'),
+            h('button', { class: 'cp-btn cp-primary', type: 'button', text: '💾 Save answer', onclick: save })
+          ), status
+        ));
+      }
     }
   }
 
@@ -425,11 +445,14 @@
       if (res.status === 403 && data.localOnly) { toggle.remove(); panel.remove(); return; }
       if (res.ok) {
         state = data; messages = data.messages || []; jobs = data.jobs || [];
+        const where = data.config && data.config.cloud ? 'Fly' : 'local Mac';
         footDot.className = 'cp-dot ' + (data.sandbox && data.sandbox.running ? 'cp-on' : 'cp-off');
-        footText.textContent = data.sandbox && data.sandbox.keySet ? `local Mac · E2B ${data.sandbox.running ? 'running' : 'ready to start'}` : 'local Mac · E2B key not set';
+        footText.textContent = data.sandbox && data.sandbox.keySet ? `${where} · E2B ${data.sandbox.running ? 'running' : 'ready to start'}` : `${where} · E2B key not set`;
         renderStage(); renderChat(); renderRuns(); renderLearn();
         if (localStorage.getItem('dp_cp_open') === '1') openPanel();
       } else if (res.status === 401) {
+        footDot.className = 'cp-dot cp-off';
+        footText.textContent = 'token required';
         if (localStorage.getItem('dp_cp_open') === '1') openPanel();
       } else {
         toggle.remove(); panel.remove();

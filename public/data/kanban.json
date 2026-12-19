@@ -137,6 +137,22 @@
       "owner": "claude",
       "note": "On Fly the local-only card and panel message show clickable http://localhost:8080/coproducer and http://localhost:8091/coproducer links plus the start command.",
       "prs": []
+    },
+    {
+      "id": "FDE18",
+      "title": "Co-Producer on Fly.io via E2B + two-track Learn (subject and production)",
+      "status": "done",
+      "owner": "claude",
+      "note": "Fly image is node:22-alpine + @e2b/cli@2.23.0; Fly file CRUD runs inside the E2B sandbox; panel and /coproducer handle 401 needsToken with token prompt/card; Learn tab has Forward Deployed Engineer subject checkpoints plus video-production checkpoints with All/Subject/Production filters.",
+      "prs": []
+    },
+    {
+      "id": "FDE19",
+      "title": "Set Fly Co-Producer secrets + verify live E2B cloud tests",
+      "status": "doing",
+      "owner": "claude",
+      "note": "Set E2B/agent keys + COPRODUCER_TOKEN (Key Vault coproducer-token) as Fly secrets, deploy, create/resume an E2B sandbox from Fly, run fde-verify, test chat and file CRUD with the cloud token.",
+      "prs": []
     }
   ]
 }

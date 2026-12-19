@@ -35,6 +35,17 @@ PORT=8080 node server.mjs
       <div id="localLinks" style="margin-top:8px"></div>
     </div>
 
+    <div class="card" id="tokenCard" hidden style="margin-bottom:12px">
+      <b>🔑 Co-Producer token required on this server</b>
+      <p class="stat">This server has <code>COPRODUCER_TOKEN</code> set (Fly.io cloud mode). Retrieve the token from Key Vault on your Mac, paste it here, and the page will use it for this browser session:</p>
+      <pre><code>az keyvault secret show --vault-name dp-kv-deliverypilot --name coproducer-token --query value -o tsv</code></pre>
+      <div class="toolbar" style="margin-top:6px">
+        <input type="password" id="cpTokenInput" placeholder="Paste Co-Producer token" autocomplete="off" style="min-width:260px">
+        <button class="btn primary" id="cpTokenSave" type="button">🔓 Save token &amp; retry</button>
+        <span class="stat" id="cpTokenMsg"></span>
+      </div>
+    </div>
+
     <div class="card" style="margin-bottom:12px">
       <h2 style="margin-top:0">🚪 Open the Co-Producer panel</h2>
       <p class="stat">The panel slides in from the right on every page. Click a button to open it on a specific tab.</p>
@@ -167,6 +178,11 @@ e2b sandbox create --detach --timeout 3600 --lifecycle.ontimeout pause --lifecyc
         { key: 'COPRODUCER_TOKEN', label: 'Co-Producer access token (optional remote access)', vault: null },
       ];
 
+      function showTokenCard(msg) {
+        $('tokenCard').hidden = false;
+        if (msg) $('cpTokenMsg').textContent = msg;
+      }
+
       async function api(path, opts = {}) {
         const headers = { 'content-type': 'application/json', ...(opts.headers || {}) };
         const token = sessionStorage.getItem(TOKEN_KEY) || '';
@@ -174,10 +190,7 @@ e2b sandbox create --detach --timeout 3600 --lifecycle.ontimeout pause --lifecyc
         const res = await fetch(path, { ...opts, headers });
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-          if (res.status === 401 && data.needsToken && !opts._retry) {
-            const t = window.prompt('Co-Producer token:');
-            if (t) { sessionStorage.setItem(TOKEN_KEY, t); return api(path, { ...opts, _retry: true }); }
-          }
+          if (res.status === 401 && data.needsToken) showTokenCard(data.error || 'Co-Producer token required');
           const err = new Error(data.error || ('HTTP ' + res.status));
           err.status = res.status; err.data = data;
           throw err;
@@ -204,6 +217,8 @@ e2b sandbox create --detach --timeout 3600 --lifecycle.ontimeout pause --lifecyc
         const c = state.config || {};
         const sandbox = state.sandbox || {};
         const cards = [
+          ['Runtime', c.cloud ? 'Fly.io · files via E2B sandbox' : 'Local Mac workspace'],
+          ['File backend', c.fileMode === 'e2b' ? 'E2B sandbox workspace' : 'Local workspace files'],
           ['Model', c.model || '—'],
           ['E2B template', c.template || '—'],
           ['E2B binary', c.e2bBin || '—'],
@@ -257,6 +272,7 @@ e2b sandbox create --detach --timeout 3600 --lifecycle.ontimeout pause --lifecyc
 
       function renderAll() {
         $('localOnlyCard').hidden = true;
+        $('tokenCard').hidden = true;
         $('overall').textContent = state.setupSummary && state.setupSummary.requiredOk === state.setupSummary.requiredTotal ? '✅ required setup ready' : '❌ required setup incomplete';
         $('overall').className = 'pill ' + (state.setupSummary && state.setupSummary.requiredOk === state.setupSummary.requiredTotal ? 'green' : 'gold');
         $('checkedAt').textContent = 'checked ' + new Date().toLocaleTimeString();
@@ -272,6 +288,12 @@ e2b sandbox create --detach --timeout 3600 --lifecycle.ontimeout pause --lifecyc
           return d;
         } catch (e) {
           if (e.status === 403 && e.data && e.data.localOnly) { showLocalOnly(e); return null; }
+          if (e.status === 401) {
+            showTokenCard(e.message || 'Co-Producer token required');
+            $('overall').textContent = '🔑 token required';
+            $('overall').className = 'pill gold';
+            return null;
+          }
           $('overall').textContent = '❌ ' + (e.message || 'unavailable');
           $('overall').className = 'pill';
           return null;
@@ -370,6 +392,14 @@ e2b sandbox create --detach --timeout 3600 --lifecycle.ontimeout pause --lifecyc
         else $('panelMsg').innerHTML = LOCAL_MSG;
       }
 
+      $('cpTokenSave').onclick = () => {
+        const t = $('cpTokenInput').value.trim();
+        if (!t) { $('cpTokenMsg').textContent = 'Paste the token first.'; return; }
+        sessionStorage.setItem(TOKEN_KEY, t);
+        $('tokenCard').hidden = true;
+        $('cpTokenMsg').textContent = '';
+        loadState();
+      };
       $('openPanelBtn').onclick = () => openPanel();
       document.querySelectorAll('[data-open-tab]').forEach((b) => { b.onclick = () => openPanel(b.dataset.openTab); });
       $('btnRefresh').onclick = () => loadState();
