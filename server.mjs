@@ -190,7 +190,7 @@ function defaultUxAudit() {
   return { selections: {}, activeIndex: 0, updatedAt: null };
 }
 // UX-30: optional pages per video (skipped pages leave readiness and the menus).
-const OPTIONAL_PAGES = ['avatar', 'studio', 'short', 'canva', 'animatic-render'];
+const OPTIONAL_PAGES = ['avatar', 'studio', 'short', 'canva', 'animatic-render', 'ads', 'ads-runbook', 'previs', 'broll', 'graphics', 'animations', 'emojis', 'generations', 'ai-studio-feedback', 'competitor', 'prompter', 'kokoro'];
 function defaultOptionalPages() {
   return { skipped: {}, updatedAt: null };
 }
