@@ -120,6 +120,7 @@
   </div>
 
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/browser-migrate.js?v={{APP_VERSION}}"></script>
   <script>
     // Focus view (/script?view=focus): black-and-white script only. Latest saved version, scene
     // headings + voiceover (on-screen text optional), nothing else on the page. Esc returns to the editor.
@@ -233,7 +234,7 @@
       const NOTE_KEY = 'dp-script-notes-v2';
       const readNotes = () => {
         try {
-          const n = JSON.parse(localStorage.getItem(NOTE_KEY) || '{"general":"","scenes":{}}');
+          const n = DuetMigrate.take(NOTE_KEY, null) || { general: '', scenes: {} };
           n.scenes = n.scenes || {};
           n.general = n.general || '';
           return n;
@@ -244,7 +245,6 @@
       let actBuf = [];
       let noteSaveTimer = null;
       function persistNotes(immediate = false) {
-        localStorage.setItem(NOTE_KEY, JSON.stringify(notes));
         clearTimeout(noteSaveTimer);
         const run = async () => {
           try {
@@ -286,8 +286,10 @@
         const frames = m.frames || [];
         if (srv && srv.updatedAt && ((srv.general && srv.general.trim()) || Object.keys(srv.scenes || {}).length)) {
           notes = { general: srv.general || '', scenes: srv.scenes || {} };
-          localStorage.setItem(NOTE_KEY, JSON.stringify(notes));
-        }
+          DuetMigrate.drop(NOTE_KEY);
+        } else if (notes.general.trim() || Object.keys(notes.scenes).length) {
+          persistNotes(true).then(() => DuetMigrate.drop(NOTE_KEY));
+        } else DuetMigrate.drop(NOTE_KEY);
         box.innerHTML = `
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
             <h2 style="margin:0">🎞️ Screenplay view</h2>

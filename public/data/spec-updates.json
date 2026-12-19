@@ -9,6 +9,21 @@
   },
   "updates": [
     {
+      "version": "0.7.63",
+      "date": "2026-12-19",
+      "title": "UX audit round 2 (UX-21–UX-30) + video production maturity matrix",
+      "kind": "pattern",
+      "sections": [
+        "§16.11",
+        "§30",
+        "§29"
+      ],
+      "change": "Ten producer fixes: Co-Producer hand-off and Learn maturity score, format length target, live 'Before this page' strip, server-only producer state with a one-time browser migration, review notes and images on the server, vendored Mermaid, ad-readiness to-do list, audit ⇄ Kanban sync and optional pages per video. New /maturity page: the creator's maturity matrix plus an AI context, a dated estimate per row, live evidence, a text box and level per row, Copy all and snapshots.",
+      "why": "Keeping one copy of every note on the server stops two browsers disagreeing; live targets and dependency strips show the next step without guessing; and a maturity matrix makes the Co-Producer's goal (improving maturity) measurable video over video.",
+      "trigger": "Creator asked to build all of UX-21–UX-30 and add a video production maturity matrix page based on their earlier sheet, with an estimate of the current level, text boxes per stage, a Copy all button and AI included.",
+      "pr": null
+    },
+    {
       "version": "0.7.62",
       "date": "2026-12-19",
       "title": "UX audit round 1 closed, round 2 (UX-21–UX-30) opened",

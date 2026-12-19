@@ -101,6 +101,7 @@
   </main>
   <footer>Critique of the latest render: <code>/data/critique.json</code> (the words) + <code>/data/animation-plan.json</code> and the render's <code>frames.json</code> (the numbers, computed live).</footer>
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/browser-migrate.js?v={{APP_VERSION}}"></script>
   <script src="/assets/iteration-queue.js?v={{APP_VERSION}}"></script>
   <script src="/assets/critic.js?v={{APP_VERSION}}"></script>
   <script src="/assets/animatic.js?v={{APP_VERSION}}"></script>
@@ -258,12 +259,23 @@
       const base = () => [`# Video review recommendations (${crit.render || v})`, `Render: ${crit.video}`, '',
         ...recs.map((r, i) => `${i + 1}. [${r.at || 'general'}] ${r.scene ? r.scene + ' · ' : ''}${r.text}`), '',
         'Apply these to the next render: edit spec/animation/plan.json (and the script or cards where needed), rebuild, re-capture, update /critic.'].join('\n');
-      const stored = localStorage.getItem(KEY);
-      ta.value = stored ?? base();
-      meta.textContent = `${recs.length} recommendation${recs.length === 1 ? '' : 's'} · ${crit.reviewedAt || ''}${stored != null ? ' · edited' : ''}`;
+      // UX-25: the edited prompt is saved per render on the server (/api/layouts?kind=critic-recs), not in this browser.
+      const RK = String(crit.render || v);
+      let byRender = {};
+      const putRecs = () => fetch('/api/layouts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'critic-recs', data: { byRender } }) });
+      const showMeta = (edited) => { meta.textContent = `${recs.length} recommendation${recs.length === 1 ? '' : 's'} · ${crit.reviewedAt || ''}${edited ? ' · edited' : ''}`; };
+      const oldLocal = DuetMigrate.take(KEY, null);
+      ta.value = typeof oldLocal === 'string' ? oldLocal : base();
+      showMeta(typeof oldLocal === 'string');
+      fetch('/api/layouts?kind=critic-recs', { cache: 'no-store' }).then((r) => r.json()).then(async (d) => {
+        byRender = (d.data && d.data.byRender) || {};
+        if (typeof byRender[RK] === 'string') { ta.value = byRender[RK]; showMeta(true); }
+        else if (typeof oldLocal === 'string') { byRender[RK] = oldLocal; await putRecs(); }
+        DuetMigrate.drop(KEY);
+      }).catch(() => {});
       let tmr;
-      ta.addEventListener('input', () => { clearTimeout(tmr); saved.textContent = 'Saving…'; tmr = setTimeout(() => { localStorage.setItem(KEY, ta.value); saved.textContent = '✓ Saved in this browser'; }, 400); });
-      document.getElementById('recReset').onclick = () => { localStorage.removeItem(KEY); ta.value = base(); saved.textContent = '↺ Reset to the critic\'s text'; };
+      ta.addEventListener('input', () => { clearTimeout(tmr); saved.textContent = 'Saving…'; tmr = setTimeout(async () => { byRender[RK] = ta.value; try { const r = await putRecs(); if (!r.ok) throw new Error('HTTP ' + r.status); saved.textContent = '✓ Saved on server'; showMeta(true); } catch (e) { saved.textContent = '✗ Not saved: ' + e.message; } }, 400); });
+      document.getElementById('recReset').onclick = async () => { delete byRender[RK]; ta.value = base(); showMeta(false); try { await putRecs(); } catch (e) {} saved.textContent = '↺ Reset to the critic\'s text'; };
       document.getElementById('recPushQueue').onclick = async () => {
         const lines = ta.value.split('\n').filter((l) => /^\d+\.\s/.test(l.trim()));
         let n = 0;

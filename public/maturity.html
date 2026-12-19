@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>📶 Video Production Maturity Matrix · Forward Deployed Engineer</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .ctx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .ctx-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; text-decoration: none; color: inherit; }
+    .ctx-card .v { font-size: 24px; font-weight: 800; }
+    .lv-bar { display: flex; gap: 3px; margin-top: 6px; }
+    .lv-bar span { flex: 1; height: 7px; border-radius: 3px; background: #0d1426; border: 1px solid var(--line); }
+    .lv-bar span.on { background: var(--brand); border-color: var(--brand); }
+    .lv-bar span.self { background: var(--ok); border-color: var(--ok); }
+    .row-card { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); padding: 14px 16px; margin-bottom: 12px; }
+    .row-head { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .row-head h3 { margin: 0; font-size: 17px; }
+    .est-box { background: rgba(245,158,11,.08); border: 1px solid rgba(245,158,11,.35); border-radius: 10px; padding: 9px 11px; margin: 10px 0; font-size: 13.5px; line-height: 1.5; }
+    .ai-box { background: rgba(56,189,248,.08); border: 1px solid rgba(56,189,248,.3); border-radius: 10px; padding: 8px 11px; font-size: 13px; margin-bottom: 10px; }
+    .levels { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+    .levels button { border: 1px solid var(--line); background: #0d1426; color: var(--muted); border-radius: 8px; padding: 5px 9px; font-size: 12.5px; cursor: pointer; text-align: left; max-width: 230px; }
+    .levels button.est { border-color: var(--brand); color: var(--brand); }
+    .levels button.sel { border-color: var(--ok); background: rgba(52,211,153,.14); color: var(--ok); font-weight: 700; }
+    .evidence { font-size: 12.5px; color: var(--muted); display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .evidence a { border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; text-decoration: none; }
+    textarea.mine { width: 100%; min-height: 70px; font: 13.5px/1.5 inherit; }
+    .ctx-title { margin: 22px 0 10px; }
+    .copy-bar { position: sticky; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); padding: 10px 0; z-index: 5; }
+    .snap-table td, .snap-table th { padding: 6px 8px; font-size: 13px; }
+  </style>
+</head>
+<body data-page="maturity">
+  <div id="nav"></div>
+  <main>
+    <h1>📶 Video Production Maturity Matrix</h1>
+    <p class="lead">Where you are on every skill that makes a video business work, from <b>Build</b> and <b>Conceive</b> through <b>Construct</b>, <b>Expand</b> and <b>Monetize</b>, now with a sixth context for <b>🤖 AI</b>. Each row shows Claude's estimate of your current level with the reason, how AI helps there, the next step, live evidence from this workspace, and a text box for your own words.</p>
+
+    <div class="card" style="border-left:4px solid var(--brand)">
+      <div class="toolbar" style="margin:0;flex-wrap:wrap;gap:10px">
+        <b>🧭 Overall</b>
+        <span class="pill gold" id="ovEstimate">Estimate …</span>
+        <span class="pill" id="ovLive">Live signals …</span>
+        <span class="pill green" id="ovSelf">Your rating …</span>
+        <span class="pill" id="ovLearn">Co-Producer Learn …</span>
+        <span style="flex:1"></span>
+        <span id="saveStatus" class="status"></span>
+      </div>
+      <details style="margin-top:8px"><summary class="stat" style="cursor:pointer">What the five levels mean</summary><ul class="stat" id="levelHelp" style="margin:6px 0 0 18px"></ul></details>
+    </div>
+
+    <div class="ctx-grid" id="ctxGrid"></div>
+    <div id="rows"><p class="stat">Loading the matrix…</p></div>
+
+    <h2>🗓️ Snapshots</h2>
+    <p class="stat">Save a snapshot at the end of each video (or each month) so the retro can show how the matrix moves. Earlier dated columns stay in your own sheet.</p>
+    <div class="toolbar"><input id="snapLabel" placeholder="Label, e.g. 2026 December" style="width:auto;min-width:220px"><button class="btn" id="snapBtn" type="button">📸 Save snapshot</button></div>
+    <div id="snaps"></div>
+
+    <div class="copy-bar">
+      <div class="toolbar" style="margin:0">
+        <button class="btn primary" type="button" id="copyAll">📋 Copy all</button>
+        <button class="btn" type="button" id="copyMine">📋 Copy only my answers</button>
+        <span class="status" id="copyMsg"></span>
+      </div>
+    </div>
+  </main>
+  <footer>Backed by <code>public/data/maturity.json</code> (rows, estimates, AI context) and <code>/api/maturity</code> (your ratings, text and snapshots on the server).</footer>
+
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    (async function () {
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      let view = null;
+      const mine = {};   // id -> { level, note }
+      let timer = null;
+
+      const bar = (lv, cls) => `<div class="lv-bar">${[1, 2, 3, 4, 5].map((i) => `<span class="${i <= Math.round(lv) ? cls : ''}"></span>`).join('')}</div>`;
+      const status = (m, c = '') => { $('saveStatus').textContent = m; $('saveStatus').className = 'status ' + c; };
+
+      function save() {
+        clearTimeout(timer);
+        status('Saving…');
+        timer = setTimeout(async () => {
+          try {
+            const r = await fetch('/api/maturity', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ levels: mine }) });
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            view = await r.json();
+            paintSummary();
+            status(`✅ Saved on server ${new Date().toLocaleTimeString()}`, 'ok');
+          } catch (e) { status('✗ Not saved: ' + e.message, 'err'); }
+        }, 600);
+      }
+
+      function paintSummary() {
+        const o = view.overall || {};
+        $('ovEstimate').textContent = `Claude's estimate ${o.estimate}/5`;
+        $('ovLive').textContent = `Live signals ${o.live || '–'}/5`;
+        $('ovSelf').textContent = o.rated ? `Your rating ${o.self}/5 (${o.rated} rows)` : 'Your rating: not set yet';
+        const l = view.learn || {};
+        $('ovLearn').textContent = `🤝 Learn ${l.overallPct ?? 0}% (subject ${l.subjectPct ?? 0}% · production ${l.productionPct ?? 0}%)`;
+        $('ctxGrid').innerHTML = (view.contexts || []).map((c) => `
+          <a class="ctx-card" href="#ctx-${esc(c.id)}"><div class="stat">${esc(c.emoji)} ${esc(c.id)} · ${c.count} rows</div>
+          <div class="v">${esc(c.level)}<span class="stat">/5</span></div><div class="stat">Estimate ${esc(c.estimate)}</div>${bar(c.level, 'on')}</a>`).join('');
+        renderSnaps();
+      }
+
+      function renderRows() {
+        const byCtx = {};
+        view.dimensions.forEach((d) => { (byCtx[d.context] = byCtx[d.context] || []).push(d); });
+        $('rows').innerHTML = (view.contexts || []).map((c) => `
+          <h2 class="ctx-title" id="ctx-${esc(c.id)}">${esc(c.emoji)} ${esc(c.id)}</h2>
+          ${(byCtx[c.id] || []).map((d) => {
+            const est = d.estimate || {};
+            const my = mine[d.id] || {};
+            return `<div class="row-card" data-id="${esc(d.id)}">
+              <div class="row-head"><h3>${esc(d.emoji)} ${esc(d.title)}</h3>
+                <span class="pill gold">Estimate ${esc(est.level)}/5 · ${esc(view.levelNames[(est.level || 1) - 1])}</span>
+                ${d.auto && d.auto.level ? `<span class="pill">Live ${esc(d.auto.level)}/5 (${esc(d.auto.score)})</span>` : ''}
+                ${my.level ? `<span class="pill green">You ${esc(my.level)}/5</span>` : ''}</div>
+              <div class="stat" style="margin-top:4px">${esc(d.skill)}</div>
+              <div class="est-box"><b>Why ${esc(est.level)}:</b> ${esc(est.why)}<br><b>👉 Next step:</b> ${esc(est.next)}</div>
+              <div class="ai-box"><b>🤖 AI here:</b> ${esc(est.ai)}</div>
+              <div class="levels">${view.levelNames.map((n, i) => `<button type="button" data-lv="${i + 1}" class="${my.level === i + 1 ? 'sel' : ''} ${est.level === i + 1 ? 'est' : ''}" title="${esc((view.levelHelp || [])[i] || '')}">${i + 1} · ${esc(n)}</button>`).join('')}</div>
+              <label class="stat" for="note-${esc(d.id)}">✍️ Where you are now (your words)</label>
+              <textarea class="mine" id="note-${esc(d.id)}" data-note="${esc(d.id)}" placeholder="What you do today for ${esc(d.title.toLowerCase())}, what changed since your last column, what is next…">${esc(my.note || '')}</textarea>
+              ${d.evidence && d.evidence.length ? `<div class="evidence">📡 Live evidence: ${d.evidence.map((e) => `<a href="${esc(e.href)}" title="${esc(e.next || '')}">${e.score >= 85 ? '✅' : '⏳'} ${esc(e.title)} ${esc(e.score)}</a>`).join('')}</div>` : ''}
+            </div>`;
+          }).join('')}`).join('');
+      }
+
+      function renderSnaps() {
+        const s = view.snapshots || [];
+        if (!s.length) { $('snaps').innerHTML = '<p class="stat">No snapshots yet.</p>'; return; }
+        const dims = view.dimensions;
+        $('snaps').innerHTML = `<div style="overflow-x:auto"><table class="snap-table"><thead><tr><th>Row</th>${s.map((x) => `<th>${esc(x.label || x.at.slice(0, 10))}</th>`).join('')}</tr></thead><tbody>
+          <tr><td><b>Overall</b></td>${s.map((x) => `<td><b>${esc(x.overall)}</b></td>`).join('')}</tr>
+          ${dims.map((d) => `<tr><td>${esc(d.emoji)} ${esc(d.title)}</td>${s.map((x) => `<td>${esc((x.levels || {})[d.id] ?? '–')}</td>`).join('')}</tr>`).join('')}
+        </tbody></table></div>`;
+      }
+
+      $('rows').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-lv]'); if (!b) return;
+        const id = b.closest('.row-card').dataset.id;
+        const lv = Number(b.dataset.lv);
+        mine[id] = { ...(mine[id] || {}), level: mine[id] && mine[id].level === lv ? null : lv };
+        b.parentElement.querySelectorAll('button').forEach((x) => x.classList.toggle('sel', Number(x.dataset.lv) === mine[id].level));
+        save();
+      });
+      $('rows').addEventListener('input', (e) => {
+        const id = e.target.dataset.note; if (!id) return;
+        mine[id] = { ...(mine[id] || {}), note: e.target.value };
+        save();
+      });
+
+      function markdown(onlyMine) {
+        const lines = ['# Video production maturity matrix', `Date: ${new Date().toISOString().slice(0, 10)} · Claude's estimate ${view.overall.estimate}/5 · your rating ${view.overall.rated ? view.overall.self + '/5' : 'not set'} · Co-Producer Learn ${view.learn.overallPct}%`, ''];
+        for (const c of view.contexts) {
+          const ds = view.dimensions.filter((d) => d.context === c.id);
+          const rows = onlyMine ? ds.filter((d) => mine[d.id] && (mine[d.id].level || String(mine[d.id].note || '').trim())) : ds;
+          if (!rows.length) continue;
+          lines.push(`## ${c.emoji} ${c.id} (${c.level}/5)`, '');
+          for (const d of rows) {
+            const est = d.estimate || {};
+            const my = mine[d.id] || {};
+            lines.push(`### ${d.emoji} ${d.title}`);
+            if (!onlyMine) {
+              lines.push(`- Skill: ${d.skill}`, `- Claude's estimate: ${est.level}/5 (${view.levelNames[(est.level || 1) - 1]}). ${est.why}`, `- AI here: ${est.ai}`, `- Next step: ${est.next}`);
+              if (d.auto && d.auto.level) lines.push(`- Live signals: ${d.auto.level}/5 (score ${d.auto.score})`);
+            }
+            lines.push(`- My level: ${my.level ? my.level + '/5' : 'not set'}`, `- Where I am now: ${String(my.note || '').trim() || '—'}`, '');
+          }
+        }
+        return lines.join('\n');
+      }
+      async function copy(onlyMine) {
+        try { await navigator.clipboard.writeText(markdown(onlyMine)); $('copyMsg').textContent = '✅ Copied. Paste it into chat or your sheet.'; }
+        catch { $('copyMsg').textContent = '✗ Clipboard blocked by the browser.'; }
+      }
+      $('copyAll').onclick = () => copy(false);
+      $('copyMine').onclick = () => copy(true);
+
+      $('snapBtn').onclick = async () => {
+        $('snapBtn').disabled = true;
+        try {
+          const r = await fetch('/api/maturity', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ levels: mine, snapshot: true, label: $('snapLabel').value }) });
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          view = await r.json(); paintSummary(); status('📸 Snapshot saved', 'ok');
+        } catch (e) { status('✗ ' + e.message, 'err'); }
+        $('snapBtn').disabled = false;
+      };
+
+      try {
+        view = await fetch('/api/maturity', { cache: 'no-store' }).then((r) => r.json());
+        view.dimensions.forEach((d) => { if (d.self) mine[d.id] = { level: d.self.level || null, note: d.self.note || '' }; });
+        $('levelHelp').innerHTML = (view.levelHelp || []).map((h) => `<li>${esc(h)}</li>`).join('');
+        paintSummary();
+        renderRows();
+      } catch (e) {
+        $('rows').innerHTML = `<p class="flag">Could not load /api/maturity: ${esc(e.message)}</p>`;
+      }
+    })();
+  </script>
+</body>
+</html>

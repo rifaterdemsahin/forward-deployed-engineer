@@ -346,6 +346,7 @@
               <button type="button" class="btn ${sel.status === 'selected' ? 'sel-yes' : 'primary'}" id="btnSelect">✅ Select — I want to do this</button>
               <button type="button" class="btn" id="btnSkip">⏭️ Skip for now</button>
               <button type="button" class="btn ${sel.status === 'done' ? 'sel-done' : ''}" id="btnDone">🏁 Mark Done</button>
+              <button type="button" class="btn" id="btnAskCp" title="Open the Co-Producer chat with this item filled in">🤝 Ask Co-Producer</button>
               <button type="button" class="btn" id="btnReset">↺ Reset</button>
               <a class="btn" href="#feedbackBottom" style="margin-left:auto;text-decoration:none">⬇ Jump to Copy Feedback</a>
             </div>
@@ -361,6 +362,14 @@
         $('btnSkip').onclick = () => { setDecision(it.id, 'skipped', $('focusNote').value); advanceIfEnabled(); };
         $('btnDone').onclick = () => { setDecision(it.id, 'done', $('focusNote').value); advanceIfEnabled(); };
         $('btnReset').onclick = () => { $('focusNote').value = ''; setDecision(it.id, 'open', ''); };
+        // UX-21: hand the item straight to the Co-Producer chat; without the panel (e.g. Fly without a token) copy the prompt instead.
+        $('btnAskCp').onclick = async () => {
+          const note = ($('focusNote').value || '').trim();
+          const prompt = `Work on UX audit item ${it.id}: ${it.title}\nPage: ${it.page}\nFix: ${it.fix}${note ? `\nMy note: ${note}` : ''}\nPlan the smallest change, list the files you will touch, then make it and tell me how to check it.`;
+          if (window.CoProducer && window.CoProducer.ask && window.CoProducer.ask(prompt)) { $('handoffMsg').textContent = `🤝 ${it.id} is in the Co-Producer chat: press Send.`; return; }
+          try { await navigator.clipboard.writeText(prompt); $('handoffMsg').textContent = '📋 The Co-Producer panel is not available here, so the prompt was copied: open it on your Mac and paste.'; }
+          catch { $('handoffMsg').textContent = 'The Co-Producer panel is not available and the clipboard is blocked.'; }
+        };
         $('focusNote').addEventListener('input', () => {
           const prev = selOf(it.id);
           state.selections[it.id] = { status: prev.status, note: $('focusNote').value, updatedAt: new Date().toISOString() };
@@ -548,6 +557,7 @@
             const note = selOf(it.id).note.trim();
             cards.push({
               id: kid,
+              auditId: it.id,
               title: `${it.id}: ${it.title}`,
               status: 'todo',
               owner: 'claude',

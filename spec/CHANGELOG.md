@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.7.63 · UX audit round 2 built (UX-21–UX-30) + video production maturity matrix `/maturity` (§16.11, §30)
+
+- 🤝 UX-21: **Ask Co-Producer** on every `/ux-audit` item (`window.CoProducer.ask`), and open audit items with an **Ask** button on the Co-Producer Stage tab.
+- 🎓 UX-22: Co-Producer Learn rolled up into a maturity score (subject %, production %) on the Business Health card, the Stage tab, `/coproducer` and `/retro`.
+- ⏱️ UX-23: the chosen delivery format sets a word target (150 wpm); `/script`, `/strategy`, `/okr` and Business Health show words now vs target with advice.
+- 🔒 UX-24: a live **Before this page** strip on every page with each upstream page's readiness and the next step.
+- 💾 UX-25: nine pages stop keeping a second copy in the browser (`browser-migrate.js` migrates once, then removes it); `/review` notes, history and images move to `/api/review-notes`; OKR status saves on the server; store writes are atomic.
+- 🎬 UX-26: `/production` saves only to the server (retry + sendBeacon); `/prompter` settings save through `/api/layouts?kind=prompter`.
+- 📦 UX-27: Mermaid vendored for `/workflow` (no CDN).
+- 📣 UX-28: failing ad-readiness checks as a to-do list with owners, fix links and **Push all to Kanban**.
+- 🔁 UX-29: audit items and Kanban cards stay in sync by `auditId`, forward-only.
+- 🧩 UX-30: optional pages (`/avatar`, `/studio`, `/short`, `/canva`, `/animatic-render`) can be skipped per video on `/menu`; skipped pages leave readiness and the menus.
+- 📶 New page `/maturity` (🎛️ Producer Controls): the creator's maturity matrix (Build · Conceive · Construct · Expand · Monetize) plus a new 🤖 AI context, Claude's dated estimate per row (overall 2.6/5), live evidence, a level picker and text box per row, **Copy all**, and snapshots.
+- 📌 Kanban: FDE21 done (round 2 built); FDE22 added for the creator to rate the matrix and save the first snapshot.
+
 ## 0.7.62 · Close UX audit round 1 (UX-01–UX-20) and open round 2 (UX-21–UX-30) (§16.9, §29)
 
 - ✅ Checked the creator's round 1 on the live Fly site: all 20 were selected on `/ux-audit` and shipped in v0.7.53; every page and API they touch (`/research` … `/coproducer`, `/api/research` … `/api/cost`) returned 200 and no old-video text ("3-minute explainer", "Trafiksiz", "11 scenes", "local-ai-vs-api", "kit v0.7.32") remained. UX-01–UX-20 now carry `status: "done"`, `round: 1`, `shippedIn`, `closedIn`, `verified` in `public/data/ux-audit.json`; the creator's notes stay.

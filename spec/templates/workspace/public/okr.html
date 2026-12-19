@@ -52,6 +52,7 @@
   <footer>Deleted lines, OKR ticks, round counts and notes are saved in the workspace store. Every delete is logged on <a href="/changes">/changes</a>.</footer>
 
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/browser-migrate.js?v={{APP_VERSION}}"></script>
   <script src="/assets/delivery-format.js?v={{APP_VERSION}}"></script>
   <script>
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -110,9 +111,10 @@
       'O3.KR2': 'In progress',
       'O3.KR3': 'In progress',
     };
-    let status = JSON.parse(localStorage.getItem(STATUS_KEY) || JSON.stringify(DEFAULT_STATUS));
-    let rounds = Number(localStorage.getItem(ROUNDS_KEY) || 0);
-    let notes = JSON.parse(localStorage.getItem(NOTE_KEY) || '{"general":"","items":{}}');
+    // UX-25: status, rounds and notes live on the server (/api/okr); an old browser copy is read once and migrated.
+    let status = { ...DEFAULT_STATUS, ...(DuetMigrate.take(STATUS_KEY, {}) || {}) };
+    let rounds = Number(DuetMigrate.take(ROUNDS_KEY, 0)) || 0;
+    let notes = DuetMigrate.take(NOTE_KEY, null) || { general: '', items: {} };
     notes.items = notes.items || {};
     notes.general = notes.general || '';
     let ticks = {};
@@ -268,6 +270,7 @@
       const payload = {
         progress: {
           ticks,
+          status,
           rounds,
           notes: { ...notes.items, general: notes.general },
           total: totalKrs(),
@@ -284,9 +287,6 @@
       if (immediate) await run(); else progressTimer = setTimeout(run, 600);
     }
     const saveNotes = () => {
-      localStorage.setItem(NOTE_KEY, JSON.stringify(notes));
-      localStorage.setItem(STATUS_KEY, JSON.stringify(status));
-      localStorage.setItem(ROUNDS_KEY, String(rounds));
       updateCount();
       saveProgress();
     };
@@ -336,7 +336,6 @@
         return;
       }
       rounds += 1;
-      localStorage.setItem(ROUNDS_KEY, String(rounds));
       notes = { general: '', items: {} };
       general.value = '';
       saveNotes();
@@ -366,6 +365,7 @@
         if (p.updatedAt) {
           hadServerProgress = true;
           ticks = p.ticks || {};
+          if (p.status && Object.keys(p.status).length) status = { ...DEFAULT_STATUS, ...p.status };
           rounds = Number(p.rounds) || 0;
           const serverNotes = p.notes || {};
           notes.general = serverNotes.general || '';
@@ -380,7 +380,8 @@
       render();
       general.value = notes.general;
       updateCount();
-      if (!hadServerProgress && (Object.keys(notes.items).length || notes.general || rounds)) await saveProgress(true);
+      if (!hadServerProgress && (Object.keys(notes.items).length || notes.general || rounds || DuetMigrate.has(STATUS_KEY))) await saveProgress(true);
+      DuetMigrate.drop(STATUS_KEY, NOTE_KEY, ROUNDS_KEY);
       loadRecent();
     })();
   </script>

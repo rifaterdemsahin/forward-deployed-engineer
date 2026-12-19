@@ -194,6 +194,7 @@
           <button class="btn" id="copyBtn" style="margin-left:auto">📋 Copy</button>
           <button class="btn" id="downloadBtn">⬇ Download</button>
           <button class="btn danger" id="clearAllBtn">🗑️ Clear all</button>
+          <span class="status" id="reviewSaveStatus"></span>
         </div>
         <div class="stat" id="count">0 NOTES</div>
         <div id="list" style="display:flex;flex-direction:column;gap:8px;max-height:380px;overflow:auto"></div>
@@ -214,6 +215,7 @@
   </div>
 
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/browser-migrate.js?v={{APP_VERSION}}"></script>
   <script src="/assets/iteration-queue.js?v={{APP_VERSION}}"></script>
   <script>
     const KEY_PREFIX = 'dp-review-notes-';
@@ -244,22 +246,51 @@
     let total = 262;
     let stampT = 0;
     let editingId = null;
-    let notes = JSON.parse(localStorage.getItem(notesKey()) || localStorage.getItem('dp-review-notes-v1') || '[]');
-    let history = JSON.parse(localStorage.getItem(HIST_KEY) || '[]');
+    // UX-25: notes and the implemented-round history live on the server (/api/review-notes); images are stored as files there.
+    // An old browser copy is read once, pushed to the server when it has nothing for this render, then removed.
+    let notes = [];
+    let history = [];
+    const noteStatus = (m) => { const el = document.getElementById('reviewSaveStatus'); if (el) el.textContent = m; };
     let pending = [];
     let lbList = [];
     let lbIdx = 0;
     const MAX_IMGS = 4;
     const IMG_MAX_W = 1280;
     const IMG_MAX_BYTES = 320 * 1024;
-    const save = () => {
-      try { localStorage.setItem(notesKey(), JSON.stringify(notes)); return true; }
-      catch { alert('Browser storage is full — remove a note or some images, then save again.'); return false; }
+    let saveChain = Promise.resolve();
+    const postReview = (payload) => {
+      saveChain = saveChain.then(async () => {
+        noteStatus('Saving to server…');
+        try {
+          const r = await fetch('/api/review-notes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ render: VERSION, ...payload }) });
+          const d = await r.json();
+          if (!r.ok) throw new Error(d.error || 'HTTP ' + r.status);
+          // keep what was typed meanwhile; only swap data-URL images for their server URLs
+          const byId = new Map((d.notes || []).map((n) => [n.id, n]));
+          notes.forEach((n) => { const sn = byId.get(n.id); if (sn && Array.isArray(sn.imgs)) n.imgs = sn.imgs; });
+          if (payload.history) history = d.history || history;
+          noteStatus(`✅ Saved on server ${new Date().toLocaleTimeString()}`);
+        } catch (e) { noteStatus('✗ Not saved: ' + e.message); }
+      });
+      return saveChain;
     };
-    const saveHist = () => {
-      try { localStorage.setItem(HIST_KEY, JSON.stringify(history)); }
-      catch { alert('Browser storage is full — clear some history images, then try again.'); }
-    };
+    const save = () => { postReview({ notes }); return true; };
+    const saveHist = () => postReview({ history });
+    async function loadReviewNotes() {
+      try {
+        const d = await fetch('/api/review-notes?render=' + encodeURIComponent(VERSION), { cache: 'no-store' }).then((r) => r.json());
+        notes = Array.isArray(d.notes) ? d.notes : [];
+        history = Array.isArray(d.history) ? d.history : [];
+        const oldNotes = DuetMigrate.take(notesKey(), null) || (VERSION === vsel.options[0].value ? DuetMigrate.take('dp-review-notes-v1', null) : null);
+        const oldHist = DuetMigrate.take(HIST_KEY, null);
+        const migrate = {};
+        if (!notes.length && Array.isArray(oldNotes) && oldNotes.length) { notes = oldNotes; migrate.notes = notes; }
+        if (!history.length && Array.isArray(oldHist) && oldHist.length) { history = oldHist; migrate.history = history; }
+        if (migrate.notes || migrate.history) await postReview(migrate);
+        DuetMigrate.drop(notesKey(), HIST_KEY);
+        if (VERSION === vsel.options[0].value) DuetMigrate.drop('dp-review-notes-v1');
+      } catch (e) { noteStatus('✗ Could not load notes: ' + e.message); }
+    }
     const noteCaption = (n) => `${n.noTc ? 'GENERAL' : fmt(n.t)} · ${String(n.scene || '').toUpperCase()} · ${n.text || '(image only)'}`;
     const lbItems = (imgs, cap) => (imgs || []).map(im => ({ src: im.data || im.src, name: im.name || 'review-image.jpg', cap }));
     function openLb(items, i) {
@@ -292,10 +323,7 @@
       if (iterationMount) iterationMount.dataset.render = VERSION;
       const opt = vsel.selectedOptions[0];
       vid.src = `${opt.dataset.src}?v={{APP_VERSION}}`;
-      notes = JSON.parse(localStorage.getItem(notesKey()) || '[]');
-      renderList();
-      drawTimeline();
-      updateNow();
+      loadReviewNotes().then(() => { renderList(); drawTimeline(); updateNow(); });
     });
 
     document.getElementById('implementedBtn').addEventListener('click', () => {
@@ -308,7 +336,6 @@
         body: JSON.stringify({ action: 'review implemented', detail: `${VERSION}: ${notes.length} notes implemented & cleared` }),
       }).catch(() => {});
       notes = [];
-      localStorage.removeItem('dp-review-notes-v1');
       save();
       renderList();
       drawTimeline();
@@ -628,7 +655,6 @@
       if (!notes.length) return;
       if (!confirm(`Are you sure you want to clear all ${notes.length} feedback note${notes.length === 1 ? '' : 's'} for ${VERSION}?`)) return;
       notes = [];
-      localStorage.removeItem('dp-review-notes-v1');
       save();
       renderList();
       drawTimeline();
@@ -658,7 +684,8 @@
     Promise.all([
       fetch(vsel.selectedOptions[0].dataset.json || vsel.selectedOptions[0].dataset.src.replace(/(-web)?\.mp4$/, '.json')).then(r => r.json()),
       fetch('/api/scripts?doc=ours').then(r => r.json()),
-      fetch('/previs/manifest.json').then(r => r.json())
+      fetch('/previs/manifest.json').then(r => r.json()),
+      loadReviewNotes(),
     ]).then(([render, script, mf]) => {
       const latest = script.versions[script.versions.length - 1];
       const byId = Object.fromEntries((latest.scenes || []).map((s) => [s.id, s]));

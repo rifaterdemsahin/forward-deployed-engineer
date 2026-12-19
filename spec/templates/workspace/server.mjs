@@ -1,7 +1,7 @@
 // Skool intro video workspace: static site + versioned script store.
 // Zero dependencies. Runs on Fly.io (see fly.toml) or locally with `npm start`.
 import { createServer } from 'node:http';
-import { readFile, writeFile, mkdir, stat, readdir, rm } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, stat, readdir, rm, rename } from 'node:fs/promises';
 import { existsSync, readFileSync, createReadStream } from 'node:fs';
 import { dirname, extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -19,6 +19,7 @@ const DATA_FILE = join(DATA_DIR, 'scripts.json');
 const CANVA_DIR = join(DATA_DIR, 'canva');
 const CANVA_PDF = join(CANVA_DIR, 'source.pdf');
 const FRAMES_DIR = join(DATA_DIR, 'frames');
+const REVIEW_IMG_DIR = join(DATA_DIR, 'review-images');
 const PORT = Number(process.env.PORT || 8080);
 const DOCS_KEYS = ['ours', 'competitor', 'competitor2'];
 const KOKORO_BASE = (process.env.KOKORO_BASE || 'http://localhost:8880').replace(/\/$/, '');
@@ -49,7 +50,7 @@ const MIME = {
   '.jpeg': 'image/jpeg',
 };
 
-const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'pinned-comment', 'framework', 'ads', 'ads-runbook', 'retro', 'questions', 'emojis', 'notes', 'prompter', 'dependencies', 'studio', 'production', 'generations', 'lessons', 'checkpoints', 'spec-updates', 'ux-audit', 'coproducer']);
+const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'pinned-comment', 'framework', 'ads', 'ads-runbook', 'retro', 'questions', 'emojis', 'notes', 'prompter', 'dependencies', 'studio', 'production', 'generations', 'lessons', 'checkpoints', 'spec-updates', 'ux-audit', 'coproducer', 'maturity']);
 
 
 // ---------- Auto-favorite: a render starting pins /render in ⭐ Favorites (spec §6) ----------
@@ -185,6 +186,19 @@ function defaultWorkflow() {
 
 function defaultUxAudit() {
   return { selections: {}, activeIndex: 0, updatedAt: null };
+}
+// UX-30: optional pages per video (skipped pages leave readiness and the menus).
+const OPTIONAL_PAGES = ['avatar', 'studio', 'short', 'canva', 'animatic-render'];
+function defaultOptionalPages() {
+  return { skipped: {}, updatedAt: null };
+}
+// /maturity: self-assessed levels per dimension + saved snapshots for the retro trend.
+function defaultMaturity() {
+  return { levels: {}, snapshots: [], updatedAt: null };
+}
+// UX-25: /review notes (per render) + implemented-round history; images live as files beside the store.
+function defaultReviewNotes() {
+  return { byRender: {}, history: [], updatedAt: null };
 }
 
 
@@ -1128,6 +1142,137 @@ function cpLearn(store, stageId) {
   const production = (CP_STAGE_CHECKPOINTS[stageId] || CP_STAGE_CHECKPOINTS.script).map((q, i) => item(q, `${stageId}:${i}`, 'production'));
   return [...subject, ...production];
 }
+// UX-25: turn data-URL review images into files under DATA_DIR/review-images/<render>/ and keep only their URL.
+async function storeReviewImages(render, imgs) {
+  const out = [];
+  for (const im of (Array.isArray(imgs) ? imgs : []).slice(0, 8)) {
+    if (!im || typeof im !== 'object') continue;
+    const name = String(im.name || 'review-image.jpg').slice(0, 120);
+    let src = String(im.data || im.src || '');
+    const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=\s]+)$/.exec(src);
+    if (m) {
+      const buf = Buffer.from(m[2].replace(/\s+/g, ''), 'base64');
+      if (!buf.length || buf.length > 700 * 1024) continue;
+      const ext = m[1] === 'jpeg' ? 'jpg' : m[1];
+      const file = `${randomUUID()}.${ext}`;
+      await mkdir(join(REVIEW_IMG_DIR, render), { recursive: true });
+      await writeFile(join(REVIEW_IMG_DIR, render, file), buf);
+      src = `/api/review-image?render=${encodeURIComponent(render)}&file=${file}`;
+    } else if (!/^\/api\/review-image\?render=[\w.%-]+&file=[\w-]+\.(jpg|png|webp)$/.test(src)) continue;
+    const item = { data: src, src, name };
+    if (im.cap) item.cap = String(im.cap).slice(0, 300);
+    if (Number.isFinite(Number(im.w))) item.w = Number(im.w);
+    if (Number.isFinite(Number(im.h))) item.h = Number(im.h);
+    out.push(item);
+  }
+  return out;
+}
+// UX-22: Co-Producer Learn answers rolled up into a maturity score (subject % / production % / per stage).
+function cpLearnRollup(store) {
+  const saved = (store.coproducer && store.coproducer.learn) || {};
+  const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
+  let sDone = 0, sTot = 0, pDone = 0, pTot = 0;
+  const stages = Object.keys(CP_STAGE_CHECKPOINTS).map((st) => {
+    const subj = (CP_SUBJECT_CHECKPOINTS[st] || []).map((_, i) => `subject:${st}:${i}`);
+    const prod = (CP_STAGE_CHECKPOINTS[st] || []).map((_, i) => `${st}:${i}`);
+    const done = (ids) => ids.filter((id) => saved[id] && saved[id].done).length;
+    const sd = done(subj), pd = done(prod);
+    sDone += sd; sTot += subj.length; pDone += pd; pTot += prod.length;
+    return { stage: st, subjectDone: sd, subjectTotal: subj.length, productionDone: pd, productionTotal: prod.length, pct: pct(sd + pd, subj.length + prod.length) };
+  });
+  return { subjectPct: pct(sDone, sTot), productionPct: pct(pDone, pTot), overallPct: pct(sDone + pDone, sTot + pTot), subjectDone: sDone, subjectTotal: sTot, productionDone: pDone, productionTotal: pTot, stages };
+}
+// UX-23: the chosen delivery format sets the script length target (150 words per minute).
+function deliveryTarget(store, words) {
+  const d = normalizeDelivery(store.delivery || defaultDelivery());
+  const wpm = 150;
+  const targetWords = Math.round(d.minutes * wpm);
+  const w = Math.max(0, Number(words) || 0);
+  const ratio = targetWords ? w / targetWords : 0;
+  const state = !w ? 'empty' : (ratio > 1.35 || ratio < 0.65) ? 'red' : (ratio > 1.15 || ratio < 0.85) ? 'amber' : 'green';
+  const diff = w - targetWords;
+  const advice = !w ? 'No script yet: write the first version on /script.'
+    : state === 'green' ? `On target for a ${d.label}.`
+    : diff > 0 ? `About ${diff} words too long for a ${d.label}: cut, or pick a longer format.`
+    : `About ${-diff} words short of a ${d.label}: add, or pick a shorter format.`;
+  return { format: d.format, label: d.label, minutes: d.minutes, wpm, targetWords, words: w, minutesNow: Math.round((w / wpm) * 10) / 10, ratio: Math.round(ratio * 100) / 100, diff, state, advice };
+}
+async function uxAuditSeed() {
+  return readFile(join(PUBLIC, 'data', 'ux-audit.json'), 'utf8').then((s) => JSON.parse(s)).catch(() => ({ items: [] }));
+}
+// UX-21: open audit items for the Co-Producer Stage tab (selected first).
+async function uxAuditOpenItems(store) {
+  const seed = await uxAuditSeed();
+  const sel = (store.uxAudit && store.uxAudit.selections) || {};
+  return (seed.items || [])
+    .filter((it) => it && it.status !== 'done' && !['done', 'skipped'].includes((sel[it.id] || {}).status))
+    .map((it) => ({ id: it.id, title: it.title, page: it.page, fix: it.fix, priority: it.priority, round: it.round || 1, status: (sel[it.id] || {}).status || 'open', note: (sel[it.id] || {}).note || '' }))
+    .sort((a, b) => (a.status === 'selected' ? 0 : 1) - (b.status === 'selected' ? 0 : 1))
+    .slice(0, 12);
+}
+// UX-29: audit item ⇄ kanban card sync by auditId (forward-only: done wins on both sides).
+function auditIdOfCard(c) {
+  if (c && /^UX-\d{1,3}$/.test(c.auditId || '')) return c.auditId;
+  const m = /^UX_UX(\d{1,3})$/.exec((c && c.id) || '');
+  return m ? `UX-${m[1]}` : null;
+}
+function syncAuditKanban(store, seedItems) {
+  store.uxAudit = store.uxAudit || defaultUxAudit();
+  const sel = store.uxAudit.selections = store.uxAudit.selections || {};
+  const ids = new Set((seedItems || []).map((i) => i && i.id));
+  const cards = (store.kanban && Array.isArray(store.kanban.cards)) ? store.kanban.cards : [];
+  const now = new Date().toISOString();
+  let changed = 0;
+  for (const c of cards) {
+    const aid = auditIdOfCard(c);
+    if (!aid || !ids.has(aid)) continue;
+    if (c.auditId !== aid) { c.auditId = aid; changed++; }
+    const cur = sel[aid] || {};
+    if (c.status === 'done' && cur.status !== 'done') { sel[aid] = { status: 'done', note: String(cur.note || ''), updatedAt: now }; changed++; }
+    else if (cur.status === 'done' && c.status !== 'done') { c.status = 'done'; c.updatedAt = now; changed++; }
+  }
+  if (changed) store.uxAudit.updatedAt = now;
+  return changed;
+}
+// /maturity: video production maturity matrix (seed public/data/maturity.json, live evidence from readiness).
+const MATURITY_LEVELS = ['Ad hoc', 'Repeatable', 'Defined', 'Managed', 'Optimised'];
+const scoreToLevel = (s) => (s < 20 ? 1 : s < 40 ? 2 : s < 60 ? 3 : s < 80 ? 4 : 5);
+async function maturityView(store) {
+  const seed = await readFile(join(PUBLIC, 'data', 'maturity.json'), 'utf8').then((x) => JSON.parse(x)).catch(() => ({ dimensions: [] }));
+  const ready = await pageReadiness(store);
+  const byKey = new Map((ready.pages || []).map((p) => [p.key, p]));
+  const learn = cpLearnRollup(store);
+  const ux = await uxAuditSeed();
+  const uxSel = (store.uxAudit && store.uxAudit.selections) || {};
+  const uxItems = ux.items || [];
+  const uxDone = uxItems.filter((it) => it.status === 'done' || (uxSel[it.id] || {}).status === 'done').length;
+  const m = { ...defaultMaturity(), ...(store.maturity || {}) };
+  const dims = (seed.dimensions || []).map((d) => {
+    const evidence = [];
+    (d.signals || []).forEach((k) => { const p = byKey.get(k); if (p) evidence.push({ key: k, title: p.title, href: p.href, score: p.score, next: p.next }); });
+    if (d.special === 'learn') evidence.push({ key: 'coproducer-learn', title: '🤝 Co-Producer Learn (subject + production)', href: '/coproducer', score: learn.overallPct, next: `Answer Learn checkpoints in the Co-Producer panel (${learn.subjectDone}/${learn.subjectTotal} subject, ${learn.productionDone}/${learn.productionTotal} production).` });
+    if (d.special === 'audit') evidence.push({ key: 'ux-audit-rounds', title: '🧭 UX audit items closed', href: '/ux-audit', score: uxItems.length ? Math.round((uxDone / uxItems.length) * 100) : 0, next: `${uxDone}/${uxItems.length} audit items closed; finish the open round on /ux-audit.` });
+    const score = evidence.length ? Math.round(evidence.reduce((n, e) => n + (Number(e.score) || 0), 0) / evidence.length) : null;
+    const auto = score === null ? null : scoreToLevel(score);
+    const self = m.levels[d.id] || null;
+    const est = (d.estimate && d.estimate.level) || auto || 1;
+    const weakest = evidence.slice().sort((a, b) => a.score - b.score)[0] || null;
+    return { ...d, auto: { level: auto, score }, self, level: self && self.level ? self.level : est, evidence, liveNext: weakest ? weakest.next : '' };
+  });
+  const avg = (arr) => (arr.length ? Math.round((arr.reduce((n, x) => n + x, 0) / arr.length) * 10) / 10 : 0);
+  const ctxAvg = (seed.contexts || []).map((c) => { const ds = dims.filter((d) => d.context === c.id); return { ...c, level: avg(ds.map((d) => d.level)), estimate: avg(ds.map((d) => (d.estimate && d.estimate.level) || 1)), count: ds.length }; });
+  return {
+    levelNames: MATURITY_LEVELS,
+    levelHelp: seed.levelHelp || [],
+    contexts: ctxAvg,
+    dimensions: dims,
+    overall: { estimate: avg(dims.map((d) => (d.estimate && d.estimate.level) || 1)), live: avg(dims.filter((d) => d.auto.level).map((d) => d.auto.level)), current: avg(dims.map((d) => d.level)), self: avg(dims.filter((d) => d.self && d.self.level).map((d) => d.self.level)), rated: dims.filter((d) => d.self && d.self.level).length },
+    learn,
+    snapshots: (m.snapshots || []).slice(-24),
+    updatedAt: m.updatedAt || null,
+    generatedAt: new Date().toISOString(),
+  };
+}
 async function cpWorkflowSummary(store) {
   const wf = await workflowView(store);
   const current = wf.stages.find((s) => s.id === wf.current) || wf.stages[0] || null;
@@ -1275,6 +1420,8 @@ async function cpState(store) {
     missing: setup.missing,
     setupSummary: setup.summary,
     learn: cpLearn(store, summary.current),
+    learnRollup: cpLearnRollup(store),
+    audit: await uxAuditOpenItems(store),
     messages: (store.coproducer.messages || []).slice(-40),
     jobs: (store.coproducer.jobs || []).slice(0, 10),
     updatedAt: store.coproducer.updatedAt || null,
@@ -1373,6 +1520,8 @@ async function businessHealth(store) {
     retro: { verdict: retro.verdict || '', filled, totalQuestions: RETRO_QUESTIONS.length, updatedAt: retro.updatedAt || null },
     script: cs.script,
     delivery,
+    target: deliveryTarget(store, (cs.script || {}).words),
+    learn: cpLearnRollup(store),
     generatedAt: new Date().toISOString(),
   };
 }
@@ -1555,7 +1704,11 @@ async function pageReadiness(store) {
     base('skills', '🧩 Skills', '/skills', 85, 'Reusable skill kit docs.', [], 'Read the skill before running the pipeline.'),
     base('notes', '🗒️ Notes', '/notes', (notesData.docs || []).length ? 85 : 40, 'Working docs listed from public/notes.', [], 'Add working notes.'),
   ];
-  return { generatedAt: new Date().toISOString(), pages };
+  pages.push(base('maturity', '📶 Maturity matrix', '/maturity', 80, 'Video production maturity matrix with live evidence per dimension.', [], 'Rate each dimension and save a snapshot.'));
+  // UX-30: an optional page the creator skipped for this video leaves readiness (and the menus).
+  const skipped = ((store.optionalPages || {}).skipped) || {};
+  const kept = pages.filter((p) => !skipped[p.key]).map((p) => (OPTIONAL_PAGES.includes(p.key) ? { ...p, optional: true } : p));
+  return { generatedAt: new Date().toISOString(), pages: kept, skipped: Object.keys(skipped).filter((k) => skipped[k]) };
 }
 
 async function syncJsonToAzure(blobName, payload) {
@@ -2239,6 +2392,9 @@ async function readStore() {
     existing.kanban = existing.kanban || defaultKanban();
     existing.canva = existing.canva || defaultCanva();
     existing.uxAudit = existing.uxAudit || defaultUxAudit();
+    existing.optionalPages = existing.optionalPages || defaultOptionalPages();
+    existing.maturity = existing.maturity || defaultMaturity();
+    existing.reviewNotes = existing.reviewNotes || defaultReviewNotes();
     existing.production = existing.production || { day: {}, gear: {}, scenes: {}, updatedAt: null };
     existing.research = existing.research || defaultResearch();
     existing.inspiration = existing.inspiration || defaultInspiration();
@@ -2282,6 +2438,9 @@ async function readStore() {
     kanban: defaultKanban(),
     canva: defaultCanva(),
     uxAudit: defaultUxAudit(),
+    optionalPages: defaultOptionalPages(),
+    maturity: defaultMaturity(),
+    reviewNotes: defaultReviewNotes(),
     research: defaultResearch(),
     inspiration: defaultInspiration(),
     delivery: defaultDelivery(),
@@ -2305,7 +2464,10 @@ async function readStore() {
 
 async function writeStore(store) {
   await mkdir(DATA_DIR, { recursive: true });
-  await writeFile(DATA_FILE, JSON.stringify(store, null, 2));
+  // Atomic: write a temp file then rename, so a concurrent readStore never sees a half-written JSON file.
+  const tmp = `${DATA_FILE}.${process.pid}.${randomUUID().slice(0, 8)}.tmp`;
+  await writeFile(tmp, JSON.stringify(store, null, 2));
+  await rename(tmp, DATA_FILE);
 }
 
 // A deployment stamp that survives machine stop/start: it changes only when the app version or
@@ -2605,7 +2767,7 @@ async function scanProjectPages() {
     prompter: 'Shoot & Previs', production: 'Shoot & Previs', studio: 'Shoot & Previs', storyboard: 'Shoot & Previs', broll: 'Shoot & Previs', previs: 'Shoot & Previs', format: 'Shoot & Previs', avatar: 'Shoot & Previs',
     frames: 'Video & Review', generations: 'Video & Review', review: 'Video & Review', render: 'Video & Review', player: 'Video & Review', critic: 'Video & Review', recommendations: 'Video & Review', 'ai-studio-feedback': 'Video & Review', 'animatic-render': 'Video & Review',
     videos: 'Publish', short: 'Publish', 'pinned-comment': 'Publish', ads: 'Publish', 'ads-runbook': 'Publish', retro: 'Publish',
-    checkpoints: 'Spec & Ops', lessons: 'Spec & Ops', dependencies: 'Spec & Ops', 'spec-updates': 'Spec & Ops', spec: 'Spec & Ops', tools: 'Spec & Ops', prerequisites: 'Spec & Ops', workflow: 'Spec & Ops', 'ux-audit': 'Spec & Ops', feedback: 'Spec & Ops', changes: 'Spec & Ops', kanban: 'Spec & Ops', menu: 'Spec & Ops', sanity: 'Spec & Ops', cost: 'Spec & Ops', kokoro: 'Spec & Ops', skills: 'Spec & Ops', notes: 'Dock / Utility',
+    checkpoints: 'Spec & Ops', lessons: 'Spec & Ops', dependencies: 'Spec & Ops', 'spec-updates': 'Spec & Ops', spec: 'Spec & Ops', tools: 'Spec & Ops', prerequisites: 'Spec & Ops', workflow: 'Spec & Ops', 'ux-audit': 'Spec & Ops', feedback: 'Spec & Ops', changes: 'Spec & Ops', kanban: 'Spec & Ops', menu: 'Spec & Ops', sanity: 'Spec & Ops', cost: 'Spec & Ops', kokoro: 'Spec & Ops', skills: 'Spec & Ops', maturity: 'Spec & Ops', coproducer: 'Spec & Ops', notes: 'Dock / Utility',
   };
   const LEGACY_RE = /claude-architect-exam|{{SKILL_DIR}}|claude-duet\.fly|local-ai-vs-api|skool-intro|Trafiksiz|3-minute|11 scenes|7chPHR49EA0|tdOr_fLd_84|\bApo\b/gi;
   const entries = (await readdir(PUBLIC)).filter((f) => f.endsWith('.html')).sort().map((f) => ({ key: f.slice(0, -5), file: join(PUBLIC, f), href: f === 'index.html' ? '/' : `/${f.slice(0, -5)}` }));
@@ -2968,7 +3130,9 @@ const server = createServer(async (req, res) => {
     // ---------- Delivery format selection (/strategy, /script; spec §5.3) ----------
     if (path === '/api/delivery' && req.method === 'GET') {
       const store = await readStore();
-      return send(res, 200, normalizeDelivery(store.delivery || defaultDelivery()));
+      const latestV = store.ours && store.ours.versions && store.ours.versions.length ? store.ours.versions[store.ours.versions.length - 1] : null;
+      const words = latestV ? latestV.scenes.reduce((n, sc) => n + countWords(sc.vo), 0) : 0;
+      return send(res, 200, { ...normalizeDelivery(store.delivery || defaultDelivery()), target: deliveryTarget(store, words) });
     }
     if (path === '/api/delivery' && req.method === 'POST') {
       let body;
@@ -3040,7 +3204,7 @@ const server = createServer(async (req, res) => {
     }
 
     // ---------- Layout / sketch backups (/studio, /storyboard, /format, /ads-runbook) ----------
-    const LAYOUT_KINDS = ['studio', 'storyboard', 'format', 'ads-runbook'];
+    const LAYOUT_KINDS = ['studio', 'storyboard', 'format', 'ads-runbook', 'format-usage', 'prompter', 'critic-recs'];
     if (path === '/api/layouts' && req.method === 'GET') {
       const store = await readStore();
       const layouts = { ...defaultLayouts(), ...(store.layouts || {}) };
@@ -3569,6 +3733,7 @@ const server = createServer(async (req, res) => {
     // ---------- kanban board (/kanban) ----------
     if (path === '/api/kanban' && req.method === 'GET') {
       const store = await readStore();
+      if (store.kanban && syncAuditKanban(store, (await uxAuditSeed()).items)) await writeStore(store);
       return send(res, 200, await mergeKanban(store.kanban));
     }
     if (path === '/api/kanban' && req.method === 'POST') {
@@ -3581,6 +3746,8 @@ const server = createServer(async (req, res) => {
         note: String((c && c.note) || '').slice(0, 600),
         status: statuses.includes(c && c.status) ? c.status : 'todo',
         order: Number.isFinite(Number(c && c.order)) ? Number(c.order) : i,
+        ...(c && /^UX-\d{1,3}$/.test(c.auditId || '') ? { auditId: c.auditId } : {}),
+        ...(c && KANBAN_OWNERS.includes(c.owner) && c.source !== 'repo' ? { owner: c.owner } : {}),
         ...(c && c.source === 'repo' ? { source: 'repo', edited: !!c.edited, ...(statuses.includes(c.repoStatus) ? { repoStatus: c.repoStatus } : {}) } : {}),
         updatedAt: new Date().toISOString(),
       })).filter((c) => c.title.trim());
@@ -3951,7 +4118,7 @@ const server = createServer(async (req, res) => {
       const p = (store.okr && store.okr.progress) || {};
       return send(res, 200, {
         hidden: store.okrHidden || [],
-        progress: { ticks: p.ticks || {}, rounds: Number(p.rounds) || 0, notes: p.notes || {}, total: Number(p.total) || 0, updatedAt: p.updatedAt || null },
+        progress: { ticks: p.ticks || {}, status: p.status || {}, rounds: Number(p.rounds) || 0, notes: p.notes || {}, total: Number(p.total) || 0, updatedAt: p.updatedAt || null },
       });
     }
 
@@ -3977,9 +4144,17 @@ const server = createServer(async (req, res) => {
           const key = String(k).replace(/[^\w.-]/g, '').slice(0, 80);
           if (key && (v === true || v)) ticks[key] = true;
         }
+        const OKR_STATUSES = ['Not started', 'In progress', 'Done', 'Blocked'];
+        const rawStatus = body.progress.status && typeof body.progress.status === 'object' ? body.progress.status : prev.status || {};
+        const okrStatus = {};
+        for (const [k, v] of Object.entries(rawStatus).slice(0, 400)) {
+          const key = String(k).replace(/[^\w.-]/g, '').slice(0, 80);
+          if (key && OKR_STATUSES.includes(v)) okrStatus[key] = v;
+        }
         store.okr = {
           progress: {
             ticks,
+            status: okrStatus,
             rounds: Math.max(0, Math.min(999, Math.round(Number(body.progress.rounds ?? prev.rounds ?? 0)) || 0)),
             notes: cleanKeyMap(body.progress.notes ?? prev.notes, 100, 2000),
             total: Math.max(0, Math.min(400, Math.round(Number(body.progress.total ?? prev.total ?? 0)) || 0)),
@@ -3991,7 +4166,7 @@ const server = createServer(async (req, res) => {
       }
       await writeStore(store);
       const p = store.okr?.progress || {};
-      return send(res, 200, { hidden: store.okrHidden || [], progress: { ticks: p.ticks || {}, rounds: Number(p.rounds) || 0, notes: p.notes || {}, total: Number(p.total) || 0, updatedAt: p.updatedAt || null } });
+      return send(res, 200, { hidden: store.okrHidden || [], progress: { ticks: p.ticks || {}, status: p.status || {}, rounds: Number(p.rounds) || 0, notes: p.notes || {}, total: Number(p.total) || 0, updatedAt: p.updatedAt || null } });
     }
 
     // ---------- menu manager (/menu) ----------
@@ -4068,6 +4243,128 @@ const server = createServer(async (req, res) => {
       return send(res, 200, store.menu || defaultMenu());
     }
 
+    // ---------- UX-30 optional pages per video (/menu) ----------
+    if (path === '/api/optional-pages' && req.method === 'GET') {
+      const store = await readStore();
+      const op = { ...defaultOptionalPages(), ...(store.optionalPages || {}) };
+      return send(res, 200, { pages: OPTIONAL_PAGES.map((key) => ({ key, used: !op.skipped[key] })), skipped: op.skipped, updatedAt: op.updatedAt });
+    }
+    if (path === '/api/optional-pages' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 8 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
+      const key = String((body && body.key) || '').replace(/[^\w-]/g, '');
+      if (!OPTIONAL_PAGES.includes(key)) return send(res, 400, { error: 'not an optional page' });
+      const used = !!(body && body.used);
+      const store = await readStore();
+      const op = { ...defaultOptionalPages(), ...(store.optionalPages || {}) };
+      const skipped = { ...op.skipped };
+      if (used) delete skipped[key]; else skipped[key] = true;
+      store.optionalPages = { skipped, updatedAt: new Date().toISOString() };
+      // a skipped page also leaves both menus (same hidden list as /menu); using it again shows it again
+      const menu = store.menu || defaultMenu();
+      const hidden = new Set(Array.isArray(menu.hidden) ? menu.hidden : []);
+      if (used) hidden.delete(key); else hidden.add(key);
+      store.menu = { ...menu, hidden: [...hidden], updatedAt: store.optionalPages.updatedAt };
+      store.activity.push({ id: randomUUID(), at: store.optionalPages.updatedAt, action: 'optional-pages', detail: `${key} ${used ? 'used in this video' : 'skipped for this video'}` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, { pages: OPTIONAL_PAGES.map((k) => ({ key: k, used: !skipped[k] })), skipped, updatedAt: store.optionalPages.updatedAt });
+    }
+
+    // ---------- Video production maturity matrix (/maturity) ----------
+    if (path === '/api/maturity' && req.method === 'GET') {
+      const store = await readStore();
+      return send(res, 200, await maturityView(store));
+    }
+    if (path === '/api/maturity' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 64 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
+      const store = await readStore();
+      const m = { ...defaultMaturity(), ...(store.maturity || {}) };
+      const levels = { ...(m.levels || {}) };
+      if (body && body.levels && typeof body.levels === 'object' && !Array.isArray(body.levels)) {
+        for (const [k, v] of Object.entries(body.levels).slice(0, 40)) {
+          const id = String(k).replace(/[^\w-]/g, '').slice(0, 40);
+          if (!id) continue;
+          const lv = Math.round(Number(v && v.level));
+          const note = String((v && v.note) || '').slice(0, 2000);
+          if (!v || (!(lv >= 1 && lv <= 5) && !note.trim())) { delete levels[id]; continue; }
+          levels[id] = { level: lv >= 1 && lv <= 5 ? lv : null, note, updatedAt: new Date().toISOString() };
+        }
+      }
+      const at = new Date().toISOString();
+      let snapshots = Array.isArray(m.snapshots) ? m.snapshots : [];
+      store.maturity = { levels, snapshots, updatedAt: at };
+      if (body && body.snapshot) {
+        const view = await maturityView(store);
+        snapshots = [...snapshots, { at, label: String(body.label || '').slice(0, 80), overall: view.overall.current, estimate: view.overall.estimate, levels: Object.fromEntries(view.dimensions.map((d) => [d.id, d.level])) }].slice(-24);
+        store.maturity.snapshots = snapshots;
+      }
+      store.activity.push({ id: randomUUID(), at, action: 'maturity', detail: body && body.snapshot ? `maturity snapshot saved` : `maturity levels: ${Object.keys(levels).length} rated` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, await maturityView(store));
+    }
+
+    // ---------- UX-25 /review notes + history on the server (images as files under DATA_DIR/review-images) ----------
+    if (path === '/api/review-notes' && req.method === 'GET') {
+      const store = await readStore();
+      const rn = { ...defaultReviewNotes(), ...(store.reviewNotes || {}) };
+      const render = String(url.searchParams.get('render') || '').replace(/[^\w.-]/g, '').slice(0, 40);
+      return send(res, 200, { render, notes: render ? (rn.byRender[render] || []) : [], history: rn.history || [], renders: Object.keys(rn.byRender || {}), updatedAt: rn.updatedAt || null });
+    }
+    if (path === '/api/review-notes' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 12 * 1024 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
+      const render = String((body && body.render) || '').replace(/[^\w.-]/g, '').slice(0, 40);
+      if (!render) return send(res, 400, { error: 'render required' });
+      const store = await readStore();
+      const rn = { ...defaultReviewNotes(), ...(store.reviewNotes || {}) };
+      rn.byRender = { ...(rn.byRender || {}) };
+      if (Array.isArray(body.notes)) {
+        const clean = [];
+        for (const n of body.notes.slice(0, 300)) {
+          if (!n || typeof n !== 'object') continue;
+          const out = {};
+          for (const [k, v] of Object.entries(n).slice(0, 30)) {
+            if (k === 'imgs') continue;
+            const key = String(k).replace(/[^\w]/g, '').slice(0, 30);
+            if (!key) continue;
+            if (typeof v === 'string') out[key] = v.slice(0, 4000);
+            else if (typeof v === 'number' && Number.isFinite(v)) out[key] = v;
+            else if (typeof v === 'boolean' || v === null) out[key] = v;
+          }
+          out.imgs = await storeReviewImages(render, n.imgs);
+          clean.push(out);
+        }
+        rn.byRender[render] = clean;
+      }
+      if (Array.isArray(body.history)) {
+        const hist = [];
+        for (const h of body.history.slice(0, 50)) {
+          if (!h || typeof h !== 'object') continue;
+          hist.push({ version: String(h.version || '').slice(0, 40), at: String(h.at || '').slice(0, 40), count: Math.max(0, Math.min(999, Number(h.count) || 0)), items: (Array.isArray(h.items) ? h.items : []).slice(0, 300).map((x) => String(x).slice(0, 600)), imgs: await storeReviewImages(String(h.version || render).replace(/[^\w.-]/g, '').slice(0, 40) || render, h.imgs) });
+        }
+        rn.history = hist;
+      }
+      rn.updatedAt = new Date().toISOString();
+      store.reviewNotes = rn;
+      if (body.note) { store.activity.push({ id: randomUUID(), at: rn.updatedAt, action: 'review', detail: String(body.note).slice(0, 160) }); store.activity = store.activity.slice(-300); }
+      await writeStore(store);
+      return send(res, 200, { render, notes: rn.byRender[render] || [], history: rn.history, updatedAt: rn.updatedAt });
+    }
+    if (path === '/api/review-image' && req.method === 'GET') {
+      const render = String(url.searchParams.get('render') || '').replace(/[^\w.-]/g, '').slice(0, 40);
+      const file = String(url.searchParams.get('file') || '');
+      if (!render || !/^[\w-]{8,60}\.(jpg|png|webp)$/.test(file)) return send(res, 404, { error: 'no image' });
+      const full = join(REVIEW_IMG_DIR, render, file);
+      if (!existsSync(full)) return send(res, 404, { error: 'no image' });
+      const buf = await readFile(full);
+      const type = file.endsWith('.png') ? 'image/png' : file.endsWith('.webp') ? 'image/webp' : 'image/jpeg';
+      res.writeHead(200, { 'content-type': type, 'content-length': buf.length, 'cache-control': 'private, max-age=86400' });
+      return res.end(buf);
+    }
+
     // ---------- Producer UX & Business Audit (/ux-audit) ----------
     if (path === '/api/ux-audit' && req.method === 'GET') {
       const store = await readStore();
@@ -4083,12 +4380,13 @@ const server = createServer(async (req, res) => {
           closed++;
         }
       }
-      if (closed) {
+      const synced = syncAuditKanban(store, seed.items);
+      if (closed || synced) {
         const firstOpen = (seed.items || []).findIndex((it) => (uxState.selections[it.id] || {}).status !== 'done');
-        if (firstOpen >= 0) uxState.activeIndex = firstOpen;
+        if (closed && firstOpen >= 0) uxState.activeIndex = firstOpen;
         uxState.updatedAt = new Date().toISOString();
         store.uxAudit = uxState;
-        store.activity.push({ id: randomUUID(), at: uxState.updatedAt, action: 'ux-audit', detail: `Closed ${closed} audit item(s) from the seed file (finished round)` });
+        store.activity.push({ id: randomUUID(), at: uxState.updatedAt, action: 'ux-audit', detail: closed ? `Closed ${closed} audit item(s) from the seed file (finished round)` : `Synced ${synced} audit item(s) with /kanban` });
         store.activity = store.activity.slice(-300);
         await writeStore(store);
       }

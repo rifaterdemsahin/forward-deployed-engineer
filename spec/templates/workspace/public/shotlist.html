@@ -145,6 +145,7 @@
   </main>
   <footer>Shotlist for the {{VIDEO_TITLE}} video · built from <code>/video/scenes.json</code> and the previs manifest.</footer>
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/browser-migrate.js?v={{APP_VERSION}}"></script>
   <script src="/assets/media-modal.js?v={{APP_VERSION}}"></script>
   <script>
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -164,9 +165,9 @@
     let refEdits = {};
     let refGeneral = '';
     let refSaveTimer = null;
-    try { refNotes = JSON.parse(localStorage.getItem(REF_NOTE_KEY) || '{}'); } catch (e) {}
-    try { refUse = JSON.parse(localStorage.getItem(REF_USE_KEY) || '{}'); } catch (e) {}
-    try { refEdits = JSON.parse(localStorage.getItem(REF_EDIT_KEY) || '{}'); } catch (e) {}
+    refNotes = DuetMigrate.take(REF_NOTE_KEY, {}) || {};
+    refUse = DuetMigrate.take(REF_USE_KEY, {}) || {};
+    refEdits = DuetMigrate.take(REF_EDIT_KEY, {}) || {};
     const refCaption = (s) => (refEdits[s.id] && refEdits[s.id].caption) || s.caption;
     const refUseCase = (s) => (refEdits[s.id] && refEdits[s.id].useCase) || '';
     function refStatus(msg) {
@@ -176,11 +177,6 @@
       if (modal) modal.textContent = msg;
     }
     function persistRefs(immediate = false) {
-      try {
-        localStorage.setItem(REF_NOTE_KEY, JSON.stringify(refNotes));
-        localStorage.setItem(REF_USE_KEY, JSON.stringify(refUse));
-        localStorage.setItem(REF_EDIT_KEY, JSON.stringify(refEdits));
-      } catch (e) {}
       clearTimeout(refSaveTimer);
       const run = async () => {
         refStatus('Saving references to server…');
@@ -234,9 +230,10 @@
         refUse = refs.picks || {};
         refEdits = refs.edits || {};
         refGeneral = refs.general || '';
+        DuetMigrate.drop(REF_NOTE_KEY, REF_USE_KEY, REF_EDIT_KEY);
       } else if (hasLocal) {
-        persistRefs(true);
-      }
+        persistRefs(true).then(() => DuetMigrate.drop(REF_NOTE_KEY, REF_USE_KEY, REF_EDIT_KEY));
+      } else DuetMigrate.drop(REF_NOTE_KEY, REF_USE_KEY, REF_EDIT_KEY);
       const generalEl = document.getElementById('refGeneral');
       if (generalEl) generalEl.value = refGeneral;
       renderShotRefs(sl.references || []);

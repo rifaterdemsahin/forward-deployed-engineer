@@ -22,6 +22,7 @@
       <b>🎯 Objective of the Co-Producer</b>
       <p style="margin:6px 0 0">Keep the momentum and produce the video while learning about the scaffolding spec of video production and improving the maturity.</p>
     </div>
+    <div id="maturityCard"></div>
     <p class="lead">Configuration, missing parts and live tests for the local Co-Producer panel and its persistent E2B sandbox. Keys are read from the environment or Azure Key Vault <code>dp-kv-deliverypilot</code>; this page shows only <b>set / not set</b>, never a value.</p>
     <div class="toolbar" style="margin-bottom:12px">
       <span class="pill" id="overall">checking…</span>
@@ -422,5 +423,6 @@ e2b sandbox create --detach --timeout 3600 --lifecycle.ontimeout pause --lifecyc
     })();
   </script>
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/maturity-card.js?v={{APP_VERSION}}"></script>
 </body>
 </html>

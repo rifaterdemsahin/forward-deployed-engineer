@@ -1,6 +1,6 @@
 {
   "_about": "MASTER_SPEC §27: repo-synced kanban cards merged forward-only on GET /api/kanban. Owner: erdem | claude | both.",
-  "updatedAt": "2026-12-19T11:40:00Z",
+  "updatedAt": "2026-12-19T12:00:00Z",
   "cards": [
     {
       "id": "FDE1",
@@ -165,9 +165,17 @@
     {
       "id": "FDE21",
       "title": "Review & build UX audit round 2 (UX-21–UX-30)",
-      "status": "todo",
+      "status": "done",
       "owner": "both",
-      "note": "Creator picks on /ux-audit (round 2 opens automatically); Claude builds the selected ones. Includes Co-Producer hand-off (UX-21) and maturity score (UX-22).",
+      "note": "All ten built in v0.7.63 (Co-Producer hand-off, Learn score, length target, Before-this-page strip, server-only state, review notes on server, vendored Mermaid, ads to-do, audit ⇄ Kanban sync, optional pages).",
+      "prs": []
+    },
+    {
+      "id": "FDE22",
+      "title": "Rate the video production maturity matrix and save the first snapshot",
+      "status": "todo",
+      "owner": "erdem",
+      "note": "Open /maturity, pick your level and write where you are now on each row (Claude's estimate is outlined), then Copy all and 📸 Save snapshot.",
       "prs": []
     }
   ]

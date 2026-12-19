@@ -1,0 +1,473 @@
+{
+  "_about": "MASTER_SPEC §30 Video production maturity matrix (/maturity). Reusable for any creator and video: contexts Build · Conceive · Construct · Expand · Monetize (+ AI) with one row per skill. 'estimate' is Claude's dated estimate of the current level with the reason, how AI is used and the next step; 'signals' are /api/readiness page keys shown as live evidence ('special': 'learn' adds the Co-Producer Learn rollup, 'audit' adds closed UX audit items). The creator's own level and text box per row save through POST /api/maturity and win over the estimate. Earlier dated columns stay in the creator's private sheet, not in this public repo.",
+  "contexts": [
+    {
+      "id": "Build",
+      "emoji": "🏗️"
+    },
+    {
+      "id": "Conceive",
+      "emoji": "💭"
+    },
+    {
+      "id": "Construct",
+      "emoji": "🧱"
+    },
+    {
+      "id": "Expand",
+      "emoji": "📈"
+    },
+    {
+      "id": "Monetize",
+      "emoji": "💷"
+    },
+    {
+      "id": "AI",
+      "emoji": "🤖"
+    }
+  ],
+  "levelHelp": [
+    "1 · Ad hoc: done once, by hand, from memory. Nothing is saved or repeatable.",
+    "2 · Repeatable: there is a page or checklist and you can do it again, but it still relies on you remembering the steps.",
+    "3 · Defined: the steps are written in the spec, saved on the server and the same for every video.",
+    "4 · Managed: live numbers tell you when it is done or off track, and a gate stops you moving on too early.",
+    "5 · Optimised: results after publishing are measured and fed back into the spec, the kit and the AI helpers."
+  ],
+  "dimensions": [
+    {
+      "id": "niche",
+      "context": "Build",
+      "emoji": "🎯",
+      "title": "Niche",
+      "skill": "Choosing who the video is for, what problem they have and what you offer them.",
+      "signals": [
+        "why",
+        "framework",
+        "research"
+      ],
+      "estimate": {
+        "level": 3,
+        "asOf": "2026-12-19",
+        "why": "The topic is picked with Reverse Response, scored on /why (planned 91/100) and tied to a viewer type on /framework. Results after publishing are not measured yet.",
+        "ai": "AI scores and challenges the topic (Reverse Response, Co-Producer subject track).",
+        "next": "Publish, then fill the /why actual score so the niche choice is checked against real viewers."
+      }
+    },
+    {
+      "id": "studio",
+      "context": "Build",
+      "emoji": "🟩",
+      "title": "Studio",
+      "skill": "Getting camera, sound and light to look and sound good on the budget you have.",
+      "signals": [
+        "studio",
+        "prerequisites"
+      ],
+      "estimate": {
+        "level": 3,
+        "asOf": "2026-12-19",
+        "why": "The home studio is planned on /studio with the real room and camera, and gear checks run on /production and /prerequisites. Studio is optional per video.",
+        "ai": "AI helps with key/light checks and the doctor script lists missing tools.",
+        "next": "Record one calibrated test take and save the settings that worked as the studio default."
+      }
+    },
+    {
+      "id": "confidence",
+      "context": "Build",
+      "emoji": "🎙️",
+      "title": "Confidence",
+      "skill": "Speaking naturally to camera, finding your own voice and putting yourself out there.",
+      "signals": [
+        "production",
+        "prompter"
+      ],
+      "estimate": {
+        "level": 2,
+        "asOf": "2026-12-19",
+        "why": "The prompter and shoot plan are ready, but the A-roll for this video is not recorded yet (kanban FDE6).",
+        "ai": "The voice clone is kept for fixes only, so the video stays in your own voice.",
+        "next": "Record the A-roll with /prompter and keep the best take per scene on /production."
+      }
+    },
+    {
+      "id": "productivity",
+      "context": "Build",
+      "emoji": "⚙️",
+      "title": "Productivity",
+      "skill": "Producing useful videos consistently with a workflow that fits around the rest of your life.",
+      "signals": [
+        "workflow",
+        "kanban",
+        "checkpoints"
+      ],
+      "estimate": {
+        "level": 3,
+        "asOf": "2026-12-19",
+        "why": "An 8-stage workflow, gates G0–G3, kanban and audit rounds make every step repeatable; one video is in flight and not yet published.",
+        "ai": "Claude Code and the Co-Producer do the build work in the repo and keep the kanban in sync.",
+        "next": "Ship this video end to end, then time each stage so the next one has a real schedule."
+      }
+    },
+    {
+      "id": "capture",
+      "context": "Conceive",
+      "emoji": "📥",
+      "title": "Capture & find",
+      "skill": "Reliably catching video ideas from what you read, watch and do.",
+      "signals": [
+        "notes",
+        "research",
+        "competitor"
+      ],
+      "estimate": {
+        "level": 3,
+        "asOf": "2026-12-19",
+        "why": "Working docs live on /notes, sources on /research and the competitor's attention map on /competitor.",
+        "ai": "AI pulls the source transcript and maps the competitor's beats and distractions.",
+        "next": "Add a one-click 'idea inbox' so ideas from real work land in /notes the same day."
+      }
+    },
+    {
+      "id": "generate",
+      "context": "Conceive",
+      "emoji": "💡",
+      "title": "Generate",
+      "skill": "Coming up with new video ideas on purpose instead of waiting for them.",
+      "signals": [
+        "questions",
+        "inspiration"
+      ],
+      "estimate": {
+        "level": 3,
+        "asOf": "2026-12-19",
+        "why": "Questions, infographics and inspiration beats are generated from the live script, and Reverse Response proposes topics.",
+        "ai": "AI generates question sets and reference beats; you pick and paste back.",
+        "next": "Keep a ranked backlog of the next three topics scored on /why before this video ends."
+      }
+    },
+    {
+      "id": "refine",
+      "context": "Conceive",
+      "emoji": "🔁",
+      "title": "Refine",
+      "skill": "Sharpening ideas with feedback from viewers and peers.",
+      "signals": [
+        "feedback",
+        "review",
+        "critic"
+      ],
+      "estimate": {
+        "level": 2,
+        "asOf": "2026-12-19",
+        "why": "Internal feedback is strong (feedback hub, shared fix queue, critic), but there is no viewer feedback yet because the video is not out.",
+        "ai": "The AI critic reviews every render and writes timed recommendations.",
+        "next": "After publishing, pull comments and retention into /retro and turn them into script rules."
+      }
+    },
+    {
+      "id": "hook",
+      "context": "Construct",
+      "emoji": "🪝",
+      "title": "Hook",
+      "skill": "Writing titles, thumbnails and openings that make the right people click and stay.",
+      "signals": [
+        "videos",
+        "short"
+      ],
+      "estimate": {
+        "level": 3,
+        "asOf": "2026-12-19",
+        "why": "Packaging rules are written down (curiosity gap, title ≤70 characters, no spoilers) and checked at gate G3.",
+        "ai": "AI drafts title and thumbnail options against the packaging rules.",
+        "next": "A/B the thumbnail or title after launch and keep the winner's pattern in the spec."
+      }
+    },
+    {
+      "id": "script",
+      "context": "Construct",
+      "emoji": "✍️",
+      "title": "Script",
+      "skill": "Structuring the video so it keeps viewers watching.",
+      "signals": [
+        "script",
+        "dependencies",
+        "competitor"
+      ],
+      "estimate": {
+        "level": 4,
+        "asOf": "2026-12-19",
+        "why": "Named script versions, [CONFIRM] markers, the dependency map, the delivery-format length target and D1–D7 distraction answers make the script managed, not ad hoc.",
+        "ai": "AI drafts, checks claims against research and the Co-Producer explains each scene.",
+        "next": "Use this video's retention curve to adjust the scene lengths in the next script."
+      }
+    },
+    {
+      "id": "flair",
+      "context": "Construct",
+      "emoji": "✨",
+      "title": "Flair",
+      "skill": "Adding creativity and branding so viewers recognise and love the channel.",
+      "signals": [
+        "design",
+        "emojis",
+        "format"
+      ],
+      "estimate": {
+        "level": 3,
+        "asOf": "2026-12-19",
+        "why": "One concept = one emoji, theme swatches, formats and an animation plan are shared across pages.",
+        "ai": "AI generates text-free previs art and mood boards (DeepInfra FLUX, Canva).",
+        "next": "Freeze a brand kit (intro, end card, colours) so every new video starts with it."
+      }
+    },
+    {
+      "id": "parallel",
+      "context": "Construct",
+      "emoji": "🔀",
+      "title": "Parallel process",
+      "skill": "Working on more than one video at a time without losing track.",
+      "signals": [
+        "kanban",
+        "menu"
+      ],
+      "estimate": {
+        "level": 2,
+        "asOf": "2026-12-19",
+        "why": "The kit can scaffold a new video (npm run new-video), but only one video is in production right now.",
+        "ai": "Agents in the E2B sandbox can work on a second workspace while you shoot the first.",
+        "next": "Start the next video's research stage while this one is in review."
+      }
+    },
+    {
+      "id": "schedule",
+      "context": "Construct",
+      "emoji": "🗓️",
+      "title": "Schedule",
+      "skill": "Planning time ahead for writing, filming in batches and editing.",
+      "signals": [
+        "workflow",
+        "checkpoints"
+      ],
+      "estimate": {
+        "level": 2,
+        "asOf": "2026-12-19",
+        "why": "Stages and gates exist, but there is no fixed publishing cadence or calendar yet.",
+        "ai": "The Co-Producer tracks the stage and the bell reminds you what is next.",
+        "next": "Set a weekly slot per stage and record the real hours on /cost."
+      }
+    },
+    {
+      "id": "distribute",
+      "context": "Construct",
+      "emoji": "📣",
+      "title": "Distribute",
+      "skill": "Turning one video into several pieces for different platforms.",
+      "signals": [
+        "short",
+        "pinned-comment",
+        "ads"
+      ],
+      "estimate": {
+        "level": 3,
+        "asOf": "2026-12-19",
+        "why": "The vertical Short, pinned comment and a capped ad test are planned per video.",
+        "ai": "AI cuts the Short from word timings and writes the curiosity description.",
+        "next": "Add a LinkedIn and community post template generated from the same script."
+      }
+    },
+    {
+      "id": "platforms",
+      "context": "Expand",
+      "emoji": "🌐",
+      "title": "Platforms",
+      "skill": "Growing beyond one channel: website, newsletter and other social platforms.",
+      "signals": [
+        "videos"
+      ],
+      "estimate": {
+        "level": 2,
+        "asOf": "2026-12-19",
+        "why": "YouTube plus the community link are planned; other platforms are not part of the kit yet.",
+        "ai": "AI can repurpose the script into posts, but no platform step is in the workflow.",
+        "next": "Add one second platform as a Publish step with its own checklist."
+      }
+    },
+    {
+      "id": "freelancers",
+      "context": "Expand",
+      "emoji": "🧑‍💻",
+      "title": "Freelancers",
+      "skill": "Scaling affordably by handing parts of the work (editing, research, writing) to others.",
+      "signals": [
+        "coproducer"
+      ],
+      "estimate": {
+        "level": 2,
+        "asOf": "2026-12-19",
+        "why": "Coding agents (Claude Code, Codex, Kilo Code) do much of what a freelancer would; there is no human hand-off process yet.",
+        "ai": "AI agents run in the Co-Producer sandbox with per-run keys.",
+        "next": "Write a hand-off brief template on the kanban so a freelancer or agent can take a card."
+      }
+    },
+    {
+      "id": "team",
+      "context": "Expand",
+      "emoji": "👥",
+      "title": "Team",
+      "skill": "One day hiring part-time or full-time help so you work on the business, not in it.",
+      "signals": [],
+      "estimate": {
+        "level": 1,
+        "asOf": "2026-12-19",
+        "why": "Not started on purpose: it comes after customer validation.",
+        "ai": "AI agents cover the team role for now.",
+        "next": "Leave until the products and partners rows reach level 3."
+      }
+    },
+    {
+      "id": "strategy",
+      "context": "Monetize",
+      "emoji": "🧭",
+      "title": "Strategy",
+      "skill": "Understanding the ways to earn from content and planning a mid- to long-term flywheel.",
+      "signals": [
+        "why",
+        "okr"
+      ],
+      "estimate": {
+        "level": 2,
+        "asOf": "2026-12-19",
+        "why": "OKRs and the why score link the video to the business, but the money flywheel is not measured yet.",
+        "ai": "AI drafts OKRs and checks them against the script.",
+        "next": "Define one revenue metric per video and record it in /retro."
+      }
+    },
+    {
+      "id": "partners",
+      "context": "Monetize",
+      "emoji": "🤝",
+      "title": "Partners",
+      "skill": "Building a network of partners around the content: collaborators, affiliates and sponsors.",
+      "signals": [],
+      "estimate": {
+        "level": 2,
+        "asOf": "2026-12-19",
+        "why": "Partners exist outside the workspace; nothing in the kit tracks them yet.",
+        "ai": "AI can draft outreach, but no partner step exists.",
+        "next": "Add a partners card to the Publish stage with who gets the video and when."
+      }
+    },
+    {
+      "id": "products",
+      "context": "Monetize",
+      "emoji": "📦",
+      "title": "Products",
+      "skill": "Creating and selling your own products: services, courses and memberships.",
+      "signals": [
+        "ads",
+        "retro"
+      ],
+      "estimate": {
+        "level": 2,
+        "asOf": "2026-12-19",
+        "why": "The video points viewers to the community; products wait for active users first.",
+        "ai": "AI can turn the script and Learn checkpoints into course material.",
+        "next": "Measure how many viewers reach the community link before building a product."
+      }
+    },
+    {
+      "id": "ai-coproducer",
+      "context": "AI",
+      "emoji": "🤝",
+      "title": "AI co-producer",
+      "skill": "Working with an AI partner that knows the stage, edits files and keeps the momentum.",
+      "signals": [
+        "coproducer"
+      ],
+      "special": "learn",
+      "estimate": {
+        "level": 3,
+        "asOf": "2026-12-19",
+        "why": "The Co-Producer panel runs locally and on Fly via E2B, tracks the stage and edits files; its Learn score is shown live.",
+        "ai": "DeepSeek chat, Claude Code, Codex and Kilo Code in a persistent sandbox.",
+        "next": "Use the Co-Producer to close one UX audit item end to end and log it."
+      }
+    },
+    {
+      "id": "ai-generation",
+      "context": "AI",
+      "emoji": "🎨",
+      "title": "AI generation",
+      "skill": "Using AI for voice-over, images and drafts without losing your own voice or the facts.",
+      "signals": [
+        "generations",
+        "previs",
+        "cost"
+      ],
+      "estimate": {
+        "level": 3,
+        "asOf": "2026-12-19",
+        "why": "Kokoro VO, FLUX previs boards and the draft render are logged on /generations with cost on /cost.",
+        "ai": "Kokoro TTS, DeepInfra FLUX, Canva, fal.ai as a fallback.",
+        "next": "Track which generated assets survive into the final cut and drop the rest from the workflow."
+      }
+    },
+    {
+      "id": "ai-review",
+      "context": "AI",
+      "emoji": "🎭",
+      "title": "AI review & critic",
+      "skill": "Letting AI watch the render and point out fixes before a human review.",
+      "signals": [
+        "critic",
+        "review",
+        "frames"
+      ],
+      "estimate": {
+        "level": 3,
+        "asOf": "2026-12-19",
+        "why": "The critic writes timed recommendations into the shared fix queue beside your own notes.",
+        "ai": "AI critic over frames and audio; recommendations become a prompt for the next render.",
+        "next": "Score how many critic findings you accepted and tune the critic prompt."
+      }
+    },
+    {
+      "id": "ai-automation",
+      "context": "AI",
+      "emoji": "🤖",
+      "title": "AI automation & agents",
+      "skill": "Letting agents run the repeatable steps: builds, checks, deploys and syncs.",
+      "signals": [
+        "kanban",
+        "spec-updates",
+        "ux-audit"
+      ],
+      "special": "audit",
+      "estimate": {
+        "level": 4,
+        "asOf": "2026-12-19",
+        "why": "Agents keep the spec, kanban, templates and changelog in sync; npm run check gates every merge; audit rounds close themselves.",
+        "ai": "Claude Code with project rules, GitHub Actions deploys, coverage and template checks.",
+        "next": "Let an agent run a full audit round from pick to merge with only your approval."
+      }
+    },
+    {
+      "id": "ai-learning",
+      "context": "AI",
+      "emoji": "🧠",
+      "title": "AI learning",
+      "skill": "Using AI to learn the subject and the craft while you produce.",
+      "signals": [
+        "coproducer"
+      ],
+      "special": "learn",
+      "estimate": {
+        "level": 2,
+        "asOf": "2026-12-19",
+        "why": "Two Learn tracks exist (subject and production) with three checkpoints per stage; few are answered yet.",
+        "ai": "The Co-Producer asks and checks the checkpoints.",
+        "next": "Answer the Learn checkpoints for each stage as you finish it."
+      }
+    }
+  ]
+}

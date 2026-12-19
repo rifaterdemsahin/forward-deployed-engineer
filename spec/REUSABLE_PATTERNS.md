@@ -216,6 +216,29 @@ Reuse: copy `public/notes.html`, register `notes` in CLEAN_PAGES/nav/critic, sta
 
 ---
 
+## Producer UX fixes round 2 (v0.7.63, MASTER_SPEC §16.11)
+
+| Part | Files | Contract / how to reuse |
+|---|---|---|
+| Browser → server migration | `public/assets/browser-migrate.js` | `DuetMigrate.take(key, fallback)` reads an old `localStorage` value once; push it to the server only when the server is empty, then `DuetMigrate.drop(key)`. Load it after `nav.js`. |
+| Review notes on the server | `GET/POST /api/review-notes`, `GET /api/review-image`, `storeReviewImages()` in `server.mjs` | `{render, notes[], history[]}`; data-URL images become files under `DATA_DIR/review-images/<render>/` and only their URLs are stored. |
+| Generic layouts kinds | `/api/layouts?kind=format-usage|prompter|critic-recs` | Any small per-page state: add the kind to `LAYOUT_KINDS`. |
+| Optional pages | `GET/POST /api/optional-pages`, `OPTIONAL_PAGES` in `server.mjs`, card on `public/menu.html` | Skipped pages leave `/api/readiness` and join `menu.hidden`. |
+| Audit ⇄ Kanban | `syncAuditKanban()`, `auditId` on kanban cards | Done on either side closes the other on the next GET. |
+| Length target | `deliveryTarget()`; `target` on `/api/delivery` and `/api/business-health`; `public/assets/delivery-format.js` | 150 wpm × format minutes; green ±15 %, amber ±35 %. |
+| Live dependency strip | `nav.js` (`.page-before`) | Upstream pages come from the `/page` names in `HELP.needs`; scores from `duet-critic-ready`. |
+| Ads to-do | `public/assets/ads-status.js` | Failing checks with owner, fix link and Push all to Kanban. |
+| Vendored Mermaid | `public/assets/vendor/mermaid-11.17.2.min.js` (+ `mermaid-LICENSE.txt`) | `<script src>` then `window.mermaid`; no CDN. |
+
+## Video production maturity matrix (v0.7.63, MASTER_SPEC §30)
+
+| Part | Files | Contract / how to reuse |
+|---|---|---|
+| Page | `public/maturity.html` (🎛️ Producer Controls → 📶 Maturity matrix) | Contexts grid, one card per row (estimate, AI, next step, live evidence, level buttons, text box), snapshots table, Copy all / Copy only my answers. |
+| Seed | `public/data/maturity.json` | `contexts[]`, `levelHelp[]`, `dimensions[{id, context, skill, signals, special, estimate{level, asOf, why, ai, next}}]`. Rewrite the estimates per creator/video. |
+| API | `GET/POST /api/maturity`, `maturityView()`, `cpLearnRollup()` in `server.mjs` | `{levels:{id:{level,note}}, snapshot?, label?}` → `store.maturity`. |
+| Shared card | `public/assets/maturity-card.js` (`#maturityCard`) | Matrix level, AI level and Learn % on `/coproducer` and `/retro`. |
+
 ## Co-Producer panel + persistent E2B sandbox (v0.7.56, Fly cloud mode v0.7.60, MASTER_SPEC §29)
 
 | Part | Files | Contract / how to reuse |

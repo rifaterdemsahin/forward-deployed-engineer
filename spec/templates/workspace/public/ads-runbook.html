@@ -32,13 +32,13 @@
   <footer>Renders <code>/spec/ads/RUNBOOK.md</code>; ticks save on the server through <code>/api/layouts?kind=ads-runbook</code>. Spec §6.2.</footer>
 
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/browser-migrate.js?v={{APP_VERSION}}"></script>
   <script src="/assets/markdown.js?v={{APP_VERSION}}"></script>
   <script>
     const KEY = 'ads-runbook-ticks-v1';
-    let ticks = JSON.parse(localStorage.getItem(KEY) || '{}');
+    let ticks = DuetMigrate.take(KEY, {}) || {};
     let tickTimer = null;
     function saveTicks(immediate = false) {
-      try { localStorage.setItem(KEY, JSON.stringify(ticks)); } catch (e) {}
       clearTimeout(tickTimer);
       const run = async () => {
         try {
@@ -54,10 +54,10 @@
         const d = await r.json();
         if (d.data && d.data.ticks && Object.keys(d.data.ticks).length) {
           ticks = d.data.ticks;
-          localStorage.setItem(KEY, JSON.stringify(ticks));
         } else if (Object.keys(ticks).length) {
-          saveTicks(true);
+          await saveTicks(true);
         }
+        DuetMigrate.drop(KEY);
       } catch (e) {}
     }
     const doc = document.getElementById('doc');
@@ -94,7 +94,6 @@
     }).catch(() => { doc.innerHTML = '<span class="stat">❌ Could not load spec/ads/RUNBOOK.md</span>'; });
     document.getElementById('reset').onclick = () => {
       ticks = {};
-      localStorage.removeItem(KEY);
       saveTicks(true);
       doc.querySelectorAll('input.tick').forEach((b) => { b.checked = false; b.closest('li').classList.remove('ticked'); });
       progress();

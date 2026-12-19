@@ -103,6 +103,14 @@
     },
     close: closePanel,
     setTab,
+    // UX-21: open Chat with a prompt in the box (send:true also sends it). Returns false when the panel is unavailable.
+    ask(text, opts = {}) {
+      if (!document.body.contains(panel)) return false;
+      openPanel(); setTab('chat');
+      const put = () => { const ta = panes.chat.querySelector('textarea'); if (!ta) return false; ta.value = String(text || ''); ta.focus(); if (opts.send) { const btn = [...panes.chat.querySelectorAll('button')].find((b) => b.textContent === 'Send'); if (btn) btn.click(); } return true; };
+      if (!put()) setTimeout(put, 400);
+      return true;
+    },
     available: () => document.body.contains(panel),
   };
   toggle.addEventListener('click', () => (panel.classList.contains('cp-open') ? closePanel() : openPanel()));
@@ -114,6 +122,8 @@
     node.className = 'cp-status' + (kind ? ' cp-' + kind : '');
   }
 
+  const auditPrompt = (a) => `Work on UX audit item ${a.id}: ${a.title}\nPage: ${a.page || ''}\nFix: ${a.fix || ''}${a.note ? `\nMy note: ${a.note}` : ''}\nPlan the smallest change, list the files you will touch, then make it and tell me how to check it.`;
+  window.CoProducerAuditPrompt = auditPrompt;
   // ---------- Stage ----------
   function renderStage() {
     const p = panes.stage; p.textContent = '';
@@ -148,6 +158,26 @@
           h('span', { class: 'cp-name', text: `${c.status === 'doing' ? '🔄' : '⬜'} ${c.title}` }),
           h('span', { class: 'cp-size', text: c.owner || '' })
         )))
+      ));
+    }
+    // UX-21: open UX audit items (selected first) with a one-click hand-off to Chat.
+    if (state.audit && state.audit.length) {
+      p.appendChild(h('div', { class: 'cp-card' },
+        h('h3', { text: `🧭 Open UX audit items (${state.audit.length})` }),
+        h('div', { class: 'cp-list' }, ...state.audit.slice(0, 8).map((a) => h('div', { class: 'cp-entry', style: 'cursor:default' },
+          h('span', { class: 'cp-name', text: `${a.status === 'selected' ? '✅' : '○'} ${a.id} ${a.title}` }),
+          h('button', { class: 'cp-btn', type: 'button', text: '🤝 Ask', onclick: () => window.CoProducer.ask(auditPrompt(a)) })
+        ))),
+        h('a', { class: 'cp-btn', href: '/ux-audit', text: 'Open /ux-audit' })
+      ));
+    }
+    if (state.learnRollup) {
+      const L = state.learnRollup;
+      p.appendChild(h('div', { class: 'cp-card' },
+        h('h3', { text: `🎓 Maturity: Learn ${L.overallPct}%` }),
+        h('div', { class: 'cp-bar' }, h('div', { class: 'cp-bar-fill', style: `width:${L.overallPct}%` })),
+        h('div', { class: 'cp-muted', text: `🎯 Subject ${L.subjectDone}/${L.subjectTotal} (${L.subjectPct}%) · 🎬 Production ${L.productionDone}/${L.productionTotal} (${L.productionPct}%)` }),
+        h('a', { class: 'cp-btn', href: '/maturity', text: 'Open /maturity' })
       ));
     }
     const sb = state.sandbox || {};
