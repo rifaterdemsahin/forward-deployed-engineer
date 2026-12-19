@@ -671,6 +671,21 @@
       ],
       "since": "v0.7.60",
       "status": "prevented"
+    },
+    {
+      "id": "L33",
+      "area": "🧭 Menu",
+      "title": "Visited pages did not stay ⏳ in progress in the menu",
+      "symptom": "The creator opened and read pages, but the side menu kept showing 😴 untouched for most of them.",
+      "cause": "The menu state lived in each browser's localStorage and every save sent the whole map, so a fresh browser (or the desktop browser pane) replaced the states saved from another one.",
+      "prevention": "Opening a page sends a one-key {visit} to /api/menu when the server has no state for it, and a toggle sends a one-key {patch}; neither replaces the states other browsers saved.",
+      "enforcedIn": [
+        "public/assets/nav.js",
+        "server.mjs",
+        "spec/MASTER_SPEC.md"
+      ],
+      "since": "v0.7.73",
+      "status": "prevented"
     }
   ]
 }

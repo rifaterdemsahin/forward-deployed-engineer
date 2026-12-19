@@ -4557,7 +4557,22 @@ const server = createServer(async (req, res) => {
           if (cleanKey && (v === 'doing' || v === 'done')) states[cleanKey] = v;
         }
       }
+      // 👀 Auto "in progress" (spec §5.7.2): opening a page sends {visit: key}; it becomes ⏳ doing unless it already has a state.
+      // {patch: {key: 'doing'|'done'|''}} changes one item without replacing the states other browsers saved.
+      let patchedDone = null;
+      const visitKey = String((body && body.visit) || '').replace(/[^\w-]/g, '').slice(0, 40);
+      if (visitKey && !states[visitKey]) states[visitKey] = 'doing';
+      if (body && body.patch && typeof body.patch === 'object' && !Array.isArray(body.patch)) {
+        patchedDone = {};
+        for (const [k, v] of Object.entries(body.patch).slice(0, 60)) {
+          const cleanKey = String(k).replace(/[^\w-]/g, '').slice(0, 40);
+          if (!cleanKey) continue;
+          if (v === 'doing' || v === 'done') states[cleanKey] = v; else delete states[cleanKey];
+          patchedDone[cleanKey] = v === 'done';
+        }
+      }
       let done = (prev.done && typeof prev.done === 'object' && !Array.isArray(prev.done)) ? { ...prev.done } : {};
+      if (patchedDone) for (const [k, v] of Object.entries(patchedDone)) { if (v) done[k] = true; else delete done[k]; }
       if (body && body.done && typeof body.done === 'object' && !Array.isArray(body.done)) {
         done = {};
         for (const [k, v] of Object.entries(body.done)) {

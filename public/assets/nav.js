@@ -403,7 +403,7 @@
     window.paintDuetMenuProgress = paintMenuProgress;
     paintMenuProgress();
 
-    function persistStates(note) {
+    function persistStates(note, patch) {
       const doneMap = {};
       for (const [k, v] of Object.entries(menuStates)) if (v === 'done') doneMap[k] = true;
       localStorage.setItem('duet-menu-states', JSON.stringify(menuStates));
@@ -411,10 +411,17 @@
       fetch('/api/menu', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ states: menuStates, done: doneMap, note }),
+        // A patch changes only the clicked item, so another browser's states are never replaced.
+        body: JSON.stringify(patch ? { patch, note } : { states: menuStates, done: doneMap, note }),
       }).catch(() => {});
     }
-    if (autoTouched) persistStates(`visited ${page}`);
+    // Auto ⏳ in progress (spec §5.7.2): opening a page marks it on the server too, as a one-key visit, so a fresh
+    // browser (or the desktop browser pane) never overwrites the states saved elsewhere.
+    // (sent from the /api/menu load below, only when the server has no state for this page yet)
+    window.__duetMarkVisit = (states) => {
+      if (!page || (states && states[page])) return;
+      fetch('/api/menu', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ visit: page, note: `visited ${page}` }) }).catch(() => {});
+    };
 
     let hiddenSet = new Set();
     window.__duetHiddenSet = hiddenSet;
@@ -458,7 +465,7 @@
       if (nxt) menuStates[k] = nxt;
       else delete menuStates[k];
       paintMenuProgress();
-      persistStates(`toggle ${k} -> ${nxt || 'untouched'}`);
+      persistStates(`toggle ${k} -> ${nxt || 'untouched'}`, { [k]: nxt || '' });
     });
     let dragRow = null;
     const clearDragMarks = () => {
@@ -853,6 +860,7 @@
     applyHidden(m && m.hidden);
     if (m && window.__duetMenuStates) {
       if (m.states && typeof m.states === 'object') Object.assign(window.__duetMenuStates, m.states);
+      if (window.__duetMarkVisit) window.__duetMarkVisit(m.states || {});
       if (m.done && typeof m.done === 'object') {
         for (const [k, v] of Object.entries(m.done)) if (v && !window.__duetMenuStates[k]) window.__duetMenuStates[k] = 'done';
       }

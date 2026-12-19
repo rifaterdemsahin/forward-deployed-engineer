@@ -276,7 +276,9 @@
       "status": "done",
       "owner": "claude",
       "note": "/risks with ten seed risks, heat map, status, notes and your own risks; spec §31.",
-      "prs": []
+      "prs": [
+        16
+      ]
     },
     {
       "id": "FDE33",
@@ -284,6 +286,14 @@
       "status": "todo",
       "owner": "erdem",
       "note": "Open /risks, adjust likelihood and impact, set status and write what you are doing about R1–R3 first (all scored high).",
+      "prs": []
+    },
+    {
+      "id": "FDE34",
+      "title": "Opening a page marks it in progress in the menu",
+      "status": "done",
+      "owner": "claude",
+      "note": "Server-side {visit}/{patch} on /api/menu; states no longer overwritten by another browser.",
       "prs": []
     }
   ]
