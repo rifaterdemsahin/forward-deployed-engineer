@@ -1,6 +1,6 @@
 {
   "_about": "MASTER_SPEC §27: repo-synced kanban cards merged forward-only on GET /api/kanban. Owner: erdem | claude | both.",
-  "updatedAt": "2026-12-19T10:00:00Z",
+  "updatedAt": "2026-12-19T11:15:00Z",
   "cards": [
     {
       "id": "FDE1",
@@ -152,6 +152,14 @@
       "status": "done",
       "owner": "claude",
       "note": "Set E2B/agent keys + COPRODUCER_TOKEN (Key Vault coproducer-token) as Fly secrets; Fly image node:22-bookworm-slim + @e2b/cli@2.23.0 on a 512 MB VM; created sandbox i7qmh7vibvmvgb54e0mt1 from Fly; fde-verify shows Node 22.24, Python 3.11.6, ffmpeg, Claude 2.1.353, Codex 0.179.0, Kilo 7.10.0, agy 1.6.1 and keys set; fde-bootstrap updated repo to v0.1.11; chat returned OK via DeepInfra; file list/read/write/overwrite/delete ran in E2B with confirm guards; Learn shows 3 subject + 3 production checkpoints.",
+      "prs": []
+    },
+    {
+      "id": "FDE20",
+      "title": "State the Co-Producer objective at the top of /coproducer",
+      "status": "done",
+      "owner": "claude",
+      "note": "🎯 Objective card under the title: keep the momentum and produce the video while learning about the scaffolding spec of video production and improving the maturity.",
       "prs": []
     }
   ]

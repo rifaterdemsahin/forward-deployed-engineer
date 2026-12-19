@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.61 · Co-Producer objective at the top of `/coproducer` (§29)
+
+- 🎯 `/coproducer` now opens with a 🎯 **Objective of the Co-Producer** card under the title: *keep the momentum and produce the video while learning about the scaffolding spec of video production and improving the maturity.*
+- 📌 Kanban: FDE20 done (objective on the Co-Producer page).
+
 ## 0.7.60 · Co-Producer works on Fly.io via E2B + two-track Learn (§29)
 
 - ☁️ Fly cloud mode: `Dockerfile` is now `node:22-bookworm-slim` + `@e2b/cli@2.23.0` (GNU `env -S` is needed by the CLI shebang; Alpine BusyBox failed) and `fly.toml` uses **512 MB** memory because the E2B CLI child OOM-killed the 256 MB VM; Fly secrets hold `E2B_API_KEY`, `DEEPINFRA_API_KEY`, `CLAUDE_CODE_OAUTH_TOKEN`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `KILO_API_KEY`, `GH_TOKEN` and `COPRODUCER_TOKEN` (Key Vault `coproducer-token`, never baked into the image). The panel stays available on Fly: `401 needsToken` shows **token required** and prompts; `/coproducer` adds a token card that retrieves/validates the token for the session and then runs the full config + live tests. `cpSetup()` reports `config.cloud` / `config.fileMode` and a `files` check.
