@@ -52,7 +52,7 @@ const MIME = {
   '.jpeg': 'image/jpeg',
 };
 
-const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'pinned-comment', 'framework', 'ads', 'ads-runbook', 'retro', 'questions', 'emojis', 'notes', 'prompter', 'dependencies', 'studio', 'production', 'generations', 'lessons', 'checkpoints', 'spec-updates', 'ux-audit', 'coproducer', 'maturity', 'risks', 'artifacts']);
+const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'pinned-comment', 'framework', 'ads', 'ads-runbook', 'retro', 'questions', 'emojis', 'notes', 'prompter', 'dependencies', 'studio', 'production', 'generations', 'lessons', 'checkpoints', 'spec-updates', 'ux-audit', 'coproducer', 'maturity', 'risks', 'artifacts', 'graphics']);
 
 
 // ---------- Auto-favorite: a render starting pins /render in ⭐ Favorites (spec §6) ----------
@@ -1693,6 +1693,7 @@ async function pageReadiness(store) {
     base('okr', '🎯 OKRs', '/okr', okrScore, '{{VIDEO_TITLE}} OKRs with server-saved ticks, rounds and notes.', [okrTicks ? '' : 'No OKR ticks saved yet'], 'Tick progress on /okr.'),
     base('design', '🎨 Design', '/design', designScore, 'Scene count reads the live script; swatches follow the chosen theme.', [layoutsSaved('format') ? '' : 'Format sketches not saved yet'], 'Save a format sketch on /format.'),
     base('emojis', '😀 Emojis', '/emojis', 80, 'Emoji dictionary and consistency check.', [], 'Agree the dictionary and resolve clashes.'),
+    (() => { const g = (store.layouts && store.layouts.graphics) || null; const n = g && g.verdicts ? Object.keys(g.verdicts).length : 0; return base('graphics', '🖌️ Graphics fit', '/graphics', n ? 90 : 60, n ? `${n} graphic type(s) picked by the creator.` : 'AI suggestions only; no picks yet.', [n ? '' : 'Creator has not picked the graphic types yet'], 'Pick use / try / skip for each graphic type.'); })(),
     base('canva', '📄 Canva', '/canva', store.canva && store.canva.file ? 85 : 40, 'Canva direction board and stage deck.', [store.canva && store.canva.file ? '' : 'No Canva PDF imported yet'], 'Import the Canva PDF on /canva.'),
     base('prompter', '🎙️ Prompter', '/prompter', latest ? 90 : 30, 'Always reads the latest script version.', [], 'Save a script version.'),
     base('production', '🎬 Production', '/production', Object.keys((store.production || {}).scenes || {}).length ? 75 : 35, 'Shoot-day takes and gear state on the server.', ['Record takes on shoot day'], 'Record the shoot-day checklist.'),
@@ -2585,6 +2586,15 @@ async function readStore() {
     if (!existing.migrations.homeStudio) {
       if (existing.production.day && existing.production.day.location) existing.production.day.location = 'Home studio';
       existing.migrations.homeStudio = new Date().toISOString();
+    }
+    // One-time menu migration (v0.7.83, spec §16.2): 😀 Emojis moved from ✍️ Plan & Script to 🎥 Shoot & Previs, so a saved order must not pull it back.
+    if (!existing.migrations.emojisToPrevis) {
+      const order = existing.menu && existing.menu.order;
+      if (order && Array.isArray(order.plan) && order.plan.includes('emojis')) {
+        order.plan = order.plan.filter((k) => k !== 'emojis');
+        if (Array.isArray(order.previs) && !order.previs.includes('emojis')) order.previs.push('emojis');
+      }
+      existing.migrations.emojisToPrevis = new Date().toISOString();
     }
     // Migrate: add newly introduced docs (e.g. competitor2) without wiping the store.
     for (const key of DOCS_KEYS) {
@@ -3485,7 +3495,7 @@ const server = createServer(async (req, res) => {
     }
 
     // ---------- Layout / sketch backups (/studio, /storyboard, /format, /ads-runbook) ----------
-    const LAYOUT_KINDS = ['studio', 'storyboard', 'format', 'ads-runbook', 'format-usage', 'prompter', 'critic-recs'];
+    const LAYOUT_KINDS = ['studio', 'storyboard', 'format', 'ads-runbook', 'format-usage', 'prompter', 'critic-recs', 'graphics'];
     if (path === '/api/layouts' && req.method === 'GET') {
       const store = await readStore();
       const layouts = { ...defaultLayouts(), ...(store.layouts || {}) };

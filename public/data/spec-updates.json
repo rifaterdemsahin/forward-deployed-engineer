@@ -9,6 +9,22 @@
   },
   "updates": [
     {
+      "version": "0.7.83",
+      "date": "2026-12-19",
+      "title": "Which graphics fit this video + Emojis in Shoot & Previs + script references",
+      "kind": "pattern",
+      "sections": [
+        "§16.13",
+        "§16.2",
+        "§16.5",
+        "§5"
+      ],
+      "change": "New /graphics page (🎥 Shoot & Previs): a seed catalogue of graphic types in public/data/graphics.json with an AI verdict (use / try / skip), why, how and cost, the creator's own verdict and note saved through /api/layouts?kind=graphics, a scene-by-scene cue map checked against the latest script, and computed checks. /emojis moved to 🎥 Shoot & Previs with a one-time store migration of the saved menu order. Graphics and emojis carry a script reference both ways: each beat quotes its sentence and links /script#scene-<id>, /emojis has a 📜 Script column and a per-scene section, and /script scene cards link to /graphics#scene-<id> and /emojis#script-<id>.",
+      "why": "Graphics were being planned per shot without a view of which kinds fit the video at all, so the old video's builds (map, Skool, Grok) stayed in the animation plan unnoticed. Deciding the kinds once, with reasons, keeps slides on-message and cheap; emojis are picked while planning shots, so they belong in that menu, and tying both to script lines keeps them in step when the script changes.",
+      "trigger": "Creator asked to move /emojis to Shoot & Previs, to create a page on which graphics make sense for this video, and that graphics and emojis have a script reference.",
+      "pr": null
+    },
+    {
       "version": "0.7.82",
       "date": "2026-12-19",
       "title": "Slideshow and feedback on each artifact image",
