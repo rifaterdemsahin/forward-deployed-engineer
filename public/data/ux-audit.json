@@ -1,5 +1,5 @@
 {
-  "_about": "Full-project Producer UX, Business Layer & Backend State Audit across all 6 menu groups (55 pages), written in plain layman terms with emojis and rationale.",
+  "_about": "Full-project Producer UX, Business Layer & Backend State Audit across all 6 menu groups, in plain layman terms with emojis and rationale. Rounds: round 1 = UX-01–UX-20 (closed v0.7.62 after the creator executed them in v0.7.53 and a live Fly smoke test passed); round 2 = UX-21–UX-30 (open). Items with status 'done' are closed forward-only into the live store by GET /api/ux-audit.",
   "items": [
     {
       "id": "UX-01",
@@ -14,7 +14,12 @@
       "backendGap": "🗄️ Nothing is saved on the server for these two pages yet, so your workflow checklist can't see if your facts were verified.",
       "fix": "🛠️ Add simple '✅ Verified today' checkboxes on /research (saved on the server) and link /framework viewer types straight into /why and /ads.",
       "effort": "Quick",
-      "telemetryKey": "script"
+      "telemetryKey": "script",
+      "round": 1,
+      "status": "done",
+      "closedIn": "v0.7.62",
+      "shippedIn": "v0.7.53",
+      "verified": "2026-12-19 · live Fly smoke test: every page and API it touches returned 200 and no old-video text remained"
     },
     {
       "id": "UX-02",
@@ -29,7 +34,12 @@
       "backendGap": "🗄️ The server saves scripts and syncs them to Azure, but it doesn't save your /inspiration notes yet.",
       "fix": "🛠️ Save your /inspiration beat notes and general direction on the server just like the script, and remove old template repo names.",
       "effort": "Quick",
-      "telemetryKey": "feedback"
+      "telemetryKey": "feedback",
+      "round": 1,
+      "status": "done",
+      "closedIn": "v0.7.62",
+      "shippedIn": "v0.7.53",
+      "verified": "2026-12-19 · live Fly smoke test: every page and API it touches returned 200 and no old-video text remained"
     },
     {
       "id": "UX-03",
@@ -44,7 +54,12 @@
       "backendGap": "🗄️ /competitor never reads your latest saved script from the server.",
       "fix": "🛠️ Show the live scene line and word count from your latest script right next to each D1–D7 distraction card, and clean up old template text.",
       "effort": "Quick",
-      "telemetryKey": "script"
+      "telemetryKey": "script",
+      "round": 1,
+      "status": "done",
+      "closedIn": "v0.7.62",
+      "shippedIn": "v0.7.53",
+      "verified": "2026-12-19 · live Fly smoke test: every page and API it touches returned 200 and no old-video text remained"
     },
     {
       "id": "UX-04",
@@ -59,7 +74,12 @@
       "backendGap": "🗄️ The server only remembers which OKR lines you deleted — it throws away your status ticks, round counts, and notes.",
       "fix": "🛠️ Update the wording on /okr for Forward Deployed Engineer and save your ticks, rounds, and notes on the server.",
       "effort": "Medium",
-      "telemetryKey": "business"
+      "telemetryKey": "business",
+      "round": 1,
+      "status": "done",
+      "closedIn": "v0.7.62",
+      "shippedIn": "v0.7.53",
+      "verified": "2026-12-19 · live Fly smoke test: every page and API it touches returned 200 and no old-video text remained"
     },
     {
       "id": "UX-05",
@@ -74,7 +94,12 @@
       "backendGap": "🗄️ Saving /strategy doesn't update the Workflow checklist on the server.",
       "fix": "🛠️ Clean up the old '3-minute' label and automatically mark Strategy done in /workflow when every item is approved.",
       "effort": "Quick",
-      "telemetryKey": "workflow"
+      "telemetryKey": "workflow",
+      "round": 1,
+      "status": "done",
+      "closedIn": "v0.7.62",
+      "shippedIn": "v0.7.53",
+      "verified": "2026-12-19 · live Fly smoke test: every page and API it touches returned 200 and no old-video text remained"
     },
     {
       "id": "UX-06",
@@ -89,7 +114,12 @@
       "backendGap": "🗄️ Screenplay notes aren't saved on the server yet, and the reference title isn't read dynamically.",
       "fix": "🛠️ Show the real reference title automatically, remove the external CDN dependency, and save screenplay notes on the server.",
       "effort": "Medium",
-      "telemetryKey": "script"
+      "telemetryKey": "script",
+      "round": 1,
+      "status": "done",
+      "closedIn": "v0.7.62",
+      "shippedIn": "v0.7.53",
+      "verified": "2026-12-19 · live Fly smoke test: every page and API it touches returned 200 and no old-video text remained"
     },
     {
       "id": "UX-07",
@@ -104,7 +134,12 @@
       "backendGap": "🗄️ The shotlist data file is missing (causing a check warning) and the server only saves basic take counts, not reference notes.",
       "fix": "🛠️ Create the starter shotlist file from your current script scenes and save reference picks + notes on the server.",
       "effort": "Quick",
-      "telemetryKey": "kanban"
+      "telemetryKey": "kanban",
+      "round": 1,
+      "status": "done",
+      "closedIn": "v0.7.62",
+      "shippedIn": "v0.7.53",
+      "verified": "2026-12-19 · live Fly smoke test: every page and API it touches returned 200 and no old-video text remained"
     },
     {
       "id": "UX-08",
@@ -119,7 +154,12 @@
       "backendGap": "🗄️ /design is plain static text and never checks your current script or color theme.",
       "fix": "🛠️ Pull the real scene count from your live script and sync the displayed color swatches with your chosen theme.",
       "effort": "Quick",
-      "telemetryKey": "script"
+      "telemetryKey": "script",
+      "round": 1,
+      "status": "done",
+      "closedIn": "v0.7.62",
+      "shippedIn": "v0.7.53",
+      "verified": "2026-12-19 · live Fly smoke test: every page and API it touches returned 200 and no old-video text remained"
     },
     {
       "id": "UX-09",
@@ -134,7 +174,12 @@
       "backendGap": "🗄️ The server already stores your Why score, Cost ledger, Ads cap, and Retro verdict, but nothing displays them together in one place.",
       "fix": "🛠️ Add a single Business Health card at the top of / and /workflow showing Why score, Total Cost, Ad Readiness, and Retro verdict.",
       "effort": "Medium",
-      "telemetryKey": "business"
+      "telemetryKey": "business",
+      "round": 1,
+      "status": "done",
+      "closedIn": "v0.7.62",
+      "shippedIn": "v0.7.53",
+      "verified": "2026-12-19 · live Fly smoke test: every page and API it touches returned 200 and no old-video text remained"
     },
     {
       "id": "UX-10",
@@ -149,7 +194,12 @@
       "backendGap": "🗄️ /broll reads hardcoded numbers instead of your live script + shotlist, and /previs saves notes only in browser memory.",
       "fix": "🛠️ Calculate /broll counts from your live script and shotlist, and save /previs notes to the server.",
       "effort": "Quick",
-      "telemetryKey": "script"
+      "telemetryKey": "script",
+      "round": 1,
+      "status": "done",
+      "closedIn": "v0.7.62",
+      "shippedIn": "v0.7.53",
+      "verified": "2026-12-19 · live Fly smoke test: every page and API it touches returned 200 and no old-video text remained"
     },
     {
       "id": "UX-11",
@@ -164,7 +214,12 @@
       "backendGap": "🗄️ /avatar never talks to the server at all.",
       "fix": "🛠️ Save /avatar clip status on the server and list finished clips inside /generations.",
       "effort": "Quick",
-      "telemetryKey": "cost"
+      "telemetryKey": "cost",
+      "round": 1,
+      "status": "done",
+      "closedIn": "v0.7.62",
+      "shippedIn": "v0.7.53",
+      "verified": "2026-12-19 · live Fly smoke test: every page and API it touches returned 200 and no old-video text remained"
     },
     {
       "id": "UX-12",
@@ -179,7 +234,12 @@
       "backendGap": "🗄️ The server saves shoot-day takes (/production), but doesn't save /studio, /storyboard, or /format layouts yet.",
       "fix": "🛠️ Back up your studio layout, storyboard notes, and format sketches to the server automatically.",
       "effort": "Medium",
-      "telemetryKey": "workflow"
+      "telemetryKey": "workflow",
+      "round": 1,
+      "status": "done",
+      "closedIn": "v0.7.62",
+      "shippedIn": "v0.7.53",
+      "verified": "2026-12-19 · live Fly smoke test: every page and API it touches returned 200 and no old-video text remained"
     },
     {
       "id": "UX-13",
@@ -194,7 +254,12 @@
       "backendGap": "🗄️ Only /feedback and /frames save notes on the server; /review and /critic edits stay trapped in one browser.",
       "fix": "🛠️ Merge /review notes and /critic fixes into one server-saved iteration queue linked to each render version, and remove old template names.",
       "effort": "Deep",
-      "telemetryKey": "recommendations"
+      "telemetryKey": "recommendations",
+      "round": 1,
+      "status": "done",
+      "closedIn": "v0.7.62",
+      "shippedIn": "v0.7.53",
+      "verified": "2026-12-19 · live Fly smoke test: every page and API it touches returned 200 and no old-video text remained"
     },
     {
       "id": "UX-14",
@@ -209,7 +274,12 @@
       "backendGap": "🗄️ Neither page asks the server for your current renders or live script version.",
       "fix": "🛠️ Connect /player to the latest render list and update /ai-studio-feedback to show your real script version and scene count.",
       "effort": "Quick",
-      "telemetryKey": "script"
+      "telemetryKey": "script",
+      "round": 1,
+      "status": "done",
+      "closedIn": "v0.7.62",
+      "shippedIn": "v0.7.53",
+      "verified": "2026-12-19 · live Fly smoke test: every page and API it touches returned 200 and no old-video text remained"
     },
     {
       "id": "UX-15",
@@ -224,7 +294,12 @@
       "backendGap": "🗄️ The server already knows which MP4 renders exist, but /frames doesn't show them when the frames list is empty.",
       "fix": "🛠️ When /frames is empty, show any existing MP4 renders with a copyable 'Extract frames now' command.",
       "effort": "Quick",
-      "telemetryKey": "workflow"
+      "telemetryKey": "workflow",
+      "round": 1,
+      "status": "done",
+      "closedIn": "v0.7.62",
+      "shippedIn": "v0.7.53",
+      "verified": "2026-12-19 · live Fly smoke test: every page and API it touches returned 200 and no old-video text remained"
     },
     {
       "id": "UX-16",
@@ -239,7 +314,12 @@
       "backendGap": "🗄️ The server tracks each check separately, with no shared Publish Readiness bar.",
       "fix": "🛠️ Add one live Launch Readiness bar at the top of /videos, /short, and /pinned-comment showing all G3 & launch gates.",
       "effort": "Medium",
-      "telemetryKey": "business"
+      "telemetryKey": "business",
+      "round": 1,
+      "status": "done",
+      "closedIn": "v0.7.62",
+      "shippedIn": "v0.7.53",
+      "verified": "2026-12-19 · live Fly smoke test: every page and API it touches returned 200 and no old-video text remained"
     },
     {
       "id": "UX-17",
@@ -254,7 +334,12 @@
       "backendGap": "🗄️ /retro doesn't read /cost totals, and /ads-runbook has no server save.",
       "fix": "🛠️ Show total cost + cost-per-view inside /retro and save /ads-runbook checkmarks on the server.",
       "effort": "Quick",
-      "telemetryKey": "cost"
+      "telemetryKey": "cost",
+      "round": 1,
+      "status": "done",
+      "closedIn": "v0.7.62",
+      "shippedIn": "v0.7.53",
+      "verified": "2026-12-19 · live Fly smoke test: every page and API it touches returned 200 and no old-video text remained"
     },
     {
       "id": "UX-18",
@@ -269,7 +354,12 @@
       "backendGap": "🗄️ critic.js never asks the server for real progress across your scripts, costs, sign-offs, or feedback.",
       "fix": "🛠️ Have the server calculate real page readiness from your actual saved data and show live gaps.",
       "effort": "Medium",
-      "telemetryKey": "script"
+      "telemetryKey": "script",
+      "round": 1,
+      "status": "done",
+      "closedIn": "v0.7.62",
+      "shippedIn": "v0.7.53",
+      "verified": "2026-12-19 · live Fly smoke test: every page and API it touches returned 200 and no old-video text remained"
     },
     {
       "id": "UX-19",
@@ -284,7 +374,12 @@
       "backendGap": "🗄️ Even though /menu saves your chosen group, the menu bar code ignores cross-group moves and puts items back in their hardcoded groups.",
       "fix": "🛠️ Split Producer Controls from Setup/Reference docs, and update the menu bar so items moved between groups stay moved.",
       "effort": "Medium",
-      "telemetryKey": "menu"
+      "telemetryKey": "menu",
+      "round": 1,
+      "status": "done",
+      "closedIn": "v0.7.62",
+      "shippedIn": "v0.7.53",
+      "verified": "2026-12-19 · live Fly smoke test: every page and API it touches returned 200 and no old-video text remained"
     },
     {
       "id": "UX-20",
@@ -299,7 +394,182 @@
       "backendGap": "🗄️ Several Spec & Ops pages read static text instead of your live script, live cost ledger, and whether you're viewing Mac vs Fly.io.",
       "fix": "🛠️ Wire /sanity to live script & renders, fix /tools & /workflow text, badge Fly vs Mac checks on /prerequisites, add a TOC to /spec, and roll AI generation costs into /cost.",
       "effort": "Medium",
-      "telemetryKey": "tools"
+      "telemetryKey": "tools",
+      "round": 1,
+      "status": "done",
+      "closedIn": "v0.7.62",
+      "shippedIn": "v0.7.53",
+      "verified": "2026-12-19 · live Fly smoke test: every page and API it touches returned 200 and no old-video text remained"
+    },
+    {
+      "id": "UX-21",
+      "priority": "P1",
+      "group": "Spec & Ops",
+      "area": "Workflow & Iteration",
+      "page": "/ux-audit",
+      "title": "🤝 Send any audit item straight to the Co-Producer",
+      "rationale": "💡 The Co-Producer's job is to keep the momentum. Today you copy feedback from /ux-audit and paste it into chat by hand, which is the slow step.",
+      "uiIssue": "👀 /ux-audit only offers 'Copy feedback' and 'Push to Kanban'. The Co-Producer panel on the right doesn't know which audit items you picked.",
+      "businessImpact": "💰 Every copy-paste hand-off costs minutes and loses notes; doing it inside the workspace keeps fixes moving between sessions.",
+      "backendGap": "🗄️ store.uxAudit and store.coproducer are not linked: the Co-Producer Stage tab and chat prompt never see selected audit items.",
+      "fix": "🛠️ Add a '🤝 Ask Co-Producer' button per selected item that opens the panel's Chat with the item prefilled (window.CoProducer.open('chat')), and list open audit items on the Stage tab.",
+      "effort": "Quick",
+      "telemetryKey": "kanban",
+      "round": 2,
+      "status": "open"
+    },
+    {
+      "id": "UX-22",
+      "priority": "P1",
+      "group": "Spec & Ops",
+      "area": "Business Layer",
+      "page": "/coproducer",
+      "title": "🎓 Turn Co-Producer Learn answers into a visible maturity score",
+      "rationale": "💡 The Co-Producer's objective is to improve maturity while producing the video. If progress on the subject and on production craft isn't measured, you can't see it grow.",
+      "uiIssue": "👀 Learn answers (subject + production tracks) are saved, but nothing outside the panel shows how many you finished.",
+      "businessImpact": "💰 A maturity number makes the learning visible on Home and in the retro, so the next video can start from a higher level.",
+      "backendGap": "🗄️ store.coproducer.learn has no rollup endpoint and isn't part of /api/business-health or /api/readiness.",
+      "fix": "🛠️ Add a Learn rollup (subject %, production %, per stage) to /api/business-health, show it on Home, /workflow and /coproducer, and log it in /retro.",
+      "effort": "Quick",
+      "telemetryKey": "workflow",
+      "round": 2,
+      "status": "open"
+    },
+    {
+      "id": "UX-23",
+      "priority": "P1",
+      "group": "Plan & Script",
+      "area": "Business Layer",
+      "page": "/script",
+      "title": "⏱️ Make the chosen delivery format drive the script length target",
+      "rationale": "💡 You asked to pick the format (Short, 3, 6, 12 or 45 minutes). That choice should tell you at a glance whether the script is too long or too short.",
+      "uiIssue": "👀 /strategy saves the format, but /script, /okr and /shotlist don't compare the live word count with that target.",
+      "businessImpact": "💰 A script that overshoots its format costs more VO, render time and opportunity cost, and loses retention.",
+      "backendGap": "🗄️ store.delivery is read only by the format card; the script word count (~150 words per minute) is never checked against it.",
+      "fix": "🛠️ Show 'words now vs target for the chosen format' (green/amber/red) on /script, /okr and the Business Health card, and scale /shotlist and /cost estimates with it.",
+      "effort": "Quick",
+      "telemetryKey": "script",
+      "round": 2,
+      "status": "open"
+    },
+    {
+      "id": "UX-24",
+      "priority": "P1",
+      "group": "Spec & Ops",
+      "area": "Workflow & Iteration",
+      "page": "all pages",
+      "title": "🔒 Show a live 'Before this page' strip on every page",
+      "rationale": "💡 You asked every page to say which pages it depends on. A tooltip says it; a live strip shows whether those pages are actually done.",
+      "uiIssue": "👀 The dependency help in nav.js is static text, so a page looks usable even when its upstream page isn't finished.",
+      "businessImpact": "💰 Working on a page whose inputs aren't ready causes rework (e.g. previs before the script is approved).",
+      "backendGap": "🗄️ HELP in nav.js isn't connected to /api/readiness or /api/workflow, so it can't say done or not done.",
+      "fix": "🛠️ Render a small strip under each page title: each upstream page with ✅/⏳ from /api/readiness plus the one action needed to move on.",
+      "effort": "Medium",
+      "telemetryKey": "workflow",
+      "round": 2,
+      "status": "open"
+    },
+    {
+      "id": "UX-25",
+      "priority": "P1",
+      "group": "Video & Review",
+      "area": "Backend State",
+      "page": "/review, /okr, /script, /shotlist",
+      "title": "💾 Retire the leftover browser-only copies on 9 pages",
+      "rationale": "💡 Round 1 moved the main data to the server, but 9 pages still keep a second copy in the browser. Two copies can disagree when you switch from the Mac to the Fly site.",
+      "uiIssue": "👀 The live scan still marks /ads-runbook, /avatar, /critic, /format, /okr, /review, /script, /shotlist and /storyboard as 'Mixed (API + localStorage)'.",
+      "businessImpact": "💰 Notes that look saved on one computer but not the other erode trust and cost re-work before sign-off.",
+      "backendGap": "🗄️ Old localStorage keys (e.g. dp-review-notes-v1, REF_NOTE_KEY, NOTE_KEY) are still read as fallbacks.",
+      "fix": "🛠️ One-time migrate any leftover browser value into the server store on load, then stop reading and writing the browser key; the scan should show 'Server API' for all 9.",
+      "effort": "Medium",
+      "telemetryKey": "feedback",
+      "round": 2,
+      "status": "open"
+    },
+    {
+      "id": "UX-26",
+      "priority": "P0",
+      "group": "Shoot & Previs",
+      "area": "Backend State",
+      "page": "/production, /prompter",
+      "title": "🎬 Save shoot-day takes and prompter settings on the server",
+      "rationale": "💡 On shoot day you may move between the Mac, an iPad prompter and the Fly site. Takes and prompter speed should follow you.",
+      "uiIssue": "👀 /production keeps takes in a LOCAL browser key and /prompter keeps speed/size in the browser only.",
+      "businessImpact": "💰 Losing take notes on shoot day means re-shooting or guessing which take was good, the most expensive kind of rework.",
+      "backendGap": "🗄️ /api/production exists, but the browser key is still the source for some fields and /prompter has no server state.",
+      "fix": "🛠️ Store takes fully through /api/production and prompter settings through /api/layouts?kind=prompter; show the save status pill on both pages.",
+      "effort": "Quick",
+      "telemetryKey": "script",
+      "round": 2,
+      "status": "open"
+    },
+    {
+      "id": "UX-27",
+      "priority": "P2",
+      "group": "Spec & Ops",
+      "area": "Legacy Drift",
+      "page": "/workflow",
+      "title": "📦 Ship the workflow diagram library with the site (no CDN)",
+      "rationale": "💡 The workspace promises zero dependencies, but /workflow still downloads Mermaid from a CDN, so the diagram breaks offline or when the CDN is slow.",
+      "uiIssue": "👀 The live scan flags /workflow as the only page with a CDN dependency (cdn.jsdelivr.net mermaid@11).",
+      "businessImpact": "💰 A blank workflow diagram on a train or a flaky network stops you seeing the next step.",
+      "backendGap": "🗄️ No local copy of mermaid in public/assets; the version is floating (@11).",
+      "fix": "🛠️ Vendor a pinned Mermaid build under public/assets (or draw the 8 stages with plain HTML/CSS) and drop the CDN import.",
+      "effort": "Quick",
+      "telemetryKey": "workflow",
+      "round": 2,
+      "status": "open"
+    },
+    {
+      "id": "UX-28",
+      "priority": "P1",
+      "group": "Publish",
+      "area": "Business Layer",
+      "page": "/ads",
+      "title": "📣 Turn the 10 failing ad-readiness checks into a to-do list",
+      "rationale": "💡 Ad readiness is 4 of 14 right now. A number alone doesn't say what to do next.",
+      "uiIssue": "👀 /ads shows the readiness score, but the failing checks aren't listed with an owner and a link to the page that fixes them.",
+      "businessImpact": "💰 The £3.90 ad test can't start until all checks pass; every unclear blocker delays the first paid views.",
+      "backendGap": "🗄️ The readiness checks are computed but not exposed as actionable items to Launch Readiness or Kanban.",
+      "fix": "🛠️ List each failing check with owner (you or Claude), the fixing page link and a 'Push to Kanban' button; feed the count into Launch Readiness.",
+      "effort": "Quick",
+      "telemetryKey": "business",
+      "round": 2,
+      "status": "open"
+    },
+    {
+      "id": "UX-29",
+      "priority": "P1",
+      "group": "Spec & Ops",
+      "area": "Workflow & Iteration",
+      "page": "/ux-audit, /kanban",
+      "title": "🔁 Keep audit rounds and Kanban in sync automatically",
+      "rationale": "💡 Closing round 1 took a manual pass. Marking an item done in one place should close it everywhere.",
+      "uiIssue": "👀 /ux-audit and /kanban track the same work separately: a 🏁 Done on the audit doesn't move its card, and vice versa.",
+      "businessImpact": "💰 Out-of-sync boards make you re-check finished work, which slows each round.",
+      "backendGap": "🗄️ Kanban cards pushed from /ux-audit carry no auditId, so neither side can find the other.",
+      "fix": "🛠️ Store auditId on pushed cards; when either side reaches done, update the other forward-only; open /ux-audit on the newest open round.",
+      "effort": "Quick",
+      "telemetryKey": "kanban",
+      "round": 2,
+      "status": "open"
+    },
+    {
+      "id": "UX-30",
+      "priority": "P1",
+      "group": "Spec & Ops",
+      "area": "Spec Menu UI",
+      "page": "/menu",
+      "title": "🧩 Mark optional pages per video so they don't drag scores down",
+      "rationale": "💡 You said /avatar and /studio are optional and not used in every video. Optional pages shouldn't lower readiness or clutter the menu.",
+      "uiIssue": "👀 Optional pages are labelled, but they still count in readiness/menu badges and always show in the menu.",
+      "businessImpact": "💰 Fake-red scores from unused pages hide the real blockers.",
+      "backendGap": "🗄️ No per-video 'skip this page' setting in the store; readiness counts every page.",
+      "fix": "🛠️ Add an 'Used in this video' toggle on /menu for optional pages (/avatar, /studio, /short, /canva); skipped pages leave readiness and fold into a 'More' group.",
+      "effort": "Quick",
+      "telemetryKey": "workflow",
+      "round": 2,
+      "status": "open"
     }
   ]
 }
