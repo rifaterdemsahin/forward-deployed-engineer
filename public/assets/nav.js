@@ -113,6 +113,36 @@
 
   window.DUET_NAV = { groups };
 
+  // ---- Ⓞ Optional pages (spec §16.11, v0.7.92): a badge in both menus and on the page itself ----
+  // The list comes from GET /api/optional-pages (server OPTIONAL_PAGES); this copy only avoids a flash before it loads.
+  const optionalKeys = new Set(['avatar', 'studio', 'short', 'canva', 'animatic-render']);
+  const optBadge = (k) => (optionalKeys.has(k) ? '<span class="opt-badge" title="Optional page: not every video needs it. Use or skip it per video on /menu.">O</span>' : '');
+  function paintOptional(skipped) {
+    document.querySelectorAll('#nav .nav-menu a[data-key], #sideNav .side-item-row > a[data-key]').forEach((a) => {
+      const want = optionalKeys.has(a.dataset.key);
+      const has = a.querySelector('.opt-badge');
+      if (want && !has) a.insertAdjacentHTML('beforeend', optBadge(a.dataset.key));
+      if (!want && has) has.remove();
+    });
+    const h1 = document.querySelector('main h1');
+    const old = document.getElementById('optBanner');
+    if (!optionalKeys.has(page) || !h1) { if (old) old.remove(); return; }
+    const used = !(skipped || {})[page];
+    const html = `<div id="optBanner" class="opt-banner"><span class="opt-badge big">O</span><span><b>Optional page.</b> Not every video needs it. ${used ? 'This video uses it.' : 'Skipped for this video: it is hidden from the menu.'}</span><button type="button" class="btn" id="optToggle">${used ? '⏭️ Skip it for this video' : '✅ Use it in this video'}</button><a class="stat" href="/menu#optionalPages">All optional pages</a></div>`;
+    if (old) old.outerHTML = html; else h1.insertAdjacentHTML('afterend', html);
+    document.getElementById('optToggle').addEventListener('click', async (e) => {
+      e.target.disabled = true;
+      const r = await fetch('/api/optional-pages', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key: page, used: !used }) }).catch(() => null);
+      const out = r && r.ok ? await r.json() : null;
+      if (out) paintOptional(out.skipped); else e.target.disabled = false;
+    });
+  }
+  fetch('/api/optional-pages', { cache: 'no-store' }).then((r) => r.json()).then((d) => {
+    if (Array.isArray(d.pages)) { optionalKeys.clear(); d.pages.forEach((p) => optionalKeys.add(p.key)); }
+    paintOptional(d.skipped || {});
+  }).catch(() => paintOptional({}));
+  window.DuetOptional = { keys: optionalKeys, paint: paintOptional };
+
   let page = document.body.dataset.page || 'index';
   if (page === 'script' && new URLSearchParams(location.search).get('view') === 'play') {
     page = 'screenplay';
@@ -123,7 +153,7 @@
   const groupHtml = groups.map((g) => {
     const isActiveGroup = g.items.some((i) => i.key === page);
     const itemsHtml = g.items
-      .map((l) => `<a href="${l.href}" data-key="${l.key}" class="${l.key === page ? 'active' : ''}"${l.external ? ' target="_blank" rel="noopener"' : ''}><span class="nav-label">${l.label}</span></a>`)
+      .map((l) => `<a href="${l.href}" data-key="${l.key}" class="${l.key === page ? 'active' : ''}"${l.external ? ' target="_blank" rel="noopener"' : ''}><span class="nav-label">${l.label}</span>${optBadge(l.key)}</a>`)
       .join('');
     return `
       <div class="nav-group" data-group="${g.id}">
@@ -368,7 +398,7 @@
           <div class="side-items">${g.items.map((l) => {
             const st = menuStates[l.key] || '';
             const hideBtn = l.key === 'menu' ? '' : `<button type="button" class="side-hide" data-hide-key="${l.key}" aria-label="Hide ${l.label}" title="Hide from menu (unhide anytime at bottom or on /menu)">👁️</button>`;
-            return `<div class="side-item-row" data-key="${l.key}" draggable="true"><span class="side-drag" title="Drag to reorder in menu" aria-hidden="true">⠿</span><button type="button" class="side-state${st === 'done' ? ' done' : ''}" data-state-key="${l.key}" aria-label="Toggle status for ${l.label}" title="State: 😴 untouched → ⏳ in progress → ✅ done (click to cycle)">${stateIcon(st)}</button><a href="${l.href}" data-key="${l.key}" class="${l.key === page ? 'active' : ''}"${l.external ? ' target="_blank" rel="noopener"' : ''}>${l.label}</a>${hideBtn}</div>`;
+            return `<div class="side-item-row" data-key="${l.key}" draggable="true"><span class="side-drag" title="Drag to reorder in menu" aria-hidden="true">⠿</span><button type="button" class="side-state${st === 'done' ? ' done' : ''}" data-state-key="${l.key}" aria-label="Toggle status for ${l.label}" title="State: 😴 untouched → ⏳ in progress → ✅ done (click to cycle)">${stateIcon(st)}</button><a href="${l.href}" data-key="${l.key}" class="${l.key === page ? 'active' : ''}"${l.external ? ' target="_blank" rel="noopener"' : ''}>${l.label}${optBadge(l.key)}</a>${hideBtn}</div>`;
           }).join('')}</div>
         </div>`;
       }).join('')}<div class="side-save-msg" id="sideSaveMsg" aria-live="polite"></div><div class="side-footer" id="sideFooter"><button type="button" class="side-unhide" id="sideUnhideAll">👁️ Show hidden items (<span id="sideHiddenCount">0</span>)</button></div></nav>`;

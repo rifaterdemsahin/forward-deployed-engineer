@@ -517,6 +517,24 @@
       "prs": [
         35
       ]
+    },
+    {
+      "id": "FDE58",
+      "title": "Ⓞ O badge + Skip/Use banner on optional pages",
+      "status": "done",
+      "owner": "claude",
+      "note": "Studio, Avatar, Short, Canva marked in both menus and on the page.",
+      "prs": [
+        36
+      ]
+    },
+    {
+      "id": "FDE59",
+      "title": "Ⓞ Pick which other pages become optional",
+      "status": "todo",
+      "owner": "erdem",
+      "note": "Claude's suggestions are in the project thread; once picked, add the keys to OPTIONAL_PAGES.",
+      "prs": []
     }
   ]
 }

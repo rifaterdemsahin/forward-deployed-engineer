@@ -238,3 +238,10 @@ body.side-closed #duetFbDock, body.side-closed .bell-toast { left: 62px !importa
 .flow-bar .flow-rel { flex: 1 1 100%; }
 @media print { .flow-bar { display: none !important; } }
 body.focus .flow-bar { display: none; }
+
+/* Ⓞ Optional pages (spec §16.11): badge in the menus and a banner under the page title */
+.opt-badge { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; margin-left: 6px; border: 1.5px solid var(--muted); border-radius: 50%; font-size: 10px; font-weight: 800; line-height: 1; color: var(--muted); vertical-align: middle; flex: none; }
+.opt-badge.big { width: 26px; height: 26px; font-size: 14px; margin: 0; border-color: var(--brand); color: var(--brand); }
+.opt-banner { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 14px; padding: 8px 12px; border: 1px dashed var(--line); border-radius: 10px; background: var(--panel); font-size: 13.5px; }
+.opt-banner .btn { padding: 3px 10px; font-size: 12.5px; }
+@media print { .opt-banner .btn { display: none; } }
