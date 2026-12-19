@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.90 · 📼 Media takes any file, with a viewer for each type (§16.15)
+
+- 📦 `/media` now keeps any kind of file, including HTML pages and SVG drawings. Files with no viewer (Office, zips, project files…) are kept for download.
+- 🌐 HTML pages open and run on the page, sealed off from the site: they can't read this site's data or your sign-ins.
+- 🔍 A viewer for each type: video and audio with speed and loop, image zoom, PDF, HTML page and its source, SVG, markdown read view, CSV as a table, JSON pretty-printed, subtitles as a cue list, and code with line numbers.
+- 📌 Kanban: FDE56 done.
+
 ## 0.7.89 · 📼 Media page linked to the script (§16.15)
 
 - 📼 New page `/media` in 🎥 Shoot & Previs, after 💫 Animations: upload any kind of file the video uses (video, audio, images, PDF, subtitles and notes, Word/PowerPoint/Excel), many at once with a progress bar each, up to 200 MB a file.
