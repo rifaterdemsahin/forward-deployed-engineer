@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.86 · 💫 Animations page with pick (§16.14)
+
+- 💫 New page `/animations` in 🎥 Shoot & Previs, after 🖌️ Graphics fit: how each graphic of the video moves.
+- 🎨 12 animation styles (fade, rise, pop, wipe, loop build, strike-through, highlight, spotlight, lower third, push-in, and two to skip), each with why it fits and the plan move it becomes. ✅ **Pick** the ones you want; the dropdowns then offer only those.
+- 🎬 Every draft graphic in script order with its line from the script: choose its style, press ▶ to watch its parts build in order, ▶ Play all, and ✅ **Select to use**. Filter to selected, or to graphics you selected on `/graphics`.
+- 🔗 `/api/selected` now also lists the selected animations and picked styles for the animation plan and render.
+- 📌 Kanban: FDE51 done; FDE47 (rebuild the animation plan) now builds from this selection.
+
 ## 0.7.85 · ✅ Selected to use on emojis and graphics (§16.13, §16.2)
 
 - ✅ `/graphics`: every script line's graphic has a **Select to use** button. Filter to ✅ Only selected, or ✅ Select all shown. A tile counts them and 📋 Markdown lists them first.

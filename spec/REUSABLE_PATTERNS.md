@@ -265,6 +265,14 @@ Reuse: copy `public/notes.html`, register `notes` in CLEAN_PAGES/nav/critic, sta
 | Selected | `GET /api/selected` in `server.mjs` | ✅ Selected to use: emojis with `use: true` + beats in `selected`; read this from the animation plan, slides and render instead of the raw page state. |
 | State | `/api/layouts?kind=graphics` (`LAYOUT_KINDS`) | `{verdicts:{typeId:use|maybe|skip}, notes:{typeId:text}, selected:{"<scene>|<cue>":true}}`; scored by `/api/readiness`. |
 
+## Animations with pick (v0.7.86, MASTER_SPEC §16.14)
+
+| Part | Files | Contract / how to reuse |
+|---|---|---|
+| Page | `public/animations.html` (🎥 Shoot & Previs → 💫 Animations) | Motion rules, style catalogue with ✅ Pick, one row per draft SVG with style dropdown, ▶ Play (inline SVG, `g.build` parts in `data-step` order via Web Animations), ✅ Select to use, filters, 📋 Markdown. |
+| Data | `public/data/animations.json` | `{rules, styles:[{id,emoji,name,fx,verdict,how,why}], byGraphicType:{graphicsType: styleId}}`. |
+| State | `/api/layouts?kind=animations` | `{styles:{id:true}, beats:{"<scene>|<cue>":{style, selected}}}`; `GET /api/selected` adds `animations` + `styles`. |
+
 ## Co-Producer panel + persistent E2B sandbox (v0.7.56, Fly cloud mode v0.7.60, MASTER_SPEC §29)
 
 | Part | Files | Contract / how to reuse |

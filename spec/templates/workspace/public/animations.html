@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>💫 Animations · {{VIDEO_TITLE}} video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0 0 14px; }
+    .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+    .tile .n { font-size: 26px; font-weight: 800; line-height: 1.1; }
+    .tile .l { font-size: 12px; color: var(--muted); }
+    .rules { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 6px 14px; font-size: 13.5px; }
+    .styles { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+    .st { background: var(--bg); border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+    .st.use { border-left-color: var(--ok); } .st.maybe { border-left-color: var(--brand); } .st.skip { border-left-color: var(--bad); opacity: .8; }
+    .st.picked { background: color-mix(in srgb, var(--ok) 8%, var(--bg)); }
+    .st h3 { margin: 0 0 4px; font-size: 15px; }
+    .st p { margin: 0 0 6px; font-size: 12.5px; }
+    .st .how { color: var(--muted); }
+    .pick { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 999px; padding: 2px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+    .pick.on { background: var(--ok); border-color: var(--ok); color: #111; font-weight: 800; }
+    .scene { border-top: 1px solid var(--line); padding: 10px 0; } .scene:first-child { border-top: 0; }
+    .scene h3 { margin: 0 0 6px; font-size: 15px; }
+    .an { display: grid; grid-template-columns: 360px 1fr; gap: 14px; padding: 8px; border-radius: 10px; margin: 6px 0; }
+    .an.sel { background: color-mix(in srgb, var(--ok) 8%, transparent); }
+    .stage { width: 360px; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--bg); position: relative; }
+    .stage svg { width: 100%; height: 100%; display: block; }
+    .an .cue { color: var(--muted); font-style: italic; font-size: 13px; }
+    .an .cue b { color: var(--text); font-style: normal; }
+    .an select { width: auto; max-width: 320px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; font: inherit; font-size: 13px; }
+    .an .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 6px 0; font-size: 13px; }
+    .sref { font-size: 12px; font-weight: 700; text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 0 7px; }
+    @media (max-width: 760px) { .an { grid-template-columns: 1fr; } .stage { width: 100%; } }
+  </style>
+</head>
+<body data-page="animations">
+  <div id="nav"></div>
+  <main>
+    <h1>💫 Animations</h1>
+    <p class="lead">How each graphic of this video moves. Pick the animation styles you like, then for each draft graphic from <a href="/graphics">/graphics</a> choose its style, press ▶ to watch it build on its cue words, and mark it ✅ <b>Selected to use</b>. Only what you select goes to the animation plan and render (<code>/api/selected</code>).</p>
+
+    <div class="tiles" id="tiles"></div>
+
+    <section class="card" data-fb-section="📏 Motion rules">
+      <h2>📏 Motion rules</h2>
+      <ul class="rules" id="rules"></ul>
+    </section>
+
+    <section class="card" data-fb-section="🎨 Animation styles">
+      <div class="toolbar" style="margin:0 0 8px">
+        <h2 style="margin:0;flex:1">🎨 Animation styles</h2>
+        <span id="status"></span>
+      </div>
+      <p class="stat" style="margin:0 0 8px">Green = ✅ fits this video, amber = 🤔 try it, red = ⛔ skip (AI suggestion). ✅ <b>Pick</b> the styles you want; only picked styles appear in the graphic dropdowns below (all styles show until you pick one).</p>
+      <div class="styles" id="styles"><span class="stat">Loading…</span></div>
+    </section>
+
+    <section class="card" data-fb-section="🎬 Graphics in motion">
+      <div class="toolbar" style="margin:0 0 8px">
+        <h2 style="margin:0;flex:1">🎬 Each graphic in motion</h2>
+        <label class="stat"><input type="checkbox" id="onlySel"> ✅ Only selected</label>
+        <label class="stat"><input type="checkbox" id="onlyGfx"> 🖌️ Only graphics selected on /graphics</label>
+        <button class="btn" type="button" id="playAll">▶ Play all shown</button>
+        <button class="btn" type="button" id="copyMd">📋 Markdown</button>
+      </div>
+      <p class="stat">One row per draft SVG, in script order. Each part of the drawing (<code>&lt;g class="build"&gt;</code>) arrives in step order with the chosen style; in the video it arrives on its cue word (📜 links to the line on <a href="/script">/script</a>).</p>
+      <div id="scenes"><span class="stat">Loading…</span></div>
+    </section>
+  </main>
+  <footer>Styles in <code>public/data/animations.json</code>; drafts from <code>/video/assets/graphics/draft/</code> (<code>tools/graphics/draft-svgs.mjs</code>); your picks in <code>/api/layouts?kind=animations</code>; selected list in <code>/api/selected</code>. Spec §16.14.</footer>
+
+  <script src="/assets/save-status.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const V = { use: '✅', maybe: '🤔', skip: '⛔' };
+    let A = { rules: [], styles: [], byGraphicType: {} }, G = { beats: [], types: [] }, scenes = [], gfxSel = {};
+    let picks = { styles: {}, beats: {} };
+    const svgCache = {};
+    const keyOf = (b) => `${b.scene}|${b.cue}`;
+    const styleById = (id) => A.styles.find((s) => s.id === id);
+    const styleOf = (b) => (picks.beats[keyOf(b)] && picks.beats[keyOf(b)].style) || A.byGraphicType[b.type] || 'build-fade';
+    const isSel = (b) => !!(picks.beats[keyOf(b)] && picks.beats[keyOf(b)].selected);
+    const beats = () => G.beats.filter((b) => b.svg);
+    const sentenceOf = (b) => {
+      const sc = scenes.find((x) => x.id === b.scene); if (!sc) return '';
+      return ((String(sc.vo || '').match(/[^.!?]+[.!?]*/g) || []).find((t) => t.toLowerCase().includes(b.cue.toLowerCase())) || '').trim();
+    };
+
+    // ---------- save (server only, spec §16.11) ----------
+    const pill = SaveStatus.pill($('status'));
+    let saveTimer = null;
+    function save() {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
+        const saved = await SaveStatus.quiet({
+          save: () => fetch('/api/layouts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'animations', data: picks }) }),
+          verify: async (s) => (await (await fetch('/api/layouts?kind=animations')).json()).updatedAt === s.updatedAt,
+        });
+        if (saved) pill.saved(`animations · ${beats().filter(isSel).length} selected`); else pill.failed();
+      }, 500);
+    }
+
+    // ---------- preview: play the SVG's build groups in step order with a style ----------
+    const KF = {
+      'build-fade': [{ opacity: 0 }, { opacity: 1 }],
+      'build-rise': [{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }],
+      'build-pop': [{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'scale(1.04)', offset: 0.7 }, { opacity: 1, transform: 'scale(1)' }],
+      'build-loop': [{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'scale(1)' }],
+      'build-wipe': [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }],
+      'lower-third': [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }],
+      'strike': [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }],
+      'highlight': [{ opacity: 0 }, { opacity: 1, filter: 'drop-shadow(0 0 14px #f59e0b)' }, { opacity: 1, filter: 'none' }],
+      'spotlight': [{ opacity: 0 }, { opacity: 1 }],
+      'push-in': [{ opacity: 0 }, { opacity: 1 }],
+      'type-on': [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }],
+      'spin-zoom': [{ opacity: 0, transform: 'rotate(-180deg) scale(.2)' }, { opacity: 1, transform: 'none' }],
+    };
+    const DUR = { 'build-wipe': 600, 'lower-third': 600, 'build-rise': 450, 'build-pop': 350, 'strike': 400, 'type-on': 1200, 'spin-zoom': 700 };
+    async function loadSvg(id) {
+      if (!svgCache[id]) svgCache[id] = fetch(`/video/assets/graphics/draft/${encodeURIComponent(id)}.svg?v={{APP_VERSION}}`).then((r) => (r.ok ? r.text() : ''));
+      return svgCache[id];
+    }
+    async function mount(stage, id) {
+      const txt = await loadSvg(id);
+      const doc = new DOMParser().parseFromString(txt, 'image/svg+xml');
+      const svg = doc.documentElement;
+      if (!svg || svg.nodeName !== 'svg') { stage.textContent = '⚠️ draft missing'; return null; }
+      svg.querySelectorAll('script, foreignObject').forEach((n) => n.remove()); // drafts are ours, but keep the preview inert
+      stage.replaceChildren(document.importNode(svg, true));
+      return stage.querySelector('svg');
+    }
+    async function play(row) {
+      const b = beats().find((x) => keyOf(x) === row.dataset.key); if (!b) return;
+      const svg = await mount(row.querySelector('.stage'), b.svg); if (!svg) return;
+      const style = styleOf(b);
+      const parts = [...svg.querySelectorAll('g.build')].sort((x, y) => (+x.dataset.step || 0) - (+y.dataset.step || 0));
+      parts.forEach((g) => { g.style.opacity = '0'; g.style.transformBox = 'fill-box'; g.style.transformOrigin = 'center'; });
+      if (style === 'push-in') svg.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }], { duration: 400 + parts.length * 700 + 1200, fill: 'forwards', easing: 'ease-out' });
+      const steps = [...new Set(parts.map((g) => +g.dataset.step || 0))];
+      for (const st of steps) {
+        const group = parts.filter((g) => (+g.dataset.step || 0) === st);
+        const last = st === steps[steps.length - 1];
+        const s = style === 'strike' && !last ? 'build-fade' : style;
+        if (style === 'spotlight') parts.forEach((g) => { if (g.style.opacity === '1' && !group.includes(g)) g.animate([{ opacity: 1 }, { opacity: 0.4 }], { duration: 300, fill: 'forwards' }); });
+        group.forEach((g) => { g.style.opacity = ''; g.animate(KF[s] || KF['build-fade'], { duration: DUR[s] || 400, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'both' }); });
+        await new Promise((r) => setTimeout(r, 700));
+      }
+    }
+
+    // ---------- paint ----------
+    function paintTiles() {
+      $('tiles').innerHTML = [
+        [A.styles.length, '🎨 styles'],
+        [Object.keys(picks.styles).length, '✅ styles picked'],
+        [beats().length, '✏️ draft graphics'],
+        [beats().filter(isSel).length, '✅ animations selected'],
+      ].map(([n, l]) => `<div class="tile"><div class="n">${n}</div><div class="l">${l}</div></div>`).join('');
+    }
+    function paintStyles() {
+      $('styles').innerHTML = A.styles.map((s) => {
+        const used = beats().filter((b) => styleOf(b) === s.id).length;
+        return `<div class="st ${esc(s.verdict)}${picks.styles[s.id] ? ' picked' : ''}" data-id="${esc(s.id)}">
+          <h3>${esc(s.emoji)} ${esc(s.name)} <span class="stat">${V[s.verdict] || ''}</span></h3>
+          <p>${esc(s.why)}</p>
+          ${s.how ? `<p class="how">⚙️ ${esc(s.how)} · plan fx <code>${esc(s.fx)}</code></p>` : ''}
+          <button type="button" class="pick${picks.styles[s.id] ? ' on' : ''}">${picks.styles[s.id] ? '✅ Picked' : '☐ Pick'}</button> <span class="stat">used by ${used} graphic(s)</span>
+        </div>`;
+      }).join('');
+    }
+    function styleOptions(cur) {
+      const picked = A.styles.filter((s) => picks.styles[s.id]);
+      const list = picked.length ? picked : A.styles;
+      const all = list.some((s) => s.id === cur) ? list : [...list, styleById(cur)].filter(Boolean);
+      return all.map((s) => `<option value="${esc(s.id)}"${s.id === cur ? ' selected' : ''}>${esc(s.emoji)} ${esc(s.name)}${picks.styles[s.id] ? '' : picked.length ? ' (not picked)' : ''}</option>`).join('');
+    }
+    function paintScenes() {
+      const onlySel = $('onlySel').checked, onlyGfx = $('onlyGfx').checked;
+      const ids = scenes.length ? scenes.map((s) => s.id) : [...new Set(beats().map((b) => b.scene))];
+      $('scenes').innerHTML = ids.map((id) => {
+        const sc = scenes.find((x) => x.id === id) || { id, name: '' };
+        const rows = beats().filter((b) => b.scene === id && (!onlySel || isSel(b)) && (!onlyGfx || gfxSel[keyOf(b)]));
+        return `<div class="scene" id="scene-${esc(id)}"><h3><a href="/script#scene-${esc(id)}">📜 ${esc(id)}</a> · ${esc(sc.name || '')} <a class="stat" href="/graphics#scene-${esc(id)}">🖌️ graphics</a></h3>
+          ${rows.map((b) => {
+            const sent = sentenceOf(b);
+            return `<div class="an${isSel(b) ? ' sel' : ''}" data-key="${esc(keyOf(b))}">
+              <div class="stage" title="Click to play"><img src="/video/assets/graphics/draft/${esc(b.svg)}.svg?v={{APP_VERSION}}" alt="" style="width:100%;height:100%"></div>
+              <div>
+                <div><a class="sref" href="/script#scene-${esc(b.scene)}">📜 ${esc(b.scene)}</a> <span class="cue">“${sent ? esc(sent).replace(esc(b.cue), `<b>${esc(b.cue)}</b>`) : `<b>${esc(b.cue)}</b>`}”</span></div>
+                <div class="row">✏️ <code>${esc(b.svg)}</code>${gfxSel[keyOf(b)] ? ' · <span class="stat">✅ selected on /graphics</span>' : ''}</div>
+                <div class="row">🎨 <select data-f="style">${styleOptions(styleOf(b))}</select>
+                  <button class="btn" type="button" data-act="play">▶ Play</button>
+                  <button type="button" class="pick${isSel(b) ? ' on' : ''}" data-act="sel">${isSel(b) ? '✅ Selected to use' : '☐ Select to use'}</button></div>
+                <div class="stat">${esc(b.note)}</div>
+              </div></div>`;
+          }).join('') || `<p class="stat">${onlySel || onlyGfx ? 'Nothing matches the filter in this scene.' : 'No draft graphic: A-roll only.'}</p>`}
+        </div>`;
+      }).join('');
+    }
+    function paintAll() { paintTiles(); paintStyles(); paintScenes(); }
+
+    // ---------- events ----------
+    $('styles').addEventListener('click', (e) => {
+      if (!e.target.closest('.pick')) return;
+      const id = e.target.closest('.st').dataset.id;
+      if (picks.styles[id]) delete picks.styles[id]; else picks.styles[id] = true;
+      paintAll(); save();
+    });
+    $('scenes').addEventListener('click', (e) => {
+      const row = e.target.closest('.an'); if (!row) return;
+      const act = e.target.closest('[data-act]')?.dataset.act;
+      if (act === 'sel') {
+        const k = row.dataset.key; picks.beats[k] = { ...(picks.beats[k] || {}) };
+        if (picks.beats[k].selected) delete picks.beats[k].selected; else { picks.beats[k].selected = true; if (!picks.beats[k].style) { const b = beats().find((x) => keyOf(x) === k); picks.beats[k].style = styleOf(b); } }
+        if (!Object.keys(picks.beats[k]).length) delete picks.beats[k];
+        paintTiles(); paintScenes(); save(); return;
+      }
+      if (act === 'play' || e.target.closest('.stage')) play(row);
+    });
+    $('scenes').addEventListener('change', (e) => {
+      if (e.target.dataset.f !== 'style') return;
+      const row = e.target.closest('.an'); const k = row.dataset.key;
+      picks.beats[k] = { ...(picks.beats[k] || {}), style: e.target.value };
+      paintTiles(); paintStyles(); save(); play(row);
+    });
+    $('onlySel').addEventListener('change', paintScenes);
+    $('onlyGfx').addEventListener('change', paintScenes);
+    $('playAll').addEventListener('click', async () => { for (const row of document.querySelectorAll('#scenes .an')) { row.scrollIntoView({ block: 'center', behavior: 'smooth' }); await play(row); await new Promise((r) => setTimeout(r, 600)); } });
+    $('copyMd').addEventListener('click', async () => {
+      const lines = ['# 💫 Animations · {{VIDEO_TITLE}}', '', '## ✅ Picked styles', ''];
+      A.styles.filter((s) => picks.styles[s.id]).forEach((s) => lines.push(`- ${s.emoji} ${s.name} (fx ${s.fx}): ${s.how || ''}`));
+      lines.push('', '## 🎬 Graphics', '');
+      beats().forEach((b) => { const s = styleById(styleOf(b)) || {}; lines.push(`- ${isSel(b) ? '✅' : '☐'} ${b.scene} “${b.cue}” · ${b.svg}.svg → ${s.emoji || ''} ${s.name || styleOf(b)}`); });
+      try { await navigator.clipboard.writeText(lines.join('\n')); pill.saved('markdown copied'); } catch { pill.failed(); }
+    });
+
+    (async function init() {
+      const [a, g, p, s, gl] = await Promise.all([
+        fetch('/data/animations.json').then((r) => r.json()).catch(() => null),
+        fetch('/data/graphics.json').then((r) => r.json()).catch(() => ({ beats: [] })),
+        fetch('/api/layouts?kind=animations').then((r) => r.json()).catch(() => null),
+        fetch('/api/scripts?doc=ours').then((r) => r.json()).catch(() => null),
+        fetch('/api/layouts?kind=graphics').then((r) => r.json()).catch(() => null),
+      ]);
+      if (!a) { $('styles').innerHTML = '<span class="stat">⚠️ Could not load /data/animations.json.</span>'; return; }
+      A = { rules: [], styles: [], byGraphicType: {}, ...a };
+      G = { beats: [], ...g };
+      const d = p && p.data;
+      if (d) picks = { styles: { ...(d.styles || {}) }, beats: { ...(d.beats || {}) } };
+      gfxSel = (gl && gl.data && gl.data.selected) || {};
+      const v = s && s.versions && s.versions[s.versions.length - 1];
+      scenes = (v && v.scenes) || [];
+      $('rules').innerHTML = A.rules.map((r) => `<li>${esc(r.emoji)} ${esc(r.text)}</li>`).join('');
+      paintAll();
+      if (location.hash) document.querySelector(location.hash)?.scrollIntoView({ block: 'start' });
+    })();
+  </script>
+</body>
+</html>

@@ -52,7 +52,7 @@ const MIME = {
   '.jpeg': 'image/jpeg',
 };
 
-const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'pinned-comment', 'framework', 'ads', 'ads-runbook', 'retro', 'questions', 'emojis', 'notes', 'prompter', 'dependencies', 'studio', 'production', 'generations', 'lessons', 'checkpoints', 'spec-updates', 'ux-audit', 'coproducer', 'maturity', 'risks', 'artifacts', 'graphics']);
+const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'pinned-comment', 'framework', 'ads', 'ads-runbook', 'retro', 'questions', 'emojis', 'notes', 'prompter', 'dependencies', 'studio', 'production', 'generations', 'lessons', 'checkpoints', 'spec-updates', 'ux-audit', 'coproducer', 'maturity', 'risks', 'artifacts', 'graphics', 'animations']);
 
 
 // ---------- Auto-favorite: a render starting pins /render in ⭐ Favorites (spec §6) ----------
@@ -1693,6 +1693,7 @@ async function pageReadiness(store) {
     base('strategy', '✳️ Strategy', '/strategy', strategyScore, `${stratApproved}/${stratItems.length} strategy items approved.`, [stratApproved === stratItems.length && stratItems.length ? '' : 'Approve all strategy items'], 'Approve all items to auto-tick the workflow.'),
     base('okr', '🎯 OKRs', '/okr', okrScore, '{{VIDEO_TITLE}} OKRs with server-saved ticks, rounds and notes.', [okrTicks ? '' : 'No OKR ticks saved yet'], 'Tick progress on /okr.'),
     base('design', '🎨 Design', '/design', designScore, 'Scene count reads the live script; swatches follow the chosen theme.', [layoutsSaved('format') ? '' : 'Format sketches not saved yet'], 'Save a format sketch on /format.'),
+    (() => { const a = (store.layouts && store.layouts.animations) || null; const n = a && a.beats ? Object.values(a.beats).filter((b) => b && b.selected).length : 0; return base('animations', '💫 Animations', '/animations', n ? 90 : 60, n ? `${n} animation(s) selected to use.` : 'No animations selected yet.', [n ? '' : 'Creator has not selected animations yet'], 'Pick styles and select an animation for each graphic.'); })(),
     base('emojis', '😀 Emojis', '/emojis', 80, 'Emoji dictionary and consistency check.', [], 'Agree the dictionary and resolve clashes.'),
     (() => { const g = (store.layouts && store.layouts.graphics) || null; const n = g && g.verdicts ? Object.keys(g.verdicts).length : 0; return base('graphics', '🖌️ Graphics fit', '/graphics', n ? 90 : 60, n ? `${n} graphic type(s) picked by the creator.` : 'AI suggestions only; no picks yet.', [n ? '' : 'Creator has not picked the graphic types yet'], 'Pick use / try / skip for each graphic type.'); })(),
     base('canva', '📄 Canva', '/canva', store.canva && store.canva.file ? 85 : 40, 'Canva direction board and stage deck.', [store.canva && store.canva.file ? '' : 'No Canva PDF imported yet'], 'Import the Canva PDF on /canva.'),
@@ -3496,7 +3497,7 @@ const server = createServer(async (req, res) => {
     }
 
     // ---------- Layout / sketch backups (/studio, /storyboard, /format, /ads-runbook) ----------
-    const LAYOUT_KINDS = ['studio', 'storyboard', 'format', 'ads-runbook', 'format-usage', 'prompter', 'critic-recs', 'graphics'];
+    const LAYOUT_KINDS = ['studio', 'storyboard', 'format', 'ads-runbook', 'format-usage', 'prompter', 'critic-recs', 'graphics', 'animations'];
     if (path === '/api/layouts' && req.method === 'GET') {
       const store = await readStore();
       const layouts = { ...defaultLayouts(), ...(store.layouts || {}) };
@@ -4382,7 +4383,19 @@ const server = createServer(async (req, res) => {
       const sel = gl.selected && typeof gl.selected === 'object' ? gl.selected : {};
       const typeName = Object.fromEntries((seed.types || []).map((t) => [t.id, `${t.emoji} ${t.name}`]));
       const graphics = (seed.beats || []).filter((b) => sel[`${b.scene}|${b.cue}`]).map((b) => ({ scene: b.scene, cue: b.cue, type: b.type, typeName: typeName[b.type] || b.type, note: b.note, svg: b.svg || null, file: b.svg ? `/video/assets/graphics/draft/${b.svg}.svg` : null }));
-      return send(res, 200, { emojis, graphics, counts: { emojis: emojis.length, graphics: graphics.length }, updatedAt: gl.updatedAt || null });
+      // 💫 Animations (v0.7.86, spec §16.14): selected beats with their style and the plan fx it maps to.
+      let aseed = { styles: [], byGraphicType: {} };
+      try { aseed = JSON.parse(await readFile(join(PUBLIC, 'data', 'animations.json'), 'utf8')); } catch { /* seed missing */ }
+      const al = (store.layouts && store.layouts.animations) || {};
+      const ab = al.beats && typeof al.beats === 'object' ? al.beats : {};
+      const styleBy = Object.fromEntries((aseed.styles || []).map((x) => [x.id, x]));
+      const animations = (seed.beats || []).filter((b) => b.svg && ab[`${b.scene}|${b.cue}`] && ab[`${b.scene}|${b.cue}`].selected).map((b) => {
+        const id = String(ab[`${b.scene}|${b.cue}`].style || (aseed.byGraphicType || {})[b.type] || 'build-fade');
+        const st = styleBy[id] || {};
+        return { scene: b.scene, cue: b.cue, svg: b.svg, file: `/video/assets/graphics/draft/${b.svg}.svg`, style: id, styleName: st.name || id, fx: st.fx || null, how: st.how || null };
+      });
+      const styles = (aseed.styles || []).filter((x) => al.styles && al.styles[x.id]).map(({ id, name, fx, how }) => ({ id, name, fx, how }));
+      return send(res, 200, { emojis, graphics, animations, styles, counts: { emojis: emojis.length, graphics: graphics.length, animations: animations.length, styles: styles.length }, updatedAt: [gl.updatedAt, al.updatedAt].filter(Boolean).sort().pop() || null });
     }
 
     if (path === '/api/emojis' && req.method === 'GET') {
