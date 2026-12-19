@@ -38,7 +38,16 @@
     .mx td.lv button.sel { border-color: var(--ok); background: rgba(52,211,153,.18); color: var(--ok); font-weight: 700; }
     .mx td.lv button:hover { border-color: var(--text); color: var(--text); }
     .mx tr.ctx-row td { background: rgba(255,255,255,.04); font-weight: 700; color: var(--text); }
-    .mx td.note { color: var(--muted); max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .mx td.note { min-width: 260px; }
+    .mx td.note textarea { width: 100%; min-height: 34px; box-sizing: border-box; font: 12.5px/1.4 inherit; padding: 5px 7px; resize: vertical; }
+    .mx tr.ctx-row td:first-child { cursor: pointer; user-select: none; }
+    .mx .ctx-caret { display: inline-block; width: 14px; transition: transform .15s; color: var(--muted); }
+    .mx tr.ctx-row.collapsed .ctx-caret { transform: rotate(-90deg); }
+    .mx tr.hide-row { display: none; }
+    #matrixDetails > summary { cursor: pointer; list-style: none; }
+    #matrixDetails > summary::-webkit-details-marker { display: none; }
+    #matrixDetails > summary .mx-caret { display: inline-block; transition: transform .15s; }
+    #matrixDetails:not([open]) > summary .mx-caret { transform: rotate(-90deg); }
     .mx a { text-decoration: none; }
     .snap-table td, .snap-table th { padding: 6px 8px; font-size: 13px; }
   </style>
@@ -62,16 +71,21 @@
       <details style="margin-top:8px"><summary class="stat" style="cursor:pointer">What the five levels mean</summary><ul class="stat" id="levelHelp" style="margin:6px 0 0 18px"></ul></details>
     </div>
 
-    <div class="card" id="matrixCard">
-      <div class="toolbar" style="margin:0 0 8px;flex-wrap:wrap;gap:10px">
-        <b>📊 Table view</b>
-        <span class="stat">Every row at a glance. <span style="color:var(--brand)">Gold</span> = Claude's estimate, <span style="color:var(--ok)">green</span> = your level. Click a cell to set your level.</span>
-        <span style="flex:1"></span>
-        <button class="btn" type="button" id="copyTable" title="Copy as tab-separated rows: paste straight into Google Sheets">📋 Copy table</button>
-        <span class="status" id="copyTableMsg"></span>
+    <details class="card" id="matrixCard" open>
+      <summary class="toolbar" style="margin:0 0 8px;flex-wrap:wrap;gap:10px">
+        <b><span class="mx-caret">▾</span> 📊 Table view</b>
+        <span class="stat">Every row at a glance. <span style="color:var(--brand)">Gold</span> = Claude's estimate, <span style="color:var(--ok)">green</span> = your level. Click a cell to set your level, write a note in its row. Click a context to fold it.</span>
+      </summary>
+      <div class="toolbar" style="margin:0 0 6px;gap:8px">
+        <button class="btn" type="button" id="mxCollapseAll">▸ Collapse all</button>
+        <button class="btn" type="button" id="mxExpandAll">▾ Expand all</button>
       </div>
       <div class="mx-wrap" id="matrixTable"><p class="stat">Loading the table…</p></div>
-    </div>
+      <div class="toolbar" style="margin:8px 0 0;gap:10px">
+        <button class="btn primary" type="button" id="copyTable" title="Copy every row with your levels and notes as tab-separated rows: paste straight into Google Sheets">📋 Copy table to clipboard</button>
+        <span class="status" id="copyTableMsg"></span>
+      </div>
+    </details>
 
     <div class="ctx-grid" id="ctxGrid"></div>
     <div id="rows"><p class="stat">Loading the matrix…</p></div>
@@ -128,7 +142,8 @@
           <a class="ctx-card" href="#ctx-${esc(c.id)}"><div class="stat">${esc(c.emoji)} ${esc(c.id)} · ${c.count} rows</div>
           <div class="v">${esc(c.level)}<span class="stat">/5</span></div><div class="stat">Estimate ${esc(c.estimate)}</div>${bar(c.level, 'on')}</a>`).join('');
         renderSnaps();
-        if (view.dimensions) renderTable();
+        // Don't repaint the table while the creator is typing a note in it (it would drop the cursor).
+        if (view.dimensions && !$('matrixTable').contains(document.activeElement)) renderTable();
       }
 
       function renderRows() {
@@ -156,6 +171,16 @@
       }
 
       // 📊 Table view (spec §30): one row per dimension, levels 1–5 as columns; clicking a cell sets your level.
+      const FOLD_KEY = 'dp_maturity_folded'; // UI-only preference (which contexts are folded), spec §16.11 allows browser storage
+      let folded = new Set();
+      try { folded = new Set(JSON.parse(localStorage.getItem(FOLD_KEY) || '[]')); } catch { folded = new Set(); }
+      function setFold(ctx, shut) {
+        if (shut) folded.add(ctx); else folded.delete(ctx);
+        try { localStorage.setItem(FOLD_KEY, JSON.stringify([...folded])); } catch {}
+        const head = document.querySelector(`#matrixTable tr.ctx-row[data-ctx="${CSS.escape(ctx)}"]`);
+        if (head) head.classList.toggle('collapsed', shut);
+        document.querySelectorAll(`#matrixTable tr[data-in="${CSS.escape(ctx)}"]`).forEach((r) => r.classList.toggle('hide-row', shut));
+      }
       function renderTable() {
         const names = view.levelNames || [];
         const head = `<thead><tr><th>Context · row</th>${names.map((n, i) => `<th class="lv" title="${esc((view.levelHelp || [])[i] || '')}">${i + 1}<br>${esc(n)}</th>`).join('')}<th>Estimate</th><th>Live</th><th>You</th><th>Where you are now</th></tr></thead>`;
@@ -163,14 +188,15 @@
           const ds = view.dimensions.filter((d) => d.context === c.id);
           const myLv = ds.map((d) => (mine[d.id] || {}).level).filter(Boolean);
           const myAvg = myLv.length ? (myLv.reduce((a, b) => a + b, 0) / myLv.length).toFixed(1) : '–';
-          return `<tr class="ctx-row"><td colspan="${names.length + 1}"><a href="#ctx-${esc(c.id)}">${esc(c.emoji)} ${esc(c.id)}</a> <span class="stat">· ${ds.length} rows</span></td><td>${esc(c.estimate)}</td><td></td><td>${esc(myAvg)}</td><td></td></tr>` + ds.map((d) => {
+          const shut = folded.has(c.id);
+          return `<tr class="ctx-row${shut ? ' collapsed' : ''}" data-ctx="${esc(c.id)}"><td colspan="${names.length + 1}" title="Click to fold or unfold ${esc(c.id)}"><span class="ctx-caret">▾</span> ${esc(c.emoji)} ${esc(c.id)} <span class="stat">· ${ds.length} rows · <a href="#ctx-${esc(c.id)}">cards ↓</a></span></td><td>${esc(c.estimate)}</td><td></td><td>${esc(myAvg)}</td><td></td></tr>` + ds.map((d) => {
             const est = (d.estimate || {}).level;
             const my = mine[d.id] || {};
-            return `<tr data-id="${esc(d.id)}"><td><a href="#row-${esc(d.id)}" title="${esc(d.skill || '')}">${esc(d.emoji)} ${esc(d.title)}</a></td>${names.map((n, i) => {
+            return `<tr data-id="${esc(d.id)}" data-in="${esc(c.id)}"${shut ? ' class="hide-row"' : ''}><td><a href="#row-${esc(d.id)}" title="${esc(d.skill || '')}">${esc(d.emoji)} ${esc(d.title)}</a></td>${names.map((n, i) => {
               const lv = i + 1;
               const tag = [est === lv ? 'Claude' : '', my.level === lv ? 'You' : ''].filter(Boolean).join(' + ');
               return `<td class="lv"><button type="button" data-tlv="${lv}" class="${est === lv ? 'est' : ''} ${my.level === lv ? 'sel' : ''}" title="Set your level to ${lv} · ${esc(n)}">${tag || '·'}</button></td>`;
-            }).join('')}<td>${esc(est ?? '–')}</td><td>${d.auto && d.auto.level ? esc(d.auto.level) : '–'}</td><td>${my.level ? `<b style="color:var(--ok)">${esc(my.level)}</b>` : '–'}</td><td class="note" title="${esc(my.note || '')}">${esc(String(my.note || '').trim() || '—')}</td></tr>`;
+            }).join('')}<td>${esc(est ?? '–')}</td><td>${d.auto && d.auto.level ? esc(d.auto.level) : '–'}</td><td>${my.level ? `<b style="color:var(--ok)">${esc(my.level)}</b>` : '–'}</td><td class="note"><textarea data-tnote="${esc(d.id)}" rows="1" aria-label="Your note for ${esc(d.title)}" placeholder="Your note…">${esc(my.note || '')}</textarea></td></tr>`;
           }).join('');
         }).join('');
         const o = view.overall || {};
@@ -187,6 +213,8 @@
         return rows.map((r) => r.join('\t')).join('\n');
       }
       $('matrixTable').addEventListener('click', (e) => {
+        const ctxRow = e.target.closest('tr.ctx-row');
+        if (ctxRow && !e.target.closest('a')) { setFold(ctxRow.dataset.ctx, !folded.has(ctxRow.dataset.ctx)); return; }
         const b = e.target.closest('button[data-tlv]'); if (!b) return;
         const id = b.closest('tr').dataset.id;
         const lv = Number(b.dataset.tlv);
@@ -195,6 +223,15 @@
         renderRows();
         save();
       });
+      $('matrixTable').addEventListener('input', (e) => {
+        const id = e.target.dataset.tnote; if (!id) return;
+        mine[id] = { ...(mine[id] || {}), note: e.target.value };
+        const card = document.getElementById('note-' + id);
+        if (card) card.value = e.target.value;
+        save();
+      });
+      $('mxCollapseAll').onclick = () => (view.contexts || []).forEach((c) => setFold(c.id, true));
+      $('mxExpandAll').onclick = () => (view.contexts || []).forEach((c) => setFold(c.id, false));
       $('copyTable').onclick = async () => {
         try { await navigator.clipboard.writeText(tableTsv()); $('copyTableMsg').textContent = '✅ Copied. Paste into Google Sheets.'; }
         catch { $('copyTableMsg').textContent = '✗ Clipboard blocked by the browser.'; }
@@ -222,8 +259,8 @@
       $('rows').addEventListener('input', (e) => {
         const id = e.target.dataset.note; if (!id) return;
         mine[id] = { ...(mine[id] || {}), note: e.target.value };
-        const cell = document.querySelector(`#matrixTable tr[data-id="${CSS.escape(id)}"] td.note`);
-        if (cell) { cell.textContent = e.target.value.trim() || '—'; cell.title = e.target.value; }
+        const cell = document.querySelector(`#matrixTable textarea[data-tnote="${CSS.escape(id)}"]`);
+        if (cell) cell.value = e.target.value;
         save();
       });
 

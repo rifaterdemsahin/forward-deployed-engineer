@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.65 · `/maturity` table folds, takes notes and copies (§30)
+
+- ▾ The table view folds: click its title to fold the whole table, click a context (Build, Conceive, …) to fold its rows, or use Collapse all / Expand all. The page remembers which contexts you folded.
+- ✍️ Every row in the table has its own note box. It is the same note as the card's "Where you are now" box below, so typing in either updates both and saves on the server.
+- 📋 **Copy table to clipboard** sits at the bottom of the table and copies every row with your levels and notes, ready to paste into Google Sheets.
+- 📌 Kanban: FDE25 done.
+
 ## 0.7.64 · 🔍 Search in the menu (§5.7.1) + 📊 table view on `/maturity` (§30)
 
 - 📊 `/maturity` opens with a **table view**: every row with the five levels as columns, Claude's estimate in gold and your level in green, click a cell to set your level (it saves like the cards), plus Estimate, Live, You and your words; **📋 Copy table** pastes straight into Google Sheets.
