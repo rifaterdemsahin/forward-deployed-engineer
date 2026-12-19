@@ -20,7 +20,7 @@
       "change": "OPTIONAL_PAGES gains ads, ads-runbook, previs, broll, graphics, animations, emojis, generations, ai-studio-feedback, competitor, prompter and kokoro. The side menu gets a drag grip on its right edge (180–480 px, arrow keys, double-click reset) driving one --side-w variable, remembered in localStorage duet-side-w.",
       "why": "Those pages only apply to some videos, and long page names or a small screen need a wider or narrower menu.",
       "trigger": "Creator picked the extra optional pages from Claude's list and asked for a resizable left menu.",
-      "pr": null
+      "pr": 37
     },
     {
       "version": "0.7.92",
