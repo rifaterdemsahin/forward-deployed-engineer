@@ -9,6 +9,19 @@
   },
   "updates": [
     {
+      "version": "0.7.61",
+      "date": "2026-12-19",
+      "title": "Co-Producer objective at the top of /coproducer",
+      "kind": "content",
+      "sections": [
+        "§29"
+      ],
+      "change": "The /coproducer setup & tests page opens with a 🎯 Objective card: keep the momentum and produce the video while learning about the scaffolding spec of video production and improving the maturity.",
+      "why": "The Co-Producer exists to keep the video moving and to grow the production kit's maturity; stating that first keeps every setup and test step tied to that goal.",
+      "trigger": "Creator asked to mention the Co-Producer's objective at the top of /coproducer.",
+      "pr": null
+    },
+    {
       "version": "0.7.60",
       "date": "2026-12-19",
       "title": "Co-Producer works on Fly.io via E2B + two-track Learn",
