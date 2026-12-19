@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" font-family="Inter, 'Segoe UI', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif" data-graphic="s4-backprop">
+<title>S4 · 🔁 Mistake → adjust loop, then the human version.</title>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#38bdf8"/></marker></defs>
+<rect width="1920" height="1080" fill="#0b1020"/>
+<text x="40" y="52" font-size="22" fill="#9aa6c4" text-anchor="start" font-weight="600">✏️ DRAFT · S4 · s4-backprop</text>
+<text x="960" y="120" font-size="58" fill="#e7ecf7" text-anchor="middle" font-weight="800">🔁 Backpropagation, the human version</text>
+<g class="build" data-step="1" data-cue="mistakes"><rect x="260" y="300" width="420" height="180" rx="22" fill="#101a33" stroke="#22304f" stroke-width="3"/><text x="470" y="405" font-size="46" fill="#f87171" text-anchor="middle" font-weight="700">❌ Mistake</text></g>
+<g class="build" data-step="2" data-cue="adjusting"><rect x="1240" y="300" width="420" height="180" rx="22" fill="#101a33" stroke="#22304f" stroke-width="3"/><text x="1450" y="405" font-size="46" fill="#34d399" text-anchor="middle" font-weight="700">🔧 Adjust</text><line x1="700" y1="390" x2="1220" y2="390" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" marker-end="url(#ah)"/></g>
+<g class="build" data-step="3" data-cue="again"><path d="M 1450 500 C 1450 680, 470 680, 470 500" fill="none" stroke="#38bdf8" stroke-width="6" marker-end="url(#ah)"/><text x="960" y="720" font-size="40" fill="#9aa6c4" text-anchor="middle" font-weight="700">♻️ again and again</text></g>
+<g class="build" data-step="4" data-cue="human version"><text x="960" y="820" font-size="40" fill="#f59e0b" text-anchor="middle" font-weight="700">🧑‍💻 FDE = shrink the gap between ❌ wrong and ✅ fixed</text></g>
+<rect x="0" y="875" width="1920" height="205" fill="none" stroke="#22304f" stroke-width="2" stroke-dasharray="10 10"/>
+<text x="960" y="915" font-size="22" fill="#22304f" text-anchor="middle" font-weight="600">💬 caption band: keep clear</text>
+</svg>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" font-family="Inter, 'Segoe UI', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif" data-graphic="s2-lower-third">
+<title>S2 · 🏷️ Palantir Technologies · NASDAQ: PLTR (text only).</title>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#38bdf8"/></marker></defs>
+<rect width="1920" height="1080" fill="#0b1020"/>
+<text x="40" y="52" font-size="22" fill="#9aa6c4" text-anchor="start" font-weight="600">✏️ DRAFT · S2 · s2-lower-third</text>
+<rect x="0" y="0" width="1920" height="875" fill="#0b1020" opacity="0.0"/>
+<text x="960" y="400" font-size="40" fill="#22304f" text-anchor="middle" font-weight="700">🎥 A-roll stays full frame</text>
+<g class="build" data-step="1" data-cue="Palantir"><rect x="90" y="660" width="12" height="150" fill="#f59e0b"/><rect x="102" y="660" width="900" height="150" rx="0" fill="#101a33" stroke="#101a33" stroke-width="3"/><text x="140" y="728" font-size="50" fill="#e7ecf7" text-anchor="start" font-weight="800">🏢 Palantir Technologies</text><text x="140" y="786" font-size="32" fill="#9aa6c4" text-anchor="start" font-weight="600">📈 NASDAQ: PLTR · 🤖 AI platform</text></g>
+<rect x="0" y="875" width="1920" height="205" fill="none" stroke="#22304f" stroke-width="2" stroke-dasharray="10 10"/>
+<text x="960" y="915" font-size="22" fill="#22304f" text-anchor="middle" font-weight="600">💬 caption band: keep clear</text>
+</svg>

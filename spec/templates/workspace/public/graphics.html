@@ -35,7 +35,7 @@
     .scene:first-child { border-top: 0; }
     .scene h3 { margin: 0 0 2px; font-size: 15px; }
     .scene .tags { font-size: 12px; color: var(--muted); margin: 0 0 6px; }
-    .beat { display: grid; grid-template-columns: 210px 1fr; gap: 10px; padding: 5px 0; font-size: 13px; align-items: start; }
+    .beat { display: grid; grid-template-columns: 210px 1fr 200px; gap: 10px; padding: 5px 0; font-size: 13px; align-items: start; }
     .beat .g { font-weight: 700; }
     .beat .cue { color: var(--muted); font-style: italic; }
     .beat.stale .cue { color: var(--bad); }
@@ -46,6 +46,8 @@
     .chip.on { color: #111; background: var(--brand); border-color: var(--brand); }
     .issue { border-left: 3px solid var(--brand); background: var(--bg); border-radius: 8px; padding: 6px 10px; margin: 6px 0; font-size: 13px; }
     .issue.bad { border-left-color: var(--bad); }
+    .beat .draft img { width: 200px; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: 8px; display: block; background: var(--bg); }
+    .beat .draft .stat { font-size: 11px; }
     @media (max-width: 700px) { .beat { grid-template-columns: 1fr; } }
   </style>
 </head>
@@ -78,7 +80,7 @@
         <h2 style="margin:0;flex:1">🎬 Scene by scene</h2>
         <label class="stat"><input type="checkbox" id="hideSkip" checked> Hide skipped types</label>
       </div>
-      <p class="stat">Each row quotes the line of the latest script (<code>/api/scripts?doc=ours</code>) it belongs to, with 📜 a link to that scene on <a href="/script">/script</a>, and the graphic that fits it. The <b>bold</b> words are the cue the graphic waits for; build it to appear on that word (spec §6). A red cue means those words are no longer in the script: update the beat in <code>public/data/graphics.json</code>.</p>
+      <p class="stat">Each row quotes the line of the latest script (<code>/api/scripts?doc=ours</code>) it belongs to, with 📜 a link to that scene on <a href="/script">/script</a>, and the graphic that fits it. On the right is its ✏️ draft SVG (click to open it large; drawn by <code>tools/graphics/draft-svgs.mjs</code>, 1920×1080, caption band kept clear, each part a build step). The <b>bold</b> words are the cue the graphic waits for; build it to appear on that word (spec §6). A red cue means those words are no longer in the script: update the beat in <code>public/data/graphics.json</code>.</p>
       <div id="scenes"><span class="stat">Loading…</span></div>
     </section>
 
@@ -92,6 +94,7 @@
 
   <script src="/assets/save-status.js?v={{APP_VERSION}}"></script>
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/media-modal.js?v={{APP_VERSION}}"></script>
   <script>
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -102,6 +105,7 @@
     let plan = {};
     let shot = {};
     let filter = 'all';
+    let drafts = {};
 
     const verdictOf = (t) => picks.verdicts[t.id] || t.verdict;
     const typeById = (id) => G.types.find((t) => t.id === id);
@@ -171,7 +175,8 @@
             const stale = isStale(b);
             return `<div class="beat${stale ? ' stale' : ''}${v === 'skip' ? ' off' : ''}">
               <div class="g">${esc(t.emoji)} ${esc(t.name)} <span class="stat">${V[v] || ''}</span></div>
-              <div><a class="sref" href="/script#scene-${esc(b.scene)}" title="Open ${esc(b.scene)} in the script">📜 ${esc(b.scene)}</a> <span class="cue">${stale ? `⚠️ not in the script any more: “${esc(b.cue)}”` : `“${esc(sentenceOf(b)).replace(esc(b.cue), `<b>${esc(b.cue)}</b>`)}”`}</span><br>${esc(b.note)}</div>
+              <div class="draft-wrap"><a class="sref" href="/script#scene-${esc(b.scene)}" title="Open ${esc(b.scene)} in the script">📜 ${esc(b.scene)}</a> <span class="cue">${stale ? `⚠️ not in the script any more: “${esc(b.cue)}”` : `“${esc(sentenceOf(b)).replace(esc(b.cue), `<b>${esc(b.cue)}</b>`)}”`}</span><br>${esc(b.note)}</div>
+              <div class="draft">${b.svg ? `<a href="/video/assets/graphics/draft/${esc(b.svg)}.svg" title="Open the draft SVG"><img loading="lazy" src="/video/assets/graphics/draft/${esc(b.svg)}.svg?v={{APP_VERSION}}" alt="Draft ${esc(b.svg)}"></a><span class="stat">✏️ ${esc(b.svg)}.svg${drafts[b.svg] ? ` · ${drafts[b.svg].builds} builds` : ''}</span>` : '<span class="stat">No SVG draft (A-roll, footage or AI art)</span>'}</div>
             </div>`;
           }).join('') || '<p class="stat">No graphic: A-roll only.</p>'}
         </div>`;
@@ -212,6 +217,7 @@
         [count('maybe'), '🤔 types to try'],
         [count('skip'), '⛔ types to skip'],
         [used, '🎬 graphic beats planned'],
+        [Object.keys(drafts).length, '✏️ SVG drafts'],
         [Object.keys(picks.verdicts).length, '🙋 your picks'],
         [stale, '⚠️ cues not in the script', stale > 0],
       ].map(([n, l, w]) => `<div class="tile${w ? ' warn' : ''}"><div class="n">${n}</div><div class="l">${l}</div></div>`).join('');
@@ -227,7 +233,7 @@
       lines.push('## 🎬 Scene by scene', '');
       [...new Set(G.beats.map((b) => b.scene))].forEach((id) => {
         lines.push(`### ${id}`);
-        G.beats.filter((b) => b.scene === id && verdictOf(typeById(b.type) || {}) !== 'skip').forEach((b) => { const t = typeById(b.type) || {}; lines.push(`- “${b.cue}” → ${t.emoji || ''} ${t.name || b.type}: ${b.note}`); });
+        G.beats.filter((b) => b.scene === id && verdictOf(typeById(b.type) || {}) !== 'skip').forEach((b) => { const t = typeById(b.type) || {}; lines.push(`- “${b.cue}” → ${t.emoji || ''} ${t.name || b.type}: ${b.note}${b.svg ? ` (draft: /video/assets/graphics/draft/${b.svg}.svg)` : ''}`); });
         lines.push('');
       });
       return lines.join('\n');
@@ -257,13 +263,15 @@
     });
 
     (async function init() {
-      const [g, p, s, pl, sh] = await Promise.all([
+      const [g, p, s, pl, sh, dr] = await Promise.all([
         fetch('/data/graphics.json').then((r) => r.json()).catch(() => null),
         fetch('/api/layouts?kind=graphics').then((r) => r.json()).catch(() => null),
         fetch('/api/scripts?doc=ours').then((r) => r.json()).catch(() => null),
         fetch('/spec/animation/plan.json').then((r) => r.json()).catch(() => ({})),
         fetch('/data/shotlist.json').then((r) => r.json()).catch(() => ({})),
+        fetch('/video/assets/graphics/draft/index.json').then((r) => r.json()).catch(() => ({ drafts: [] })),
       ]);
+      (dr.drafts || []).forEach((x) => { drafts[x.id] = x; });
       if (!g) { $('types').innerHTML = '<span class="stat">⚠️ Could not load /data/graphics.json.</span>'; return; }
       G = { rules: [], types: [], beats: [], ...g };
       const d = p && p.data;

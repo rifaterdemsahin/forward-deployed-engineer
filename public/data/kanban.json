@@ -419,6 +419,14 @@
       "prs": [
         27
       ]
+    },
+    {
+      "id": "FDE48",
+      "title": "✏️ Draft SVG graphics for every planned beat on /graphics",
+      "status": "done",
+      "owner": "claude",
+      "note": "tools/graphics/draft-svgs.mjs → public/video/assets/graphics/draft/.",
+      "prs": []
     }
   ]
 }

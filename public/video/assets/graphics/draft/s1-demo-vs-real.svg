@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" font-family="Inter, 'Segoe UI', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif" data-graphic="s1-demo-vs-real">
+<title>S1 · Demo ✅ → real company 💥: two-step card.</title>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#38bdf8"/></marker></defs>
+<rect width="1920" height="1080" fill="#0b1020"/>
+<text x="40" y="52" font-size="22" fill="#9aa6c4" text-anchor="start" font-weight="600">✏️ DRAFT · S1 · s1-demo-vs-real</text>
+<text x="960" y="120" font-size="58" fill="#e7ecf7" text-anchor="middle" font-weight="800">🧪 Demo vs 🏢 real life</text>
+<g class="build" data-step="1" data-cue="demo"><rect x="180" y="250" width="680" height="460" rx="22" fill="#101a33" stroke="#34d399" stroke-width="3"/><text x="520" y="420" font-size="64" fill="#e7ecf7" text-anchor="middle" font-weight="700">🧪 Demo</text><text x="520" y="520" font-size="44" fill="#34d399" text-anchor="middle" font-weight="700">✅ works perfectly</text><text x="520" y="590" font-size="36" fill="#9aa6c4" text-anchor="middle" font-weight="700">👏 everyone claps</text></g>
+<g class="build" data-step="2" data-cue="real company"><line x1="880" y1="480" x2="1040" y2="480" stroke="#38bdf8" stroke-width="6" stroke-linecap="round" marker-end="url(#ah)"/></g>
+<g class="build" data-step="3" data-cue="breaks"><rect x="1060" y="250" width="680" height="460" rx="22" fill="#101a33" stroke="#f87171" stroke-width="3"/><text x="1400" y="420" font-size="60" fill="#e7ecf7" text-anchor="middle" font-weight="700">🏢 Real company</text><text x="1400" y="520" font-size="44" fill="#f87171" text-anchor="middle" font-weight="700">💥 it breaks</text><text x="1400" y="590" font-size="36" fill="#9aa6c4" text-anchor="middle" font-weight="700">🌀 real life is messy</text></g>
+<rect x="0" y="875" width="1920" height="205" fill="none" stroke="#22304f" stroke-width="2" stroke-dasharray="10 10"/>
+<text x="960" y="915" font-size="22" fill="#22304f" text-anchor="middle" font-weight="600">💬 caption band: keep clear</text>
+</svg>
