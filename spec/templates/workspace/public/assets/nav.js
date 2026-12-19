@@ -586,6 +586,12 @@
     const norm = (t) => String(t || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9/ -]+/g, ' ').replace(/\s+/g, ' ').trim();
     const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
     const index = groups.flatMap((g) => g.items.map((it) => ({ it, group: g, label: norm(it.label), key: norm(it.key.replace(/-/g, ' ')), path: norm(it.external ? '' : it.href), glabel: norm(g.label) })));
+    // How many pages the search covers, shown before anything is typed (v0.7.91).
+    const sPages = new Set(index.filter((r) => !r.it.external).map((r) => r.it.key)).size;
+    const sLinks = index.filter((r) => r.it.external).length;
+    sInput.placeholder = `🔍 Search ${sPages} pages…`;
+    sInput.title = `Search all ${sPages} pages${sLinks ? ` and ${sLinks} external link${sLinks === 1 ? '' : 's'}` : ''} by name, group or what it does (/ or Ctrl+K)`;
+    { const tb = document.getElementById('navSearchBtn'); if (tb) { tb.textContent = `🔍 Search ${sPages}`; tb.title = `Search all ${sPages} pages (/ or Ctrl+K)`; } }
     let sHits = [];
     let sActive = 0;
     function searchHelp(it) {
@@ -625,9 +631,9 @@
     }
     function paintSearch(words) {
       sBox.hidden = false;
-      if (!sHits.length) { sBox.innerHTML = `<div class="side-search-empty">No page matches “${esc(sInput.value.trim())}”. Try a word like script, render or cost.</div>`; return; }
+      if (!sHits.length) { sBox.innerHTML = `<div class="side-search-empty">None of the ${sPages} pages matches “${esc(sInput.value.trim())}”. Try a word like script, render or cost.</div>`; return; }
       const hidden = window.__duetHiddenSet || new Set();
-      sBox.innerHTML = sHits.map((h, i) => `<a role="option" href="${esc(h.it.href)}" data-i="${i}" data-key="${esc(h.it.key)}" class="side-search-hit${i === sActive ? ' on' : ''}${h.it.key === page ? ' here' : ''}" aria-selected="${i === sActive}"${h.it.external ? ' target="_blank" rel="noopener"' : ''}><span class="ssh-label">${esc(h.it.label)}${hidden.has(h.it.key) ? ' <span title="Hidden from the menu (unhide on /menu)">👁️</span>' : ''}${h.it.key === page ? ' <span class="ssh-here">you are here</span>' : ''}</span><span class="ssh-group" data-sgroup="${esc(h.group.id)}">${esc(h.group.label)}</span>${h.why ? `<span class="ssh-why">${esc(snippet(h.why, words))}</span>` : ''}</a>`).join('') + `<div class="side-search-foot">${sHits.length} match${sHits.length === 1 ? '' : 'es'} · ↑↓ move · Enter open · Esc clear</div>`;
+      sBox.innerHTML = sHits.map((h, i) => `<a role="option" href="${esc(h.it.href)}" data-i="${i}" data-key="${esc(h.it.key)}" class="side-search-hit${i === sActive ? ' on' : ''}${h.it.key === page ? ' here' : ''}" aria-selected="${i === sActive}"${h.it.external ? ' target="_blank" rel="noopener"' : ''}><span class="ssh-label">${esc(h.it.label)}${hidden.has(h.it.key) ? ' <span title="Hidden from the menu (unhide on /menu)">👁️</span>' : ''}${h.it.key === page ? ' <span class="ssh-here">you are here</span>' : ''}</span><span class="ssh-group" data-sgroup="${esc(h.group.id)}">${esc(h.group.label)}</span>${h.why ? `<span class="ssh-why">${esc(snippet(h.why, words))}</span>` : ''}</a>`).join('') + `<div class="side-search-foot">${sHits.length} match${sHits.length === 1 ? '' : 'es'} in ${sPages} pages · ↑↓ move · Enter open · Esc clear</div>`;
     }
     function moveSearch(d) {
       if (!sHits.length) return;
