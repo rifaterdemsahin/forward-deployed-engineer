@@ -149,9 +149,9 @@
     {
       "id": "FDE19",
       "title": "Set Fly Co-Producer secrets + verify live E2B cloud tests",
-      "status": "doing",
+      "status": "done",
       "owner": "claude",
-      "note": "Set E2B/agent keys + COPRODUCER_TOKEN (Key Vault coproducer-token) as Fly secrets, deploy, create/resume an E2B sandbox from Fly, run fde-verify, test chat and file CRUD with the cloud token.",
+      "note": "Set E2B/agent keys + COPRODUCER_TOKEN (Key Vault coproducer-token) as Fly secrets; Fly image node:22-bookworm-slim + @e2b/cli@2.23.0 on a 512 MB VM; created sandbox i7qmh7vibvmvgb54e0mt1 from Fly; fde-verify shows Node 22.24, Python 3.11.6, ffmpeg, Claude 2.1.353, Codex 0.179.0, Kilo 7.10.0, agy 1.6.1 and keys set; fde-bootstrap updated repo to v0.1.11; chat returned OK via DeepInfra; file list/read/write/overwrite/delete ran in E2B with confirm guards; Learn shows 3 subject + 3 production checkpoints.",
       "prs": []
     }
   ]
