@@ -9,6 +9,19 @@
   },
   "updates": [
     {
+      "version": "0.7.71",
+      "date": "2026-12-19",
+      "title": "/maturity: Analysis section",
+      "kind": "pattern",
+      "sections": [
+        "§30"
+      ],
+      "change": "A dated markdown analysis in maturity.json is shown under the summary on /maturity, included in the PDF and Copy all, and written into the spec record by maturity-snapshot.mjs.",
+      "why": "The creator's outside review sets the order of the next steps (ship first, A-roll off the critical path, one automated loop, three real numbers), so it belongs next to the matrix it judges.",
+      "trigger": "Creator asked to add their analysis at the bottom of /maturity.",
+      "pr": null
+    },
+    {
       "version": "0.7.70",
       "date": "2026-12-19",
       "title": "Maturity matrix recorded in the spec; clear, update and PDF on /maturity",

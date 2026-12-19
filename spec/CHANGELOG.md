@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.71 · 🔬 Analysis at the bottom of `/maturity` (§30)
+
+- 🔬 New **Analysis** section under Summary & feedback: the creator's outside review of the 2026-12-19 table (scaffold gravity, A-roll off the critical path, one AI loop that fires by itself, three real-world numbers to fill next).
+- 📄 It is included in the table + summary PDF and in Copy all, and in the spec record `spec/maturity/2026-12-19.md`.
+- 📌 Kanban: FDE31 done.
+
 ## 0.7.70 · Maturity matrix in the spec + clear, update and PDF on `/maturity` (§30)
 
 - 📚 The matrix is now part of the spec: `spec/maturity/2026-12-19.md` holds today's table (your levels and words, the AI estimate, status quo and next steps), the summary and the feedback. `node tools/spec/maturity-snapshot.mjs` writes the next one after each rating round.

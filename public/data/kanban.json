@@ -256,6 +256,16 @@
       "status": "done",
       "owner": "claude",
       "note": "spec/maturity/2026-12-19.md + tools/spec/maturity-snapshot.mjs; Update, Clear where you are now (Undo), table + summary PDF; emoji summary.",
+      "prs": [
+        14
+      ]
+    },
+    {
+      "id": "FDE31",
+      "title": "/maturity: Analysis section at the bottom",
+      "status": "done",
+      "owner": "claude",
+      "note": "Creator's review of the 2026-12-19 table, also in the PDF, Copy all and spec/maturity/2026-12-19.md.",
       "prs": []
     }
   ]
