@@ -204,6 +204,16 @@
       "status": "done",
       "owner": "claude",
       "note": "Fold the table or each context, write a note in any row (synced with the cards), Copy table to clipboard at the bottom.",
+      "prs": [
+        7
+      ]
+    },
+    {
+      "id": "FDE26",
+      "title": "/maturity table: Status quo column with hover text",
+      "status": "done",
+      "owner": "claude",
+      "note": "Each row's current text in two lines; hover for all of it, the next step and the AI note.",
       "prs": []
     }
   ]
