@@ -9,6 +9,19 @@
   },
   "updates": [
     {
+      "version": "0.7.65",
+      "date": "2026-12-19",
+      "title": "/maturity table: fold, a note per row, copy",
+      "kind": "pattern",
+      "sections": [
+        "§30"
+      ],
+      "change": "The /maturity table folds as a whole and per context (fold state kept as a UI-only browser preference), every row has a note box synced with the card's text box and saved on the server, and Copy table to clipboard sits under the table.",
+      "why": "With 24 rows the table is long; folding keeps the context you are working on in view, and writing the note in the table means rating and noting happen in one place.",
+      "trigger": "Creator asked to make the table collapsible, add a note box on each row and a copy-to-clipboard button at the bottom.",
+      "pr": null
+    },
+    {
       "version": "0.7.64",
       "date": "2026-12-19",
       "title": "Search in the menu + table view on /maturity",
