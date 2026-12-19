@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.82 · ▶️ Slideshow and 💬 feedback on each image (§16.12)
+
+- ▶️ **Slideshow** on `/artifacts`: full screen, with your text above and below each image. Use ‹ › or the arrow keys, ⏵ Play every 3–12 s (space bar), and Esc to close. Click any image to start the slideshow there. It follows the filter.
+- 💬 **Feedback on each image**: from the slideshow side panel or 💬 on a card, which shows the open count. It is saved with the image's name and shows up on `/feedback` and in the 💬 dock like other page feedback, and you can mark it ✅ Done.
+- 📌 Kanban: FDE45 done.
+
 ## 0.7.81 · 📁 Each video's own Azure folder + ⬇️ bulk download (§16.12)
 
 - 📁 Artifact images go to the video's own folder in Azure, `forward-deployed-engineer/artifacts/`, with names you can read: `<date>_<title>_<id>.png`. A video made from the kit gets its own folder automatically. The page shows the folder at the top.

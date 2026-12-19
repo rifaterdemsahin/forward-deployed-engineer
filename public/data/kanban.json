@@ -389,6 +389,16 @@
       "prs": [
         25
       ]
+    },
+    {
+      "id": "FDE45",
+      "title": "▶️ Slideshow + 💬 feedback per image on /artifacts",
+      "status": "done",
+      "owner": "claude",
+      "note": "Feedback goes to /feedback (section 'image <id8>: <title>').",
+      "prs": [
+        26
+      ]
     }
   ]
 }

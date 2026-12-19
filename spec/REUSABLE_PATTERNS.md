@@ -252,7 +252,7 @@ Reuse: copy `public/notes.html`, register `notes` in CLEAN_PAGES/nav/critic, sta
 
 | Part | Files | Contract / how to reuse |
 |---|---|---|
-| Page | `public/artifacts.html` (🔎 Research & topic → 🖼️ Artifact images) | Multi-file drop/pick/paste upload with per-file progress, batch title/tags/note, 🔤 OCR tick, library with editable title, ✍️ text above/below, note, tags and OCR text, 📋 Markdown / Copy all, ☁️ Retry, 📋 markdown link, two-click delete, lightbox, filter; Azure setup commands when the SAS is missing. |
+| Page | `public/artifacts.html` (🔎 Research & topic → 🖼️ Artifact images) | Multi-file drop/pick/paste upload with per-file progress, batch title/tags/note, 🔤 OCR tick, library with editable title, ✍️ text above/below, note, tags and OCR text, 📋 Markdown / Copy all, ▶️ full-screen slideshow (autoplay, keys), 💬 feedback per image via `/api/page-feedback` (`section: 'image <id8>: <title>'`), ☁️ Retry, 📋 markdown link, two-click delete, lightbox, filter; Azure setup commands when the SAS is missing. |
 | API | `GET/POST/DELETE /api/artifacts`, `GET /api/artifact-image`; `GET /api/artifacts.zip` (`createZipStream`, `artifactMarkdown`), `artifactReadable()`, `artifactSniff()`, `artifactOcr()` (tesseract CLI, queued), `artifactPushAzure()`, `artifactAzureInfo()`, `artifactsView()` in `server.mjs` | Images only (magic bytes), ≤ 8 MB, ≤ 300; file in `DATA_DIR/artifacts/`, blob in the video's own folder `<video>/artifacts/<date>_<title>_<id8>.<ext>` via `AZURE_ARTIFACTS_SAS_URL` (or `AZURE_SAS_URL`); metadata in `store.artifacts.items`; token never returned. |
 
 ## Co-Producer panel + persistent E2B sandbox (v0.7.56, Fly cloud mode v0.7.60, MASTER_SPEC §29)
