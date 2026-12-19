@@ -426,7 +426,9 @@
       "status": "done",
       "owner": "claude",
       "note": "tools/graphics/draft-svgs.mjs → public/video/assets/graphics/draft/.",
-      "prs": []
+      "prs": [
+        28
+      ]
     }
   ]
 }
