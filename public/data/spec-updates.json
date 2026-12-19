@@ -9,6 +9,19 @@
   },
   "updates": [
     {
+      "version": "0.7.88",
+      "date": "2026-12-19",
+      "title": "A prompt to generate each animation",
+      "kind": "pattern",
+      "sections": [
+        "§16.14"
+      ],
+      "change": "/animations builds a paste-ready HyperFrames generation prompt per animation in the browser (promptFor: SVG URL, script line + cue, style how/fx/why, build steps read from the SVG, length, motion rules, palette, caption band, output request), shown on each row and in the popup with Copy, plus Copy prompts for all selected.",
+      "why": "Picking an animation is only half the job; a precise prompt lets an AI tool build exactly that animation, in the video's rules, without re-explaining the context each time.",
+      "trigger": "Creator asked for a prompt to generate each animation.",
+      "pr": 32
+    },
+    {
       "version": "0.7.87",
       "date": "2026-12-19",
       "title": "Animations open in a popup with selection",

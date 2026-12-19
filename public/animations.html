@@ -40,6 +40,9 @@
     .amodal .cue b { color: var(--text); font-style: normal; }
     .amodal .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; }
     .amodal select { width: auto; max-width: 340px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; font: inherit; }
+    .prompt { margin-top: 6px; font-size: 13px; }
+    .prompt summary { cursor: pointer; color: var(--accent); font-weight: 700; }
+    .prompt textarea { width: 100%; min-height: 220px; margin: 6px 0; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; resize: vertical; }
     @media print { .amodal { display: none !important; } }
     @media (max-width: 760px) { .an { grid-template-columns: 1fr; } .stage { width: 100%; } }
   </style>
@@ -72,6 +75,7 @@
         <label class="stat"><input type="checkbox" id="onlySel"> ✅ Only selected</label>
         <label class="stat"><input type="checkbox" id="onlyGfx"> 🖌️ Only graphics selected on /graphics</label>
         <button class="btn" type="button" id="playAll">▶ Play all shown</button>
+        <button class="btn" type="button" id="copyPrompts" title="All prompts for the graphics marked ✅ Selected to use">🤖 Copy prompts (selected)</button>
         <button class="btn" type="button" id="copyMd">📋 Markdown</button>
       </div>
       <p class="stat">One row per draft SVG, in script order. Click a drawing to open it large in a popup: it plays there, and you can change its style, ✅ select it and step ◀ ▶ through the graphics (←/→, space to replay, Esc to close). Each part of the drawing (<code>&lt;g class="build"&gt;</code>) arrives in step order with the chosen style; in the video it arrives on its cue word (📜 links to the line on <a href="/script">/script</a>).</p>
@@ -93,6 +97,7 @@
         <button type="button" class="pick" id="amSel"></button>
         <span class="stat" id="amPos"></span></div>
       <p class="stat" id="amHow"></p>
+      <details class="prompt" id="amPromptBox" open><summary>🤖 Prompt to generate this animation</summary><textarea readonly id="amPrompt"></textarea><button class="btn" type="button" id="amCopy">📋 Copy prompt</button></details>
     </div>
   </div>
 
@@ -228,6 +233,7 @@
                   <button class="btn" type="button" data-act="play">▶ Play</button>
                   <button type="button" class="pick${isSel(b) ? ' on' : ''}" data-act="sel">${isSel(b) ? '✅ Selected to use' : '☐ Select to use'}</button></div>
                 <div class="stat">${esc(b.note)}</div>
+                <details class="prompt"><summary>🤖 Prompt to generate this animation</summary><textarea readonly data-prompt></textarea><button class="btn" type="button" data-act="copyPrompt">📋 Copy prompt</button></details>
               </div></div>`;
           }).join('') || `<p class="stat">${onlySel || onlyGfx ? 'Nothing matches the filter in this scene.' : 'No draft graphic: A-roll only.'}</p>`}
         </div>`;
@@ -251,6 +257,7 @@
         if (!Object.keys(picks.beats[k]).length) delete picks.beats[k];
         paintTiles(); paintScenes(); save(); return;
       }
+      if (act === 'copyPrompt') { const b = beats().find((x) => keyOf(x) === row.dataset.key); if (b) promptFor(b).then(copyText); return; }
       if (e.target.closest('.stage')) { openModal(row.dataset.key); return; }
       if (act === 'play') play(row);
     });
@@ -259,6 +266,19 @@
       const row = e.target.closest('.an'); const k = row.dataset.key;
       picks.beats[k] = { ...(picks.beats[k] || {}), style: e.target.value };
       paintTiles(); paintStyles(); save(); play(row);
+      const d = row.querySelector('details.prompt'); const b2 = beats().find((x) => keyOf(x) === k); if (d && d.open && b2) fillPrompt(d.querySelector('textarea'), b2);
+    });
+    $('scenes').addEventListener('toggle', (e) => {
+      const d = e.target; if (!d.matches || !d.matches('details.prompt') || !d.open) return;
+      const row = d.closest('.an'); const b = beats().find((x) => keyOf(x) === row.dataset.key);
+      if (b) fillPrompt(d.querySelector('textarea'), b);
+    }, true);
+    $('copyPrompts').addEventListener('click', async () => {
+      const sel = beats().filter(isSel);
+      if (!sel.length) { pill.failed(); $('status').title = 'Select animations first'; return; }
+      const parts = [];
+      for (const b of sel) parts.push(`### ${b.scene} · ${b.svg}\n\n${await promptFor(b)}`);
+      copyText(parts.join('\n\n---\n\n'));
     });
     $('onlySel').addEventListener('change', paintScenes);
     $('onlyGfx').addEventListener('change', paintScenes);
@@ -270,6 +290,56 @@
       beats().forEach((b) => { const s = styleById(styleOf(b)) || {}; lines.push(`- ${isSel(b) ? '✅' : '☐'} ${b.scene} “${b.cue}” · ${b.svg}.svg → ${s.emoji || ''} ${s.name || styleOf(b)}`); });
       try { await navigator.clipboard.writeText(lines.join('\n')); pill.saved('markdown copied'); } catch { pill.failed(); }
     });
+
+    // ---------- 🤖 generation prompt (v0.7.88, spec §16.14): built from the graphic's script line, style, build steps and rules ----------
+    async function buildSteps(id) {
+      const txt = await loadSvg(id);
+      const doc = new DOMParser().parseFromString(txt || '<svg/>', 'image/svg+xml');
+      const by = new Map();
+      doc.querySelectorAll('g.build').forEach((g) => {
+        const st = +g.getAttribute('data-step') || 0;
+        const words = [...g.querySelectorAll('text')].map((t) => t.textContent.trim()).filter(Boolean);
+        const e = by.get(st) || { step: st, cue: g.getAttribute('data-cue') || '', words: [] };
+        e.words.push(...words); by.set(st, e);
+      });
+      return [...by.values()].sort((a, b) => a.step - b.step);
+    }
+    async function promptFor(b) {
+      const st = styleById(styleOf(b)) || {};
+      const sc = scenes.find((x) => x.id === b.scene) || {};
+      const steps = await buildSteps(b.svg);
+      const t = typeById(b.type) || {};
+      const origin = location.origin;
+      const dur = (0.4 + steps.length * 0.7 + 1.5).toFixed(1);
+      return [
+        `Animate this graphic for the "Forward Deployed Engineer" YouTube explainer (1920×1080, 30 fps).`,
+        `Build it as a HyperFrames composition: one self-contained HTML file with the SVG inline, HTML + CSS + GSAP on a paused, seekable timeline (no other libraries).`,
+        ``,
+        `SOURCE SVG: ${origin}/video/assets/graphics/draft/${b.svg}.svg`,
+        `Graphic: ${t.emoji || ''} ${t.name || b.type} · ${b.note}`,
+        `Scene ${b.scene}${sc.name ? ` (${sc.name})` : ''}${sc.time ? `, ${sc.time}` : ''}.`,
+        `Voice-over line: "${sentenceOf(b) || b.cue}"`,
+        `The graphic appears on the spoken words "${b.cue}".`,
+        ``,
+        `ANIMATION STYLE: ${st.emoji || ''} ${st.name || styleOf(b)}${st.how ? ` (${st.how})` : ''}. Plan move type: ${st.fx || 'reveal'}.`,
+        `${st.why || ''}`,
+        ``,
+        `BUILD ORDER: animate each <g class="build"> in data-step order, one GSAP label per step (step-1, step-2 …), ~0.7 s apart in this preview; in the edit each step starts on its cue word from the Kokoro word timings:`,
+        ...steps.map((x) => `  ${x.step}. on "${x.cue}": ${x.words.join(' · ') || '(shape only)'}`),
+        `Total ≈ ${dur} s including a 1.5 s hold after the last step, then fade out over 0.3 s.`,
+        ``,
+        `RULES:`,
+        ...A.rules.map((r) => `- ${r.text}`),
+        `- Palette: background #0b1020, panels #101a33, amber #f59e0b, cyan #38bdf8, green #34d399, red #f87171, text #e7ecf7.`,
+        `- Keep every word and emoji exactly as in the SVG; do not add text, numbers or logos.`,
+        `- Keep the bottom 19% (y > 875) empty for the animated captions.`,
+        ``,
+        `OUTPUT: the HTML file, plus a list of the timeline labels with their start times, so the steps can be re-timed to the cue words.`,
+      ].join('\n');
+    }
+    const typeById = (id) => (G.types || []).find((t) => t.id === id);
+    async function fillPrompt(ta, b) { ta.value = '⏳ building…'; ta.value = await promptFor(b); }
+    async function copyText(txt) { try { await navigator.clipboard.writeText(txt); pill.saved('prompt copied'); } catch { pill.failed(); } }
 
     // ---------- 🔍 popup: open one animation large, play it, pick its style and select it ----------
     let amKey = null;
@@ -293,6 +363,7 @@
       $('amSel').className = `pick${isSel(b) ? ' on' : ''}`;
       $('amSel').textContent = isSel(b) ? '✅ Selected to use' : '☐ Select to use';
       $('amPos').textContent = i >= 0 ? `${i + 1} / ${keys.length}` : '';
+      fillPrompt($('amPrompt'), b);
       $('amHow').textContent = `${st.emoji || ''} ${st.name || ''}${st.how ? ` · ⚙️ ${st.how}` : ''}${st.fx ? ` · plan fx ${st.fx}` : ''} · ${b.note}`;
     }
     function openModal(k) {
@@ -302,6 +373,7 @@
     }
     function closeModal() { $('amodal').hidden = true; playToken++; $('amStage').replaceChildren(); paintScenes(); amKey && document.querySelector(`#scenes .an[data-key="${CSS.escape(amKey)}"]`)?.scrollIntoView({ block: 'center' }); amKey = null; }
     function step(d) { const keys = shownKeys(); const i = keys.indexOf(amKey); if (i < 0 || !keys.length) return; openModal(keys[(i + d + keys.length) % keys.length]); }
+    $('amCopy').addEventListener('click', () => copyText($('amPrompt').value));
     $('amClose').addEventListener('click', closeModal);
     $('amodal').addEventListener('click', (e) => { if (e.target.id === 'amodal') closeModal(); });
     $('amPrev').addEventListener('click', () => step(-1));
@@ -315,7 +387,7 @@
       if (e.key === 'Escape') closeModal();
       else if (e.key === 'ArrowLeft') step(-1);
       else if (e.key === 'ArrowRight') step(1);
-      else if (e.key === ' ' && e.target.tagName !== 'SELECT' && e.target.tagName !== 'BUTTON') { e.preventDefault(); $('amPlay').click(); }
+      else if (e.key === ' ' && !['SELECT', 'BUTTON', 'TEXTAREA', 'SUMMARY'].includes(e.target.tagName)) { e.preventDefault(); $('amPlay').click(); }
     });
 
     (async function init() {
