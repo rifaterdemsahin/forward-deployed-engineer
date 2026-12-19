@@ -32,6 +32,15 @@
     .an select { width: auto; max-width: 320px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; font: inherit; font-size: 13px; }
     .an .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 6px 0; font-size: 13px; }
     .sref { font-size: 12px; font-weight: 700; text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 0 7px; }
+    .amodal { position: fixed; inset: 0; background: rgba(0,0,0,.72); z-index: 2147483150; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .amodal[hidden] { display: none; }
+    .amodal-box { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; width: min(1100px, 96vw); max-height: 96vh; overflow: auto; }
+    .stage.big { width: 100%; }
+    .amodal .cue { color: var(--muted); font-style: italic; font-size: 14px; margin: 8px 0; }
+    .amodal .cue b { color: var(--text); font-style: normal; }
+    .amodal .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; }
+    .amodal select { width: auto; max-width: 340px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; font: inherit; }
+    @media print { .amodal { display: none !important; } }
     @media (max-width: 760px) { .an { grid-template-columns: 1fr; } .stage { width: 100%; } }
   </style>
 </head>
@@ -65,10 +74,28 @@
         <button class="btn" type="button" id="playAll">▶ Play all shown</button>
         <button class="btn" type="button" id="copyMd">📋 Markdown</button>
       </div>
-      <p class="stat">One row per draft SVG, in script order. Each part of the drawing (<code>&lt;g class="build"&gt;</code>) arrives in step order with the chosen style; in the video it arrives on its cue word (📜 links to the line on <a href="/script">/script</a>).</p>
+      <p class="stat">One row per draft SVG, in script order. Click a drawing to open it large in a popup: it plays there, and you can change its style, ✅ select it and step ◀ ▶ through the graphics (←/→, space to replay, Esc to close). Each part of the drawing (<code>&lt;g class="build"&gt;</code>) arrives in step order with the chosen style; in the video it arrives on its cue word (📜 links to the line on <a href="/script">/script</a>).</p>
       <div id="scenes"><span class="stat">Loading…</span></div>
     </section>
   </main>
+  <div class="amodal" id="amodal" hidden>
+    <div class="amodal-box" role="dialog" aria-modal="true" aria-labelledby="amTitle">
+      <div class="toolbar" style="margin:0 0 8px">
+        <button class="btn" type="button" id="amPrev" title="Previous graphic (←)">◀</button>
+        <h2 id="amTitle" style="margin:0;flex:1;font-size:18px"></h2>
+        <button class="btn" type="button" id="amNext" title="Next graphic (→)">▶</button>
+        <button class="btn" type="button" id="amClose" title="Close (Esc)">✕</button>
+      </div>
+      <div class="stage big" id="amStage"></div>
+      <p class="cue" id="amCue"></p>
+      <div class="row">🎨 <select id="amStyle"></select>
+        <button class="btn" type="button" id="amPlay" title="Play again (space)">🔁 Replay</button>
+        <button type="button" class="pick" id="amSel"></button>
+        <span class="stat" id="amPos"></span></div>
+      <p class="stat" id="amHow"></p>
+    </div>
+  </div>
+
   <footer>Styles in <code>public/data/animations.json</code>; drafts from <code>/video/assets/graphics/draft/</code> (<code>tools/graphics/draft-svgs.mjs</code>); your picks in <code>/api/layouts?kind=animations</code>; selected list in <code>/api/selected</code>. Spec §16.14.</footer>
 
   <script src="/assets/save-status.js?v={{APP_VERSION}}"></script>
@@ -135,7 +162,12 @@
     }
     async function play(row) {
       const b = beats().find((x) => keyOf(x) === row.dataset.key); if (!b) return;
-      const svg = await mount(row.querySelector('.stage'), b.svg); if (!svg) return;
+      return playIn(row.querySelector('.stage'), b);
+    }
+    let playToken = 0;
+    async function playIn(stage, b) {
+      const token = ++playToken; stage.dataset.token = token;
+      const svg = await mount(stage, b.svg); if (!svg) return;
       const style = styleOf(b);
       const parts = [...svg.querySelectorAll('g.build')].sort((x, y) => (+x.dataset.step || 0) - (+y.dataset.step || 0));
       parts.forEach((g) => { g.style.opacity = '0'; g.style.transformBox = 'fill-box'; g.style.transformOrigin = 'center'; });
@@ -148,6 +180,7 @@
         if (style === 'spotlight') parts.forEach((g) => { if (g.style.opacity === '1' && !group.includes(g)) g.animate([{ opacity: 1 }, { opacity: 0.4 }], { duration: 300, fill: 'forwards' }); });
         group.forEach((g) => { g.style.opacity = ''; g.animate(KF[s] || KF['build-fade'], { duration: DUR[s] || 400, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'both' }); });
         await new Promise((r) => setTimeout(r, 700));
+        if (stage.dataset.token !== String(token)) return; // a newer play took over this stage
       }
     }
 
@@ -187,7 +220,7 @@
           ${rows.map((b) => {
             const sent = sentenceOf(b);
             return `<div class="an${isSel(b) ? ' sel' : ''}" data-key="${esc(keyOf(b))}">
-              <div class="stage" title="Click to play"><img src="/video/assets/graphics/draft/${esc(b.svg)}.svg?v={{APP_VERSION}}" alt="" style="width:100%;height:100%"></div>
+              <div class="stage" title="Click to open large and play"><img src="/video/assets/graphics/draft/${esc(b.svg)}.svg?v={{APP_VERSION}}" alt="" style="width:100%;height:100%"></div>
               <div>
                 <div><a class="sref" href="/script#scene-${esc(b.scene)}">📜 ${esc(b.scene)}</a> <span class="cue">“${sent ? esc(sent).replace(esc(b.cue), `<b>${esc(b.cue)}</b>`) : `<b>${esc(b.cue)}</b>`}”</span></div>
                 <div class="row">✏️ <code>${esc(b.svg)}</code>${gfxSel[keyOf(b)] ? ' · <span class="stat">✅ selected on /graphics</span>' : ''}</div>
@@ -218,7 +251,8 @@
         if (!Object.keys(picks.beats[k]).length) delete picks.beats[k];
         paintTiles(); paintScenes(); save(); return;
       }
-      if (act === 'play' || e.target.closest('.stage')) play(row);
+      if (e.target.closest('.stage')) { openModal(row.dataset.key); return; }
+      if (act === 'play') play(row);
     });
     $('scenes').addEventListener('change', (e) => {
       if (e.target.dataset.f !== 'style') return;
@@ -235,6 +269,53 @@
       lines.push('', '## 🎬 Graphics', '');
       beats().forEach((b) => { const s = styleById(styleOf(b)) || {}; lines.push(`- ${isSel(b) ? '✅' : '☐'} ${b.scene} “${b.cue}” · ${b.svg}.svg → ${s.emoji || ''} ${s.name || styleOf(b)}`); });
       try { await navigator.clipboard.writeText(lines.join('\n')); pill.saved('markdown copied'); } catch { pill.failed(); }
+    });
+
+    // ---------- 🔍 popup: open one animation large, play it, pick its style and select it ----------
+    let amKey = null;
+    const shownKeys = () => [...document.querySelectorAll('#scenes .an[data-key]')].map((el) => el.dataset.key);
+    function setStyle(k, style) { picks.beats[k] = { ...(picks.beats[k] || {}), style }; }
+    function toggleSel(k) {
+      const b = beats().find((x) => keyOf(x) === k); if (!b) return;
+      picks.beats[k] = { ...(picks.beats[k] || {}) };
+      if (picks.beats[k].selected) delete picks.beats[k].selected; else { picks.beats[k].selected = true; if (!picks.beats[k].style) picks.beats[k].style = styleOf(b); }
+      if (!Object.keys(picks.beats[k]).length) delete picks.beats[k];
+    }
+    function paintModal() {
+      const b = beats().find((x) => keyOf(x) === amKey); if (!b) return;
+      const sc = scenes.find((x) => x.id === b.scene) || {};
+      const st = styleById(styleOf(b)) || {};
+      const sent = sentenceOf(b);
+      const keys = shownKeys(); const i = keys.indexOf(amKey);
+      $('amTitle').textContent = `📜 ${b.scene} · ${sc.name || ''} · ✏️ ${b.svg}`;
+      $('amCue').innerHTML = `“${sent ? esc(sent).replace(esc(b.cue), `<b>${esc(b.cue)}</b>`) : `<b>${esc(b.cue)}</b>`}” · <a href="/script#scene-${esc(b.scene)}">📜 open in the script</a>`;
+      $('amStyle').innerHTML = styleOptions(styleOf(b));
+      $('amSel').className = `pick${isSel(b) ? ' on' : ''}`;
+      $('amSel').textContent = isSel(b) ? '✅ Selected to use' : '☐ Select to use';
+      $('amPos').textContent = i >= 0 ? `${i + 1} / ${keys.length}` : '';
+      $('amHow').textContent = `${st.emoji || ''} ${st.name || ''}${st.how ? ` · ⚙️ ${st.how}` : ''}${st.fx ? ` · plan fx ${st.fx}` : ''} · ${b.note}`;
+    }
+    function openModal(k) {
+      amKey = k; $('amodal').hidden = false; paintModal();
+      const b = beats().find((x) => keyOf(x) === k); if (b) playIn($('amStage'), b);
+      $('amPlay').focus();
+    }
+    function closeModal() { $('amodal').hidden = true; playToken++; $('amStage').replaceChildren(); paintScenes(); amKey && document.querySelector(`#scenes .an[data-key="${CSS.escape(amKey)}"]`)?.scrollIntoView({ block: 'center' }); amKey = null; }
+    function step(d) { const keys = shownKeys(); const i = keys.indexOf(amKey); if (i < 0 || !keys.length) return; openModal(keys[(i + d + keys.length) % keys.length]); }
+    $('amClose').addEventListener('click', closeModal);
+    $('amodal').addEventListener('click', (e) => { if (e.target.id === 'amodal') closeModal(); });
+    $('amPrev').addEventListener('click', () => step(-1));
+    $('amNext').addEventListener('click', () => step(1));
+    $('amPlay').addEventListener('click', () => { const b = beats().find((x) => keyOf(x) === amKey); if (b) playIn($('amStage'), b); });
+    $('amStage').addEventListener('click', () => $('amPlay').click());
+    $('amSel').addEventListener('click', () => { toggleSel(amKey); paintModal(); paintTiles(); save(); });
+    $('amStyle').addEventListener('change', (e) => { setStyle(amKey, e.target.value); paintModal(); paintTiles(); paintStyles(); save(); $('amPlay').click(); });
+    document.addEventListener('keydown', (e) => {
+      if ($('amodal').hidden) return;
+      if (e.key === 'Escape') closeModal();
+      else if (e.key === 'ArrowLeft') step(-1);
+      else if (e.key === 'ArrowRight') step(1);
+      else if (e.key === ' ' && e.target.tagName !== 'SELECT' && e.target.tagName !== 'BUTTON') { e.preventDefault(); $('amPlay').click(); }
     });
 
     (async function init() {

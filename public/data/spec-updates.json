@@ -9,6 +9,19 @@
   },
   "updates": [
     {
+      "version": "0.7.87",
+      "date": "2026-12-19",
+      "title": "Animations open in a popup with selection",
+      "kind": "pattern",
+      "sections": [
+        "§16.14"
+      ],
+      "change": "/animations: clicking a drawing opens an in-page popup with the graphic large and playing, its script line, style dropdown, Replay, Select to use and ◀ ▶ navigation (keyboard: ←/→, space, Esc); it saves through the same /api/layouts?kind=animations state.",
+      "why": "The row thumbnails are too small to judge motion; judging and choosing in one large view, then stepping to the next, makes picking every animation quick.",
+      "trigger": "Creator asked for a modal popup on /animations with selection there as well.",
+      "pr": 31
+    },
+    {
       "version": "0.7.86",
       "date": "2026-12-19",
       "title": "Animations page with pick",

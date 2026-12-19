@@ -269,7 +269,7 @@ Reuse: copy `public/notes.html`, register `notes` in CLEAN_PAGES/nav/critic, sta
 
 | Part | Files | Contract / how to reuse |
 |---|---|---|
-| Page | `public/animations.html` (🎥 Shoot & Previs → 💫 Animations) | Motion rules, style catalogue with ✅ Pick, one row per draft SVG with style dropdown, ▶ Play (inline SVG, `g.build` parts in `data-step` order via Web Animations), ✅ Select to use, filters, 📋 Markdown. |
+| Page | `public/animations.html` (🎥 Shoot & Previs → 💫 Animations) | Motion rules, style catalogue with ✅ Pick, one row per draft SVG with style dropdown, ▶ Play (inline SVG, `g.build` parts in `data-step` order via Web Animations), ✅ Select to use, filters, 📋 Markdown; 🔍 popup (`#amodal`: large stage, style, select, ◀ ▶, Esc) on clicking a drawing. |
 | Data | `public/data/animations.json` | `{rules, styles:[{id,emoji,name,fx,verdict,how,why}], byGraphicType:{graphicsType: styleId}}`. |
 | State | `/api/layouts?kind=animations` | `{styles:{id:true}, beats:{"<scene>|<cue>":{style, selected}}}`; `GET /api/selected` adds `animations` + `styles`. |
 

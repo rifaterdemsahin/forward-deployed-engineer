@@ -459,6 +459,16 @@
       "prs": [
         30
       ]
+    },
+    {
+      "id": "FDE52",
+      "title": "🔍 /animations popup: play large, pick style, select to use, ◀ ▶",
+      "status": "done",
+      "owner": "claude",
+      "note": "In-page popup, same saved state.",
+      "prs": [
+        31
+      ]
     }
   ]
 }
