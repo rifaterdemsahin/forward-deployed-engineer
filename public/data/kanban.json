@@ -331,6 +331,14 @@
       "owner": "claude",
       "note": "read -s → Key Vault openrouter-api-key → Fly OPENROUTER_API_KEY → 🧪 Test voices.",
       "prs": []
+    },
+    {
+      "id": "FDE39",
+      "title": "Script v5: friendly, plain-language story",
+      "status": "done",
+      "owner": "claude",
+      "note": "New named version on /script; voice-over, render and frames now follow it per /dependencies.",
+      "prs": []
     }
   ]
 }
