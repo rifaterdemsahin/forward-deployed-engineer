@@ -295,6 +295,22 @@
       "owner": "claude",
       "note": "Server-side {visit}/{patch} on /api/menu; states no longer overwritten by another browser.",
       "prs": []
+    },
+    {
+      "id": "FDE35",
+      "title": "Read-aloud: Fish Audio S3 Pro (free) + HeyGen Voice Turbo (free) next to Kokoro, with word highlight",
+      "status": "done",
+      "owner": "claude",
+      "note": "/api/tts/speak + voice buttons in the selection popup and dock; spoken word highlighted (spec §17.1).",
+      "prs": []
+    },
+    {
+      "id": "FDE36",
+      "title": "Put the Fish Audio / HeyGen (or OpenRouter) key on Fly so the hosted site can read aloud",
+      "status": "todo",
+      "owner": "erdem",
+      "note": "fly secrets set FISH_API_KEY=… HEYGEN_API_KEY=… (or OPENROUTER_API_KEY=…) -a forward-deployed-engineer, from Key Vault; check /api/tts/providers.",
+      "prs": []
     }
   ]
 }

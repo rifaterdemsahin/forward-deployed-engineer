@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.74 · 🐟🎙️ Fish Audio and HeyGen read-aloud voices + word highlight (§17.1)
+
+- 🔊 Highlight text on any page and pick a voice: **🔊 Kokoro**, **🐟 Fish Audio S3 Pro (free)** or **🎙️ HeyGen Voice Turbo (free)**. The dock's 🔊 Read has the same voice picker.
+- ✨ The word being read lights up in the page as the voice speaks it.
+- 🔑 Keys come from Azure Key Vault (`tools/coproducer/env.sh`) on the Mac and Fly secrets on the site; only the free models are called. `GET /api/tts/providers` shows which voices are ready.
+- 📌 Kanban: FDE35 done; FDE36 (put the keys on Fly) for the creator.
+
 ## 0.7.73 · Opening a page marks it ⏳ in progress in the menu (§5.7.2)
 
 - 👀 When you open a page, its side-menu icon turns ⏳ in progress by itself (a ✅ done page stays done), and the state is saved on the server, so it shows on every browser and device.
