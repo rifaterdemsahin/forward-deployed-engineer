@@ -19,7 +19,7 @@
       "change": "nav.js reads /api/optional-pages and shows a round O badge after every optional page in both menus, plus a banner under the page title saying it is optional, whether this video uses it, and a Skip / Use button for this video.",
       "why": "Optional pages looked like required steps, so a video could seem unfinished because of a page it never needed.",
       "trigger": "Creator asked for /studio to show it is optional and for a scan of which other pages could be optional.",
-      "pr": null
+      "pr": 36
     },
     {
       "version": "0.7.91",
