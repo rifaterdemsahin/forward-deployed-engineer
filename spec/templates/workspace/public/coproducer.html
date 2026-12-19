@@ -32,6 +32,7 @@
 source tools/coproducer/env.sh --check
 PORT=8080 node server.mjs
 # then open http://localhost:8080/coproducer</code></pre>
+      <div id="localLinks" style="margin-top:8px"></div>
     </div>
 
     <div class="card" style="margin-bottom:12px">
@@ -146,6 +147,10 @@ e2b sandbox create --detach --timeout 3600 --lifecycle.ontimeout pause --lifecyc
       const TOKEN_KEY = 'dp_cp_token';
       let state = null;
       let busy = false;
+      const LOCAL_LINKS = `
+        <a class="btn primary" href="http://localhost:8080/coproducer" target="_blank" rel="noopener">http://localhost:8080/coproducer</a>
+        <a class="btn" href="http://localhost:8091/coproducer" target="_blank" rel="noopener">http://localhost:8091/coproducer</a>`;
+      const LOCAL_MSG = `Panel is unavailable on the public Fly site (local-only). Click to open the local Mac server: <span style="display:inline-flex;gap:6px;flex-wrap:wrap;margin-left:6px">${LOCAL_LINKS}</span> <span class="stat">(start it with <code>source tools/coproducer/env.sh --check &amp;&amp; PORT=8080 node server.mjs</code>)</span>`;
 
       const ENV_ROWS = [
         { key: 'E2B_API_KEY', label: 'E2B sandbox API key', vault: 'e2b-api-key', required: true },
@@ -183,6 +188,8 @@ e2b sandbox create --detach --timeout 3600 --lifecycle.ontimeout pause --lifecyc
       function showLocalOnly(err) {
         $('localOnlyCard').hidden = false;
         $('localOnlyMsg').textContent = (err && err.data && err.data.error) || 'The public Fly site returns 403 localOnly for /api/co-producer/*. Start the local server on your Mac to see live configuration, run tests and open the panel:';
+        if ($('localLinks')) $('localLinks').innerHTML = `<div class="toolbar" style="margin:0">${LOCAL_LINKS}</div><div class="stat" style="margin-top:4px">Click a link once your local server is running.</div>`;
+        $('panelMsg').innerHTML = LOCAL_MSG;
         $('overall').textContent = '⛔ local-only on Fly';
         $('overall').className = 'pill';
         $('configMeta').innerHTML = '<div class="card"><span class="stat">Local-only — open this page on the Mac server to see live configuration.</span></div>';
@@ -359,7 +366,8 @@ e2b sandbox create --detach --timeout 3600 --lifecycle.ontimeout pause --lifecyc
 
       function openPanel(tab) {
         const ok = !!(window.CoProducer && window.CoProducer.open(tab));
-        $('panelMsg').textContent = ok ? `Panel opened${tab ? ' on ' + tab : ''}.` : 'Panel is unavailable here — start the local Mac server and open this page on localhost.';
+        if (ok) $('panelMsg').textContent = `Panel opened${tab ? ' on ' + tab : ''}.`;
+        else $('panelMsg').innerHTML = LOCAL_MSG;
       }
 
       $('openPanelBtn').onclick = () => openPanel();

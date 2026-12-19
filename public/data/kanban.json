@@ -1,6 +1,6 @@
 {
   "_about": "MASTER_SPEC §27: repo-synced kanban cards merged forward-only on GET /api/kanban. Owner: erdem | claude | both.",
-  "updatedAt": "2026-12-19T09:50:00Z",
+  "updatedAt": "2026-12-19T10:00:00Z",
   "cards": [
     {
       "id": "FDE1",
@@ -128,6 +128,14 @@
       "status": "todo",
       "owner": "erdem",
       "note": "Run agy login --no-browser once inside the sandbox (Runs → Exec) to finish Antigravity; then re-verify Claude Code (weekly limit) and Codex from /coproducer tests.",
+      "prs": []
+    },
+    {
+      "id": "FDE17",
+      "title": "Cloud /coproducer: clickable local Mac links",
+      "status": "done",
+      "owner": "claude",
+      "note": "On Fly the local-only card and panel message show clickable http://localhost:8080/coproducer and http://localhost:8091/coproducer links plus the start command.",
       "prs": []
     }
   ]

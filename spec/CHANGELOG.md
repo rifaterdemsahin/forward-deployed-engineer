@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.59 · Cloud `/coproducer` shows clickable local Mac links (§29)
+
+- 🔗 On Fly the `/coproducer` page now renders clickable **http://localhost:8080/coproducer** and **http://localhost:8091/coproducer** links in the local-only card and the **Open Co-Producer panel** message, with the command to start the local server, instead of a dead-end text message.
+
 ## 0.7.58 · Co-Producer setup & tests page `/coproducer` (§29)
 
 - ⚙️ Added `public/coproducer.html` under **📚 Setup & Reference → 🤝 Co-Producer setup & tests**: safe configuration (env set/not set + Key Vault secret names, never values), required/optional/agent checks, **missing parts** with copyable fixes, and live tests (state/config, chat, sandbox status, sandbox exec + `fde-verify`, workspace file read). On Fly it shows the local-only banner and the static requirements instead of calling the gated API.

@@ -9,6 +9,20 @@
   },
   "updates": [
     {
+      "version": "0.7.59",
+      "date": "2026-12-19",
+      "title": "Cloud /coproducer shows clickable local Mac links",
+      "kind": "fix",
+      "sections": [
+        "§29"
+      ],
+      "change": "The cloud /coproducer page now shows clickable http://localhost:8080/coproducer and http://localhost:8091/coproducer links in the local-only card and the panel-open message, plus the local start command, instead of a dead-end text message.",
+      "why": "On Fly the panel is removed and the API returns localOnly, so clicking Open panel only produced text; the creator needs a direct link to the working local Mac page.",
+      "trigger": "Erdem: on the cloud it says Panel is unavailable here — start the local Mac server and open this page on localhost; give the link to click.",
+      "pr": null,
+      "where": "main"
+    },
+    {
       "version": "0.7.58",
       "date": "2026-12-19",
       "title": "Co-Producer setup & tests page /coproducer",
