@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.67 · `/maturity` table says "Current" + Copy where you are now (§30)
+
+- 🏷️ In the level 1–5 cells the gold marker now reads **Current** instead of "Claude".
+- 📋 New **Copy where you are now** button under the table: copies just your notes, one line per row, grouped by context, with your level when set.
+- 📌 Kanban: FDE27 done.
+
 ## 0.7.66 · Status quo column in the `/maturity` table (§30)
 
 - 🔎 The table view has a **Status quo** column with each row's current text, cut to two lines. Hover a cell to read all of it, with the next step and how AI helps there.

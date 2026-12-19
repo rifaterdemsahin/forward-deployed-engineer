@@ -214,6 +214,16 @@
       "status": "done",
       "owner": "claude",
       "note": "Each row's current text in two lines; hover for all of it, the next step and the AI note.",
+      "prs": [
+        8
+      ]
+    },
+    {
+      "id": "FDE27",
+      "title": "/maturity table: Current label + Copy where you are now",
+      "status": "done",
+      "owner": "claude",
+      "note": "Gold level cell reads Current; new button copies only your notes.",
       "prs": []
     }
   ]
