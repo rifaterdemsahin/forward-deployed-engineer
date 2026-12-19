@@ -386,7 +386,9 @@
       "status": "done",
       "owner": "claude",
       "note": "<video>/artifacts/<date>_<title>_<id>.<ext>; /api/artifacts.zip.",
-      "prs": []
+      "prs": [
+        25
+      ]
     }
   ]
 }

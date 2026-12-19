@@ -19,7 +19,7 @@
       "change": "Artifact blobs are named <video>/artifacts/<date>_<title-slug>_<id8>.<ext> (artifactReadable, video = package.json name); GET /api/artifacts.zip streams a zero-dependency zip of all, shown or selected images with index.md (text around, OCR, notes) and artifacts.json.",
       "why": "With several videos in one storage account, images must be easy to find per video, and the creator needs them all at once for editing or sharing, not one by one.",
       "trigger": "Creator asked for each video in its own Azure container or folder, easy to identify, and a bulk download option.",
-      "pr": null
+      "pr": 25
     },
     {
       "version": "0.7.80",
