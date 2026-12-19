@@ -97,6 +97,7 @@
         { href: '/tools', label: '🧰 Tools', key: 'tools' },
         { href: '/prerequisites', label: '✅ Prerequisites', key: 'prerequisites' },
         { href: '/kokoro', label: '🔊 Kokoro guide & alerts', key: 'kokoro' },
+        { href: '/coproducer', label: '🤝 Co-Producer setup & tests', key: 'coproducer' },
         { href: '/skills', label: '🧩 Skills', key: 'skills' },
         { href: 'https://github.com/{{GITHUB_OWNER}}/{{APP_NAME}}', label: '🐙 GitHub Repo ↗', key: 'github', external: true },
       ],

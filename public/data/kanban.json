@@ -1,6 +1,6 @@
 {
   "_about": "MASTER_SPEC §27: repo-synced kanban cards merged forward-only on GET /api/kanban. Owner: erdem | claude | both.",
-  "updatedAt": "2026-12-19T09:30:00Z",
+  "updatedAt": "2026-12-19T09:50:00Z",
   "cards": [
     {
       "id": "FDE1",
@@ -112,6 +112,22 @@
       "status": "todo",
       "owner": "erdem",
       "note": "Watch the 4:34 draft, review the 40 storyboard frames on /frames, approve/reject proposed shots, then continue to Shoot & Studio.",
+      "prs": []
+    },
+    {
+      "id": "FDE15",
+      "title": "Add /coproducer setup & tests page under Setup & Reference",
+      "status": "done",
+      "owner": "claude",
+      "note": "Shows safe config (set/not set + vault names), missing parts with copyable fixes, live tests (state, chat, sandbox status, exec + fde-verify, file read) and click-to-open panel buttons via window.CoProducer.open(tab).",
+      "prs": []
+    },
+    {
+      "id": "FDE16",
+      "title": "Finish Co-Producer agent setup: Antigravity OAuth in sandbox",
+      "status": "todo",
+      "owner": "erdem",
+      "note": "Run agy login --no-browser once inside the sandbox (Runs → Exec) to finish Antigravity; then re-verify Claude Code (weekly limit) and Codex from /coproducer tests.",
       "prs": []
     }
   ]

@@ -92,6 +92,18 @@
     toggle.setAttribute('aria-expanded', 'false');
     localStorage.setItem('dp_cp_open', '0');
   }
+  // Public hook for the /coproducer setup page (and any future page CTA).
+  window.CoProducer = {
+    open(tab) {
+      if (!document.body.contains(panel)) return false;
+      if (tab && ['stage', 'chat', 'files', 'runs', 'learn'].includes(tab)) setTab(tab);
+      openPanel();
+      return true;
+    },
+    close: closePanel,
+    setTab,
+    available: () => document.body.contains(panel),
+  };
   toggle.addEventListener('click', () => (panel.classList.contains('cp-open') ? closePanel() : openPanel()));
   closeBtn.addEventListener('click', closePanel);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && panel.classList.contains('cp-open')) closePanel(); });

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Co-Producer setup &amp; tests · Forward Deployed Engineer video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .cp-setup pre { white-space: pre-wrap; word-break: break-word; margin: 6px 0 0; font-size: 12px; line-height: 1.45; }
+    .cp-setup .ok { color: var(--ok); }
+    .cp-setup .bad { color: var(--bad); }
+    .cp-setup .warn { color: var(--brand); }
+    .cp-setup td code { word-break: break-all; }
+  </style>
+</head>
+<body data-page="coproducer">
+  <div id="nav"></div>
+  <main class="cp-setup">
+    <h1>🤝 Co-Producer setup &amp; tests</h1>
+    <p class="lead">Configuration, missing parts and live tests for the local Co-Producer panel and its persistent E2B sandbox. Keys are read from the environment or Azure Key Vault <code>dp-kv-deliverypilot</code>; this page shows only <b>set / not set</b>, never a value.</p>
+    <div class="toolbar" style="margin-bottom:12px">
+      <span class="pill" id="overall">checking…</span>
+      <button class="btn" id="btnRefresh" type="button">🔄 Refresh configuration</button>
+      <span class="stat" id="checkedAt"></span>
+    </div>
+
+    <div class="card" id="localOnlyCard" hidden style="margin-bottom:12px">
+      <b>⛔ Co-Producer runs on your Mac only</b>
+      <p class="stat" id="localOnlyMsg">The public Fly site returns 403 localOnly for /api/co-producer/*. Start the local server on your Mac to see live configuration, run tests and open the panel:</p>
+      <pre><code>cd ~/projects/forward-deployed-engineer
+source tools/coproducer/env.sh --check
+PORT=8080 node server.mjs
+# then open http://localhost:8080/coproducer</code></pre>
+    </div>
+
+    <div class="card" style="margin-bottom:12px">
+      <h2 style="margin-top:0">🚪 Open the Co-Producer panel</h2>
+      <p class="stat">The panel slides in from the right on every page. Click a button to open it on a specific tab.</p>
+      <div class="toolbar">
+        <button class="btn primary" id="openPanelBtn" type="button">🤝 Open Co-Producer panel</button>
+        <button class="btn" data-open-tab="stage" type="button">📍 Stage</button>
+        <button class="btn" data-open-tab="chat" type="button">💬 Chat</button>
+        <button class="btn" data-open-tab="files" type="button">📁 Files</button>
+        <button class="btn" data-open-tab="runs" type="button">▶️ Runs</button>
+        <button class="btn" data-open-tab="learn" type="button">🧠 Learn</button>
+      </div>
+      <div class="stat" id="panelMsg" style="margin-top:6px"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:12px">
+      <h2 style="margin-top:0">🛠️ Run &amp; configure locally</h2>
+      <div class="grid cols-3">
+        <div class="card">
+          <b>1 · Load keys into the shell</b>
+          <pre><code>source tools/coproducer/env.sh --check</code></pre>
+          <p class="stat">Reads existing keys from Key Vault into this shell only. Values are never printed or written to disk.</p>
+        </div>
+        <div class="card">
+          <b>2 · Start the local server</b>
+          <pre><code>PORT=8080 node server.mjs
+# open http://localhost:8080/coproducer</code></pre>
+          <p class="stat">The panel and all <code>/api/co-producer/*</code> routes are local-only; Fly returns <code>403 localOnly</code>.</p>
+        </div>
+        <div class="card">
+          <b>3 · Build or start the sandbox</b>
+          <pre><code>e2b template create fde-coproducer -p . -d e2b/e2b.Dockerfile --cpu-count 2 --memory-mb 4096
+e2b sandbox create --detach --timeout 3600 --lifecycle.ontimeout pause --lifecycle.autoresume fde-coproducer</code></pre>
+          <p class="stat">Or use <b>Runs</b> in the panel to create / resume / pause / snapshot / kill the sandbox.</p>
+        </div>
+      </div>
+      <p class="stat" style="margin-top:8px">Antigravity CLI is OAuth-only. Run <code>agy login --no-browser</code> once inside the sandbox (Runs → Exec), or via <code>e2b sandbox exec -c /home/user/forward-deployed-engineer &lt;sandbox-id&gt; agy login --no-browser</code>.</p>
+    </div>
+
+    <div class="card" style="margin-bottom:12px">
+      <h2 style="margin-top:0">⚙️ Configuration</h2>
+      <div class="grid cols-3" id="configMeta"><div class="card"><span class="stat">checking…</span></div></div>
+      <table class="table" style="width:100%;margin-top:10px">
+        <thead><tr><th>Environment variable</th><th>Purpose</th><th>Key Vault secret</th><th>Status</th></tr></thead>
+        <tbody id="configRows"><tr><td colspan="4" class="stat">checking…</td></tr></tbody>
+      </table>
+      <p class="stat" style="margin-top:8px">Set values are never rendered on this page or returned by the API. <code>CODEX_API_KEY</code> is derived from <code>OPENAI_API_KEY</code>; <code>GITHUB_TOKEN</code> is derived from <code>GH_TOKEN</code> when the sandbox runs a command.</p>
+    </div>
+
+    <div class="card" style="margin-bottom:12px">
+      <h2 style="margin-top:0">🧩 Missing parts</h2>
+      <div class="toolbar"><span class="stat" id="missingSummary">checking…</span></div>
+      <div id="missingList"><p class="stat">checking…</p></div>
+      <details style="margin-top:10px">
+        <summary><b>All checks</b></summary>
+        <table class="table" style="width:100%;margin-top:8px">
+          <thead><tr><th>Check</th><th>Required</th><th>Status</th><th>Detail</th><th>Fix</th></tr></thead>
+          <tbody id="checksRows"><tr><td colspan="5" class="stat">checking…</td></tr></tbody>
+        </table>
+      </details>
+      <div id="missingFallback" style="margin-top:8px">
+        <p class="stat">Live check runs on the local Mac. Required for the Co-Producer to work:</p>
+        <ul class="stat">
+          <li><b>E2B CLI</b> — <code>npm install -g @e2b/cli</code></li>
+          <li><b>E2B API key</b> — Key Vault <code>e2b-api-key</code> → <code>E2B_API_KEY</code> (<code>source tools/coproducer/env.sh</code>)</li>
+          <li><b>E2B template <code>fde-coproducer</code></b> — <code>e2b template create fde-coproducer -p . -d e2b/e2b.Dockerfile --cpu-count 2 --memory-mb 4096</code></li>
+          <li><b>Running sandbox</b> — create/resume in the panel <b>Runs</b> tab or with the <code>e2b sandbox</code> command above</li>
+          <li><b>Agent keys (optional)</b> — DeepInfra for chat/Kilo, Claude OAuth for Claude Code, OpenAI/Codex for Codex, GitHub token for <code>gh</code>; Antigravity needs a one-time Google OAuth login in the sandbox</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:12px">
+      <h2 style="margin-top:0">🧪 Tests</h2>
+      <p class="stat">Each test calls the real local API. Chat tests use <code>test:true</code> so they do not add messages to the panel history. Sandbox exec adds one job to <b>Runs</b>.</p>
+      <div class="toolbar">
+        <button class="btn primary" id="btnTestAll" type="button">🧪 Run all tests</button>
+        <button class="btn" id="btnTestState" type="button">🔄 Test state/config</button>
+        <button class="btn" id="btnTestChat" type="button">💬 Test chat</button>
+        <button class="btn" id="btnTestSandboxStatus" type="button">☁️ Test sandbox status</button>
+        <button class="btn" id="btnTestExec" type="button">▶️ Test sandbox exec</button>
+        <button class="btn" id="btnTestFile" type="button">📄 Test file read</button>
+      </div>
+      <table class="table" style="width:100%;margin-top:10px">
+        <thead><tr><th>Test</th><th>Status</th><th>Result</th></tr></thead>
+        <tbody id="testRows">
+          <tr data-test="state"><td>State / configuration</td><td><span class="pill">not run</span></td><td class="stat">—</td></tr>
+          <tr data-test="chat"><td>Chat (DeepInfra or local fallback)</td><td><span class="pill">not run</span></td><td class="stat">—</td></tr>
+          <tr data-test="sandbox-status"><td>Sandbox status</td><td><span class="pill">not run</span></td><td class="stat">—</td></tr>
+          <tr data-test="sandbox-exec"><td>Sandbox exec + <code>fde-verify</code></td><td><span class="pill">not run</span></td><td class="stat">—</td></tr>
+          <tr data-test="file-read"><td>Workspace file read</td><td><span class="pill">not run</span></td><td class="stat">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0">📝 Known notes</h2>
+      <ul class="stat">
+        <li><b>Claude Code:</b> authenticates with <code>CLAUDE_CODE_OAUTH_TOKEN</code>; the account hit its weekly limit during setup, so verify it before relying on it. The vault's <code>ANTHROPIC-API-KEY</code> was a placeholder during setup.</li>
+        <li><b>Antigravity:</b> OAuth-only. Run <code>agy login --no-browser</code> once inside the sandbox; it is not verifiable from the local server.</li>
+        <li><b>Key injection:</b> keys are injected per <code>e2b sandbox exec -e</code>; create-time <code>-e</code> does not persist. Errors are redacted.</li>
+        <li><b>Panel gate:</b> without <code>COPRODUCER_TOKEN</code> the API allows loopback only and Fly returns <code>403 localOnly</code>. Set <code>COPRODUCER_TOKEN</code> before <code>npm start</code> to allow remote access with the <code>x-coproducer-token</code> header.</li>
+      </ul>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const esc = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+      const TOKEN_KEY = 'dp_cp_token';
+      let state = null;
+      let busy = false;
+
+      const ENV_ROWS = [
+        { key: 'E2B_API_KEY', label: 'E2B sandbox API key', vault: 'e2b-api-key', required: true },
+        { key: 'DEEPINFRA_API_KEY', label: 'DeepSeek via DeepInfra (panel chat + Kilo Code)', vault: 'deepinfra-api-key' },
+        { key: 'CLAUDE_CODE_OAUTH_TOKEN', label: 'Claude Code OAuth token', vault: 'CLAUDE-CODE-OAUTH-TOKEN' },
+        { key: 'ANTHROPIC_API_KEY', label: 'Anthropic API key (fallback for Claude Code)', vault: 'ANTHROPIC-API-KEY', note: 'Vault value was a placeholder during setup; prefer CLAUDE_CODE_OAUTH_TOKEN.' },
+        { key: 'OPENAI_API_KEY', label: 'OpenAI API key (mapped to CODEX_API_KEY in the sandbox)', vault: 'OPENAI-API-KEY' },
+        { key: 'CODEX_API_KEY', label: 'Codex API key', vault: null, derivedFrom: 'OPENAI_API_KEY' },
+        { key: 'GEMINI_API_KEY', label: 'Gemini API key (optional for Antigravity)', vault: 'GEMINI-API-KEY-PRIMARY' },
+        { key: 'KILO_API_KEY', label: 'Kilo Code API key', vault: 'KILO-API-KEY' },
+        { key: 'GH_TOKEN', label: 'GitHub CLI token (gh in the sandbox)', vault: 'github-cli-token' },
+        { key: 'GITHUB_TOKEN', label: 'GitHub token', vault: null, derivedFrom: 'GH_TOKEN' },
+        { key: 'DEEPSEEK_API_KEY', label: 'DeepSeek direct API key (optional)', vault: null },
+        { key: 'COPRODUCER_TOKEN', label: 'Co-Producer access token (optional remote access)', vault: null },
+      ];
+
+      async function api(path, opts = {}) {
+        const headers = { 'content-type': 'application/json', ...(opts.headers || {}) };
+        const token = sessionStorage.getItem(TOKEN_KEY) || '';
+        if (token) headers['x-coproducer-token'] = token;
+        const res = await fetch(path, { ...opts, headers });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (res.status === 401 && data.needsToken && !opts._retry) {
+            const t = window.prompt('Co-Producer token:');
+            if (t) { sessionStorage.setItem(TOKEN_KEY, t); return api(path, { ...opts, _retry: true }); }
+          }
+          const err = new Error(data.error || ('HTTP ' + res.status));
+          err.status = res.status; err.data = data;
+          throw err;
+        }
+        return data;
+      }
+
+      function showLocalOnly(err) {
+        $('localOnlyCard').hidden = false;
+        $('localOnlyMsg').textContent = (err && err.data && err.data.error) || 'The public Fly site returns 403 localOnly for /api/co-producer/*. Start the local server on your Mac to see live configuration, run tests and open the panel:';
+        $('overall').textContent = '⛔ local-only on Fly';
+        $('overall').className = 'pill';
+        $('configMeta').innerHTML = '<div class="card"><span class="stat">Local-only — open this page on the Mac server to see live configuration.</span></div>';
+        $('configRows').innerHTML = ENV_ROWS.map((e) => `<tr><td><code>${esc(e.key)}</code>${e.required ? ' <span class="pill">required</span>' : ''}</td><td>${esc(e.label)}</td><td>${e.vault ? `<code>${esc(e.vault)}</code>` : (e.derivedFrom ? `derived from <code>${esc(e.derivedFrom)}</code>` : '—')}</td><td class="stat">— check on local Mac</td></tr>`).join('');
+        $('missingSummary').textContent = 'Live check unavailable on Fly — required parts listed below.';
+        $('missingList').innerHTML = '<p class="stat">Run the local Mac server to see which parts are missing right now.</p>';
+        $('missingFallback').hidden = false;
+        $('checksRows').innerHTML = '<tr><td colspan="5" class="stat">checking on local Mac</td></tr>';
+      }
+
+      function renderMeta() {
+        const c = state.config || {};
+        const sandbox = state.sandbox || {};
+        const cards = [
+          ['Model', c.model || '—'],
+          ['E2B template', c.template || '—'],
+          ['E2B binary', c.e2bBin || '—'],
+          ['Node', c.node || '—'],
+          ['Key Vault', c.vault || '—'],
+          ['Gate', c.localOnly ? 'local-only (no COPRODUCER_TOKEN)' : 'COPRODUCER_TOKEN set'],
+          ['Sandbox', sandbox.sandboxId ? `${sandbox.sandboxId} · ${sandbox.running ? 'running' : 'not running'}` : 'none yet'],
+          ['Templates found', String((sandbox.templates || []).map((t) => t.name).join(', ') || '—')],
+        ];
+        $('configMeta').innerHTML = cards.map(([k, v]) => `<div class="card"><b>${esc(k)}</b><div class="stat" style="word-break:break-word">${esc(v)}</div></div>`).join('');
+      }
+
+      function renderConfig() {
+        renderMeta();
+        const env = (state.config && state.config.env) || {};
+        $('configRows').innerHTML = ENV_ROWS.map((e) => {
+          const live = env[e.key] || {};
+          let status = '<span class="stat">—</span>';
+          if (live.set) status = '<span class="pill green">✅ set</span>';
+          else if (live.effective && live.derivedFrom) status = `<span class="pill green">✅ derived from ${esc(live.derivedFrom)}</span>`;
+          else if (live.required) status = '<span class="pill gold">❌ missing (required)</span>';
+          else status = '<span class="pill">⚠️ not set</span>';
+          const note = (live.note || e.note) ? `<div class="stat">${esc(live.note || e.note)}</div>` : '';
+          return `<tr><td><code>${esc(e.key)}</code>${e.required ? ' <span class="pill">required</span>' : ''}</td><td>${esc(e.label)}${note}</td><td>${e.vault ? `<code>${esc(e.vault)}</code>` : (e.derivedFrom ? `derived from <code>${esc(e.derivedFrom)}</code>` : '—')}</td><td>${status}</td></tr>`;
+        }).join('');
+      }
+
+      function renderChecks() {
+        const checks = state.checks || [];
+        const missing = state.missing || [];
+        const sum = state.setupSummary || {};
+        $('missingSummary').textContent = `${sum.requiredOk ?? 0}/${sum.requiredTotal ?? 0} required ready · ${sum.optionalOk ?? 0}/${sum.optionalTotal ?? 0} optional/agent checks ready · ${missing.length} missing`;
+        $('missingFallback').hidden = true;
+        if (!missing.length) {
+          $('missingList').innerHTML = '<p class="stat"><span class="pill green">✅ nothing missing</span> All required and optional checks are present.</p>';
+        } else {
+          $('missingList').innerHTML = missing.map((m) => {
+            const pill = m.required ? '<span class="pill gold">❌ required</span>' : (m.manual ? '<span class="pill gold">🔑 manual login</span>' : '<span class="pill">⚠️ optional / agent</span>');
+            return `<div class="card" style="margin-top:8px">
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>${esc(m.label)}</b>${pill}<code>${esc(m.id)}</code></div>
+              <div class="stat" style="margin-top:4px">${esc(m.detail || '')}</div>
+              ${m.fix ? `<div style="margin-top:6px"><code>${esc(m.fix)}</code> <button class="btn" type="button" data-copy="${esc(m.fix)}" style="padding:2px 8px;font-size:11px">📋 Copy fix</button></div>` : ''}
+            </div>`;
+          }).join('');
+        }
+        $('checksRows').innerHTML = checks.map((c) => {
+          const status = c.ok ? '<span class="pill green">✅ ok</span>' : (c.manual ? '<span class="pill gold">🔑 manual</span>' : (c.required ? '<span class="pill gold">❌ missing</span>' : '<span class="pill">⚠️ not set</span>'));
+          return `<tr><td><b>${esc(c.label)}</b><div class="stat"><code>${esc(c.id)}</code></div></td><td>${c.required ? 'yes' : 'no'}</td><td>${status}</td><td class="stat">${esc(c.detail || '')}</td><td>${c.fix ? `<code>${esc(c.fix)}</code>` : '—'}</td></tr>`;
+        }).join('');
+      }
+
+      function renderAll() {
+        $('localOnlyCard').hidden = true;
+        $('overall').textContent = state.setupSummary && state.setupSummary.requiredOk === state.setupSummary.requiredTotal ? '✅ required setup ready' : '❌ required setup incomplete';
+        $('overall').className = 'pill ' + (state.setupSummary && state.setupSummary.requiredOk === state.setupSummary.requiredTotal ? 'green' : 'gold');
+        $('checkedAt').textContent = 'checked ' + new Date().toLocaleTimeString();
+        renderConfig();
+        renderChecks();
+      }
+
+      async function loadState() {
+        try {
+          const d = await api('/api/co-producer/state');
+          state = d;
+          renderAll();
+          return d;
+        } catch (e) {
+          if (e.status === 403 && e.data && e.data.localOnly) { showLocalOnly(e); return null; }
+          $('overall').textContent = '❌ ' + (e.message || 'unavailable');
+          $('overall').className = 'pill';
+          return null;
+        }
+      }
+
+      function setRow(name, kind, html) {
+        const row = document.querySelector(`#testRows tr[data-test="${name}"]`);
+        if (!row) return;
+        const pill = row.querySelector('td:nth-child(2) .pill');
+        const result = row.querySelector('td:nth-child(3)');
+        pill.className = 'pill' + (kind === 'pass' ? ' green' : kind === 'fail' ? ' gold' : '');
+        pill.textContent = kind === 'pass' ? '✅ pass' : kind === 'fail' ? '❌ fail' : kind === 'running' ? '⏳ running…' : 'not run';
+        result.innerHTML = html || '<span class="stat">—</span>';
+      }
+
+      async function testState() {
+        setRow('state', 'running', '<span class="stat">checking…</span>');
+        try {
+          const d = await loadState();
+          if (!d) throw new Error('state unavailable (local-only or token required)');
+          const sum = d.setupSummary || {};
+          setRow('state', 'pass', `<span class="stat">stage <b>${esc(d.current)}</b> · required ${sum.requiredOk}/${sum.requiredTotal} · missing ${(d.missing || []).length} · sandbox ${d.sandbox && d.sandbox.running ? 'running' : 'not running'}</span>`);
+          return true;
+        } catch (e) { setRow('state', 'fail', `<span class="bad">${esc(e.message)}</span>`); return false; }
+      }
+
+      async function testChat() {
+        setRow('chat', 'running', '<span class="stat">asking DeepSeek via DeepInfra…</span>');
+        try {
+          const r = await api('/api/co-producer/chat', { method: 'POST', body: JSON.stringify({ message: 'Co-Producer setup test: reply with OK and the current stage.', test: true }) });
+          const reply = String(r.reply || '').slice(0, 600);
+          setRow('chat', r.ok && reply ? 'pass' : 'fail', `<div class="stat">provider: <code>${esc(r.provider)}</code></div><pre>${esc(reply)}</pre>`);
+          return !!(r.ok && reply);
+        } catch (e) { setRow('chat', 'fail', `<span class="bad">${esc(e.message)}</span>`); return false; }
+      }
+
+      async function testSandboxStatus() {
+        setRow('sandbox-status', 'running', '<span class="stat">checking E2B…</span>');
+        try {
+          const d = await api('/api/co-producer/sandbox');
+          const ok = !!(d.keySet && d.cli);
+          const detail = `key ${d.keySet ? 'set' : 'missing'} · cli ${d.cli ? 'ok' : 'missing'} · template ${esc(d.template)} · sandbox ${esc(d.sandboxId || 'none')} · ${d.running ? 'running' : 'not running'} · templates: ${esc((d.templates || []).map((t) => t.name).join(', ') || 'none')}`;
+          setRow('sandbox-status', ok ? 'pass' : 'fail', `<span class="stat">${detail}</span>`);
+          return ok;
+        } catch (e) { setRow('sandbox-status', 'fail', `<span class="bad">${esc(e.message)}</span>`); return false; }
+      }
+
+      async function testExec() {
+        setRow('sandbox-exec', 'running', '<span class="stat">running echo + node/python/ffmpeg + fde-verify in the sandbox…</span>');
+        try {
+          const r = await api('/api/co-producer/exec', { method: 'POST', body: JSON.stringify({ cmd: 'echo co-producer-ok && node -v && python3 --version && ffmpeg -version | head -1 && fde-verify', timeout: 120 }) });
+          const job = r.job || {};
+          const ok = !!(r.ok && job.ok);
+          const out = String(job.stdout || '').slice(0, 1800);
+          const err = String(job.stderr || '').slice(0, 600);
+          setRow('sandbox-exec', ok ? 'pass' : 'fail', `<div class="stat">job <code>${esc(job.id || '?')}</code> · cwd <code>${esc(job.cwd || '')}</code></div>${out ? `<pre>${esc(out)}</pre>` : ''}${err ? `<pre class="warn">${esc(err)}</pre>` : ''}`);
+          return ok;
+        } catch (e) { setRow('sandbox-exec', 'fail', `<span class="bad">${esc(e.message)}</span>`); return false; }
+      }
+
+      async function testFile() {
+        setRow('file-read', 'running', '<span class="stat">reading package.json…</span>');
+        try {
+          const d = await api('/api/co-producer/file?path=package.json');
+          let ver = '';
+          try { ver = JSON.parse(d.content || '{}').version || ''; } catch {}
+          const ok = !!d.ok && !!d.content;
+          setRow('file-read', ok ? 'pass' : 'fail', `<span class="stat">read <code>${esc(d.path || 'package.json')}</code> · ${esc(d.bytes ?? '?')} bytes${ver ? ` · app version <b>${esc(ver)}</b>` : ''}</span>`);
+          return ok;
+        } catch (e) { setRow('file-read', 'fail', `<span class="bad">${esc(e.message)}</span>`); return false; }
+      }
+
+      async function runAll() {
+        if (busy) return;
+        busy = true;
+        for (const id of ['btnTestAll', 'btnTestState', 'btnTestChat', 'btnTestSandboxStatus', 'btnTestExec', 'btnTestFile', 'btnRefresh']) { const b = $(id); if (b) b.disabled = true; }
+        try {
+          const results = [];
+          results.push(await testState());
+          results.push(await testChat());
+          results.push(await testSandboxStatus());
+          results.push(await testFile());
+          results.push(await testExec());
+          const passed = results.filter(Boolean).length;
+          $('checkedAt').textContent = `tests: ${passed}/${results.length} passed · ${new Date().toLocaleTimeString()}`;
+        } finally {
+          busy = false;
+          for (const id of ['btnTestAll', 'btnTestState', 'btnTestChat', 'btnTestSandboxStatus', 'btnTestExec', 'btnTestFile', 'btnRefresh']) { const b = $(id); if (b) b.disabled = false; }
+        }
+      }
+
+      function openPanel(tab) {
+        const ok = !!(window.CoProducer && window.CoProducer.open(tab));
+        $('panelMsg').textContent = ok ? `Panel opened${tab ? ' on ' + tab : ''}.` : 'Panel is unavailable here — start the local Mac server and open this page on localhost.';
+      }
+
+      $('openPanelBtn').onclick = () => openPanel();
+      document.querySelectorAll('[data-open-tab]').forEach((b) => { b.onclick = () => openPanel(b.dataset.openTab); });
+      $('btnRefresh').onclick = () => loadState();
+      $('btnTestAll').onclick = runAll;
+      $('btnTestState').onclick = testState;
+      $('btnTestChat').onclick = testChat;
+      $('btnTestSandboxStatus').onclick = testSandboxStatus;
+      $('btnTestExec').onclick = testExec;
+      $('btnTestFile').onclick = testFile;
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-copy]');
+        if (!b) return;
+        navigator.clipboard.writeText(b.dataset.copy || '').then(() => { const old = b.textContent; b.textContent = '✅ Copied'; setTimeout(() => { b.textContent = old; }, 1200); }).catch(() => {});
+      });
+      loadState();
+    })();
+  </script>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+</body>
+</html>

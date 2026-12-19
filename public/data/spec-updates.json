@@ -9,6 +9,20 @@
   },
   "updates": [
     {
+      "version": "0.7.58",
+      "date": "2026-12-19",
+      "title": "Co-Producer setup & tests page /coproducer",
+      "kind": "pattern",
+      "sections": [
+        "§29"
+      ],
+      "change": "Added the Setup & Reference page /coproducer showing safe configuration, required/optional/agent checks, missing parts with copyable fixes, live tests (state, chat test, sandbox status, sandbox exec + fde-verify, file read) and click-to-open panel buttons via window.CoProducer.open(tab); extended GET /api/co-producer/state with config/checks/missing/setupSummary and added {test:true} chat self-tests that skip history.",
+      "why": "The creator needs one place to see how the Co-Producer is configured, which parts are missing before it can work, and whether chat, file access and sandbox exec actually pass on this machine, without exposing key values.",
+      "trigger": "Erdem: add a coproducer page under Setup & Reference showing configuration and tests, with a click to open the panel and the missing parts for the Co-Producer to work.",
+      "pr": null,
+      "where": "main"
+    },
+    {
       "version": "0.7.57",
       "date": "2026-12-19",
       "title": "v4 manifest draft render, previs mood boards + 6-scene VO",

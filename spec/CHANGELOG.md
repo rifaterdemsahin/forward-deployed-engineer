@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.58 · Co-Producer setup & tests page `/coproducer` (§29)
+
+- ⚙️ Added `public/coproducer.html` under **📚 Setup & Reference → 🤝 Co-Producer setup & tests**: safe configuration (env set/not set + Key Vault secret names, never values), required/optional/agent checks, **missing parts** with copyable fixes, and live tests (state/config, chat, sandbox status, sandbox exec + `fde-verify`, workspace file read). On Fly it shows the local-only banner and the static requirements instead of calling the gated API.
+- 🚪 Added a click-to-open CTA and per-tab buttons (Stage · Chat · Files · Runs · Learn) backed by the new `window.CoProducer.open(tab)` / `.close()` / `.setTab()` hook in `public/assets/coproducer.js`.
+- 🔌 Extended `GET /api/co-producer/state` with `config`, `checks`, `missing` and `setupSummary` from `cpSetup()` in `server.mjs`; chat self-tests send `{test:true}` so they skip history and return a clean `OK` provider check.
+- ✅ Local verification: 4/4 required checks ready after resuming the sandbox; chat returned `OK` via `deepinfra:deepseek-ai/DeepSeek-V4.1-Flash-1214`; sandbox exec returned Node 22.24.0 / Python 3.11.6 / ffmpeg 5.1.9 and all tool versions; file read returned `package.json` v0.1.8. Remaining missing part: Antigravity OAuth (one-time `agy login --no-browser` in the sandbox).
+- 📌 Kanban: FDE15 done (setup & tests page); FDE16 next (creator completes Antigravity OAuth in the sandbox and re-verifies Claude/Codex).
+
 ## 0.7.57 · v4 manifest draft render, previs mood boards + 6-scene VO (§4, §6)
 
 - 🎬 Added `tools/render/draft-render.mjs` (zero npm deps): reads `public/previs/manifest.json` + Kokoro VO/word timings + generated previs mood boards, screenshots one 1920×1080 slide per caption beat with headless Chrome (captions drawn in the slide, so no libass needed), and writes `renders/<id>.mp4`, `<id>.json`, `<id>.captions.json` + `<id>.progress.json`. Rendered **`initial-format-v1.mp4`** (4:34, 89 slides, 77 caption cues, 1920×1080/30 fps, AAC audio) and extracted **40 storyboard frames** into `public/video/frames/initial-format-v1/` (indexed for `/frames`).

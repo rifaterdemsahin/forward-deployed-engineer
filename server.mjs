@@ -49,7 +49,7 @@ const MIME = {
   '.jpeg': 'image/jpeg',
 };
 
-const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'pinned-comment', 'framework', 'ads', 'ads-runbook', 'retro', 'questions', 'emojis', 'notes', 'prompter', 'dependencies', 'studio', 'production', 'generations', 'lessons', 'checkpoints', 'spec-updates', 'ux-audit']);
+const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'pinned-comment', 'framework', 'ads', 'ads-runbook', 'retro', 'questions', 'emojis', 'notes', 'prompter', 'dependencies', 'studio', 'production', 'generations', 'lessons', 'checkpoints', 'spec-updates', 'ux-audit', 'coproducer']);
 
 
 // ---------- Auto-favorite: a render starting pins /render in ⭐ Favorites (spec §6) ----------
@@ -746,6 +746,21 @@ function e2bBin() {
   return process.env.E2B_BIN || (local && existsSync(local) ? local : 'e2b');
 }
 const CP_SECRET_ENVS = ['DEEPINFRA_API_KEY', 'ANTHROPIC_API_KEY', 'CLAUDE_CODE_OAUTH_TOKEN', 'OPENAI_API_KEY', 'CODEX_API_KEY', 'GEMINI_API_KEY', 'KILO_API_KEY', 'GH_TOKEN', 'GITHUB_TOKEN', 'DEEPSEEK_API_KEY'];
+// Setup page metadata only: names, vault secret names and purposes. Values are never returned.
+const CP_CONFIG_ENVS = [
+  { key: 'E2B_API_KEY', label: 'E2B sandbox API key', vault: 'e2b-api-key', required: true },
+  { key: 'DEEPINFRA_API_KEY', label: 'DeepSeek via DeepInfra (panel chat + Kilo Code)', vault: 'deepinfra-api-key' },
+  { key: 'CLAUDE_CODE_OAUTH_TOKEN', label: 'Claude Code OAuth token', vault: 'CLAUDE-CODE-OAUTH-TOKEN' },
+  { key: 'ANTHROPIC_API_KEY', label: 'Anthropic API key (fallback for Claude Code)', vault: 'ANTHROPIC-API-KEY', note: 'Vault value was a placeholder during setup; prefer CLAUDE_CODE_OAUTH_TOKEN.' },
+  { key: 'OPENAI_API_KEY', label: 'OpenAI API key (mapped to CODEX_API_KEY in the sandbox)', vault: 'OPENAI-API-KEY' },
+  { key: 'CODEX_API_KEY', label: 'Codex API key', vault: null, derivedFrom: 'OPENAI_API_KEY' },
+  { key: 'GEMINI_API_KEY', label: 'Gemini API key (optional for Antigravity)', vault: 'GEMINI-API-KEY-PRIMARY' },
+  { key: 'KILO_API_KEY', label: 'Kilo Code API key', vault: 'KILO-API-KEY' },
+  { key: 'GH_TOKEN', label: 'GitHub CLI token (gh in the sandbox)', vault: 'github-cli-token' },
+  { key: 'GITHUB_TOKEN', label: 'GitHub token', vault: null, derivedFrom: 'GH_TOKEN' },
+  { key: 'DEEPSEEK_API_KEY', label: 'DeepSeek direct API key (optional)', vault: null },
+  { key: 'COPRODUCER_TOKEN', label: 'Co-Producer access token (optional remote access)', vault: null },
+];
 function cpRedact(value) {
   let out = String(value ?? '');
   for (const k of CP_SECRET_ENVS) {
@@ -957,15 +972,19 @@ function cpFallbackReply(summary) {
   const action = CP_STAGE_ACTIONS[st.id] || 'Refresh the stage and pick the smallest next task.';
   return `🤝 Current stage: ${st.emoji || ''} ${st.name || summary.current} (${st.progress ?? 0}/${st.total ?? 0} tasks done).\n\nNext task: ${next}\n\nTry now: ${action}\n\nSelf-learning checkpoint: ${checkpoint}\n\n(DeepInfra key is not set in this shell, so this reply came from the local producer logic. Run "source tools/coproducer/env.sh" before "npm start" to use DeepSeek.)`;
 }
-async function cpReply(store, summary, text) {
+async function cpReply(store, summary, text, opts = {}) {
   const key = process.env.DEEPINFRA_API_KEY;
   const model = process.env.COPRODUCER_MODEL || 'deepseek-ai/DeepSeek-V4.1-Flash-1214';
   if (key) {
-    const sys = `You are the Co-Producer for the "Forward Deployed Engineer" video workspace (a static site + JSON API).
+    const sys = opts.test
+      ? 'You are a connectivity self-test. Reply with exactly: OK'
+      : `You are the Co-Producer for the "Forward Deployed Engineer" video workspace (a static site + JSON API).
 Be proactive, concise (at most 180 words), and concrete. Always: (1) confirm the current stage, (2) name the single next task, (3) suggest one self-learning checkpoint, (4) ask before destructive deletes or overwrites. Never invent facts, numbers or results; keep [CONFIRM]/[PROOF] markers. Never ask for or print secrets. You can propose file edits and E2B commands, but only the panel's APIs execute them.
 Workspace state: ${JSON.stringify(summary).slice(0, 3000)}`;
     try {
-      const history = (store.coproducer.messages || []).slice(-8).map((m) => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.text || '').slice(0, 4000) }));
+      const history = opts.test
+        ? [{ role: 'user', content: 'Reply with exactly: OK' }]
+        : (store.coproducer.messages || []).slice(-8).map((m) => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.text || '').slice(0, 4000) }));
       const r = await fetch('https://api.deepinfra.com/v1/openai/chat/completions', {
         method: 'POST',
         headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
@@ -981,13 +1000,95 @@ Workspace state: ${JSON.stringify(summary).slice(0, 3000)}`;
   }
   return { text: cpFallbackReply(summary), provider: 'local' };
 }
+function cpSetup(store, sandbox) {
+  const has = (k) => !!process.env[k];
+  const env = {};
+  for (const e of CP_CONFIG_ENVS) {
+    const derivedSet = e.derivedFrom ? has(e.derivedFrom) : false;
+    env[e.key] = {
+      set: has(e.key),
+      effective: has(e.key) || derivedSet,
+      label: e.label,
+      vault: e.vault || null,
+      derivedFrom: e.derivedFrom || null,
+      required: !!e.required,
+      note: e.note || '',
+    };
+  }
+  const model = process.env.COPRODUCER_MODEL || 'deepseek-ai/DeepSeek-V4.1-Flash-1214';
+  const tpl = sandbox.template || process.env.E2B_TEMPLATE || 'fde-coproducer';
+  const sbxId = sandbox.sandboxId || null;
+  const templateFound = (sandbox.templates || []).some((t) => t.name === tpl);
+  const check = (id, label, ok, required, detail, fix, extra = {}) => ({ id, label, ok: !!ok, required, detail, fix, ...extra });
+  const checks = [
+    check('e2b-cli', 'E2B CLI', sandbox.cli, true,
+      sandbox.cli ? 'e2b CLI is reachable' : 'e2b CLI not found in PATH',
+      'npm install -g @e2b/cli'),
+    check('e2b-key', 'E2B API key', sandbox.keySet, true,
+      sandbox.keySet ? 'E2B_API_KEY is set (value hidden)' : 'E2B_API_KEY is not set in this server shell',
+      'source tools/coproducer/env.sh'),
+    check('template', `E2B template ${tpl}`, templateFound, true,
+      templateFound ? `template ${tpl} found` : `template ${tpl} not found in the E2B template list`,
+      `e2b template create ${tpl} -p . -d e2b/e2b.Dockerfile --cpu-count 2 --memory-mb 4096`),
+    check('sandbox', 'Running sandbox', sandbox.running, true,
+      sbxId ? `sandbox ${sbxId} is ${sandbox.running ? 'running' : 'not running (paused or gone)'}` : 'no sandbox id saved in the store yet',
+      sbxId ? `e2b sandbox resume ${sbxId}` : `e2b sandbox create --detach --timeout 3600 --lifecycle.ontimeout pause --lifecycle.autoresume ${tpl}`),
+    check('deepinfra', 'DeepSeek chat (DeepInfra)', has('DEEPINFRA_API_KEY'), false,
+      has('DEEPINFRA_API_KEY') ? `DEEPINFRA_API_KEY set · model ${model}` : 'DEEPINFRA_API_KEY missing — panel chat falls back to local producer logic',
+      'source tools/coproducer/env.sh'),
+    check('claude', 'Claude Code credential', env.CLAUDE_CODE_OAUTH_TOKEN.effective, false,
+      env.CLAUDE_CODE_OAUTH_TOKEN.effective ? 'CLAUDE_CODE_OAUTH_TOKEN / ANTHROPIC_API_KEY set' : 'no Claude credential in this shell',
+      'source tools/coproducer/env.sh'),
+    check('codex', 'Codex credential', env.CODEX_API_KEY.effective, false,
+      env.CODEX_API_KEY.effective ? 'OPENAI_API_KEY / CODEX_API_KEY set' : 'no OpenAI or Codex key in this shell',
+      'source tools/coproducer/env.sh'),
+    check('kilo', 'Kilo Code credential', env.DEEPINFRA_API_KEY.effective || env.KILO_API_KEY.effective, false,
+      env.DEEPINFRA_API_KEY.effective || env.KILO_API_KEY.effective ? 'DeepInfra / Kilo key set' : 'no DeepInfra or Kilo key in this shell',
+      'source tools/coproducer/env.sh'),
+    check('github', 'GitHub CLI token', env.GH_TOKEN.effective, false,
+      env.GH_TOKEN.effective ? 'GH_TOKEN / GITHUB_TOKEN set' : 'no GitHub token in this shell (gh in the sandbox needs one)',
+      'source tools/coproducer/env.sh'),
+    check('antigravity', 'Antigravity CLI OAuth', false, false,
+      'OAuth-only: one-time Google login inside the sandbox is not verifiable from the local server',
+      `e2b sandbox exec -c /home/user/forward-deployed-engineer ${sbxId || '<sandbox-id>'} agy login --no-browser`, { manual: true }),
+    check('local-gate', 'Local-only gate', true, false,
+      has('COPRODUCER_TOKEN') ? 'COPRODUCER_TOKEN is set (remote access allowed)' : 'COPRODUCER_TOKEN not set: loopback only; Fly returns 403 localOnly',
+      'Optional: set COPRODUCER_TOKEN before npm start to allow remote access'),
+  ];
+  const missing = checks.filter((c) => !c.ok).map((c) => ({ id: c.id, label: c.label, required: c.required, manual: !!c.manual, detail: c.detail, fix: c.fix }));
+  return {
+    config: {
+      localOnly: !has('COPRODUCER_TOKEN'),
+      tokenSet: has('COPRODUCER_TOKEN'),
+      model,
+      template: tpl,
+      e2bBin: e2bBin(),
+      node: process.version,
+      vault: process.env.FDE_KV || 'dp-kv-deliverypilot',
+      env,
+    },
+    checks,
+    missing,
+    summary: {
+      requiredOk: checks.filter((c) => c.required && c.ok).length,
+      requiredTotal: checks.filter((c) => c.required).length,
+      optionalOk: checks.filter((c) => !c.required && c.ok).length,
+      optionalTotal: checks.filter((c) => !c.required).length,
+    },
+  };
+}
 async function cpState(store) {
   const summary = await cpWorkflowSummary(store);
   const sandbox = await cpSandboxStatus(store);
+  const setup = cpSetup(store, sandbox);
   return {
     ok: true,
     ...summary,
     sandbox,
+    config: setup.config,
+    checks: setup.checks,
+    missing: setup.missing,
+    setupSummary: setup.summary,
     learn: cpLearn(store, summary.current),
     messages: (store.coproducer.messages || []).slice(-40),
     jobs: (store.coproducer.jobs || []).slice(0, 10),
@@ -2523,6 +2624,12 @@ const server = createServer(async (req, res) => {
         try { body = JSON.parse(await readBody(req, 32 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
         const text = String(body.message ?? body.text ?? '').trim().slice(0, 4000);
         if (!text) return send(res, 400, { error: 'message required' });
+        if (body.test === true) {
+          // Setup page self-test: exercise the real reply path without writing to chat history.
+          const summary = await cpWorkflowSummary(store);
+          const reply = await cpReply(store, summary, text, { test: true });
+          return send(res, 200, { ok: true, reply: reply.text, provider: reply.provider, test: true });
+        }
         const now = new Date().toISOString();
         store.coproducer.messages = [...store.coproducer.messages, { id: randomUUID(), role: 'user', text, at: now }].slice(-80);
         const summary = await cpWorkflowSummary(store);
