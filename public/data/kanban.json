@@ -504,7 +504,9 @@
       "status": "done",
       "owner": "claude",
       "note": "Video/audio speed + loop, image zoom, PDF, HTML + source, SVG, markdown, CSV table, JSON, subtitles, code.",
-      "prs": []
+      "prs": [
+        34
+      ]
     }
   ]
 }

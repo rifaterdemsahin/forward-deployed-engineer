@@ -19,7 +19,7 @@
       "change": "/media accepts any file type: kinds come from the bytes (or, for HTML, SVG and text, from the name plus clean UTF-8), unknown files are download-only. mediaFileHeaders serves uploaded HTML only under a sandbox CSP without same-origin, SVG and the rest under a strict sandbox, Office/unknown as attachments. viewersFor() gives each kind a viewer: video/audio speed + loop, image zoom, PDF, sandboxed HTML + source, SVG, markdown in a sandboxed srcdoc, CSV/TSV table, JSON pretty, SRT/VTT cues, code with line numbers.",
       "why": "The first version refused HTML and other files the creator works with; on a public site without a login the safe way to allow them is to keep them in a sandbox, not to block them.",
       "trigger": "Creator hit the file-type block on /media and asked to allow HTML and other types, with a variety of viewers.",
-      "pr": null
+      "pr": 34
     },
     {
       "version": "0.7.89",
