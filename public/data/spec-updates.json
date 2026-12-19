@@ -9,6 +9,19 @@
   },
   "updates": [
     {
+      "version": "0.7.69",
+      "date": "2026-12-19",
+      "title": "/maturity: your status quo + Summary & feedback",
+      "kind": "pattern",
+      "sections": [
+        "§30"
+      ],
+      "change": "Status quo cells show the creator's own text (AI reading on hover). A Summary & feedback section computes you vs AI overall and per context, strongest, weakest, biggest gaps and unrated rows, and shows dated written feedback from maturity.json.",
+      "why": "The creator rated themselves and wants their words to be the status quo, with a summary and feedback that turn the ratings into next steps.",
+      "trigger": "Creator pasted their Where I am now notes, asked to update the status quo, and asked for a summary and feedback at the bottom.",
+      "pr": null
+    },
+    {
       "version": "0.7.68",
       "date": "2026-12-19",
       "title": "/maturity table: reorder columns, You and AI estimated labels",

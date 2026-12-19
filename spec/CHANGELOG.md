@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.69 · `/maturity`: your status quo + Summary & feedback (§30)
+
+- ✍️ The table's Status quo column now shows your own words where you have written them; hover to see them next to the AI's reading.
+- 🧾 New **Summary & feedback** section at the bottom: you vs AI overall and per context, strongest and weakest rows, the biggest gaps and what is not rated yet, all live.
+- 💬 Dated feedback on the creator's first self-rating (18 of 24 rows), stored in `public/data/maturity.json` `feedback` and included in Copy all.
+- 📌 Kanban: FDE29 done; FDE22 (the creator's rating) moves to doing, with six rows and the first snapshot left.
+
 ## 0.7.68 · `/maturity` table: move columns, "You" and "AI estimated" (§30)
 
 - ↔️ Drag any column header in the table view to change the column order (the five level columns move as one). The page remembers your order; **↺ Reset columns** puts it back.
