@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.80 · 💡 Why we use artifacts (§16.12)
+
+- 💡 `/artifacts` ends with a **Why we use artifacts** section: artifacts are the visual notes from our research that inspire us. It explains how they are kept with our own words, found through OCR, used in the script, shot list and slides, and backed up to Azure.
+- 📌 Kanban: FDE43 done.
+
 ## 0.7.79 · 🖼️ Artifact images page saved to Azure (§16.12)
 
 - 🖼️ New page `/artifacts` in 🔎 Research & topic: drop, pick or paste images (several at once) with a title, tags and a note. Each one is saved on the server and copied to Azure Blob Storage (`<app>/artifacts/`).
