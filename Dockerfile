@@ -1,6 +1,6 @@
 # Fly.io image: Node 22 + E2B CLI so the Co-Producer can drive E2B sandboxes from the cloud.
 # The coding agents (Claude Code, Codex, Kilo Code, Antigravity) live in the fde-coproducer E2B template.
-FROM node:22-alpine
+FROM node:22-bookworm-slim
 
 WORKDIR /app
 ENV NODE_ENV=production \

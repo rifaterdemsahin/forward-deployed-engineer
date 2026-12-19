@@ -16,7 +16,7 @@
       "sections": [
         "§29"
       ],
-      "change": "Fly cloud mode: Dockerfile uses node:22-alpine + @e2b/cli@2.23.0; Fly secrets hold E2B/agent keys and COPRODUCER_TOKEN (Key Vault coproducer-token); Fly file CRUD runs inside the E2B sandbox; the panel and /coproducer handle 401 needsToken with a token prompt/card. Learn tab teaches two tracks: subject (Forward Deployed Engineer) and video production, three checkpoints per stage each, with All/Subject/Production filters; chat and fallback offer both.",
+      "change": "Fly cloud mode: Dockerfile uses node:22-bookworm-slim + @e2b/cli@2.23.0; Fly secrets hold E2B/agent keys and COPRODUCER_TOKEN (Key Vault coproducer-token); Fly file CRUD runs inside the E2B sandbox; the panel and /coproducer handle 401 needsToken with a token prompt/card. Learn tab teaches two tracks: subject (Forward Deployed Engineer) and video production, three checkpoints per stage each, with All/Subject/Production filters; chat and fallback offer both.",
       "why": "The creator expected the Co-Producer to work over Fly.io using e2b.dev with coding tools installed on the sandbox, and wanted the Learn section to teach the video subject as well as production so they can learn either track.",
       "trigger": "Erdem: i also expect this to work over fly.io using e2b.dev and coding tools install on them. task: in the learn section also learn about the content such as this video is about forward deployed engineer. I either learn on the subject or learn on video production task : deploy",
       "pr": null,
