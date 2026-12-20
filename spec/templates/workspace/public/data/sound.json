@@ -1,0 +1,49 @@
+{
+  "_about": "MASTER_SPEC §16.21 Sound & music: the music beds and sound effects this video could use, each tied to a script scene + cue from the latest script (/api/scripts?doc=ours) with the AI's fit score (1–5) for that line. The sounds are the ones tools/render/mix-audio.mjs synthesises with ffmpeg (royalty-free, reproducible); /sound previews them with the same recipes in Web Audio. The creator's ✅ Select to use, own score and notes live in /api/layouts?kind=sound; selected items are listed by /api/selected (sound). Rewrite per video at G0.",
+  "asOf": "2026-12-20",
+  "rules": [
+    { "emoji": "🎙️", "text": "The voice always wins: music sits about 20 dB under speech and ducks further while you talk; the mix ends at −14 LUFS." },
+    { "emoji": "1️⃣", "text": "One effect at a time, never two within 0.35 s, and no more than one every 6–8 s outside the step lists." },
+    { "emoji": "🎯", "text": "An effect lands on the word or the visual it belongs to (a card landing, a step, a cut), never on its own." },
+    { "emoji": "🤫", "text": "Silence is a tool: a short music dip before a key line makes it land harder than any effect." },
+    { "emoji": "🧾", "text": "Only royalty-free sound: the ffmpeg recipes in mix-audio.mjs, or fal.ai with its licence noted on /cost; no songs." },
+    { "emoji": "📏", "text": "Fit score: 5 = the line needs it, 3 = nice to have, 1 = it would distract. Use 4 and 5 first." }
+  ],
+  "sounds": [
+    { "id": "pad-calm", "kind": "music", "emoji": "🎼", "name": "Calm pad (Am–F–C–G)", "desc": "Soft chord pad, 4 s a chord, low-passed: warm and out of the way.", "source": "mix-audio.mjs (ffmpeg synth)" },
+    { "id": "pad-tension", "kind": "music", "emoji": "⚠️", "name": "Tension pad (Am–E)", "desc": "Minor two-chord pad with a faster pulse: something is going too fast.", "source": "mix-audio.mjs recipe, new chords [to add]" },
+    { "id": "pulse-build", "kind": "music", "emoji": "🔁", "name": "70 bpm pulse", "desc": "The pad plus a soft 70 bpm shimmer: steady steps, good under a list.", "source": "mix-audio.mjs (ffmpeg synth)" },
+    { "id": "pad-lift", "kind": "music", "emoji": "🌅", "name": "Lift (brighter pad)", "desc": "The same pad an octave up and brighter: the hopeful end and the ask.", "source": "mix-audio.mjs (lift at the ask)" },
+    { "id": "music-dip", "kind": "music", "emoji": "🤫", "name": "Music dip (2 s silence)", "desc": "The bed fades out for about 2 s, then returns: makes the next line land.", "source": "mix-audio.mjs volume automation [to add]" },
+    { "id": "rhodes-bed", "kind": "music", "emoji": "🎹", "name": "Ambient Rhodes bed (fal.ai)", "desc": "Generated 96 bpm ambient Rhodes bed for the whole video; preview is an approximation.", "source": "tools/fal/music-and-sfx.mjs (fal.ai, paid, $2 cap)" },
+    { "id": "whoosh", "kind": "sfx", "emoji": "💨", "name": "Whoosh", "desc": "Soft filtered noise, 0.55 s: a scene cut.", "source": "mix-audio.mjs (ffmpeg synth)" },
+    { "id": "pop", "kind": "sfx", "emoji": "🫧", "name": "Pop", "desc": "Quick falling blip, 0.3 s: a card, inset or step lands.", "source": "mix-audio.mjs (ffmpeg synth)" },
+    { "id": "click", "kind": "sfx", "emoji": "🖱️", "name": "Click", "desc": "Tiny 1.9 kHz tick, 0.08 s: a big label or a number appears.", "source": "mix-audio.mjs (ffmpeg synth)" },
+    { "id": "hit", "kind": "sfx", "emoji": "🥁", "name": "Low hit", "desc": "Deep falling thump, 1.4 s: a turn in the story or the end card.", "source": "mix-audio.mjs (ffmpeg synth)" }
+  ],
+  "items": [
+    { "id": "M1", "kind": "music", "scene": "S1", "cue": "Picture this", "sound": "pad-calm", "fit": 4, "verdict": "use", "why": "A calm bed under the story opening; it starts quietly after the first words so the hook is heard clean." },
+    { "id": "M2", "kind": "music", "scene": "S2", "cue": "They're moving too fast", "sound": "pad-tension", "fit": 4, "verdict": "maybe", "why": "S2 is the warning about speed; a tenser bed supports it. Needs the new chords added to mix-audio.mjs." },
+    { "id": "M3", "kind": "music", "scene": "S3", "cue": "what does this person actually do", "sound": "pad-calm", "fit": 3, "verdict": "use", "why": "Explaining the four hats needs attention on the words; the calm bed stays out of the way." },
+    { "id": "M4", "kind": "music", "scene": "S4", "cue": "five simple steps", "sound": "pulse-build", "fit": 5, "verdict": "use", "why": "A steady pulse under the five steps gives the list a rhythm; each step can land on a beat." },
+    { "id": "M5", "kind": "music", "scene": "S5", "cue": "Don't race", "sound": "music-dip", "fit": 5, "verdict": "use", "why": "The line says slow down: dropping the music for two seconds makes the advice felt, not just heard." },
+    { "id": "M6", "kind": "music", "scene": "S5", "cue": "good news", "sound": "pad-lift", "fit": 4, "verdict": "use", "why": "The turn to hope; the brighter pad carries into S6 and the ask." },
+    { "id": "M7", "kind": "music", "scene": "S6", "cue": "Tell me in the comments", "sound": "pad-lift", "fit": 4, "verdict": "use", "why": "A lift on the call to action ends the video on an open, friendly note." },
+    { "id": "M8", "kind": "music", "scene": "S1", "cue": "Picture this", "sound": "rhodes-bed", "fit": 3, "verdict": "maybe", "why": "One generated bed for the whole video is simpler but less tied to the story; costs fal.ai credit." },
+    { "id": "X1", "kind": "sfx", "scene": "S1", "cue": "it breaks", "sound": "hit", "fit": 4, "verdict": "use", "why": "The demo breaking is the hook's turn; a low hit marks it." },
+    { "id": "X2", "kind": "sfx", "scene": "S1", "cue": "Everyone claps", "sound": "pop", "fit": 2, "verdict": "skip", "why": "Too close to the hit two seconds later; two effects in a row would feel busy." },
+    { "id": "X3", "kind": "sfx", "scene": "S1", "cue": "Buying AI is easy", "sound": "click", "fit": 3, "verdict": "maybe", "why": "If the 'Buying AI ≠ paying for AI' label pops on screen, a click lands it." },
+    { "id": "X4", "kind": "sfx", "scene": "S2", "cue": "Let's start with the company", "sound": "whoosh", "fit": 4, "verdict": "use", "why": "The cut into S2; mix-audio.mjs adds a whoosh on every scene cut." },
+    { "id": "X5", "kind": "sfx", "scene": "S2", "cue": "Think about your own kitchen", "sound": "pop", "fit": 3, "verdict": "maybe", "why": "The kitchen-builder analogy card appearing." },
+    { "id": "X6", "kind": "sfx", "scene": "S2", "cue": "That's wishful thinking", "sound": "hit", "fit": 2, "verdict": "skip", "why": "The line is strong on its own; a hit here would sound sarcastic." },
+    { "id": "X7", "kind": "sfx", "scene": "S3", "cue": "So what does this person", "sound": "whoosh", "fit": 4, "verdict": "use", "why": "The cut into S3 (Act II)." },
+    { "id": "X8", "kind": "sfx", "scene": "S3", "cue": "First, they join things up", "sound": "click", "fit": 4, "verdict": "use", "why": "One soft click as each of the four hats appears (first, second, third, fourth)." },
+    { "id": "X9", "kind": "sfx", "scene": "S4", "cue": "So how do they work", "sound": "whoosh", "fit": 4, "verdict": "use", "why": "The cut into S4." },
+    { "id": "X10", "kind": "sfx", "scene": "S4", "cue": "One: listen", "sound": "pop", "fit": 5, "verdict": "use", "why": "A pop on each of the five steps, in time with the pulse bed: the loop builds as you say it." },
+    { "id": "X11", "kind": "sfx", "scene": "S5", "cue": "Now, how is this different", "sound": "whoosh", "fit": 4, "verdict": "use", "why": "The cut into S5 (Act III)." },
+    { "id": "X12", "kind": "sfx", "scene": "S5", "cue": "It's a running cost", "sound": "click", "fit": 3, "verdict": "maybe", "why": "If the running-cost label appears; skip it if the lower third is on screen." },
+    { "id": "X13", "kind": "sfx", "scene": "S6", "cue": "The big research backs this up", "sound": "whoosh", "fit": 4, "verdict": "use", "why": "The cut into S6." },
+    { "id": "X14", "kind": "sfx", "scene": "S6", "cue": "56 percent", "sound": "click", "fit": 3, "verdict": "maybe", "why": "The number appearing; only once the figure and its source are confirmed." },
+    { "id": "X15", "kind": "sfx", "scene": "S6", "cue": "Tell me in the comments", "sound": "hit", "fit": 4, "verdict": "use", "why": "The end card; mix-audio.mjs puts a low hit there." }
+  ]
+}

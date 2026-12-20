@@ -317,6 +317,14 @@ Reuse: copy `public/notes.html`, register `notes` in CLEAN_PAGES/nav/critic, sta
 | Menus / readiness | `nav.js` (`groups` Plan & Script after Why, `RELATED`, `HELP`), `server.mjs` (`CLEAN_PAGES`, `PAGE_GROUP`, readiness) | Readiness scores filled character sections and core-message lines; flow links make `why`–`character`–`core-message`–`script`/`framework` two-way. |
 | Honesty | `defaultCharacter()` / `defaultCoreMessage()` | Public CV/LinkedIn/GitHub facts only; no phone, private email or clearance details; sources and `[CONFIRM]`-style verification notes stay visible. |
 
+## Sound & music (v0.7.100, MASTER_SPEC §16.21)
+
+| Part | Files | Contract / how to reuse |
+|---|---|---|
+| Page | `public/sound.html` (🎥 Shoot & Previs → 🎵 Sound & music, optional) | Tiles, rules, sound library with ▶ Web Audio previews of the `mix-audio.mjs` recipes, items per scene with the cue sentence (red if missing), AI fit ⭐ 1–5, your own ⭐ score, note, ✅ Select to use, filters (kind, fit, selected), 📋 Copy as markdown. |
+| Seed | `public/data/sound.json` | `rules[]`, `sounds[{id, kind, emoji, name, desc, source}]`, `items[{id, kind, scene, cue, sound, fit, verdict, why}]`; rewrite per video at G0. |
+| State / API | `/api/layouts?kind=sound`, `GET /api/selected` (`sound`) | `{selected:{id:true}, scores:{id:n}, notes:{id:str}}`; selected music and effects with `fit`, `yourScore`, `note`. |
+
 ## Co-Producer panel + persistent E2B sandbox (v0.7.56, Fly cloud mode v0.7.60, MASTER_SPEC §29)
 
 | Part | Files | Contract / how to reuse |

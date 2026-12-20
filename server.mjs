@@ -52,7 +52,7 @@ const MIME = {
   '.jpeg': 'image/jpeg',
 };
 
-const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'pinned-comment', 'framework', 'ads', 'ads-runbook', 'retro', 'questions', 'emojis', 'notes', 'prompter', 'dependencies', 'studio', 'production', 'generations', 'lessons', 'checkpoints', 'spec-updates', 'ux-audit', 'coproducer', 'maturity', 'risks', 'artifacts', 'graphics', 'animations', 'media', 'lower-thirds', 'side-actors', 'screencaptures', 'character', 'core-message']);
+const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'pinned-comment', 'framework', 'ads', 'ads-runbook', 'retro', 'questions', 'emojis', 'notes', 'prompter', 'dependencies', 'studio', 'production', 'generations', 'lessons', 'checkpoints', 'spec-updates', 'ux-audit', 'coproducer', 'maturity', 'risks', 'artifacts', 'graphics', 'animations', 'media', 'lower-thirds', 'side-actors', 'screencaptures', 'character', 'core-message', 'sound']);
 
 
 // ---------- Auto-favorite: a render starting pins /render in ⭐ Favorites (spec §6) ----------
@@ -190,7 +190,7 @@ function defaultUxAudit() {
   return { selections: {}, activeIndex: 0, updatedAt: null };
 }
 // UX-30: optional pages per video (skipped pages leave readiness and the menus).
-const OPTIONAL_PAGES = ['avatar', 'studio', 'short', 'canva', 'animatic-render', 'ads', 'ads-runbook', 'previs', 'broll', 'graphics', 'animations', 'lower-thirds', 'side-actors', 'screencaptures', 'emojis', 'generations', 'ai-studio-feedback', 'competitor', 'prompter', 'kokoro'];
+const OPTIONAL_PAGES = ['avatar', 'studio', 'short', 'canva', 'animatic-render', 'ads', 'ads-runbook', 'previs', 'broll', 'graphics', 'animations', 'lower-thirds', 'sound', 'side-actors', 'screencaptures', 'emojis', 'generations', 'ai-studio-feedback', 'competitor', 'prompter', 'kokoro'];
 function defaultOptionalPages() {
   return { skipped: {}, updatedAt: null };
 }
@@ -1860,6 +1860,7 @@ async function pageReadiness(store) {
     (() => { const a = (store.layouts && store.layouts.animations) || null; const n = a && a.beats ? Object.values(a.beats).filter((b) => b && b.selected).length : 0; return base('animations', '💫 Animations', '/animations', n ? 90 : 60, n ? `${n} animation(s) selected to use.` : 'No animations selected yet.', [n ? '' : 'Creator has not selected animations yet'], 'Pick styles and select an animation for each graphic.'); })(),
     base('emojis', '😀 Emojis', '/emojis', 80, 'Emoji dictionary and consistency check.', [], 'Agree the dictionary and resolve clashes.'),
     (() => { const l = (store.layouts && store.layouts['lower-thirds']) || null; const n = l && l.selected ? Object.values(l.selected).filter(Boolean).length : 0; return base('lower-thirds', '🏷️ Lower thirds', '/lower-thirds', n ? 90 : 60, n ? `${n} lower third(s) selected to use.` : 'AI suggestions only; none selected yet.', [n ? '' : 'Creator has not selected lower thirds yet'], 'Select the lower thirds to use and fill in every [CONFIRM].'); })(),
+    (() => { const l = (store.layouts && store.layouts.sound) || null; const n = l && l.selected ? Object.values(l.selected).filter(Boolean).length : 0; return base('sound', '🎵 Sound & music', '/sound', n ? 90 : 60, n ? `${n} music/sound effect cue(s) selected to use.` : 'AI fit scores only; nothing selected yet.', [n ? '' : 'Creator has not selected music or sound effects yet'], 'Listen, score and select the music beds and effects to use.'); })(),
     (() => { const g = (store.layouts && store.layouts.graphics) || null; const n = g && g.verdicts ? Object.keys(g.verdicts).length : 0; return base('graphics', '🖌️ Graphics fit', '/graphics', n ? 90 : 60, n ? `${n} graphic type(s) picked by the creator.` : 'AI suggestions only; no picks yet.', [n ? '' : 'Creator has not picked the graphic types yet'], 'Pick use / try / skip for each graphic type.'); })(),
     base('canva', '📄 Canva', '/canva', store.canva && store.canva.file ? 85 : 40, 'Canva direction board and stage deck.', [store.canva && store.canva.file ? '' : 'No Canva PDF imported yet'], 'Import the Canva PDF on /canva.'),
     base('prompter', '🎙️ Prompter', '/prompter', latest ? 90 : 30, 'Always reads the latest script version.', [], 'Save a script version.'),
@@ -3399,7 +3400,7 @@ async function uxAuditTelemetry(store) {
 
 async function scanProjectPages() {
   const PAGE_GROUP = {
-    research: 'Research & topic', questions: 'Research & topic', inspiration: 'Research & topic', competitor: 'Research & topic', framework: 'Research & topic', artifacts: 'Research & topic', graphics: 'Shoot & Previs', animations: 'Shoot & Previs', 'lower-thirds': 'Shoot & Previs', media: 'Shoot & Previs',
+    research: 'Research & topic', questions: 'Research & topic', inspiration: 'Research & topic', competitor: 'Research & topic', framework: 'Research & topic', artifacts: 'Research & topic', graphics: 'Shoot & Previs', animations: 'Shoot & Previs', 'lower-thirds': 'Shoot & Previs', sound: 'Shoot & Previs', media: 'Shoot & Previs',
     script: 'Plan & Script', why: 'Plan & Script', shotlist: 'Plan & Script', strategy: 'Plan & Script', okr: 'Plan & Script', design: 'Plan & Script', emojis: 'Plan & Script', canva: 'Plan & Script', index: 'Plan & Script',
     prompter: 'Shoot & Previs', production: 'Shoot & Previs', studio: 'Shoot & Previs', storyboard: 'Shoot & Previs', broll: 'Shoot & Previs', previs: 'Shoot & Previs', format: 'Shoot & Previs', avatar: 'Shoot & Previs', 'side-actors': 'Shoot & Previs', screencaptures: 'Shoot & Previs',
     character: 'Plan & Script', 'core-message': 'Plan & Script',
@@ -3889,7 +3890,7 @@ const server = createServer(async (req, res) => {
     }
 
     // ---------- Layout / sketch backups (/studio, /storyboard, /format, /ads-runbook) ----------
-    const LAYOUT_KINDS = ['studio', 'storyboard', 'format', 'ads-runbook', 'format-usage', 'prompter', 'critic-recs', 'graphics', 'animations', 'lower-thirds'];
+    const LAYOUT_KINDS = ['studio', 'storyboard', 'format', 'ads-runbook', 'format-usage', 'prompter', 'critic-recs', 'graphics', 'animations', 'lower-thirds', 'sound'];
     if (path === '/api/layouts' && req.method === 'GET') {
       const store = await readStore();
       const layouts = { ...defaultLayouts(), ...(store.layouts || {}) };
@@ -4799,7 +4800,20 @@ const server = createServer(async (req, res) => {
         const line2 = String(e.line2 != null ? e.line2 : x.line2).slice(0, 120);
         return { id: x.id, kind: x.kind, kindName: (lseed.kinds || {})[x.kind] || x.kind, scene: x.scene, cue: x.cue, line1, line2, style: 'lower-third', needsConfirm: /\[CONFIRM/.test(line1 + line2) };
       });
-      return send(res, 200, { emojis, graphics, animations, styles, lowerThirds, counts: { emojis: emojis.length, graphics: graphics.length, animations: animations.length, styles: styles.length, lowerThirds: lowerThirds.length }, updatedAt: [gl.updatedAt, al.updatedAt, ll.updatedAt].filter(Boolean).sort().pop() || null });
+      // 🎵 Sound & music (v0.7.100, spec §16.21): selected beds and effects with the AI fit and the creator's score/note.
+      let sseed = { items: [], sounds: [] };
+      try { sseed = JSON.parse(await readFile(join(PUBLIC, 'data', 'sound.json'), 'utf8')); } catch { /* seed missing */ }
+      const sl = (store.layouts && store.layouts.sound) || {};
+      const ssel = sl.selected && typeof sl.selected === 'object' ? sl.selected : {};
+      const sscore = sl.scores && typeof sl.scores === 'object' ? sl.scores : {};
+      const snote = sl.notes && typeof sl.notes === 'object' ? sl.notes : {};
+      const sndBy = Object.fromEntries((sseed.sounds || []).map((x) => [x.id, x]));
+      const soundSel = (sseed.items || []).filter((x) => ssel[x.id]).map((x) => {
+        const yours = Math.round(Number(sscore[x.id]));
+        return { id: x.id, kind: x.kind, scene: x.scene, cue: x.cue, sound: x.sound, soundName: (sndBy[x.sound] || {}).name || x.sound, fit: x.fit, yourScore: yours >= 1 && yours <= 5 ? yours : null, note: String(snote[x.id] || '').slice(0, 400) };
+      });
+      const sound = { music: soundSel.filter((x) => x.kind === 'music'), sfx: soundSel.filter((x) => x.kind === 'sfx') };
+      return send(res, 200, { emojis, graphics, animations, styles, lowerThirds, sound, counts: { emojis: emojis.length, graphics: graphics.length, animations: animations.length, styles: styles.length, lowerThirds: lowerThirds.length, music: sound.music.length, sfx: sound.sfx.length }, updatedAt: [gl.updatedAt, al.updatedAt, ll.updatedAt, sl.updatedAt].filter(Boolean).sort().pop() || null });
     }
 
     if (path === '/api/emojis' && req.method === 'GET') {
