@@ -9,6 +9,19 @@
   },
   "updates": [
     {
+      "version": "0.7.101",
+      "date": "2026-12-20",
+      "title": "Canvas boxes open in a new tab, canvas exports PDF, PNG and SVG",
+      "kind": "pattern",
+      "sections": [
+        "§5.4.1"
+      ],
+      "change": "On the /dependencies canvas each page box has an ↗ button (and Ctrl/Cmd-click or middle-click on any box) that opens its page in a new tab; the side panel links pages with target=_blank. A ⬇️ Export menu builds one standalone SVG of the canvas (styles inlined, everything shown or the current view, dark or light) and downloads it as SVG, as a 2× PNG through a canvas, or as a one-page PDF holding that image, all in the browser with no library.",
+      "why": "Clicking a box only selected it, so reaching the page meant closing the canvas; and there was no way to share or print the diagram or a focused 2nd/3rd degree view.",
+      "trigger": "Creator asked: click and open link in new tab in the canvas, add a canvas PDF export, and an image export as well.",
+      "pr": 42
+    },
+    {
       "version": "0.7.100",
       "date": "2026-12-20",
       "title": "Sound & music page scored against the script",
