@@ -9,6 +9,19 @@
   },
   "updates": [
     {
+      "version": "0.7.95",
+      "date": "2026-12-20",
+      "title": "Dependency diagram on an infinite canvas",
+      "kind": "pattern",
+      "sections": [
+        "§5.4.1"
+      ],
+      "change": "/dependencies gets a full-screen canvas popup: the /api/dependencies UML graph plus the pages each box is shown on and the pages they unlock (DUET_HELP), infinite pan/zoom, draggable boxes, a focus with 1st/2nd/3rd degree (both ways or one direction) shown as rings, and a side panel with relations by degree and feedback on boxes (node: id) and arrows (connection: a → b) through /api/page-feedback.",
+      "why": "The fixed diagram only showed direct links; seeing what a change reaches two and three steps away, and noting problems right on the box or arrow, makes script changes safer.",
+      "trigger": "Creator asked for a modal UML dependency diagram on an infinite canvas with second- and third-degree relations and feedback.",
+      "pr": 39
+    },
+    {
       "version": "0.7.94",
       "date": "2026-12-20",
       "title": "Lower thirds page",

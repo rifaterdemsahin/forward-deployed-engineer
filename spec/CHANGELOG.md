@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.95 · 🔍 Dependency diagram on an infinite canvas (§5.4.1)
+
+- 🔍 **Open on canvas** on `/dependencies` (or double-click the diagram) opens the UML dependency diagram in a full-screen popup: drag to pan, scroll or pinch to zoom, drag boxes, ⤢ Fit.
+- 📄 It also shows the site pages each box feeds and the pages those unlock, so the whole chain from the screenplay to publishing is visible.
+- 🎯 Pick a focus (or double-click a box) and choose **1st / 2nd / 3rd** degree, both ways or one direction; rings show how far each box is.
+- 💬 Click any box or arrow to read it, jump through its relations and leave feedback; it lands on `/feedback` and shows as 💬 on the canvas.
+- 📌 Kanban: FDE61 done.
+=======
+
 ## 0.7.94 · 🏷️ Lower thirds page (§16.16)
 
 - 🏷️ New page `/lower-thirds` in 🎥 Shoot & Previs, right after 💫 Animations (Ⓞ optional). It lists 12 lower thirds this video could use: you (name and role), the Forward Deployed Engineer and Delivery Pilot terms, Palantir (text only), backpropagation, the 5-step loop, running cost, two chapter strips, the McKinsey and PwC sources and the comments call to action. The AI marks each one use, maybe or skip, with why.

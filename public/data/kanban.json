@@ -565,6 +565,16 @@
       "owner": "erdem",
       "note": "On /lower-thirds: your name/role, the McKinsey and PwC report titles.",
       "prs": []
+    },
+    {
+      "id": "FDE61",
+      "title": "🔍 Dependency canvas: infinite canvas, 2nd/3rd degree, feedback",
+      "status": "done",
+      "owner": "claude",
+      "note": "Popup on /dependencies; feedback on boxes and arrows lands on /feedback.",
+      "prs": [
+        39
+      ]
     }
   ]
 }
