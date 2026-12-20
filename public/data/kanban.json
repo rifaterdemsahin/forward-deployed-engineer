@@ -625,6 +625,30 @@
       "owner": "erdem",
       "note": "Open /screencaptures, upload the screenshots or screen recordings this video uses, link each capture to its scene or lines, and fix red links if the script changes; skip the page on /menu if the video uses none.",
       "prs": []
+    },
+    {
+      "id": "FDE68",
+      "title": "🧑‍💼 Character page for Rifat Erdem Sahin in Plan & Script",
+      "status": "done",
+      "owner": "claude",
+      "note": "Added /character seeded from public CV, LinkedIn, GitHub profile, own script and delivery cues: what he does, roles, skills, talking style, phrases, on-camera delivery, do/don't and sources; server-saved through GET/POST /api/character with autosave, markdown copy, readiness, flow/help links, spec §16.20, changelog, spec-updates, AGENTS.md, reusable patterns and templates.",
+      "prs": []
+    },
+    {
+      "id": "FDE69",
+      "title": "✈️ Core message page in Plan & Script",
+      "status": "done",
+      "owner": "claude",
+      "note": "Added /core-message with the R.A.I.S.E. message (Rapid AI increases skill expectations), shortest line, slogan, four moves (use AI, become a Delivery Pilot, build/fix and adapt), audience, what it is not, proof and sources; server-saved through GET/POST /api/core-message with autosave, copy as markdown and copy as script prompt, readiness, flow/help links, spec §16.20, changelog, spec-updates, AGENTS.md, reusable patterns and templates.",
+      "prs": []
+    },
+    {
+      "id": "FDE70",
+      "title": "Review the /character facts and /core-message wording",
+      "status": "todo",
+      "owner": "erdem",
+      "note": "Open /character and confirm the public CV/LinkedIn role dates, titles and talking style, then open /core-message and approve the one-sentence message, shortest line, slogan and four moves before the next script pass.",
+      "prs": []
     }
   ]
 }

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>✈️ Core message · {{VIDEO_TITLE}} video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .msg-hero { border-left: 4px solid var(--brand); background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 14px; }
+    .msg-hero .big { font-size: 22px; line-height: 1.35; font-weight: 700; max-width: 920px; }
+    .msg-hero .lines { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .msg-hero .line { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; font-size: 13px; }
+    .msg-hero .line b { display: block; color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+    .moves { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .move { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+    .move .n { font-size: 12px; font-weight: 800; color: var(--brand); }
+    .move h3 { margin: 4px 0 6px; font-size: 16px; }
+    .move p { margin: 0; color: var(--muted); font-size: 13px; }
+    label.field { display: block; font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+    textarea, input[type=text] { width: 100%; box-sizing: border-box; }
+    .field-grid { display: grid; gap: 12px; }
+    .field-grid.two { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+    .src-card { border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin-bottom: 8px; display: grid; gap: 6px; grid-template-columns: 1fr 1.2fr auto; background: var(--bg); }
+    .src-card .note { grid-column: 1 / -1; }
+    .small { font-size: 12.5px; color: var(--muted); }
+    .warn { border-left: 4px solid var(--bad); }
+    @media (max-width: 760px) { .src-card { grid-template-columns: 1fr; } .src-card .note { grid-column: auto; } }
+  </style>
+</head>
+<body data-page="core-message">
+  <div id="nav"></div>
+  <main>
+    <h1>✈️ Core message</h1>
+    <p class="lead"><b>Rapid AI raises skill expectations.</b> Use AI, become a Delivery Pilot, and trigger your own self-learning by building with AI, fixing it, and adapting to it.</p>
+
+    <div class="toolbar">
+      <button class="btn primary" type="button" id="saveNow">💾 Save now</button>
+      <button class="btn" type="button" id="copyMd">📋 Copy as markdown</button>
+      <button class="btn" type="button" id="copyPrompt">🤖 Copy as script prompt</button>
+      <span id="status" class="status">Loading…</span>
+    </div>
+
+    <section class="msg-hero" data-feedback="Core message · hero" data-fb-section="✈️ Core message">
+      <div class="big" id="heroSentence"></div>
+      <div class="lines">
+        <div class="line"><b>Shortest</b><span id="heroShortest"></span></div>
+        <div class="line"><b>Slogan</b><span id="heroSlogan"></span></div>
+        <div class="line"><b>Acronym</b><span id="heroAcronym"></span></div>
+      </div>
+    </section>
+
+    <section class="card" data-feedback="Core message · sentence" data-fb-section="✈️ Core message">
+      <h2 style="margin-top:0">🎯 The message in one sentence</h2>
+      <p class="small">The line every video, talk and post can be traced back to. It names the change (rapid AI), the expectation (higher skill bar), and the response (be a Delivery Pilot who builds, fixes and adapts).</p>
+      <textarea data-field="sentence" rows="3" maxlength="800" data-feedback="Core message · sentence"></textarea>
+      <div class="field-grid two" style="margin-top:12px">
+        <div><label class="field">Shortest version</label><input type="text" data-field="shortest" maxlength="200"></div>
+        <div><label class="field">Slogan</label><input type="text" data-field="slogan" maxlength="200"></div>
+      </div>
+      <div style="margin-top:12px"><label class="field">Acronym / expansion</label><input type="text" data-field="acronym" maxlength="300"></div>
+    </section>
+
+    <h2>🧭 What it means</h2>
+    <section class="card" data-feedback="Core message · meaning" data-fb-section="🧭 What it means">
+      <p class="small">The plain-language version for the viewer. No hype, no job promise: a practical loop anyone can start this week.</p>
+      <textarea data-field="meaning" rows="5" maxlength="5000" data-feedback="Core message · meaning"></textarea>
+    </section>
+
+    <h2>🚀 The four moves</h2>
+    <div class="moves" id="movesPreview"></div>
+    <section class="card" style="margin-top:12px" data-feedback="Core message · four moves" data-fb-section="🚀 The four moves">
+      <p class="small">Each move is one step of the loop: the bar rises, you use AI on real work, you run a small Delivery Pilot, then you build, fix and adapt. Edit the wording below; the cards update as you type.</p>
+      <div id="pillars"></div>
+      <button class="btn" type="button" id="addPillar">➕ Add move</button>
+    </section>
+
+    <div class="field-grid two">
+      <section class="card" data-feedback="Core message · audience" data-fb-section="👥 Audience">
+        <h3 style="margin-top:0">👥 Who it is for</h3>
+        <p class="small">Engineers, operators, team leads, career changers and the Delivery Pilots who test AI where the real work happens.</p>
+        <textarea data-field="audience" rows="5" maxlength="2000" data-feedback="Core message · audience"></textarea>
+      </section>
+      <section class="card warn" data-feedback="Core message · not this" data-fb-section="🚫 What it is not">
+        <h3 style="margin-top:0">🚫 What it is not</h3>
+        <p class="small">Keep the honesty rules visible: no job or salary promise, no one-prompt shortcut, no tool-buying pitch.</p>
+        <textarea data-field="notThis" rows="5" maxlength="3000" data-feedback="Core message · not this"></textarea>
+      </section>
+    </div>
+
+    <h2>🔗 Proof &amp; sources</h2>
+    <section class="card" data-feedback="Core message · proof" data-fb-section="🔗 Proof &amp; sources">
+      <p class="small">Where the message comes from and what backs it. The research page and the script carry the evidence for each claim.</p>
+      <textarea data-field="proof" rows="4" maxlength="3000" data-feedback="Core message · proof"></textarea>
+      <div id="sources" style="margin-top:12px"></div>
+      <button class="btn" type="button" id="addSource">➕ Add source</button>
+    </section>
+
+    <h2>🧩 Where it lives</h2>
+    <div class="grid cols-3">
+      <a class="card" href="/character" style="text-decoration:none;color:inherit">🧑‍💼 <b>Character</b><p class="stat">Who says it and how he talks.</p></a>
+      <a class="card" href="/why" style="text-decoration:none;color:inherit">❓ <b>Why</b><p class="stat">The rationale and score behind this video.</p></a>
+      <a class="card" href="/script" style="text-decoration:none;color:inherit">✍️ <b>Script</b><p class="stat">Where the message becomes scenes and lines.</p></a>
+      <a class="card" href="/framework" style="text-decoration:none;color:inherit">💎 <b>Value Proposition</b><p class="stat">The promise to the viewer, by role.</p></a>
+      <a class="card" href="/strategy" style="text-decoration:none;color:inherit">✳️ <b>Strategy</b><p class="stat">Pre-production decisions before recording.</p></a>
+      <a class="card" href="/inspiration" style="text-decoration:none;color:inherit">💡 <b>Inspiration</b><p class="stat">Reference talking style and delivery analysis.</p></a>
+    </div>
+
+    <h2>🗒️ Your notes</h2>
+    <section class="card" data-feedback="Core message · notes" data-fb-section="🗒️ Notes">
+      <p class="small">Wording changes, new proof, or where the message should land in the next script pass.</p>
+      <textarea data-field="notes" rows="4" maxlength="4000" data-feedback="Core message · notes"></textarea>
+    </section>
+  </main>
+  <footer>Reads and writes <code>/api/core-message</code> (store key <code>coreMessage</code>). Source: <a href="https://github.com/{{GITHUB_OWNER}}/core-message-delivery" target="_blank" rel="noopener">core-message-delivery</a> · <a href="https://core-message-delivery.fly.dev" target="_blank" rel="noopener">live site</a>. Spec §16.20.</footer>
+
+  <script src="/assets/save-status.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const pill = SaveStatus.pill($('status'));
+    const TEXT_FIELDS = ['sentence', 'shortest', 'slogan', 'acronym', 'meaning', 'audience', 'notThis', 'proof', 'notes'];
+    let model = null;
+    let saveTimer = null;
+
+    function paintHero() {
+      $('heroSentence').textContent = model.sentence || '';
+      $('heroShortest').textContent = model.shortest || '';
+      $('heroSlogan').textContent = model.slogan || '';
+      $('heroAcronym').textContent = model.acronym || '';
+    }
+    function renderMoves() {
+      const pillars = Array.isArray(model.pillars) ? model.pillars : [];
+      $('movesPreview').innerHTML = pillars.map((p, i) => `
+        <div class="move"><div class="n">0${i + 1}</div><h3>${esc(p.title || 'Move')}</h3><p>${esc(p.detail || '')}</p></div>`).join('') || '<p class="stat">No moves yet.</p>';
+    }
+    function renderPillars() {
+      const pillars = Array.isArray(model.pillars) ? model.pillars : [];
+      $('pillars').innerHTML = pillars.length ? pillars.map((p, i) => `
+        <div class="src-card" style="grid-template-columns:1fr auto">
+          <div><label>Move ${i + 1} title</label><input type="text" data-pillar="${i}" data-pillar-field="title" maxlength="140" value="${esc(p.title || '')}"></div>
+          <div style="align-self:end"><button class="btn danger" type="button" data-del-pillar="${i}" title="Remove this move">🗑</button></div>
+          <div class="note"><label>What the viewer does</label><textarea rows="2" data-pillar="${i}" data-pillar-field="detail" maxlength="1000">${esc(p.detail || '')}</textarea></div>
+        </div>`).join('') : '<p class="stat">No moves yet.</p>';
+    }
+    function renderSources() {
+      const sources = Array.isArray(model.sources) ? model.sources : [];
+      $('sources').innerHTML = sources.length ? sources.map((s, i) => `
+        <div class="src-card">
+          <div><label>Label</label><input type="text" data-source="${i}" data-source-field="label" maxlength="120" value="${esc(s.label || '')}"></div>
+          <div><label>URL</label><input type="text" data-source="${i}" data-source-field="url" maxlength="500" value="${esc(s.url || '')}"></div>
+          <div style="align-self:end"><button class="btn danger" type="button" data-del-source="${i}" title="Remove this source">🗑</button></div>
+          <div class="note"><label>What it proves</label><textarea rows="2" data-source="${i}" data-source-field="note" maxlength="500">${esc(s.note || '')}</textarea></div>
+        </div>`).join('') : '<p class="stat">No sources yet.</p>';
+    }
+    function render() {
+      TEXT_FIELDS.forEach((k) => { const el = document.querySelector(`[data-field="${k}"]`); if (el) el.value = model[k] || ''; });
+      renderMoves();
+      renderPillars();
+      renderSources();
+      paintHero();
+    }
+    function queueSave() {
+      pill.dirty();
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => save(), 700);
+    }
+    async function save() {
+      clearTimeout(saveTimer); saveTimer = null;
+      pill.saving();
+      const saved = await SaveStatus.quiet({
+        save: () => fetch('/api/core-message', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(model) }),
+        verify: async (out) => {
+          const back = await fetch('/api/core-message', { cache: 'no-store' }).then((r) => r.json());
+          return back.updatedAt === out.updatedAt && back.sentence === (model.sentence || '');
+        },
+      });
+      if (saved) { model.updatedAt = saved.updatedAt; pill.saved(saved.label || 'core message', saved.sync); }
+      else pill.failed('❌ Not saved');
+      return saved;
+    }
+    function markdown() {
+      const lines = [
+        '# Core message',
+        '',
+        `**${model.sentence || ''}**`,
+        '',
+        `- Shortest: ${model.shortest || ''}`,
+        `- Slogan: ${model.slogan || ''}`,
+        `- Acronym: ${model.acronym || ''}`,
+        '',
+        '## What it means',
+        model.meaning || '',
+        '',
+        '## The four moves',
+        ...(model.pillars || []).map((p, i) => `${i + 1}. **${p.title || ''}** — ${p.detail || ''}`),
+        '',
+        '## Who it is for',
+        model.audience || '',
+        '',
+        '## What it is not',
+        model.notThis || '',
+        '',
+        '## Proof',
+        model.proof || '',
+        '',
+        '## Sources',
+        ...(model.sources || []).map((s) => `- [${s.label || s.url}](${s.url || ''})${s.note ? ` — ${s.note}` : ''}`),
+      ];
+      if (model.notes) lines.push('', '## Notes', model.notes);
+      return lines.join('\n');
+    }
+    function scriptPrompt() {
+      return [
+        'Use this core message in the next script pass.',
+        '',
+        `One sentence: ${model.sentence || ''}`,
+        `Shortest: ${model.shortest || ''}`,
+        `Slogan: ${model.slogan || ''}`,
+        `Acronym: ${model.acronym || ''}`,
+        `Meaning: ${model.meaning || ''}`,
+        '',
+        'Four moves:',
+        ...(model.pillars || []).map((p, i) => `${i + 1}. ${p.title || ''} — ${p.detail || ''}`),
+        '',
+        `Audience: ${model.audience || ''}`,
+        `Do not promise: ${model.notThis || ''}`,
+        '',
+        'Keep the language plain and first person, use one concrete example per idea, label every number, and end with a small next step. Do not invent facts, jobs or income.',
+      ].join('\n');
+    }
+
+    document.addEventListener('input', (e) => {
+      const t = e.target;
+      if (t.dataset && TEXT_FIELDS.includes(t.dataset.field)) {
+        model[t.dataset.field] = t.value;
+        if (['sentence', 'shortest', 'slogan', 'acronym'].includes(t.dataset.field)) paintHero();
+        queueSave();
+        return;
+      }
+      if (t.dataset && t.dataset.pillarField) {
+        const i = Number(t.dataset.pillar);
+        if (model.pillars[i]) { model.pillars[i][t.dataset.pillarField] = t.value; renderMoves(); queueSave(); }
+        return;
+      }
+      if (t.dataset && t.dataset.sourceField) {
+        const i = Number(t.dataset.source);
+        if (model.sources[i]) { model.sources[i][t.dataset.sourceField] = t.value; queueSave(); }
+      }
+    });
+    document.addEventListener('click', (e) => {
+      const t = e.target.closest('button');
+      if (!t) return;
+      if (t.dataset.delPillar !== undefined) {
+        model.pillars.splice(Number(t.dataset.delPillar), 1);
+        renderMoves(); renderPillars(); queueSave();
+      } else if (t.dataset.delSource !== undefined) {
+        model.sources.splice(Number(t.dataset.delSource), 1);
+        renderSources(); queueSave();
+      }
+    });
+    $('addPillar').onclick = () => {
+      model.pillars = Array.isArray(model.pillars) ? model.pillars : [];
+      model.pillars.push({ title: '', detail: '' });
+      renderPillars(); queueSave();
+    };
+    $('addSource').onclick = () => {
+      model.sources = Array.isArray(model.sources) ? model.sources : [];
+      model.sources.push({ label: '', url: '', note: '' });
+      renderSources(); queueSave();
+    };
+    $('saveNow').onclick = async () => {
+      clearTimeout(saveTimer); saveTimer = null;
+      const saved = await SaveStatus.run({
+        save: () => fetch('/api/core-message', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(model) }),
+        verify: async (out) => {
+          const back = await fetch('/api/core-message', { cache: 'no-store' }).then((r) => r.json());
+          return back.updatedAt === out.updatedAt;
+        },
+      });
+      if (saved) { model.updatedAt = saved.updatedAt; pill.saved(saved.label || 'core message', saved.sync); }
+    };
+    $('copyMd').onclick = async () => {
+      try { await navigator.clipboard.writeText(markdown()); $('copyMd').textContent = '✅ Copied'; }
+      catch { $('copyMd').textContent = '⚠️ Clipboard blocked'; }
+      setTimeout(() => { $('copyMd').textContent = '📋 Copy as markdown'; }, 2000);
+    };
+    $('copyPrompt').onclick = async () => {
+      try { await navigator.clipboard.writeText(scriptPrompt()); $('copyPrompt').textContent = '✅ Copied'; }
+      catch { $('copyPrompt').textContent = '⚠️ Clipboard blocked'; }
+      setTimeout(() => { $('copyPrompt').textContent = '🤖 Copy as script prompt'; }, 2000);
+    };
+
+    (async () => {
+      try {
+        model = await fetch('/api/core-message', { cache: 'no-store' }).then((r) => r.json());
+        render();
+      } catch (err) {
+        $('status').textContent = `Could not load: ${err.message}`;
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.99 · 🧑‍💼 Character and ✈️ Core message pages in Plan & Script (§16.20)
+
+- 🧑‍💼 Added **`/character`** (✍️ Plan & Script): defines the presenter **Rifat Erdem Sahin** from his public CV, LinkedIn and GitHub profile plus his own script and delivery cues — what he does, career timeline, skills, talking style, signature phrases, on-camera delivery, do/don't and sources.
+- ✈️ Added **`/core-message`** (✍️ Plan & Script): the message **Rapid AI increases skill expectations — use AI, become a Delivery Pilot, trigger self-learning by building, fixing and adapting to AI**, with the shortest line, slogan, R.A.I.S.E. acronym, four moves, audience, what it is not, proof and sources.
+- 💾 Both pages are server-saved through `GET/POST /api/character` and `GET/POST /api/core-message` (`store.character`, `store.coreMessage`, clamped fields and http(s)-only sources), with autosave, SaveStatus verification, copy as markdown and copy as script prompt; no creator data in `localStorage`.
+- 🧭 Registered both in the Plan menu, two-way flow links, page-help dependencies, readiness, `PAGE_GROUP` and `CLEAN_PAGES`; added §16.20 to MASTER_SPEC, AGENTS.md, REUSABLE_PATTERNS.md, kanban cards, spec-updates and refreshed kit templates.
+- 📌 Kanban: FDE68 done, FDE69 done, FDE70 todo.
+
 ## 0.7.98 · 🖥️ Screen captures page with script linking (§16.19)
 
 - 🖥️ Added **`/screencaptures`** (🎥 Shoot & Previs, after 🗣️ Side actors, Ⓞ optional): upload screenshots (PNG, JPEG, WebP, GIF) and screen recordings (MP4, WebM, MOV), kept on the server under `DATA_DIR/screencaptures/`.

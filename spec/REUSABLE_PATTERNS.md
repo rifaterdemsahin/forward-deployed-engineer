@@ -307,6 +307,16 @@ Reuse: copy `public/notes.html`, register `notes` in CLEAN_PAGES/nav/critic, sta
 | Server | `server.mjs` `defaultScreencaptures`, `screencapturesReadable`, `screencapturesHeaders`, `screencapturesView`; routes `/api/screencaptures`, `/api/screencaptures/upload`, `/api/screencapture-file` | `{items:[{id, file, ext, type, kind: image|video, size, name, title, note, links:[{scene, line, quote}], createdAt, updatedAt}], updatedAt}` in `store.screencaptures`; files in `DATA_DIR/screencaptures/`; type sniffed (`mediaSniff`), ≤ 200 MB, ≤ 300, free-space guard; links clamped by `mediaSanitizeLinks`; byte-range inline serving with `nosniff` + CSP. |
 | Menus / readiness | `nav.js` (`groups` Shoot & Previs, `optionalKeys`, `RELATED`, `HELP`), `server.mjs` (`CLEAN_PAGES`, `PAGE_GROUP`, readiness) | Ⓞ optional badge + skip/use banner; readiness scores linked captures and never blocks. |
 
+## Character & core message pages (v0.7.99, MASTER_SPEC §16.20)
+
+| Part | Files | Contract / how to reuse |
+|---|---|---|
+| Character page | `public/character.html` (✍️ Plan & Script → 🧑‍💼 Character) | Editable character: name, one-liner, what he does, career roles (add/delete), skills, talking style, signature phrases, on-camera delivery, do/don't, sources (add/delete) and notes; live hero, phrase preview, autosave, SaveStatus verification, copy as markdown. |
+| Core message page | `public/core-message.html` (✍️ Plan & Script → ✈️ Core message) | One-sentence message, shortest line, slogan, R.A.I.S.E. acronym, meaning, four moves (add/delete), audience, what it is not, proof, sources (add/delete), notes; live hero and move cards, copy as markdown and copy as script prompt. |
+| Server | `server.mjs` `defaultCharacter`, `sanitizeCharacter`, `defaultCoreMessage`, `sanitizeCoreMessage`; `GET/POST /api/character`, `GET/POST /api/core-message` | Clamped server-only state in `store.character` and `store.coreMessage`; sources must be `http(s)`; ≤20 roles/sources, ≤8 moves; activity log entries `character` and `core-message`; no creator data in `localStorage`. |
+| Menus / readiness | `nav.js` (`groups` Plan & Script after Why, `RELATED`, `HELP`), `server.mjs` (`CLEAN_PAGES`, `PAGE_GROUP`, readiness) | Readiness scores filled character sections and core-message lines; flow links make `why`–`character`–`core-message`–`script`/`framework` two-way. |
+| Honesty | `defaultCharacter()` / `defaultCoreMessage()` | Public CV/LinkedIn/GitHub facts only; no phone, private email or clearance details; sources and `[CONFIRM]`-style verification notes stay visible. |
+
 ## Co-Producer panel + persistent E2B sandbox (v0.7.56, Fly cloud mode v0.7.60, MASTER_SPEC §29)
 
 | Part | Files | Contract / how to reuse |

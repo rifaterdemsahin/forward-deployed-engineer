@@ -9,6 +9,22 @@
   },
   "updates": [
     {
+      "version": "0.7.99",
+      "date": "2026-12-20",
+      "title": "Character and core message pages in Plan & Script",
+      "kind": "pattern",
+      "sections": [
+        "§16.20",
+        "§5",
+        "§3.1"
+      ],
+      "change": "Added /character (Rifat Erdem Sahin from public CV, LinkedIn and GitHub plus his script and delivery cues: what he does, roles, skills, talking style, phrases, on-camera delivery, do/don't, sources) and /core-message (R.A.I.S.E. message, shortest line, slogan, four moves, audience, what it is not, proof, sources) to the Plan & Script menu. Both save on the server through GET/POST /api/character and /api/core-message with clamped fields and http(s)-only sources, autosave and SaveStatus verification, copy as markdown and copy as script prompt; wired into readiness, flow links, HELP, PAGE_GROUP and CLEAN_PAGES, with §16.20 added to MASTER_SPEC, AGENTS.md, REUSABLE_PATTERNS.md, kanban, spec-updates and templates.",
+      "why": "The creator wanted a character page defining what Rifat Erdem Sahin does from his CV, LinkedIn and talking style, and a core message page for the idea that rapid AI raises skill expectations and people should use AI, become Delivery Pilots and trigger self-learning by building, fixing and adapting to AI.",
+      "trigger": "Erdem: in the plan menu add a page called character and the character would be rifat erdem sahin. Define what he does from his cv, linkedin, talking style. Also in plan menu have a page for core message which is rapid ai increases skill expectation. We can use ai and become a delivery pilot and trigger our self learning process by building and fixing ai to adapt to ai.",
+      "pr": null,
+      "where": "main"
+    },
+    {
       "version": "0.7.98",
       "date": "2026-12-20",
       "title": "Screen captures page with script linking",

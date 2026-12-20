@@ -52,7 +52,7 @@ const MIME = {
   '.jpeg': 'image/jpeg',
 };
 
-const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'pinned-comment', 'framework', 'ads', 'ads-runbook', 'retro', 'questions', 'emojis', 'notes', 'prompter', 'dependencies', 'studio', 'production', 'generations', 'lessons', 'checkpoints', 'spec-updates', 'ux-audit', 'coproducer', 'maturity', 'risks', 'artifacts', 'graphics', 'animations', 'media', 'lower-thirds', 'side-actors', 'screencaptures']);
+const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'pinned-comment', 'framework', 'ads', 'ads-runbook', 'retro', 'questions', 'emojis', 'notes', 'prompter', 'dependencies', 'studio', 'production', 'generations', 'lessons', 'checkpoints', 'spec-updates', 'ux-audit', 'coproducer', 'maturity', 'risks', 'artifacts', 'graphics', 'animations', 'media', 'lower-thirds', 'side-actors', 'screencaptures', 'character', 'core-message']);
 
 
 // ---------- Auto-favorite: a render starting pins /render in ⭐ Favorites (spec §6) ----------
@@ -677,6 +677,73 @@ function sanitizeSideActors(body) {
   return { actors, updatedAt: new Date().toISOString() };
 }
 
+// Character & core message sanitizers (/character, /core-message, spec §16.20).
+// Server-only creator data: every field is clamped, links must be http(s), and missing fields keep the seed.
+function sanitizeCharacter(body) {
+  const base = defaultCharacter();
+  const b = body && typeof body === 'object' ? body : {};
+  const str = (v, max, fallback = '') => (v === undefined || v === null ? fallback : String(v).replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').trim().slice(0, max));
+  const roles = (Array.isArray(b.roles) ? b.roles : base.roles).slice(0, 20).map((r) => ({
+    period: str(r && r.period, 80),
+    org: str(r && r.org, 120),
+    role: str(r && r.role, 180),
+    note: str(r && r.note, 600),
+  })).filter((r) => r.org || r.role);
+  const sources = (Array.isArray(b.sources) ? b.sources : base.sources).slice(0, 20).map((s) => {
+    const url = String((s && s.url) || '');
+    return {
+      label: str(s && s.label, 120),
+      url: /^https?:\/\//.test(url) ? url.slice(0, 500) : '',
+      note: str(s && s.note, 500),
+    };
+  }).filter((s) => s.label && s.url);
+  return {
+    name: str(b.name, 120, base.name) || base.name,
+    oneLiner: str(b.oneLiner, 600, base.oneLiner),
+    whatHeDoes: str(b.whatHeDoes, 6000, base.whatHeDoes),
+    roles,
+    skills: str(b.skills, 4000, base.skills),
+    talkingStyle: str(b.talkingStyle, 6000, base.talkingStyle),
+    phrases: str(b.phrases, 3000, base.phrases),
+    onCamera: str(b.onCamera, 4000, base.onCamera),
+    doDont: str(b.doDont, 4000, base.doDont),
+    sources,
+    notes: str(b.notes, 4000, base.notes),
+    updatedAt: new Date().toISOString(),
+  };
+}
+function sanitizeCoreMessage(body) {
+  const base = defaultCoreMessage();
+  const b = body && typeof body === 'object' ? body : {};
+  const str = (v, max, fallback = '') => (v === undefined || v === null ? fallback : String(v).replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').trim().slice(0, max));
+  const pillars = (Array.isArray(b.pillars) ? b.pillars : base.pillars).slice(0, 8).map((p, i) => ({
+    title: str(p && p.title, 140, (base.pillars[i] && base.pillars[i].title) || ''),
+    detail: str(p && p.detail, 1000, (base.pillars[i] && base.pillars[i].detail) || ''),
+  })).filter((p) => p.title || p.detail);
+  const sources = (Array.isArray(b.sources) ? b.sources : base.sources).slice(0, 20).map((s) => {
+    const url = String((s && s.url) || '');
+    return {
+      label: str(s && s.label, 120),
+      url: /^https?:\/\//.test(url) ? url.slice(0, 500) : '',
+      note: str(s && s.note, 500),
+    };
+  }).filter((s) => s.label && s.url);
+  return {
+    sentence: str(b.sentence, 800, base.sentence),
+    shortest: str(b.shortest, 200, base.shortest),
+    slogan: str(b.slogan, 200, base.slogan),
+    acronym: str(b.acronym, 300, base.acronym),
+    meaning: str(b.meaning, 5000, base.meaning),
+    pillars,
+    audience: str(b.audience, 2000, base.audience),
+    notThis: str(b.notThis, 3000, base.notThis),
+    proof: str(b.proof, 3000, base.proof),
+    sources,
+    notes: str(b.notes, 4000, base.notes),
+    updatedAt: new Date().toISOString(),
+  };
+}
+
 function defaultKanban() {
   const now = new Date().toISOString();
   const card = (id, title, status, note = '', order = 0) => ({ id, title, status, note, order, updatedAt: now });
@@ -776,6 +843,63 @@ function defaultSideActors() {
 }
 function defaultScreencaptures() {
   return { items: [], updatedAt: null };
+}
+// Character (/character, spec §16.20): who the presenter is and how he talks.
+// Seeded from the creator's public CV, LinkedIn and GitHub profile plus his own script and delivery cues.
+function defaultCharacter() {
+  return {
+    name: 'Rifat Erdem Sahin',
+    oneLiner: 'AI engineer and DevOps/SRE contractor who makes AI work inside messy, real-world systems — and teaches people to become Delivery Pilots.',
+    whatHeDoes: 'Rifat Erdem Sahin is an AI engineer and DevOps/SRE contractor with 12+ years in cloud, continuous delivery and automation. He works on the ground with teams: integrating LLMs (Claude, GPT-4, Llama) into real workflows, building RAG and anomaly-detection systems, and keeping delivery pipelines reliable and secure.\n\nHe is also a trainer and community builder. As a Pluralsight DevSecOps transformation expert and a prompt-engineering trainer, he turns hard-won delivery lessons into practical, hands-on sessions. Through Delivery Pilot he helps people use AI, build with it, fix what breaks, and keep learning as the tools change.',
+    roles: [
+      { period: '2024 – present', org: 'IBM', role: 'AI Engineer / Site Reliability Engineer (contract) · Critical National Infrastructure', note: 'LLM-driven SRE automation, RAG knowledge search, anomaly detection and Azure OpenAI for logs and alerts.' },
+      { period: 'Apr 2023 – Mar 2024', org: 'Pluralsight', role: 'DevSecOps Transformation Expert', note: 'Guided enterprises through DevSecOps adoption with workshops, roadmaps and hands-on training.' },
+      { period: '2023', org: 'Goldman Sachs / Everstone', role: 'DevOps Lead · ML Engineer (contract)', note: 'CI/CD with AI integration for a national telecom provider; predictive analytics and anomaly detection.' },
+      { period: 'Dec 2015 – Oct 2016', org: 'Microsoft', role: 'Cloud Solution Architect', note: 'Drove high-priority Azure customer initiatives with the Microsoft field team.' },
+      { period: '2017 – present', org: 'DevOps Engineering / Delivery Pilot', role: 'Managing Director · founder & community', note: 'Contract delivery engineering, training and the Delivery Pilot learning community.' },
+      { period: 'Jan 2022 – Jan 2023', org: 'The Knowledge Academy', role: 'Instructor', note: 'DevOps and prompt-engineering training programs.' },
+    ],
+    skills: 'AI/ML: LLM integration (Claude, GPT-4, Llama), RAG, prompt engineering, MLOps, Python, TensorFlow, PyTorch, vector databases, Azure OpenAI, AWS Bedrock. Delivery: DevOps & CI/CD, Kubernetes, Docker, Terraform, Azure/AWS/GCP, SRE, DevSecOps, security-cleared delivery. Teaching: workshops, hands-on training, community building.',
+    talkingStyle: 'Warm, plain-spoken practitioner. He sounds like a senior engineer explaining something at a whiteboard, not a keynote speaker: first person, direct, curious and honest about what did not work.\n\n• Opens with a concrete picture or a personal admission ("Picture this.", "I actually tried twice", "Look, I\'m coming from...").\n• Translates jargon with everyday analogies (a kitchen builder, a subscription that never stops, backpropagation as learning from mistakes).\n• Uses short sentences and direct address ("Stick with me.", "Here\'s the twist.", "Here\'s how I think about it.").\n• Asks rhetorical questions, then answers them in plain words ("And you know what?", "Why does that matter?").\n• Ends with a clear takeaway or a small next step, not a hype promise.\n• Honest about limits: labels numbers, admits failures, says what he does not know.',
+    phrases: '"Picture this."\n"Here\'s the twist."\n"Stick with me."\n"Here\'s how I think about it."\n"Look, I\'m coming from..."\n"Honestly..."\n"And you know what?"\n"My advice? Don\'t race."\n"Build it. Fix it. Adapt."',
+    onCamera: 'On camera he is a presenter, not a narrator: half smile, eyes locked on the lens, hands that explain. Delivery cues in spec/render/emotions.json give one emotion, face cue and hand cue per sentence — e.g. lean in for a question, open palm for an explanation, fist on the beat for the main point, thumb at himself for a self-mocking line. Keep the pace around 150 wpm for the script, pause before a turn, and let the viewer see the thinking.',
+    doDont: '✅ Do: speak in first person; use one concrete example per idea; name the messy reality; ask the viewer a question; say what you actually built or fixed; repeat the key phrase once.\n🚫 Don\'t: hide behind jargon; promise jobs or income; invent numbers or results; read the slide; oversell AI as magic; use three ideas in one sentence.',
+    sources: [
+      { label: 'LinkedIn', url: 'https://www.linkedin.com/in/rifaterdemsahin', note: 'Headline, summary, roles, certifications and publications (public profile).' },
+      { label: 'GitHub profile README', url: 'https://github.com/rifaterdemsahin', note: 'Summary, top skills, certifications and experience.' },
+      { label: 'Public CV repo', url: 'https://github.com/rifaterdemsahin/cv', note: 'AI Engineer CV v17, work history and skills.' },
+      { label: 'Own script & delivery cues', url: 'https://github.com/rifaterdemsahin/forward-deployed-engineer/blob/main/spec/render/emotions.json', note: 'Talking style grounded in the current script and per-sentence emotion/face/hands cues.' },
+      { label: 'Core message project', url: 'https://github.com/rifaterdemsahin/core-message-delivery', note: 'R.A.I.S.E. message and Delivery Pilot language.' },
+    ],
+    notes: '',
+    updatedAt: null,
+  };
+}
+// Core message (/core-message, spec §16.20): one message, one shortest line, one slogan, four moves.
+function defaultCoreMessage() {
+  return {
+    sentence: 'Rapid AI is raising skill expectations. The work now needs Delivery Pilots with courage: people who use AI, build with AI, fix AI, and adapt to the new ways of working.',
+    shortest: 'AI raised the bar. Be the pilot.',
+    slogan: 'Build it. Fix it. Adapt.',
+    acronym: 'R.A.I.S.E. — Rapid AI Increases Skills Expectations',
+    meaning: 'AI has raised the bar at work. Waiting for a course, a title or permission is too slow. Pick a real workflow, start using AI in it, build something small, fix what breaks, and let that loop teach you. The skill expectation keeps rising — so the self-learning process has to be triggered by doing, not by watching.',
+    pillars: [
+      { title: 'Rapid AI raises the bar', detail: 'Every new model makes what looked advanced last year feel ordinary. The expectation of what one person can deliver keeps going up.' },
+      { title: 'Use AI on real work', detail: 'Start with a workflow you actually own. Use the tool, watch where it fails, and learn from the failure.' },
+      { title: 'Become a Delivery Pilot', detail: 'A Delivery Pilot runs a small, bounded test in the real environment, proves value and safety, and only then asks for more time or money.' },
+      { title: 'Build, fix and adapt', detail: 'Trigger your own self-learning process by building with AI and fixing it. Each fix is feedback; adapting to AI is the skill.' },
+    ],
+    audience: 'For anyone who feels the bar rising at work: engineers, operators, team leads, career changers and the Delivery Pilots who test AI where the real work happens.',
+    notThis: 'This is not a promise of a job, a salary or a shortcut. It is not "learn one prompt and you are done". It is not about buying more tools; it is about the habit of using, building, fixing and adapting.',
+    proof: 'Source: the core-message-delivery project (R.A.I.S.E. — Rapid AI Increases Skills Expectations) and the Delivery Pilot learning community. Use /research and the script for the evidence behind the message.',
+    sources: [
+      { label: 'Core message project', url: 'https://github.com/rifaterdemsahin/core-message-delivery', note: 'R.A.I.S.E. definition, shortest line, slogan and delivery template.' },
+      { label: 'Core message site', url: 'https://core-message-delivery.fly.dev', note: 'Live message and delivery notes.' },
+      { label: 'Research evidence', url: 'https://forward-deployed-engineer.fly.dev/research', note: 'Research behind the Delivery Pilot message.' },
+    ],
+    notes: '',
+    updatedAt: null,
+  };
 }
 function defaultPrevis() {
   return { notes: { general: '', scenes: {} }, updatedAt: null };
@@ -1748,6 +1872,8 @@ async function pageReadiness(store) {
     base('avatar', '🧑‍🎤 Avatar', '/avatar', avatarScore, 'Optional talking-presenter clips; checkmarks sync to /generations.', ['Avatar is optional, not required for every video'], 'Mark good takes if you use an avatar.'),
     (() => { const sa = { ...defaultSideActors(), ...(store.sideActors || {}) }; const actors = Array.isArray(sa.actors) ? sa.actors : []; const lines = actors.reduce((n, a) => n + ((a.lines || []).length), 0); const done = actors.reduce((n, a) => n + (a.lines || []).filter((l) => l && ['recorded', 'approved'].includes(l.status)).length, 0); return base('side-actors', '🗣️ Side actors', '/side-actors', lines ? Math.min(100, 60 + Math.round((done / Math.max(1, lines)) * 30) + Math.min(10, actors.length * 2)) : 45, lines ? `${actors.length} actor(s) · ${lines} line(s) · ${done} recorded/approved.` : 'Optional side actors: none added yet.', ['Side actors are optional, not required for every video'], 'Add side-actor lines if the video uses them.'); })(),
     (() => { const sc = { ...defaultScreencaptures(), ...(store.screencaptures || {}) }; const items = Array.isArray(sc.items) ? sc.items : []; const linked = items.filter((x) => x && (x.links || []).length).length; return base('screencaptures', '🖥️ Screen captures', '/screencaptures', items.length ? Math.min(100, 55 + Math.round((linked / Math.max(1, items.length)) * 35) + Math.min(10, items.length)) : 45, items.length ? `${items.length} capture(s) · ${linked} linked to the script.` : 'Optional screen captures: none added yet.', ['Screen captures are optional, not required for every video'], 'Upload screen captures and link them to the script if the video uses them.'); })(),
+    (() => { const ch = { ...defaultCharacter(), ...(store.character || {}) }; const filled = ['oneLiner', 'whatHeDoes', 'talkingStyle', 'onCamera'].filter((k) => String(ch[k] || '').trim()).length; return base('character', '🧑‍💼 Character', '/character', Math.min(100, 50 + filled * 12), filled ? `${filled}/4 character sections filled.` : 'Character not defined yet.', [filled < 4 ? 'Fill the character sections' : ''], 'Define who Rifat Erdem Sahin is and how he talks.'); })(),
+    (() => { const cm = { ...defaultCoreMessage(), ...(store.coreMessage || {}) }; const filled = ['sentence', 'shortest', 'slogan', 'acronym', 'meaning'].filter((k) => String(cm[k] || '').trim()).length; return base('core-message', '✈️ Core message', '/core-message', Math.min(100, 45 + filled * 11), filled ? `${filled}/5 core-message lines filled.` : 'Core message not defined yet.', [filled < 5 ? 'Fill the core-message lines' : ''], 'Write the one-sentence message, shortest line and slogan.'); })(),
     base('frames', '🖼️ Frames', '/frames', framesVersions.length ? 85 : renderList.length ? 50 : 25, 'Frame-by-frame review with extract commands when empty.', [framesVersions.length ? '' : renderList.length ? 'Frames not extracted yet' : 'No render yet'], 'Extract frames from the latest MP4 on /frames.'),
     base('generations', '✨ Generations', '/generations', genItems.length ? 85 : 45, 'Asset ledger including finished avatar clips.', [genItems.length ? '' : 'No generations logged yet'], 'Log generated assets in public/data/generations.json.'),
     base('review', '📝 Review', '/review', reviewScore, 'Review notes feed the shared server fix queue.', [`${iterOpen} open fix item(s)`], 'Add notes and mark fixes done in the shared queue.'),
@@ -2786,6 +2912,8 @@ async function readStore() {
     existing.avatar = existing.avatar || defaultAvatar();
     existing.sideActors = existing.sideActors || defaultSideActors();
     existing.screencaptures = existing.screencaptures || defaultScreencaptures();
+    existing.character = existing.character || defaultCharacter();
+    existing.coreMessage = existing.coreMessage || defaultCoreMessage();
     existing.layouts = existing.layouts || defaultLayouts();
     existing.iteration = existing.iteration || defaultIteration();
     existing.coproducer = existing.coproducer || defaultCoproducer();
@@ -2843,6 +2971,8 @@ async function readStore() {
     avatar: defaultAvatar(),
     sideActors: defaultSideActors(),
     screencaptures: defaultScreencaptures(),
+    character: defaultCharacter(),
+    coreMessage: defaultCoreMessage(),
     layouts: defaultLayouts(),
     iteration: defaultIteration(),
     coproducer: defaultCoproducer(),
@@ -3272,6 +3402,7 @@ async function scanProjectPages() {
     research: 'Research & topic', questions: 'Research & topic', inspiration: 'Research & topic', competitor: 'Research & topic', framework: 'Research & topic', artifacts: 'Research & topic', graphics: 'Shoot & Previs', animations: 'Shoot & Previs', 'lower-thirds': 'Shoot & Previs', media: 'Shoot & Previs',
     script: 'Plan & Script', why: 'Plan & Script', shotlist: 'Plan & Script', strategy: 'Plan & Script', okr: 'Plan & Script', design: 'Plan & Script', emojis: 'Plan & Script', canva: 'Plan & Script', index: 'Plan & Script',
     prompter: 'Shoot & Previs', production: 'Shoot & Previs', studio: 'Shoot & Previs', storyboard: 'Shoot & Previs', broll: 'Shoot & Previs', previs: 'Shoot & Previs', format: 'Shoot & Previs', avatar: 'Shoot & Previs', 'side-actors': 'Shoot & Previs', screencaptures: 'Shoot & Previs',
+    character: 'Plan & Script', 'core-message': 'Plan & Script',
     frames: 'Video & Review', generations: 'Video & Review', review: 'Video & Review', render: 'Video & Review', player: 'Video & Review', critic: 'Video & Review', recommendations: 'Video & Review', 'ai-studio-feedback': 'Video & Review', 'animatic-render': 'Video & Review',
     videos: 'Publish', short: 'Publish', 'pinned-comment': 'Publish', ads: 'Publish', 'ads-runbook': 'Publish', retro: 'Publish',
     checkpoints: 'Spec & Ops', lessons: 'Spec & Ops', dependencies: 'Spec & Ops', 'spec-updates': 'Spec & Ops', spec: 'Spec & Ops', tools: 'Spec & Ops', prerequisites: 'Spec & Ops', workflow: 'Spec & Ops', 'ux-audit': 'Spec & Ops', feedback: 'Spec & Ops', changes: 'Spec & Ops', kanban: 'Spec & Ops', menu: 'Spec & Ops', sanity: 'Spec & Ops', cost: 'Spec & Ops', kokoro: 'Spec & Ops', skills: 'Spec & Ops', maturity: 'Spec & Ops', risks: 'Spec & Ops', coproducer: 'Spec & Ops', notes: 'Dock / Utility',
@@ -3708,6 +3839,36 @@ const server = createServer(async (req, res) => {
       store.activity = store.activity.slice(-300);
       await writeStore(store);
       return send(res, 200, store.avatar);
+    }
+
+    // ---------- Character & core message (/character, /core-message, spec §16.20) ----------
+    if (path === '/api/character' && req.method === 'GET') {
+      const store = await readStore();
+      return send(res, 200, { ...defaultCharacter(), ...(store.character || {}) });
+    }
+    if (path === '/api/character' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 256 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
+      const store = await readStore();
+      store.character = sanitizeCharacter(body);
+      store.activity.push({ id: randomUUID(), at: store.character.updatedAt, action: 'character', detail: `character: ${store.character.roles.length} role(s), ${store.character.sources.length} source(s)` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, { ...store.character, label: 'character' });
+    }
+    if (path === '/api/core-message' && req.method === 'GET') {
+      const store = await readStore();
+      return send(res, 200, { ...defaultCoreMessage(), ...(store.coreMessage || {}) });
+    }
+    if (path === '/api/core-message' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 256 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
+      const store = await readStore();
+      store.coreMessage = sanitizeCoreMessage(body);
+      store.activity.push({ id: randomUUID(), at: store.coreMessage.updatedAt, action: 'core-message', detail: `core message: ${store.coreMessage.pillars.length} move(s), ${store.coreMessage.sources.length} source(s)` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, { ...store.coreMessage, label: 'core message' });
     }
 
     // ---------- Side actors (/side-actors; optional, spec §16.18) ----------

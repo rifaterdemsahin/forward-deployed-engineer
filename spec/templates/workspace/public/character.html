@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🧑‍💼 Character · {{AUTHOR}} · {{VIDEO_TITLE}} video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .hero { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; border-left: 4px solid var(--brand); }
+    .hero .avatar { width: 64px; height: 64px; border-radius: 50%; background: var(--bg); border: 1px solid var(--line); display: grid; place-items: center; font-size: 30px; flex-shrink: 0; }
+    .hero h2 { margin: 0 0 4px; font-size: 24px; }
+    .hero .one { margin: 0 0 10px; font-size: 16px; max-width: 820px; }
+    .hero .links { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .field-grid { display: grid; gap: 12px; }
+    .field-grid.two { grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+    label.field { display: block; font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+    textarea, input[type=text] { width: 100%; box-sizing: border-box; }
+    .row-card { border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin-bottom: 8px; display: grid; gap: 6px; grid-template-columns: 140px 170px 1fr auto; background: var(--bg); }
+    .row-card .note { grid-column: 1 / -1; }
+    .row-card .del { align-self: start; }
+    .row-card label { display: block; font-size: 11px; color: var(--muted); font-weight: 700; margin-bottom: 2px; }
+    .src-card { border: 1px solid var(--line); border-radius: 10px; padding: 10px; margin-bottom: 8px; display: grid; gap: 6px; grid-template-columns: 1fr 1.2fr auto; background: var(--bg); }
+    .src-card .note { grid-column: 1 / -1; }
+    .quote-list { margin: 0; padding-left: 18px; line-height: 1.9; }
+    .quote-list li { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+    .small { font-size: 12.5px; color: var(--muted); }
+    @media (max-width: 760px) { .row-card, .src-card { grid-template-columns: 1fr; } .row-card .note, .src-card .note { grid-column: auto; } }
+  </style>
+</head>
+<body data-page="character">
+  <div id="nav"></div>
+  <main>
+    <h1>🧑‍💼 Character · {{AUTHOR}}</h1>
+    <p class="lead">The presenter behind the video: who he is, what he does, and how he talks. Built from his public CV, LinkedIn and GitHub profile, his own script and the delivery cues in <code>spec/render/emotions.json</code>.</p>
+
+    <div class="toolbar">
+      <button class="btn primary" type="button" id="saveNow">💾 Save now</button>
+      <button class="btn" type="button" id="copyMd">📋 Copy as markdown</button>
+      <span id="status" class="status">Loading…</span>
+    </div>
+
+    <section class="card hero" id="hero" style="margin-bottom:14px">
+      <div class="avatar" aria-hidden="true">🧑‍💼</div>
+      <div style="flex:1;min-width:260px">
+        <h2 id="heroName">{{AUTHOR}}</h2>
+        <p class="one" id="heroOne"></p>
+        <div class="links">
+          <span class="pill blue">🤖 AI Engineer</span>
+          <span class="pill">☁️ DevOps / SRE</span>
+          <span class="pill">🎓 Trainer</span>
+          <span class="pill green">✈️ Delivery Pilot</span>
+          <a class="pill gold" href="https://www.linkedin.com/in/{{GITHUB_OWNER}}" target="_blank" rel="noopener" style="text-decoration:none">🔗 LinkedIn ↗</a>
+          <a class="pill gold" href="https://github.com/{{GITHUB_OWNER}}" target="_blank" rel="noopener" style="text-decoration:none">🐙 GitHub ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" data-feedback="Character · one-liner" data-fb-section="🧑‍💼 Character">
+      <h2 style="margin-top:0">🪪 One-line character</h2>
+      <p class="small">How the audience should remember him in one sentence. Keep it human, specific and free of hype.</p>
+      <textarea data-field="oneLiner" rows="2" maxlength="600" data-feedback="Character · one-liner"></textarea>
+      <label class="field" style="margin-top:10px">Name</label>
+      <input type="text" data-field="name" maxlength="120">
+    </section>
+
+    <h2>💼 What he does</h2>
+    <section class="card" data-feedback="Character · what he does" data-fb-section="💼 What he does">
+      <p class="small">From the public CV and LinkedIn: an AI engineer and DevOps/SRE contractor who works inside messy, real-world systems and teaches teams to become Delivery Pilots. No phone numbers or private contact details are stored on this public page.</p>
+      <textarea data-field="whatHeDoes" rows="8" maxlength="6000" data-feedback="Character · what he does"></textarea>
+    </section>
+
+    <h2>🧭 Career timeline</h2>
+    <section class="card" data-feedback="Character · career timeline" data-fb-section="🧭 Career timeline">
+      <p class="small">Roles from the public CV and LinkedIn snapshot. Verify the dates and titles before publishing; edit or remove any line.</p>
+      <div id="roles"></div>
+      <button class="btn" type="button" id="addRole">➕ Add role</button>
+    </section>
+
+    <h2>🛠️ Skills &amp; credentials</h2>
+    <section class="card" data-feedback="Character · skills" data-fb-section="🛠️ Skills &amp; credentials">
+      <p class="small">Technical and delivery skills from the CV: LLM integration, MLOps, cloud, CI/CD, Kubernetes, SRE, DevSecOps and training.</p>
+      <textarea data-field="skills" rows="5" maxlength="4000" data-feedback="Character · skills"></textarea>
+    </section>
+
+    <h2>🗣️ Talking style</h2>
+    <div class="field-grid two">
+      <section class="card" data-feedback="Character · talking style" data-fb-section="🗣️ Talking style">
+        <h3 style="margin-top:0">How he sounds</h3>
+        <p class="small">Grounded in his own script: first person, plain-spoken, concrete examples, rhetorical questions and an honest turn at the end.</p>
+        <textarea data-field="talkingStyle" rows="12" maxlength="6000" data-feedback="Character · talking style"></textarea>
+      </section>
+      <section class="card" data-feedback="Character · phrases" data-fb-section="🗣️ Talking style">
+        <h3 style="margin-top:0">Signature phrases</h3>
+        <p class="small">Lines that show up in his script and A-roll delivery cues. Use them sparingly; one or two per scene.</p>
+        <textarea data-field="phrases" rows="12" maxlength="3000" data-feedback="Character · phrases"></textarea>
+        <ul class="quote-list" id="phrasePreview"></ul>
+      </section>
+    </div>
+
+    <h2>🎬 On camera &amp; delivery</h2>
+    <section class="card" data-feedback="Character · on camera" data-fb-section="🎬 On camera">
+      <p class="small">How the presenter carries a sentence: face, hands, pace and pauses. Keep this aligned with <code>spec/render/emotions.json</code> and the Prompter.</p>
+      <textarea data-field="onCamera" rows="6" maxlength="4000" data-feedback="Character · on camera"></textarea>
+    </section>
+
+    <h2>✅ Do / 🚫 Don't</h2>
+    <section class="card" data-feedback="Character · do and don't" data-fb-section="✅ Do / 🚫 Don't">
+      <p class="small">The guardrails that keep the character honest and consistent.</p>
+      <textarea data-field="doDont" rows="5" maxlength="4000" data-feedback="Character · do and don't"></textarea>
+    </section>
+
+    <h2>🔗 Sources &amp; provenance</h2>
+    <section class="card" data-feedback="Character · sources" data-fb-section="🔗 Sources">
+      <p class="small">Where the character facts come from. Every source is a public page; the role dates and titles are self-reported and must be confirmed before publishing.</p>
+      <div id="sources"></div>
+      <button class="btn" type="button" id="addSource">➕ Add source</button>
+    </section>
+
+    <h2>🗒️ Your notes</h2>
+    <section class="card" data-feedback="Character · notes" data-fb-section="🗒️ Notes">
+      <p class="small">Corrections, things to check with Erdem, or how the character should change for the next video.</p>
+      <textarea data-field="notes" rows="4" maxlength="4000" data-feedback="Character · notes"></textarea>
+    </section>
+  </main>
+  <footer>Reads and writes <code>/api/character</code> (store key <code>character</code>). Source pages: <a href="https://www.linkedin.com/in/{{GITHUB_OWNER}}" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://github.com/{{GITHUB_OWNER}}" target="_blank" rel="noopener">GitHub</a> · <a href="https://github.com/{{GITHUB_OWNER}}/cv" target="_blank" rel="noopener">CV repo</a>. Spec §16.20.</footer>
+
+  <script src="/assets/save-status.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const pill = SaveStatus.pill($('status'));
+    const TEXT_FIELDS = ['name', 'oneLiner', 'whatHeDoes', 'skills', 'talkingStyle', 'phrases', 'onCamera', 'doDont', 'notes'];
+    let model = null;
+    let saveTimer = null;
+
+    function paintHero() {
+      $('heroName').textContent = model.name || '{{AUTHOR}}';
+      $('heroOne').textContent = model.oneLiner || '';
+    }
+    function renderRoles() {
+      const roles = Array.isArray(model.roles) ? model.roles : [];
+      $('roles').innerHTML = roles.length ? roles.map((r, i) => `
+        <div class="row-card">
+          <div><label>Period</label><input type="text" data-role="${i}" data-role-field="period" maxlength="80" value="${esc(r.period || '')}"></div>
+          <div><label>Organisation</label><input type="text" data-role="${i}" data-role-field="org" maxlength="120" value="${esc(r.org || '')}"></div>
+          <div><label>Role</label><input type="text" data-role="${i}" data-role-field="role" maxlength="180" value="${esc(r.role || '')}"></div>
+          <div style="align-self:end"><button class="btn danger" type="button" data-del-role="${i}" title="Remove this role">🗑</button></div>
+          <div class="note"><label>What he did there</label><textarea rows="2" data-role="${i}" data-role-field="note" maxlength="600">${esc(r.note || '')}</textarea></div>
+        </div>`).join('') : '<p class="stat">No roles yet.</p>';
+    }
+    function renderSources() {
+      const sources = Array.isArray(model.sources) ? model.sources : [];
+      $('sources').innerHTML = sources.length ? sources.map((s, i) => `
+        <div class="src-card">
+          <div><label>Label</label><input type="text" data-source="${i}" data-source-field="label" maxlength="120" value="${esc(s.label || '')}"></div>
+          <div><label>URL</label><input type="text" data-source="${i}" data-source-field="url" maxlength="500" value="${esc(s.url || '')}"></div>
+          <div style="align-self:end"><button class="btn danger" type="button" data-del-source="${i}" title="Remove this source">🗑</button></div>
+          <div class="note"><label>What it proves</label><textarea rows="2" data-source="${i}" data-source-field="note" maxlength="500">${esc(s.note || '')}</textarea></div>
+        </div>`).join('') : '<p class="stat">No sources yet.</p>';
+    }
+    function renderPhrases() {
+      const lines = String(model.phrases || '').split('\n').map((x) => x.trim()).filter(Boolean);
+      $('phrasePreview').innerHTML = lines.map((x) => `<li>${esc(x)}</li>`).join('');
+    }
+    function render() {
+      TEXT_FIELDS.forEach((k) => { const el = document.querySelector(`[data-field="${k}"]`); if (el) el.value = model[k] || ''; });
+      renderRoles();
+      renderSources();
+      renderPhrases();
+      paintHero();
+    }
+    function queueSave() {
+      pill.dirty();
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => save(), 700);
+    }
+    async function save() {
+      clearTimeout(saveTimer); saveTimer = null;
+      pill.saving();
+      const saved = await SaveStatus.quiet({
+        save: () => fetch('/api/character', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(model) }),
+        verify: async (out) => {
+          const back = await fetch('/api/character', { cache: 'no-store' }).then((r) => r.json());
+          return back.updatedAt === out.updatedAt && back.name === (model.name || '');
+        },
+      });
+      if (saved) { model.updatedAt = saved.updatedAt; pill.saved(saved.label || 'character', saved.sync); }
+      else pill.failed('❌ Not saved');
+      return saved;
+    }
+    function markdown() {
+      const lines = [
+        `# ${model.name || 'Character'}`,
+        '',
+        model.oneLiner || '',
+        '',
+        '## What he does',
+        model.whatHeDoes || '',
+        '',
+        '## Career timeline',
+        ...(model.roles || []).map((r) => `- **${r.period || ''}** · **${r.org || ''}** — ${r.role || ''}${r.note ? ` — ${r.note}` : ''}`),
+        '',
+        '## Skills & credentials',
+        model.skills || '',
+        '',
+        '## Talking style',
+        model.talkingStyle || '',
+        '',
+        '## Signature phrases',
+        model.phrases || '',
+        '',
+        '## On camera & delivery',
+        model.onCamera || '',
+        '',
+        '## Do / Don\'t',
+        model.doDont || '',
+        '',
+        '## Sources',
+        ...(model.sources || []).map((s) => `- [${s.label || s.url}](${s.url || ''})${s.note ? ` — ${s.note}` : ''}`),
+      ];
+      if (model.notes) lines.push('', '## Notes', model.notes);
+      return lines.join('\n');
+    }
+
+    document.addEventListener('input', (e) => {
+      const t = e.target;
+      if (t.dataset && TEXT_FIELDS.includes(t.dataset.field)) {
+        model[t.dataset.field] = t.value;
+        if (t.dataset.field === 'name' || t.dataset.field === 'oneLiner') paintHero();
+        if (t.dataset.field === 'phrases') renderPhrases();
+        queueSave();
+        return;
+      }
+      if (t.dataset && t.dataset.roleField) {
+        const i = Number(t.dataset.role);
+        if (model.roles[i]) { model.roles[i][t.dataset.roleField] = t.value; queueSave(); }
+        return;
+      }
+      if (t.dataset && t.dataset.sourceField) {
+        const i = Number(t.dataset.source);
+        if (model.sources[i]) { model.sources[i][t.dataset.sourceField] = t.value; queueSave(); }
+      }
+    });
+    document.addEventListener('click', (e) => {
+      const t = e.target.closest('button');
+      if (!t) return;
+      if (t.dataset.delRole !== undefined) {
+        model.roles.splice(Number(t.dataset.delRole), 1);
+        renderRoles(); queueSave();
+      } else if (t.dataset.delSource !== undefined) {
+        model.sources.splice(Number(t.dataset.delSource), 1);
+        renderSources(); queueSave();
+      }
+    });
+    $('addRole').onclick = () => {
+      model.roles = Array.isArray(model.roles) ? model.roles : [];
+      model.roles.push({ period: '', org: '', role: '', note: '' });
+      renderRoles(); queueSave();
+    };
+    $('addSource').onclick = () => {
+      model.sources = Array.isArray(model.sources) ? model.sources : [];
+      model.sources.push({ label: '', url: '', note: '' });
+      renderSources(); queueSave();
+    };
+    $('saveNow').onclick = async () => {
+      clearTimeout(saveTimer); saveTimer = null;
+      const saved = await SaveStatus.run({
+        save: () => fetch('/api/character', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(model) }),
+        verify: async (out) => {
+          const back = await fetch('/api/character', { cache: 'no-store' }).then((r) => r.json());
+          return back.updatedAt === out.updatedAt;
+        },
+      });
+      if (saved) { model.updatedAt = saved.updatedAt; pill.saved(saved.label || 'character', saved.sync); }
+    };
+    $('copyMd').onclick = async () => {
+      try { await navigator.clipboard.writeText(markdown()); $('copyMd').textContent = '✅ Copied'; }
+      catch { $('copyMd').textContent = '⚠️ Clipboard blocked'; }
+      setTimeout(() => { $('copyMd').textContent = '📋 Copy as markdown'; }, 2000);
+    };
+
+    (async () => {
+      try {
+        model = await fetch('/api/character', { cache: 'no-store' }).then((r) => r.json());
+        render();
+      } catch (err) {
+        $('status').textContent = `Could not load: ${err.message}`;
+      }
+    })();
+  </script>
+</body>
+</html>
