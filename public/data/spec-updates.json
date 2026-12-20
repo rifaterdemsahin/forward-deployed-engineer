@@ -9,6 +9,22 @@
   },
   "updates": [
     {
+      "version": "0.7.97",
+      "date": "2026-12-20",
+      "title": "Side actors page for optional secondary voices",
+      "kind": "pattern",
+      "sections": [
+        "§16.18",
+        "§5",
+        "§3.1"
+      ],
+      "change": "Added /side-actors (🎥 Shoot & Previs, optional) with server-saved actors (name, role, Kokoro voice, look/delivery notes) and lines (scene, kind, text, status) through GET/POST /api/side-actors; per-line Kokoro preview, copy all/per-actor/per-line, delete, example actor, readiness entry and optional-page wiring in both menus; added /api/side-actors to the API table and §16.18 to MASTER_SPEC, plus the reusable-pattern row.",
+      "why": "The creator wanted a page for side actors — secondary voices that talk in the project to complement the main voice-over, such as someone asking a question — marked optional and placed in the Shoot & Previs menu.",
+      "trigger": "Erdem: create a page side-actors which are actor that talk in the project to completement the main voice over. Such as someone asking a question. This page is also optional place it in shoot and previs menu",
+      "pr": null,
+      "where": "main"
+    },
+    {
       "version": "0.7.96",
       "date": "2026-12-20",
       "title": "Inspiration page analyses topic, spirit, visual style, talking style & animations",

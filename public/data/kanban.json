@@ -593,6 +593,22 @@
       "owner": "erdem",
       "note": "Open /inspiration, read the topic/spirit/visual style/talking style/animations cards and takeaways, then write what to borrow in each dimension and copy the prompt.",
       "prs": []
+    },
+    {
+      "id": "FDE64",
+      "title": "🗣️ Side actors page: optional secondary voices in Shoot & Previs",
+      "status": "done",
+      "owner": "claude",
+      "note": "Added /side-actors with server-saved actors and lines (/api/side-actors), per-line Kokoro preview, copy, example viewer question, optional-page wiring in both menus and readiness; spec §16.18, changelog, spec-updates, AGENTS.md, reusable patterns and templates updated.",
+      "prs": []
+    },
+    {
+      "id": "FDE65",
+      "title": "Fill in the side-actor lines if the video uses them (optional)",
+      "status": "todo",
+      "owner": "erdem",
+      "note": "Open /side-actors, add any viewer question or guest line that complements the main voice-over, pick a Kokoro voice per actor, mark lines recorded, then skip the page on /menu if this video only needs the main VO.",
+      "prs": []
     }
   ]
 }

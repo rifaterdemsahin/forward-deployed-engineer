@@ -52,7 +52,7 @@ const MIME = {
   '.jpeg': 'image/jpeg',
 };
 
-const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'pinned-comment', 'framework', 'ads', 'ads-runbook', 'retro', 'questions', 'emojis', 'notes', 'prompter', 'dependencies', 'studio', 'production', 'generations', 'lessons', 'checkpoints', 'spec-updates', 'ux-audit', 'coproducer', 'maturity', 'risks', 'artifacts', 'graphics', 'animations', 'media', 'lower-thirds']);
+const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'pinned-comment', 'framework', 'ads', 'ads-runbook', 'retro', 'questions', 'emojis', 'notes', 'prompter', 'dependencies', 'studio', 'production', 'generations', 'lessons', 'checkpoints', 'spec-updates', 'ux-audit', 'coproducer', 'maturity', 'risks', 'artifacts', 'graphics', 'animations', 'media', 'lower-thirds', 'side-actors']);
 
 
 // ---------- Auto-favorite: a render starting pins /render in ⭐ Favorites (spec §6) ----------
@@ -190,7 +190,7 @@ function defaultUxAudit() {
   return { selections: {}, activeIndex: 0, updatedAt: null };
 }
 // UX-30: optional pages per video (skipped pages leave readiness and the menus).
-const OPTIONAL_PAGES = ['avatar', 'studio', 'short', 'canva', 'animatic-render', 'ads', 'ads-runbook', 'previs', 'broll', 'graphics', 'animations', 'lower-thirds', 'emojis', 'generations', 'ai-studio-feedback', 'competitor', 'prompter', 'kokoro'];
+const OPTIONAL_PAGES = ['avatar', 'studio', 'short', 'canva', 'animatic-render', 'ads', 'ads-runbook', 'previs', 'broll', 'graphics', 'animations', 'lower-thirds', 'side-actors', 'emojis', 'generations', 'ai-studio-feedback', 'competitor', 'prompter', 'kokoro'];
 function defaultOptionalPages() {
   return { skipped: {}, updatedAt: null };
 }
@@ -644,6 +644,39 @@ function sanitizeQuestions(body) {
   };
 }
 
+// Side actors (/side-actors, spec §16.18): optional secondary voices that talk alongside the main VO.
+// Each actor has a name, role, Kokoro voice, look/delivery notes and lines tied to a scene and a status.
+function sanitizeSideActors(body) {
+  const b = body && typeof body === 'object' ? body : {};
+  const str = (v, max) => String(v ?? '').replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').trim().slice(0, max);
+  const id = (v) => (v && /^[\w-]{1,40}$/.test(String(v)) ? String(v) : randomUUID().slice(0, 8));
+  const kinds = ['question', 'answer', 'reaction', 'line'];
+  const statuses = ['idea', 'scripted', 'recorded', 'approved'];
+  const actors = (Array.isArray(b.actors) ? b.actors : []).slice(0, 30).map((a) => {
+    const src = a && typeof a === 'object' ? a : {};
+    const voice = str(src.voice, 40);
+    return {
+      id: id(src.id),
+      name: str(src.name, 80),
+      role: str(src.role, 120),
+      voice: /^[a-z]{2}_[a-z0-9]+$/.test(voice) ? voice : '',
+      look: str(src.look, 1200),
+      lines: (Array.isArray(src.lines) ? src.lines : []).slice(0, 60).map((l) => {
+        const line = l && typeof l === 'object' ? l : {};
+        const scene = String(line.scene || 'all');
+        return {
+          id: id(line.id),
+          scene: /^(S\d{1,3}|all)$/.test(scene) ? scene : 'all',
+          kind: kinds.includes(line.kind) ? line.kind : 'line',
+          text: str(line.text, 1000),
+          status: statuses.includes(line.status) ? line.status : 'idea',
+        };
+      }).filter((l) => l.text),
+    };
+  }).filter((a) => a.name);
+  return { actors, updatedAt: new Date().toISOString() };
+}
+
 function defaultKanban() {
   const now = new Date().toISOString();
   const card = (id, title, status, note = '', order = 0) => ({ id, title, status, note, order, updatedAt: now });
@@ -737,6 +770,9 @@ function defaultIteration() {
 }
 function defaultAvatar() {
   return { done: {}, updatedAt: null };
+}
+function defaultSideActors() {
+  return { actors: [], updatedAt: null };
 }
 function defaultPrevis() {
   return { notes: { general: '', scenes: {} }, updatedAt: null };
@@ -1707,6 +1743,7 @@ async function pageReadiness(store) {
     base('previs', '🎬 Previs', '/previs', previsScore, 'Previs manifest with server-saved notes.', [`${previsReady}/${previsFrames.length} frames sourced`], 'Source previs frames and add notes on /previs.'),
     base('format', '🖼️ Format', '/format', layoutsSaved('format') ? 90 : 55, 'Format sketches save to the server automatically.', [layoutsSaved('format') ? '' : 'No format sketches saved yet'], 'Draw or note a format sketch on /format.'),
     base('avatar', '🧑‍🎤 Avatar', '/avatar', avatarScore, 'Optional talking-presenter clips; checkmarks sync to /generations.', ['Avatar is optional, not required for every video'], 'Mark good takes if you use an avatar.'),
+    (() => { const sa = { ...defaultSideActors(), ...(store.sideActors || {}) }; const actors = Array.isArray(sa.actors) ? sa.actors : []; const lines = actors.reduce((n, a) => n + ((a.lines || []).length), 0); const done = actors.reduce((n, a) => n + (a.lines || []).filter((l) => l && ['recorded', 'approved'].includes(l.status)).length, 0); return base('side-actors', '🗣️ Side actors', '/side-actors', lines ? Math.min(100, 60 + Math.round((done / Math.max(1, lines)) * 30) + Math.min(10, actors.length * 2)) : 45, lines ? `${actors.length} actor(s) · ${lines} line(s) · ${done} recorded/approved.` : 'Optional side actors: none added yet.', ['Side actors are optional, not required for every video'], 'Add side-actor lines if the video uses them.'); })(),
     base('frames', '🖼️ Frames', '/frames', framesVersions.length ? 85 : renderList.length ? 50 : 25, 'Frame-by-frame review with extract commands when empty.', [framesVersions.length ? '' : renderList.length ? 'Frames not extracted yet' : 'No render yet'], 'Extract frames from the latest MP4 on /frames.'),
     base('generations', '✨ Generations', '/generations', genItems.length ? 85 : 45, 'Asset ledger including finished avatar clips.', [genItems.length ? '' : 'No generations logged yet'], 'Log generated assets in public/data/generations.json.'),
     base('review', '📝 Review', '/review', reviewScore, 'Review notes feed the shared server fix queue.', [`${iterOpen} open fix item(s)`], 'Add notes and mark fixes done in the shared queue.'),
@@ -2710,6 +2747,7 @@ async function readStore() {
     existing.scriptNotes = existing.scriptNotes || defaultScriptNotes();
     existing.previs = existing.previs || defaultPrevis();
     existing.avatar = existing.avatar || defaultAvatar();
+    existing.sideActors = existing.sideActors || defaultSideActors();
     existing.layouts = existing.layouts || defaultLayouts();
     existing.iteration = existing.iteration || defaultIteration();
     existing.coproducer = existing.coproducer || defaultCoproducer();
@@ -2765,6 +2803,7 @@ async function readStore() {
     scriptNotes: defaultScriptNotes(),
     previs: defaultPrevis(),
     avatar: defaultAvatar(),
+    sideActors: defaultSideActors(),
     layouts: defaultLayouts(),
     iteration: defaultIteration(),
     coproducer: defaultCoproducer(),
@@ -3193,7 +3232,7 @@ async function scanProjectPages() {
   const PAGE_GROUP = {
     research: 'Research & topic', questions: 'Research & topic', inspiration: 'Research & topic', competitor: 'Research & topic', framework: 'Research & topic', artifacts: 'Research & topic', graphics: 'Shoot & Previs', animations: 'Shoot & Previs', 'lower-thirds': 'Shoot & Previs', media: 'Shoot & Previs',
     script: 'Plan & Script', why: 'Plan & Script', shotlist: 'Plan & Script', strategy: 'Plan & Script', okr: 'Plan & Script', design: 'Plan & Script', emojis: 'Plan & Script', canva: 'Plan & Script', index: 'Plan & Script',
-    prompter: 'Shoot & Previs', production: 'Shoot & Previs', studio: 'Shoot & Previs', storyboard: 'Shoot & Previs', broll: 'Shoot & Previs', previs: 'Shoot & Previs', format: 'Shoot & Previs', avatar: 'Shoot & Previs',
+    prompter: 'Shoot & Previs', production: 'Shoot & Previs', studio: 'Shoot & Previs', storyboard: 'Shoot & Previs', broll: 'Shoot & Previs', previs: 'Shoot & Previs', format: 'Shoot & Previs', avatar: 'Shoot & Previs', 'side-actors': 'Shoot & Previs',
     frames: 'Video & Review', generations: 'Video & Review', review: 'Video & Review', render: 'Video & Review', player: 'Video & Review', critic: 'Video & Review', recommendations: 'Video & Review', 'ai-studio-feedback': 'Video & Review', 'animatic-render': 'Video & Review',
     videos: 'Publish', short: 'Publish', 'pinned-comment': 'Publish', ads: 'Publish', 'ads-runbook': 'Publish', retro: 'Publish',
     checkpoints: 'Spec & Ops', lessons: 'Spec & Ops', dependencies: 'Spec & Ops', 'spec-updates': 'Spec & Ops', spec: 'Spec & Ops', tools: 'Spec & Ops', prerequisites: 'Spec & Ops', workflow: 'Spec & Ops', 'ux-audit': 'Spec & Ops', feedback: 'Spec & Ops', changes: 'Spec & Ops', kanban: 'Spec & Ops', menu: 'Spec & Ops', sanity: 'Spec & Ops', cost: 'Spec & Ops', kokoro: 'Spec & Ops', skills: 'Spec & Ops', maturity: 'Spec & Ops', risks: 'Spec & Ops', coproducer: 'Spec & Ops', notes: 'Dock / Utility',
@@ -3630,6 +3669,23 @@ const server = createServer(async (req, res) => {
       store.activity = store.activity.slice(-300);
       await writeStore(store);
       return send(res, 200, store.avatar);
+    }
+
+    // ---------- Side actors (/side-actors; optional, spec §16.18) ----------
+    if (path === '/api/side-actors' && req.method === 'GET') {
+      const store = await readStore();
+      return send(res, 200, { ...defaultSideActors(), ...(store.sideActors || {}) });
+    }
+    if (path === '/api/side-actors' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 256 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
+      const store = await readStore();
+      store.sideActors = sanitizeSideActors(body);
+      const lines = store.sideActors.actors.reduce((n, a) => n + a.lines.length, 0);
+      store.activity.push({ id: randomUUID(), at: store.sideActors.updatedAt, action: 'side-actors', detail: `side actors: ${store.sideActors.actors.length} actor(s), ${lines} line(s)` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, { ...store.sideActors, label: 'side actors' });
     }
 
     // ---------- Layout / sketch backups (/studio, /storyboard, /format, /ads-runbook) ----------
