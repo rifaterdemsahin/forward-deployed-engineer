@@ -19,7 +19,7 @@
       "change": "New /sound page after /lower-thirds: music beds and sound effects from public/data/sound.json, each tied to a script scene + cue with an AI fit score 1–5, a Web Audio preview of the mix-audio.mjs recipe, the creator's own score, note and ✅ Select to use in /api/layouts?kind=sound, and the selection in GET /api/selected (sound).",
       "why": "Music and effects were placed by default cues in mix-audio.mjs with no say from the creator; scoring each one against its line and selecting only what fits keeps the voice clear and the mix intentional.",
       "trigger": "Creator asked for a sound effects and music page after lower thirds with a selection feature, scored and linked to the script.",
-      "pr": null
+      "pr": 41
     },
     {
       "version": "0.7.99",
