@@ -609,6 +609,22 @@
       "owner": "erdem",
       "note": "Open /side-actors, add any viewer question or guest line that complements the main voice-over, pick a Kokoro voice per actor, mark lines recorded, then skip the page on /menu if this video only needs the main VO.",
       "prs": []
+    },
+    {
+      "id": "FDE66",
+      "title": "🖥️ Screen captures page: upload captures and link them to the script",
+      "status": "done",
+      "owner": "claude",
+      "note": "Added /screencaptures in Shoot & Previs with /api/screencaptures, /api/screencaptures/upload and /api/screencapture-file; link picker for whole scenes/lines, script view with stale checks, viewer/delete/filters/markdown, optional-page wiring, readiness, spec §16.19, changelog, spec-updates, AGENTS.md, reusable patterns and templates.",
+      "prs": []
+    },
+    {
+      "id": "FDE67",
+      "title": "Upload the screen captures and link each one to the script (optional)",
+      "status": "todo",
+      "owner": "erdem",
+      "note": "Open /screencaptures, upload the screenshots or screen recordings this video uses, link each capture to its scene or lines, and fix red links if the script changes; skip the page on /menu if the video uses none.",
+      "prs": []
     }
   ]
 }

@@ -9,6 +9,22 @@
   },
   "updates": [
     {
+      "version": "0.7.98",
+      "date": "2026-12-20",
+      "title": "Screen captures page with script linking",
+      "kind": "pattern",
+      "sections": [
+        "§16.19",
+        "§5",
+        "§3.1"
+      ],
+      "change": "Added /screencaptures (🎥 Shoot & Previs, optional) to upload screenshots and screen recordings and link each capture to script scenes/lines through GET/POST/DELETE /api/screencaptures, POST /api/screencaptures/upload and GET /api/screencapture-file; capture cards with preview/edit/delete, script view with stale-link checks, markdown copy, optional-page wiring in both menus and readiness; added API rows and §16.19 to MASTER_SPEC, AGENTS.md, REUSABLE_PATTERNS.md and kanban.",
+      "why": "The creator wanted a page named screencaptures in the same Shoot & Previs menu with a linking feature to the script.",
+      "trigger": "Erdem: also add one page in the same menu called screencaptures and have linking feature to the script > deploy and merge all the code to main",
+      "pr": null,
+      "where": "main"
+    },
+    {
       "version": "0.7.97",
       "date": "2026-12-20",
       "title": "Side actors page for optional secondary voices",

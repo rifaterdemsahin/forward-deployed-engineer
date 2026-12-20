@@ -50,6 +50,7 @@
         { href: '/emojis', label: '😀 Emojis', key: 'emojis' },
         { href: '/avatar', label: '🧑‍🎤 Avatar', key: 'avatar' },
         { href: '/side-actors', label: '🗣️ Side actors', key: 'side-actors' },
+        { href: '/screencaptures', label: '🖥️ Screen captures', key: 'screencaptures' },
       ],
     },
     {
@@ -117,7 +118,7 @@
 
   // ---- Ⓞ Optional pages (spec §16.11, v0.7.92): a badge in both menus and on the page itself ----
   // The list comes from GET /api/optional-pages (server OPTIONAL_PAGES); this copy only avoids a flash before it loads.
-  const optionalKeys = new Set(['avatar', 'studio', 'short', 'canva', 'animatic-render', 'ads', 'ads-runbook', 'previs', 'broll', 'graphics', 'animations', 'lower-thirds', 'side-actors', 'emojis', 'generations', 'ai-studio-feedback', 'competitor', 'prompter', 'kokoro']);
+  const optionalKeys = new Set(['avatar', 'studio', 'short', 'canva', 'animatic-render', 'ads', 'ads-runbook', 'previs', 'broll', 'graphics', 'animations', 'lower-thirds', 'side-actors', 'screencaptures', 'emojis', 'generations', 'ai-studio-feedback', 'competitor', 'prompter', 'kokoro']);
   const optBadge = (k) => (optionalKeys.has(k) ? '<span class="opt-badge" title="Optional page: not every video needs it. Use or skip it per video on /menu.">O</span>' : '');
   function paintOptional(skipped) {
     document.querySelectorAll('#nav .nav-menu a[data-key], #sideNav .side-item-row > a[data-key]').forEach((a) => {
@@ -206,7 +207,7 @@
       ['research', 'inspiration'], ['research', 'questions'], ['research', 'competitor'],
       ['artifacts', 'research'], ['artifacts', 'shotlist'],
       ['why', 'strategy'], ['why', 'checkpoints'], ['why', 'okr'],
-      ['script', 'screenplay'], ['script', 'inspiration'], ['script', 'emojis'], ['graphics', 'emojis'], ['graphics', 'storyboard'], ['graphics', 'shotlist'], ['animations', 'graphics'], ['animations', 'frames'], ['animations', 'emojis'], ['lower-thirds', 'animations'], ['lower-thirds', 'script'], ['lower-thirds', 'shotlist'], ['media', 'script'], ['media', 'broll'], ['media', 'artifacts'], ['side-actors', 'script'], ['side-actors', 'previs'],
+      ['script', 'screenplay'], ['script', 'inspiration'], ['script', 'emojis'], ['graphics', 'emojis'], ['graphics', 'storyboard'], ['graphics', 'shotlist'], ['animations', 'graphics'], ['animations', 'frames'], ['animations', 'emojis'], ['lower-thirds', 'animations'], ['lower-thirds', 'script'], ['lower-thirds', 'shotlist'], ['media', 'script'], ['media', 'broll'], ['media', 'artifacts'], ['side-actors', 'script'], ['side-actors', 'previs'], ['screencaptures', 'script'], ['screencaptures', 'shotlist'], ['screencaptures', 'media'],
       ['dependencies', 'frames'], ['dependencies', 'spec'],
       ['prompter', 'production'], ['prompter', 'frames'], ['prompter', 'screenplay'],
       ['shotlist', 'broll'], ['shotlist', 'storyboard'], ['shotlist', 'frames'],
@@ -273,6 +274,7 @@
       format: { needs: '/design, /storyboard and /emojis.', before: 'Save the format sketches/notes to the server automatically.', unlocks: '/storyboard, /render, /frames' },
       avatar: { needs: 'Optional talking-presenter script lines.', before: 'Mark finished avatar clips on /avatar (optional, not used in every video).', unlocks: '/generations, /frames' },
       'side-actors': { needs: 'The latest /script scenes and, for previews, Kokoro on the Mac.', before: 'Add each secondary voice and its lines, assign scenes, and mark lines recorded (optional, not used in every video).', unlocks: '/previs, /frames, /render' },
+      screencaptures: { needs: 'The latest /script scenes and lines, plus the screen captures from the shoot or screen recorder.', before: 'Upload the captures, then link each one to the scene or lines it belongs to (optional, not used in every video).', unlocks: '/script, /shotlist, /frames, /render' },
       frames: { needs: 'An MP4 render in public/video/renders or /render.', before: 'Extract frames from the latest MP4, then review them on /frames.', unlocks: '/review, /critic, /videos, /checkpoints' },
       generations: { needs: '/frames, /avatar and the asset ledger.', before: 'Log generated assets and finish optional avatar clips.', unlocks: '/frames, /review, /cost' },
       review: { needs: '/frames and the latest render.', before: 'Add notes to the shared server fix queue and mark fixes done.', unlocks: '/critic, /recommendations, /videos' },

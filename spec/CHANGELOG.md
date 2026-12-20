@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.98 · 🖥️ Screen captures page with script linking (§16.19)
+
+- 🖥️ Added **`/screencaptures`** (🎥 Shoot & Previs, after 🗣️ Side actors, Ⓞ optional): upload screenshots (PNG, JPEG, WebP, GIF) and screen recordings (MP4, WebM, MOV), kept on the server under `DATA_DIR/screencaptures/`.
+- 🔗 Every capture has a **Link to script** picker: tick the whole scene or exact script lines, search the latest script, remove links, and see each capture chip in the script view (red when the linked line changed).
+- 🗂️ Capture cards with thumbnail/video preview, editable title and note, inline viewer modal, download/delete, filters, tiles, markdown copy, and a readiness entry that never blocks (optional page).
+- 🗄️ New routes `GET/POST/DELETE /api/screencaptures`, `POST /api/screencaptures/upload` (raw bytes, sniffed, ≤ 200 MB, ≤ 300 captures, free-space guard) and `GET /api/screencapture-file` (inline with byte ranges).
+- 📌 Kanban: FDE66 done, FDE67 todo.
+
 ## 0.7.97 · 🗣️ Side actors page for optional secondary voices (§16.18)
 
 - 🗣️ Added **`/side-actors`** (🎥 Shoot & Previs, after 🧑‍🎤 Avatar, Ⓞ optional): secondary voices that talk alongside the main voice-over, such as a viewer asking a question or a guest answering.

@@ -52,7 +52,7 @@ const MIME = {
   '.jpeg': 'image/jpeg',
 };
 
-const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'pinned-comment', 'framework', 'ads', 'ads-runbook', 'retro', 'questions', 'emojis', 'notes', 'prompter', 'dependencies', 'studio', 'production', 'generations', 'lessons', 'checkpoints', 'spec-updates', 'ux-audit', 'coproducer', 'maturity', 'risks', 'artifacts', 'graphics', 'animations', 'media', 'lower-thirds', 'side-actors']);
+const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'pinned-comment', 'framework', 'ads', 'ads-runbook', 'retro', 'questions', 'emojis', 'notes', 'prompter', 'dependencies', 'studio', 'production', 'generations', 'lessons', 'checkpoints', 'spec-updates', 'ux-audit', 'coproducer', 'maturity', 'risks', 'artifacts', 'graphics', 'animations', 'media', 'lower-thirds', 'side-actors', 'screencaptures']);
 
 
 // ---------- Auto-favorite: a render starting pins /render in ⭐ Favorites (spec §6) ----------
@@ -190,7 +190,7 @@ function defaultUxAudit() {
   return { selections: {}, activeIndex: 0, updatedAt: null };
 }
 // UX-30: optional pages per video (skipped pages leave readiness and the menus).
-const OPTIONAL_PAGES = ['avatar', 'studio', 'short', 'canva', 'animatic-render', 'ads', 'ads-runbook', 'previs', 'broll', 'graphics', 'animations', 'lower-thirds', 'side-actors', 'emojis', 'generations', 'ai-studio-feedback', 'competitor', 'prompter', 'kokoro'];
+const OPTIONAL_PAGES = ['avatar', 'studio', 'short', 'canva', 'animatic-render', 'ads', 'ads-runbook', 'previs', 'broll', 'graphics', 'animations', 'lower-thirds', 'side-actors', 'screencaptures', 'emojis', 'generations', 'ai-studio-feedback', 'competitor', 'prompter', 'kokoro'];
 function defaultOptionalPages() {
   return { skipped: {}, updatedAt: null };
 }
@@ -773,6 +773,9 @@ function defaultAvatar() {
 }
 function defaultSideActors() {
   return { actors: [], updatedAt: null };
+}
+function defaultScreencaptures() {
+  return { items: [], updatedAt: null };
 }
 function defaultPrevis() {
   return { notes: { general: '', scenes: {} }, updatedAt: null };
@@ -1744,6 +1747,7 @@ async function pageReadiness(store) {
     base('format', '🖼️ Format', '/format', layoutsSaved('format') ? 90 : 55, 'Format sketches save to the server automatically.', [layoutsSaved('format') ? '' : 'No format sketches saved yet'], 'Draw or note a format sketch on /format.'),
     base('avatar', '🧑‍🎤 Avatar', '/avatar', avatarScore, 'Optional talking-presenter clips; checkmarks sync to /generations.', ['Avatar is optional, not required for every video'], 'Mark good takes if you use an avatar.'),
     (() => { const sa = { ...defaultSideActors(), ...(store.sideActors || {}) }; const actors = Array.isArray(sa.actors) ? sa.actors : []; const lines = actors.reduce((n, a) => n + ((a.lines || []).length), 0); const done = actors.reduce((n, a) => n + (a.lines || []).filter((l) => l && ['recorded', 'approved'].includes(l.status)).length, 0); return base('side-actors', '🗣️ Side actors', '/side-actors', lines ? Math.min(100, 60 + Math.round((done / Math.max(1, lines)) * 30) + Math.min(10, actors.length * 2)) : 45, lines ? `${actors.length} actor(s) · ${lines} line(s) · ${done} recorded/approved.` : 'Optional side actors: none added yet.', ['Side actors are optional, not required for every video'], 'Add side-actor lines if the video uses them.'); })(),
+    (() => { const sc = { ...defaultScreencaptures(), ...(store.screencaptures || {}) }; const items = Array.isArray(sc.items) ? sc.items : []; const linked = items.filter((x) => x && (x.links || []).length).length; return base('screencaptures', '🖥️ Screen captures', '/screencaptures', items.length ? Math.min(100, 55 + Math.round((linked / Math.max(1, items.length)) * 35) + Math.min(10, items.length)) : 45, items.length ? `${items.length} capture(s) · ${linked} linked to the script.` : 'Optional screen captures: none added yet.', ['Screen captures are optional, not required for every video'], 'Upload screen captures and link them to the script if the video uses them.'); })(),
     base('frames', '🖼️ Frames', '/frames', framesVersions.length ? 85 : renderList.length ? 50 : 25, 'Frame-by-frame review with extract commands when empty.', [framesVersions.length ? '' : renderList.length ? 'Frames not extracted yet' : 'No render yet'], 'Extract frames from the latest MP4 on /frames.'),
     base('generations', '✨ Generations', '/generations', genItems.length ? 85 : 45, 'Asset ledger including finished avatar clips.', [genItems.length ? '' : 'No generations logged yet'], 'Log generated assets in public/data/generations.json.'),
     base('review', '📝 Review', '/review', reviewScore, 'Review notes feed the shared server fix queue.', [`${iterOpen} open fix item(s)`], 'Add notes and mark fixes done in the shared queue.'),
@@ -2074,6 +2078,39 @@ function mediaView(store) {
     azure: { ...az, prefix: `${PKG_NAME}/media/` },
     limits: { maxBytes: MEDIA_MAX_BYTES, maxCount: MEDIA_MAX_COUNT, types: 'any (known types get a viewer; others download)' },
     summary: { count: items.length, bytes, kinds, inAzure: items.filter((x) => x.azure && x.azure.ok).length, linked: items.filter((x) => (x.links || []).length).length },
+  };
+}
+
+// ---------- 🖥️ Screen captures (spec §16.19): images + screen recordings, each linked to script scenes/lines ----------
+const SCREENCAPTURES_DIR = join(DATA_DIR, 'screencaptures');
+const SCREENCAPTURES_MAX_BYTES = 200 * 1024 * 1024;
+const SCREENCAPTURES_MAX_COUNT = 300;
+const SCREENCAPTURES_MIN_FREE = 300 * 1024 * 1024;
+const SCREENCAPTURES_TYPES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', mp4: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime' };
+function screencapturesReadable(item) {
+  const slug = String(item.title || item.name || 'screencapture').replace(/\.[a-z0-9]{2,4}$/i, '').normalize('NFKD').replace(/[^\w\s-]/g, '').trim().toLowerCase().replace(/[\s_]+/g, '-').replace(/-+/g, '-').slice(0, 48) || 'screencapture';
+  return `${String(item.createdAt || '').slice(0, 10) || 'undated'}_${slug}_${String(item.id).slice(0, 8)}.${item.ext}`;
+}
+function screencapturesHeaders(item, download) {
+  return {
+    'content-type': item.type,
+    'accept-ranges': 'bytes',
+    'cache-control': 'private, max-age=3600',
+    'x-content-type-options': 'nosniff',
+    'content-disposition': `${download ? 'attachment' : 'inline'}; filename="${screencapturesReadable(item)}"`,
+    'content-security-policy': "default-src 'none'",
+  };
+}
+function screencapturesView(store) {
+  const items = ((store.screencaptures || {}).items || []).map((x) => ({ ...x, src: `/api/screencapture-file?id=${x.id}`, readable: screencapturesReadable(x) }));
+  const bytes = items.reduce((n, x) => n + (x.size || 0), 0);
+  const kinds = {};
+  for (const x of items) kinds[x.kind] = (kinds[x.kind] || 0) + 1;
+  return {
+    items,
+    limits: { maxBytes: SCREENCAPTURES_MAX_BYTES, maxCount: SCREENCAPTURES_MAX_COUNT, types: Object.keys(SCREENCAPTURES_TYPES) },
+    summary: { count: items.length, bytes, kinds, linked: items.filter((x) => (x.links || []).length).length },
+    updatedAt: (store.screencaptures || {}).updatedAt || null,
   };
 }
 
@@ -2748,6 +2785,7 @@ async function readStore() {
     existing.previs = existing.previs || defaultPrevis();
     existing.avatar = existing.avatar || defaultAvatar();
     existing.sideActors = existing.sideActors || defaultSideActors();
+    existing.screencaptures = existing.screencaptures || defaultScreencaptures();
     existing.layouts = existing.layouts || defaultLayouts();
     existing.iteration = existing.iteration || defaultIteration();
     existing.coproducer = existing.coproducer || defaultCoproducer();
@@ -2804,6 +2842,7 @@ async function readStore() {
     previs: defaultPrevis(),
     avatar: defaultAvatar(),
     sideActors: defaultSideActors(),
+    screencaptures: defaultScreencaptures(),
     layouts: defaultLayouts(),
     iteration: defaultIteration(),
     coproducer: defaultCoproducer(),
@@ -3232,7 +3271,7 @@ async function scanProjectPages() {
   const PAGE_GROUP = {
     research: 'Research & topic', questions: 'Research & topic', inspiration: 'Research & topic', competitor: 'Research & topic', framework: 'Research & topic', artifacts: 'Research & topic', graphics: 'Shoot & Previs', animations: 'Shoot & Previs', 'lower-thirds': 'Shoot & Previs', media: 'Shoot & Previs',
     script: 'Plan & Script', why: 'Plan & Script', shotlist: 'Plan & Script', strategy: 'Plan & Script', okr: 'Plan & Script', design: 'Plan & Script', emojis: 'Plan & Script', canva: 'Plan & Script', index: 'Plan & Script',
-    prompter: 'Shoot & Previs', production: 'Shoot & Previs', studio: 'Shoot & Previs', storyboard: 'Shoot & Previs', broll: 'Shoot & Previs', previs: 'Shoot & Previs', format: 'Shoot & Previs', avatar: 'Shoot & Previs', 'side-actors': 'Shoot & Previs',
+    prompter: 'Shoot & Previs', production: 'Shoot & Previs', studio: 'Shoot & Previs', storyboard: 'Shoot & Previs', broll: 'Shoot & Previs', previs: 'Shoot & Previs', format: 'Shoot & Previs', avatar: 'Shoot & Previs', 'side-actors': 'Shoot & Previs', screencaptures: 'Shoot & Previs',
     frames: 'Video & Review', generations: 'Video & Review', review: 'Video & Review', render: 'Video & Review', player: 'Video & Review', critic: 'Video & Review', recommendations: 'Video & Review', 'ai-studio-feedback': 'Video & Review', 'animatic-render': 'Video & Review',
     videos: 'Publish', short: 'Publish', 'pinned-comment': 'Publish', ads: 'Publish', 'ads-runbook': 'Publish', retro: 'Publish',
     checkpoints: 'Spec & Ops', lessons: 'Spec & Ops', dependencies: 'Spec & Ops', 'spec-updates': 'Spec & Ops', spec: 'Spec & Ops', tools: 'Spec & Ops', prerequisites: 'Spec & Ops', workflow: 'Spec & Ops', 'ux-audit': 'Spec & Ops', feedback: 'Spec & Ops', changes: 'Spec & Ops', kanban: 'Spec & Ops', menu: 'Spec & Ops', sanity: 'Spec & Ops', cost: 'Spec & Ops', kokoro: 'Spec & Ops', skills: 'Spec & Ops', maturity: 'Spec & Ops', risks: 'Spec & Ops', coproducer: 'Spec & Ops', notes: 'Dock / Utility',
@@ -5082,6 +5121,118 @@ const server = createServer(async (req, res) => {
       if (!file) return send(res, 404, { error: 'file missing' });
       const info = await stat(file);
       const head = mediaFileHeaders(item, url.searchParams.get('download') === '1');
+      const m = /bytes=(\d*)-(\d*)/.exec(req.headers.range || '');
+      if (m && (m[1] || m[2])) {
+        let a = m[1] ? Number(m[1]) : info.size - Number(m[2]);
+        let b = m[1] && m[2] ? Number(m[2]) : info.size - 1;
+        a = Math.max(0, a); b = Math.min(b, info.size - 1);
+        if (a > b) { res.writeHead(416, { 'content-range': `bytes */${info.size}` }); return res.end(); }
+        res.writeHead(206, { ...head, 'content-range': `bytes ${a}-${b}/${info.size}`, 'content-length': b - a + 1 });
+        return createReadStream(file, { start: a, end: b }).pipe(res);
+      }
+      res.writeHead(200, { ...head, 'content-length': info.size });
+      return createReadStream(file).pipe(res);
+    }
+    // 🖥️ Screen captures (spec §16.19): upload images / screen recordings, link to script scenes & lines, serve, delete.
+    if (path === '/api/screencaptures' && req.method === 'GET') {
+      return send(res, 200, screencapturesView(await readStore()));
+    }
+    if (path === '/api/screencaptures/upload' && req.method === 'POST') {
+      const q = url.searchParams;
+      const txt = (v, n) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
+      const declared = Number(req.headers['content-length'] || 0);
+      if (declared > SCREENCAPTURES_MAX_BYTES) { req.resume(); return send(res, 413, { error: 'screen captures must be 200 MB or less' }); }
+      let store = await readStore();
+      if ((((store.screencaptures || {}).items) || []).length >= SCREENCAPTURES_MAX_COUNT) { req.resume(); return send(res, 409, { error: `limit of ${SCREENCAPTURES_MAX_COUNT} screen captures reached; delete some first` }); }
+      if (declared && (await mediaFreeBytes()) - declared < SCREENCAPTURES_MIN_FREE) { req.resume(); return send(res, 507, { error: 'not enough free space on the server volume for this file' }); }
+      const id = randomUUID();
+      await mkdir(SCREENCAPTURES_DIR, { recursive: true });
+      const tmp = join(SCREENCAPTURES_DIR, `.${id}.part`);
+      let size = 0;
+      let head = Buffer.alloc(0);
+      try {
+        await new Promise((ok, fail) => {
+          const out = createWriteStream(tmp);
+          req.on('data', (c) => {
+            size += c.length;
+            if (head.length < 64) head = Buffer.concat([head, c.subarray(0, 64 - head.length)]);
+            if (size > SCREENCAPTURES_MAX_BYTES) { req.destroy(); out.destroy(); fail(new Error('too large')); return; }
+            if (!out.write(c)) { req.pause(); out.once('drain', () => req.resume()); }
+          });
+          req.on('end', () => out.end(ok));
+          req.on('error', fail);
+          out.on('error', fail);
+        });
+      } catch (err) {
+        await rm(tmp, { force: true });
+        if (err.message === 'too large') return send(res, 413, { error: 'screen captures must be 200 MB or less' });
+        return send(res, 400, { error: 'upload interrupted' });
+      }
+      const name = txt(q.get('name'), 120).replace(/[^\w .()-]/g, '_') || 'screencapture';
+      if (!size) { await rm(tmp, { force: true }); return send(res, 400, { error: 'empty file' }); }
+      const ext = mediaSniff(head, name);
+      if (!ext || !SCREENCAPTURES_TYPES[ext]) {
+        await rm(tmp, { force: true });
+        return send(res, 415, { error: 'only images (PNG, JPEG, WebP, GIF) and screen recordings (MP4, WebM, MOV) are accepted' });
+      }
+      const at = new Date().toISOString();
+      let links = [];
+      try { links = mediaSanitizeLinks(JSON.parse(q.get('links') || '[]')); } catch { links = []; }
+      const type = SCREENCAPTURES_TYPES[ext];
+      const item = {
+        id, file: `${id}.${ext}`, ext, type, kind: type.startsWith('image/') ? 'image' : 'video', size, name,
+        title: txt(q.get('title'), 120) || name.replace(/\.[^.]+$/, ''), note: txt(q.get('note'), 600), links,
+        createdAt: at, updatedAt: at,
+      };
+      await rename(tmp, join(SCREENCAPTURES_DIR, item.file));
+      store = await readStore();
+      store.screencaptures = store.screencaptures || defaultScreencaptures();
+      store.screencaptures.items.push(item);
+      store.screencaptures.updatedAt = at;
+      store.activity.push({ id: randomUUID(), at, action: 'screencaptures', detail: `🖥️ screen capture uploaded: ${item.title} (${item.kind})` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 201, { ok: true, item: { ...item, src: `/api/screencapture-file?id=${id}`, readable: screencapturesReadable(item) } });
+    }
+    if (path === '/api/screencaptures' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 64 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
+      const txt = (v, n) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
+      const store = await readStore();
+      const item = (((store.screencaptures || {}).items) || []).find((x) => x.id === String((body && body.id) || ''));
+      if (!item) return send(res, 404, { error: 'unknown screen capture id' });
+      if (typeof body.title === 'string') item.title = txt(body.title, 120) || item.title;
+      if (typeof body.note === 'string') item.note = txt(body.note, 600);
+      if (Array.isArray(body.links)) item.links = mediaSanitizeLinks(body.links);
+      item.updatedAt = new Date().toISOString();
+      store.screencaptures.updatedAt = item.updatedAt;
+      await writeStore(store);
+      return send(res, 200, { ok: true, item: { ...item, src: `/api/screencapture-file?id=${item.id}`, readable: screencapturesReadable(item) }, label: 'screen captures' });
+    }
+    if (path === '/api/screencaptures' && req.method === 'DELETE') {
+      const id = String(url.searchParams.get('id') || '').replace(/[^\w-]/g, '');
+      const store = await readStore();
+      const list = ((store.screencaptures || {}).items || []);
+      const item = list.find((x) => x.id === id);
+      if (!item) return send(res, 404, { error: 'unknown screen capture id' });
+      if (url.searchParams.get('confirm') !== '1') return send(res, 409, { error: 'confirm=1 required', needsConfirm: true });
+      await rm(join(SCREENCAPTURES_DIR, item.file), { force: true });
+      store.screencaptures.items = list.filter((x) => x.id !== id);
+      store.screencaptures.updatedAt = new Date().toISOString();
+      store.activity.push({ id: randomUUID(), at: store.screencaptures.updatedAt, action: 'screencaptures', detail: `🖥️ screen capture deleted: ${item.title}` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, { ok: true, removed: id });
+    }
+    if (path === '/api/screencapture-file' && req.method === 'GET') {
+      const id = String(url.searchParams.get('id') || '').replace(/[^\w-]/g, '');
+      const store = await readStore();
+      const item = (((store.screencaptures || {}).items) || []).find((x) => x.id === id);
+      if (!item) return send(res, 404, { error: 'no file' });
+      const file = join(SCREENCAPTURES_DIR, item.file);
+      if (!existsSync(file)) return send(res, 404, { error: 'file missing' });
+      const info = await stat(file);
+      const head = screencapturesHeaders(item, url.searchParams.get('download') === '1');
       const m = /bytes=(\d*)-(\d*)/.exec(req.headers.range || '');
       if (m && (m[1] || m[2])) {
         let a = m[1] ? Number(m[1]) : info.size - Number(m[2]);

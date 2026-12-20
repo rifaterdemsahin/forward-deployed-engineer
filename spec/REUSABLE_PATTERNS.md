@@ -299,6 +299,14 @@ Reuse: copy `public/notes.html`, register `notes` in CLEAN_PAGES/nav/critic, sta
 | Server | `server.mjs` `defaultSideActors`, `sanitizeSideActors`; `GET/POST /api/side-actors` | `{actors:[{id, name, role, voice, look, lines:[{id, scene, kind, text, status}]}], updatedAt}`; ≤30 actors, ≤60 lines each; server-only store `store.sideActors`; `OPTIONAL_PAGES` includes `side-actors`. |
 | Menus / readiness | `nav.js` (`groups` Shoot & Previs, `optionalKeys`, `RELATED`, `HELP`), `server.mjs` (`CLEAN_PAGES`, `PAGE_GROUP`, readiness) | Ⓞ optional badge + skip/use banner; readiness entry never blocks other pages. |
 
+## Screen captures linked to the script (v0.7.98, MASTER_SPEC §16.19)
+
+| Part | Files | Contract / how to reuse |
+|---|---|---|
+| Page | `public/screencaptures.html` (🎥 Shoot & Previs → 🖥️ Screen captures, optional) | Drop/pick screenshots (PNG/JPEG/WebP/GIF) and screen recordings (MP4/WebM/MOV) with progress; capture cards with preview, editable title/note, script link chips, 🔗 Link to script picker (whole scene or lines, search, Only ticked, Enter), download/delete; filters, tiles, markdown copy, viewer modal and the script line by line with linked captures (red when stale). |
+| Server | `server.mjs` `defaultScreencaptures`, `screencapturesReadable`, `screencapturesHeaders`, `screencapturesView`; routes `/api/screencaptures`, `/api/screencaptures/upload`, `/api/screencapture-file` | `{items:[{id, file, ext, type, kind: image|video, size, name, title, note, links:[{scene, line, quote}], createdAt, updatedAt}], updatedAt}` in `store.screencaptures`; files in `DATA_DIR/screencaptures/`; type sniffed (`mediaSniff`), ≤ 200 MB, ≤ 300, free-space guard; links clamped by `mediaSanitizeLinks`; byte-range inline serving with `nosniff` + CSP. |
+| Menus / readiness | `nav.js` (`groups` Shoot & Previs, `optionalKeys`, `RELATED`, `HELP`), `server.mjs` (`CLEAN_PAGES`, `PAGE_GROUP`, readiness) | Ⓞ optional badge + skip/use banner; readiness scores linked captures and never blocks. |
+
 ## Co-Producer panel + persistent E2B sandbox (v0.7.56, Fly cloud mode v0.7.60, MASTER_SPEC §29)
 
 | Part | Files | Contract / how to reuse |
