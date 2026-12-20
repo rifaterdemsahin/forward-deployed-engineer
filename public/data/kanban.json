@@ -692,7 +692,9 @@
       "status": "done",
       "owner": "claude",
       "note": "/sponsors in Plan & Script (optional); 18 researched candidates with fit score, read angle, scene, evidence; your score, note, status and own sponsors.",
-      "prs": []
+      "prs": [
+        43
+      ]
     },
     {
       "id": "FDE76",
