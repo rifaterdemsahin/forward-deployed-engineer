@@ -1,0 +1,34 @@
+{
+  "_about": "MASTER_SPEC §16.16 Lower thirds: the name and label strips this video could use. Each item is tied to a script scene and a cue phrase from the latest script (/api/scripts?doc=ours); /lower-thirds checks the cue still exists. The creator's ✅ Select to use and text edits live in /api/layouts?kind=lower-thirds; selected items are listed by /api/selected. Rewrite per video at G0.",
+  "asOf": "2026-12-20",
+  "rules": [
+    { "emoji": "📏", "text": "Two lines at most: a bold name or term (≤ 32 characters), then one short line of context (≤ 48)." },
+    { "emoji": "📍", "text": "Bottom-left, above the caption band (y 0.64–0.78); never over the captions (y > 0.81) or the face." },
+    { "emoji": "⏱️", "text": "On screen 4–6 s, in on the cue word: the bar wipes in from the left, the text fades after (🏷️ lower-third style on /animations)." },
+    { "emoji": "1️⃣", "text": "One lower third at a time, and no more than one every 20–30 s, so they stay a signal and not wallpaper." },
+    { "emoji": "🧾", "text": "Names, tickers and sources only from the script and /research; text only, no company logos; keep [CONFIRM] until checked." },
+    { "emoji": "😀", "text": "Start line 1 with the concept's emoji from /emojis, so the label shows before it is read." }
+  ],
+  "kinds": {
+    "name": "👤 Name / role",
+    "org": "🏢 Company",
+    "term": "📖 Term",
+    "chapter": "🔖 Chapter",
+    "source": "📊 Source",
+    "cta": "💬 Call to action"
+  },
+  "items": [
+    { "id": "LT1", "kind": "name", "scene": "S1", "cue": "Stick with me", "line1": "👋 [CONFIRM: your name]", "line2": "[CONFIRM: your role]", "verdict": "maybe", "why": "The first time you speak to camera is where viewers learn who is talking. Optional: a channel that is known by face may skip it." },
+    { "id": "LT2", "kind": "term", "scene": "S1", "cue": "Forward Deployed Engineer", "line1": "🧭 Forward Deployed Engineer", "line2": "part engineer · part advisor · part firefighter", "verdict": "use", "why": "The title of the video, said for the first time. A label makes the job title stick before the story explains it." },
+    { "id": "LT3", "kind": "term", "scene": "S1", "cue": "Delivery Pilot", "line1": "🧪 Delivery Pilot", "line2": "a small test run before more money goes in", "verdict": "use", "why": "The video's own idea. Naming it on screen the first time it is said helps it come back in S2, S4 and S5." },
+    { "id": "LT4", "kind": "org", "scene": "S2", "cue": "Palantir", "line1": "🛰️ Palantir Technologies", "line2": "NASDAQ: PLTR · AIP platform", "verdict": "use", "why": "Already planned in the shot list (S2 framing). Text only, no logo, grounds who is being talked about." },
+    { "id": "LT5", "kind": "term", "scene": "S3", "cue": "DevOps", "line1": "⚙️ Like DevOps before it", "line2": "one role, many hats", "verdict": "skip", "why": "S3 already has the four-hats graphic; a lower third here would compete with it." },
+    { "id": "LT6", "kind": "term", "scene": "S4", "cue": "backpropagation", "line1": "🧠 Backpropagation", "line2": "how computers learn from their mistakes", "verdict": "maybe", "why": "The one technical word left in the friendly script. A label lets non-engineers keep up without stopping the story." },
+    { "id": "LT7", "kind": "chapter", "scene": "S4", "cue": "five simple steps", "line1": "🔁 The 5-step loop", "line2": "Listen → Build → Deploy → Observe → Feed back", "verdict": "use", "why": "The video's core framework. A chapter strip marks where it starts; the loop diagram then takes over." },
+    { "id": "LT8", "kind": "term", "scene": "S5", "cue": "running cost", "line1": "💷 Running cost (OpEx)", "line2": "paid every month, like a subscription", "verdict": "maybe", "why": "Keeps the accurate term next to the plain words, for viewers who budget." },
+    { "id": "LT9", "kind": "source", "scene": "S6", "cue": "McKinsey", "line1": "📊 Source: McKinsey", "line2": "[CONFIRM: report title and year]", "verdict": "use", "why": "A claim from research needs its source on screen. Fill in the exact report from /research before the render." },
+    { "id": "LT10", "kind": "source", "scene": "S6", "cue": "PwC", "line1": "📊 Source: PwC", "line2": "[CONFIRM: report and year for 56%]", "verdict": "use", "why": "The 56% pay premium is a number; it must show where it comes from and be re-checked on publish day." },
+    { "id": "LT11", "kind": "cta", "scene": "S6", "cue": "Tell me in the comments", "line1": "💬 Tell me in the comments", "line2": "small test run first, or straight to an FDE?", "verdict": "use", "why": "Turns the closing question into an action and seeds the pinned comment." },
+    { "id": "LT12", "kind": "chapter", "scene": "S5", "cue": "how is this different", "line1": "⚖️ FDE vs other tech jobs", "line2": "product engineer · architect · Delivery Pilot", "verdict": "maybe", "why": "A chapter strip for Act III; skip it if the comparison table appears right away." }
+  ]
+}

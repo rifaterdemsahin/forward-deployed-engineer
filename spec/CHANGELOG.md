@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.94 · 🏷️ Lower thirds page (§16.16)
+
+- 🏷️ New page `/lower-thirds` in 🎥 Shoot & Previs, right after 💫 Animations (Ⓞ optional). It lists 12 lower thirds this video could use: you (name and role), the Forward Deployed Engineer and Delivery Pilot terms, Palantir (text only), backpropagation, the 5-step loop, running cost, two chapter strips, the McKinsey and PwC sources and the comments call to action. The AI marks each one use, maybe or skip, with why.
+- 📜 Each strip links to its scene on `/script` and shows its sentence in the latest script with the cue word highlighted. If the cue is no longer in the script, it turns red.
+- ▶ A 16:9 preview with the caption band shows each strip sliding in. You can edit both lines (with length and [CONFIRM] warnings) and mark it ✅ Select to use. Selected strips, with your text, are listed in `/api/selected`.
+- 📌 Kanban: FDE46 done, FDE47 (pick the lower thirds, fill [CONFIRM]) for the creator.
+
 ## 0.7.93 · More optional pages and a resizable side menu (§16.11, §5.7.3)
 
 - Ⓞ 12 more pages are optional, as you picked: YouTube Ads, Ad runbook, Previs, B-roll, Graphics fit, Animations, Emojis, Generations, AI Studio, Competitor, Prompter and the Kokoro guide. Each shows the O badge and can be skipped for a video.

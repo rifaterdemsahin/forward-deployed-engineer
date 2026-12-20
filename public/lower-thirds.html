@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🏷️ Lower thirds · Forward Deployed Engineer video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0 0 14px; }
+    .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+    .tile .n { font-size: 26px; font-weight: 800; line-height: 1.1; }
+    .tile .l { font-size: 12px; color: var(--muted); }
+    .rules { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 6px 14px; font-size: 13.5px; }
+    .scene { border-top: 1px solid var(--line); padding: 10px 0; } .scene:first-child { border-top: 0; }
+    .scene h3 { margin: 0 0 6px; font-size: 15px; }
+    .lt { display: grid; grid-template-columns: 380px 1fr; gap: 14px; padding: 8px; border-radius: 10px; margin: 6px 0; border-left: 4px solid var(--line); }
+    .lt.use { border-left-color: var(--ok); } .lt.maybe { border-left-color: var(--brand); } .lt.skip { border-left-color: var(--bad); opacity: .8; }
+    .lt.sel { background: color-mix(in srgb, var(--ok) 8%, transparent); }
+    /* 16:9 preview: a stand-in speaker, the caption band (y > 0.81) and the lower third above it */
+    .stage { width: 380px; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; position: relative; cursor: pointer; container-type: inline-size;
+      background: radial-gradient(circle at 62% 42%, #33415588 0 14%, transparent 15%), radial-gradient(ellipse at 62% 95%, #33415588 0 30%, transparent 31%), linear-gradient(160deg, #0f172a, #1e293b); }
+    .stage .cap { position: absolute; left: 0; right: 0; top: 81%; bottom: 0; border-top: 1px dashed #f59e0b88; background: #f59e0b10; font-size: 2.2cqw; color: #f59e0bcc; padding: .6cqw 1.2cqw; }
+    .stage .bar { position: absolute; left: 5%; top: 64%; height: 14%; max-width: 70%; display: flex; flex-direction: column; justify-content: center; padding: 0 2.2cqw 0 2.4cqw; background: rgba(10,14,24,.88); border-left: .9cqw solid var(--brand); border-radius: .6cqw; clip-path: inset(0 0 0 0); }
+    .stage .bar .l1 { font-weight: 800; font-size: 3.6cqw; line-height: 1.15; white-space: nowrap; color: #fff; }
+    .stage .bar .l2 { font-size: 2.5cqw; line-height: 1.2; white-space: nowrap; color: #cbd5e1; }
+    .stage.play .bar { animation: lt-wipe .45s ease-out both; }
+    .stage.play .bar .l1, .stage.play .bar .l2 { animation: lt-fade .35s ease-out .35s both; }
+    .stage.play.out .bar { animation: lt-out .35s ease-in both; }
+    @keyframes lt-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+    @keyframes lt-fade { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+    @keyframes lt-out { from { opacity: 1; } to { opacity: 0; } }
+    .stage .hint { position: absolute; right: 1.2cqw; top: 1cqw; font-size: 2.2cqw; color: #94a3b8; }
+    .lt .cue { color: var(--muted); font-style: italic; font-size: 13px; }
+    .lt .cue b { color: var(--text); font-style: normal; background: color-mix(in srgb, var(--brand) 22%, transparent); border-radius: 4px; padding: 0 2px; }
+    .lt .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 6px 0; font-size: 13px; }
+    .lt input[type=text] { flex: 1; min-width: 180px; }
+    .lt .why { font-size: 12.5px; color: var(--muted); }
+    .sref { font-size: 12px; font-weight: 700; text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 0 7px; }
+    .pick { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 999px; padding: 3px 12px; font: inherit; font-size: 12.5px; cursor: pointer; }
+    .pick.on { background: var(--ok); border-color: var(--ok); color: #111; font-weight: 800; }
+    .vd { font-size: 12px; font-weight: 700; }
+    .warn { color: #fb923c; font-size: 12.5px; }
+    .bad { color: #f87171; font-size: 12.5px; }
+    @media (max-width: 760px) { .lt { grid-template-columns: 1fr; } .stage { width: 100%; } }
+  </style>
+</head>
+<body data-page="lower-thirds">
+  <div id="nav"></div>
+  <main>
+    <h1>🏷️ Lower thirds</h1>
+    <p class="lead">The name and label strips this video could use: who is talking, the company, a new term, a chapter, a source, the call to action. Each one is tied to its line in the latest <a href="/script">/script</a> (📜) and comes in on its cue word. Press ▶ to see it, edit the words, and mark it ✅ <b>Select to use</b>. Only what you select goes to the render (<code>/api/selected</code>).</p>
+
+    <div class="tiles" id="tiles"></div>
+
+    <section class="card" data-fb-section="📏 Lower-third rules">
+      <h2>📏 Rules</h2>
+      <ul class="rules" id="rules"></ul>
+    </section>
+
+    <section class="card" data-fb-section="🏷️ Possible lower thirds">
+      <div class="toolbar" style="flex-wrap:wrap;gap:10px">
+        <h2 style="margin:0">🏷️ Possible lower thirds for this video</h2>
+        <span style="flex:1"></span>
+        <label class="stat">Show <select id="fV"><option value="all">all</option><option value="use">✅ AI says use</option><option value="maybe">🤔 maybe</option><option value="skip">⛔ skip</option></select></label>
+        <label class="stat"><input type="checkbox" id="onlySel"> ✅ Only selected</label>
+        <button class="btn" type="button" id="playAll">▶ Play all</button>
+        <button class="btn" type="button" id="copyMd">📋 Copy as markdown</button>
+        <span id="status" class="status"></span>
+      </div>
+      <p class="stat">In script order. The AI's verdict (✅ use · 🤔 maybe · ⛔ skip) and why are only a suggestion; your ✅ Select to use decides. The dashed band in each preview is where the captions go (y &gt; 0.81): the strip must stay above it.</p>
+      <div id="list"><p class="stat">Loading…</p></div>
+    </section>
+  </main>
+  <footer>Seed in <code>public/data/lower-thirds.json</code> (rules, kinds, items with scene + cue); your picks and edits in <code>/api/layouts?kind=lower-thirds</code>; the selected list in <code>/api/selected</code> (<code>lowerThirds</code>). Motion = the 🏷️ lower-third style on <a href="/animations">/animations</a>. Spec §16.16.</footer>
+
+  <script src="/assets/save-status.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const V = { use: '✅ use', maybe: '🤔 maybe', skip: '⛔ skip' };
+    const MAX1 = 32, MAX2 = 48;
+    let L = { rules: [], kinds: {}, items: [] }, scenes = [];
+    let picks = { selected: {}, edits: {} };
+
+    const order = () => { const ids = scenes.map((s) => s.id); return L.items.slice().sort((a, b) => (ids.indexOf(a.scene) - ids.indexOf(b.scene)) || (cuePos(a) - cuePos(b))); };
+    const voOf = (id) => String((scenes.find((s) => s.id === id) || {}).vo || '');
+    const cuePos = (it) => voOf(it.scene).toLowerCase().indexOf(String(it.cue).toLowerCase());
+    const sentenceOf = (it) => ((voOf(it.scene).match(/[^.!?]+[.!?]*/g) || []).find((t) => t.toLowerCase().includes(String(it.cue).toLowerCase())) || '').trim();
+    const text = (it, n) => { const e = picks.edits[it.id] || {}; return e[`line${n}`] != null ? e[`line${n}`] : it[`line${n}`]; };
+    const isSel = (it) => !!picks.selected[it.id];
+
+    // ---------- save (server only, spec §16.11) ----------
+    const pill = SaveStatus.pill($('status'));
+    let saveTimer = null;
+    function save() {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
+        const saved = await SaveStatus.quiet({
+          save: () => fetch('/api/layouts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'lower-thirds', data: picks }) }),
+          verify: async (s) => (await (await fetch('/api/layouts?kind=lower-thirds')).json()).updatedAt === s.updatedAt,
+        });
+        if (saved) pill.saved(`lower thirds · ${L.items.filter(isSel).length} selected`); else pill.failed();
+      }, 500);
+    }
+
+    const play = (stage) => {
+      stage.classList.remove('play', 'out'); void stage.offsetWidth; stage.classList.add('play');
+      clearTimeout(stage._t); stage._t = setTimeout(() => stage.classList.add('out'), 4000);
+    };
+
+    function paintTiles() {
+      const items = L.items;
+      const missing = items.filter((it) => cuePos(it) < 0).length;
+      const confirm = items.filter((it) => /\[CONFIRM/.test(text(it, 1) + text(it, 2))).length;
+      $('tiles').innerHTML = [
+        [items.length, '🏷️ possible lower thirds'],
+        [items.filter((x) => x.verdict === 'use').length, '✅ the AI says use'],
+        [items.filter(isSel).length, '✅ selected by you'],
+        [confirm, '🧾 still need [CONFIRM]'],
+        [missing, missing ? '⚠️ cues not in the script' : '📜 cues all in the script'],
+      ].map(([n, l]) => `<div class="tile"><div class="n">${n}</div><div class="l">${l}</div></div>`).join('');
+    }
+
+    function paintList() {
+      const fv = $('fV').value; const only = $('onlySel').checked;
+      const items = order().filter((it) => (fv === 'all' || it.verdict === fv) && (!only || isSel(it)));
+      if (!items.length) { $('list').innerHTML = '<p class="stat">Nothing matches the filter.</p>'; return; }
+      const byScene = [];
+      items.forEach((it) => { let g = byScene.find((x) => x.id === it.scene); if (!g) byScene.push(g = { id: it.scene, items: [] }); g.items.push(it); });
+      $('list').innerHTML = byScene.map((g) => {
+        const sc = scenes.find((s) => s.id === g.id) || {};
+        return `<div class="scene" id="scene-${esc(g.id)}"><h3><a href="/script#scene-${esc(g.id)}">📜 ${esc(g.id)}</a> · ${esc(sc.name || '')} <span class="stat">${esc(sc.time || '')}</span></h3>${g.items.map(row).join('')}</div>`;
+      }).join('');
+    }
+
+    function row(it) {
+      const sent = sentenceOf(it);
+      const l1 = text(it, 1), l2 = text(it, 2);
+      const cue = sent ? esc(sent).replace(new RegExp(esc(it.cue).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), (m) => `<b>${m}</b>`) : '';
+      const long = [l1.length > MAX1 ? `line 1 is ${l1.length} characters (max ${MAX1})` : '', l2.length > MAX2 ? `line 2 is ${l2.length} characters (max ${MAX2})` : ''].filter(Boolean);
+      return `<div class="lt ${esc(it.verdict)}${isSel(it) ? ' sel' : ''}" id="lt-${esc(it.id)}" data-id="${esc(it.id)}">
+        <div class="stage" title="Click to play">
+          <div class="bar"><div class="l1">${esc(l1)}</div>${l2 ? `<div class="l2">${esc(l2)}</div>` : ''}</div>
+          <div class="cap">captions</div><div class="hint">▶ ${esc(it.id)}</div>
+        </div>
+        <div>
+          <div class="row"><b>${esc(L.kinds[it.kind] || it.kind)}</b> <span class="vd">AI: ${V[it.verdict] || ''}</span>
+            <button type="button" class="pick${isSel(it) ? ' on' : ''}" data-act="sel">${isSel(it) ? '✅ Selected to use' : '☐ Select to use'}</button>
+            <button type="button" class="btn" data-act="play" style="padding:2px 10px">▶</button></div>
+          <div><a class="sref" href="/script#scene-${esc(it.scene)}">📜 ${esc(it.scene)}</a> ${sent ? `<span class="cue">“${cue}”</span>` : `<span class="bad">⚠️ The cue “${esc(it.cue)}” is not in the latest script. Change the cue in <code>lower-thirds.json</code> or drop this strip.</span>`}</div>
+          <div class="row"><input type="text" data-l="1" value="${esc(l1)}" maxlength="80" aria-label="Line 1"></div>
+          <div class="row"><input type="text" data-l="2" value="${esc(l2)}" maxlength="120" aria-label="Line 2"></div>
+          ${long.length ? `<div class="warn">✂️ ${esc(long.join(' · '))}</div>` : ''}
+          ${/\[CONFIRM/.test(l1 + l2) ? '<div class="warn">🧾 Fill in the [CONFIRM] part from /research before the render.</div>' : ''}
+          <div class="why">💡 ${esc(it.why)}</div>
+        </div>
+      </div>`;
+    }
+
+    const paintAll = () => { paintTiles(); paintList(); };
+
+    $('list').addEventListener('click', (e) => {
+      const card = e.target.closest('.lt'); if (!card) return;
+      if (e.target.closest('.stage')) { play(card.querySelector('.stage')); return; }
+      const b = e.target.closest('[data-act]'); if (!b) return;
+      if (b.dataset.act === 'play') play(card.querySelector('.stage'));
+      if (b.dataset.act === 'sel') {
+        const id = card.dataset.id;
+        if (picks.selected[id]) delete picks.selected[id]; else picks.selected[id] = true;
+        paintAll(); save();
+        document.getElementById(`lt-${id}`)?.scrollIntoView({ block: 'nearest' });
+      }
+    });
+    $('list').addEventListener('input', (e) => {
+      const card = e.target.closest('.lt'); const n = e.target.dataset.l; if (!card || !n) return;
+      const id = card.dataset.id; const it = L.items.find((x) => x.id === id);
+      const v = e.target.value;
+      picks.edits[id] = picks.edits[id] || {};
+      if (v === it[`line${n}`]) delete picks.edits[id][`line${n}`]; else picks.edits[id][`line${n}`] = v;
+      if (!Object.keys(picks.edits[id]).length) delete picks.edits[id];
+      const el = card.querySelector(`.bar .l${n}`); if (el) el.textContent = v;
+      paintTiles(); save();
+    });
+    $('list').addEventListener('change', (e) => { if (e.target.dataset.l) paintList(); });
+    $('fV').addEventListener('change', paintList);
+    $('onlySel').addEventListener('change', paintList);
+    $('playAll').addEventListener('click', () => {
+      const stages = [...document.querySelectorAll('#list .stage')];
+      stages.forEach((s, i) => setTimeout(() => { s.scrollIntoView({ block: 'center', behavior: 'smooth' }); play(s); }, i * 2200));
+    });
+    $('copyMd').addEventListener('click', async () => {
+      const lines = ['# 🏷️ Lower thirds', '', '| ✅ | Scene | Cue | Line 1 | Line 2 | Kind | AI |', '|---|---|---|---|---|---|---|'];
+      order().forEach((it) => lines.push(`| ${isSel(it) ? '✅' : ''} | ${it.scene} | ${it.cue} | ${text(it, 1)} | ${text(it, 2)} | ${L.kinds[it.kind] || it.kind} | ${V[it.verdict] || ''} |`));
+      await navigator.clipboard.writeText(lines.join('\n') + '\n');
+      $('copyMd').textContent = '✅ Copied'; setTimeout(() => { $('copyMd').textContent = '📋 Copy as markdown'; }, 1500);
+    });
+
+    (async function init() {
+      const [l, p, s] = await Promise.all([
+        fetch('/data/lower-thirds.json?v={{APP_VERSION}}').then((r) => r.json()).catch(() => null),
+        fetch('/api/layouts?kind=lower-thirds').then((r) => r.json()).catch(() => null),
+        fetch('/api/scripts?doc=ours').then((r) => r.json()).catch(() => null),
+      ]);
+      if (!l) { $('list').innerHTML = '<p class="bad">⚠️ Could not load /data/lower-thirds.json.</p>'; return; }
+      L = { rules: [], kinds: {}, items: [], ...l };
+      const d = p && p.data;
+      if (d) picks = { selected: { ...(d.selected || {}) }, edits: { ...(d.edits || {}) } };
+      const v = s && s.versions && s.versions[s.versions.length - 1];
+      scenes = (v && v.scenes) || [];
+      $('rules').innerHTML = L.rules.map((r) => `<li>${esc(r.emoji)} ${esc(r.text)}</li>`).join('');
+      paintAll();
+      if (location.hash) document.querySelector(location.hash)?.scrollIntoView({ block: 'start' });
+    })();
+  </script>
+</body>
+</html>
