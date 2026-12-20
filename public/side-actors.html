@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🗣️ Side actors · Forward Deployed Engineer video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    main { max-width: 1180px; }
+    .actor { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); margin: 14px 0; overflow: hidden; }
+    .actor-h { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 12px 14px; border-bottom: 1px solid var(--line); background: rgba(0,0,0,.12); }
+    .actor-h h2 { margin: 0; font-size: 17px; }
+    .actor-body { padding: 12px 14px; }
+    .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .fields label { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; color: var(--muted); }
+    .fields input, .fields textarea, .fields select { width: 100%; box-sizing: border-box; }
+    .line-row { display: grid; grid-template-columns: 110px 140px minmax(180px, 1fr) 130px auto; gap: 8px; align-items: start; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+    .line-row:last-child { border-bottom: 0; }
+    .line-row textarea { min-height: 42px; resize: vertical; }
+    .line-row select { width: 100%; }
+    .line-actions { display: flex; gap: 4px; align-items: center; }
+    .line-actions .btn { padding: 4px 8px; font-size: 12px; }
+    .add-line { display: grid; grid-template-columns: 110px 140px minmax(180px, 1fr) auto; gap: 8px; align-items: start; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+    .add-line input, .add-line select { width: 100%; box-sizing: border-box; }
+    .lines-empty { color: var(--muted); font-size: 13px; padding: 6px 0; }
+    .empty { text-align: center; padding: 26px 14px; color: var(--muted); }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 0; }
+    .chip { background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; font-size: 12.5px; }
+    @media (max-width: 820px) {
+      .line-row, .add-line { grid-template-columns: 1fr; }
+    }
+    @media print { .no-print { display: none !important; } }
+  </style>
+</head>
+<body data-page="side-actors">
+  <div id="nav"></div>
+  <main>
+    <h1>🗣️ Side actors <span class="pill">Optional</span></h1>
+    <p class="lead"><b>Optional — not every video needs side actors.</b> Add secondary voices that talk alongside the main voice-over — a viewer asking a question, a skeptic pushing back, a guest answering — and keep their lines, voice and status in one place. Saved on the server; preview any line with Kokoro on the Mac.</p>
+
+    <section class="card">
+      <div class="toolbar" style="margin:0">
+        <b>🎬 Side-actor script</b>
+        <span class="stat" id="stats">Loading…</span>
+        <span style="flex:1"></span>
+        <span class="stat" id="previewStatus"></span>
+        <button class="btn" id="copyAll" type="button">📋 Copy all lines</button>
+        <button class="btn" id="addExample" type="button" title="Add an example actor with a viewer question in the first scene">✨ Add example actor</button>
+        <span class="ss-pill" id="status"></span>
+      </div>
+      <p class="stat" style="margin:8px 0 0">Optional, never a blocker. Side-actor lines complement the main voice-over; they do not replace it. To preview a line, pick a Kokoro voice below and press 🔊 Listen on the Mac (<a href="/kokoro">Kokoro guide</a>).</p>
+    </section>
+
+    <section class="card" id="newActorCard">
+      <h2 style="margin-top:0">➕ Add a side actor</h2>
+      <div class="fields">
+        <label>Name <input type="text" id="newName" maxlength="80" placeholder="Curious viewer"></label>
+        <label>Role <input type="text" id="newRole" maxlength="120" placeholder="asks the question"></label>
+        <label>Kokoro voice <input type="text" id="newVoice" maxlength="40" list="kokoroVoices" placeholder="af_heart"></label>
+        <label>Look / delivery notes <textarea id="newLook" rows="2" maxlength="1200" placeholder="Tone, accent, framing, who this person is"></textarea></label>
+      </div>
+      <div class="toolbar" style="margin-bottom:0">
+        <button class="btn primary" id="addActor" type="button">➕ Add actor</button>
+        <span class="stat" id="newActorHint">Give the actor a name to start.</span>
+      </div>
+      <datalist id="kokoroVoices"></datalist>
+    </section>
+
+    <div id="actors"><p class="stat">Loading side actors…</p></div>
+  </main>
+  <footer>Side actors save through <code>/api/side-actors</code> (optional, not a blocker). Kokoro preview uses <code>/api/tts/speak</code> on the Mac. Spec §16.18.</footer>
+
+  <script src="/assets/save-status.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+  (() => {
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const uid = () => Math.random().toString(36).slice(2, 10);
+    const KINDS = [
+      { id: 'question', label: '❓ Question' },
+      { id: 'answer', label: '💬 Answer' },
+      { id: 'reaction', label: '🎬 Reaction' },
+      { id: 'line', label: '🗣️ Line' },
+    ];
+    const STATUSES = [
+      { id: 'idea', label: '💡 Idea' },
+      { id: 'scripted', label: '📝 Scripted' },
+      { id: 'recorded', label: '🎙️ Recorded' },
+      { id: 'approved', label: '✅ Approved' },
+    ];
+    const VOICES = ['af_heart', 'af_bella', 'af_nicole', 'af_sarah', 'af_sky', 'am_adam', 'am_michael', 'am_onyx', 'bf_emma', 'bf_isabella', 'bm_daniel', 'bm_george', 'bm_lewis', 'bm_fable'];
+    let data = { actors: [] };
+    let scenes = [];
+    let saveTimer = null;
+    let pending = false;
+    const pill = SaveStatus.pill($('status'));
+
+    $('kokoroVoices').innerHTML = VOICES.map((v) => `<option value="${esc(v)}"></option>`).join('');
+
+    const kindLabel = (id) => (KINDS.find((k) => k.id === id) || KINDS[3]).label;
+    const statusLabel = (id) => (STATUSES.find((s) => s.id === id) || STATUSES[0]).label;
+    const sceneIds = () => (scenes.length ? scenes.map((s) => s.id) : ['S1', 'S2', 'S3', 'S4', 'S5', 'S6']);
+    function sceneOptions(selected) {
+      const ids = sceneIds();
+      const sel = selected || ids[0] || 'all';
+      const opts = ids.map((id) => {
+        const sc = scenes.find((s) => s.id === id);
+        return `<option value="${esc(id)}"${id === sel ? ' selected' : ''}>${esc(id)}${sc && sc.name ? ` · ${esc(String(sc.name).slice(0, 28))}` : ''}</option>`;
+      });
+      if (!ids.includes(sel) && sel !== 'all') opts.unshift(`<option value="${esc(sel)}" selected>${esc(sel)}</option>`);
+      opts.push(`<option value="all"${sel === 'all' ? ' selected' : ''}>🎬 Whole video</option>`);
+      return opts.join('');
+    }
+    const selectOptions = (list, selected) => list.map((o) => `<option value="${o.id}"${o.id === selected ? ' selected' : ''}>${esc(o.label)}</option>`).join('');
+
+    function totals() {
+      const actors = data.actors || [];
+      const lines = actors.reduce((n, a) => n + (a.lines || []).length, 0);
+      const done = actors.reduce((n, a) => n + (a.lines || []).filter((l) => l.status === 'recorded' || l.status === 'approved').length, 0);
+      return { actors: actors.length, lines, done };
+    }
+    function updateStats() {
+      const t = totals();
+      $('stats').textContent = `${t.actors} actor${t.actors === 1 ? '' : 's'} · ${t.lines} line${t.lines === 1 ? '' : 's'} · ${t.done} recorded/approved`;
+    }
+
+    function actorHtml(a) {
+      const lines = Array.isArray(a.lines) ? a.lines : [];
+      const linesHtml = lines.length ? lines.map((l) => `
+        <div class="line-row" data-actor-id="${esc(a.id)}" data-line-id="${esc(l.id)}">
+          <select data-line-field="scene" data-actor-id="${esc(a.id)}" data-line-id="${esc(l.id)}" title="Scene">${sceneOptions(l.scene)}</select>
+          <select data-line-field="kind" data-actor-id="${esc(a.id)}" data-line-id="${esc(l.id)}" title="Kind">${selectOptions(KINDS, l.kind || 'line')}</select>
+          <textarea data-line-field="text" data-actor-id="${esc(a.id)}" data-line-id="${esc(l.id)}" rows="1" maxlength="1000" placeholder="What does this actor say?">${esc(l.text || '')}</textarea>
+          <select data-line-field="status" data-actor-id="${esc(a.id)}" data-line-id="${esc(l.id)}" title="Status">${selectOptions(STATUSES, l.status || 'idea')}</select>
+          <div class="line-actions">
+            <button class="btn" type="button" data-listen="${esc(a.id)}" data-line-id="${esc(l.id)}" title="Preview with Kokoro (Mac)">🔊</button>
+            <button class="btn" type="button" data-copy-line="${esc(a.id)}" data-line-id="${esc(l.id)}" title="Copy line">📋</button>
+            <button class="btn danger" type="button" data-del-line="${esc(a.id)}" data-line-id="${esc(l.id)}" title="Delete line">✕</button>
+          </div>
+        </div>`).join('') : '<div class="lines-empty">No lines yet. Add the question or line this actor says.</div>';
+      return `<section class="actor" data-actor="${esc(a.id)}">
+        <div class="actor-h">
+          <h2 data-actor-title="${esc(a.id)}">${esc(a.name || 'Untitled actor')}</h2>
+          <span class="pill">${esc(a.role || 'side actor')}</span>
+          <span class="stat" data-actor-count="${esc(a.id)}">${lines.length} line${lines.length === 1 ? '' : 's'}</span>
+          <span style="flex:1"></span>
+          <button class="btn" type="button" data-copy-actor="${esc(a.id)}">📋 Copy actor lines</button>
+          <button class="btn danger" type="button" data-del-actor="${esc(a.id)}">🗑️ Remove</button>
+        </div>
+        <div class="actor-body">
+          <div class="fields">
+            <label>Name <input type="text" data-field="name" data-actor-id="${esc(a.id)}" maxlength="80" value="${esc(a.name || '')}"></label>
+            <label>Role <input type="text" data-field="role" data-actor-id="${esc(a.id)}" maxlength="120" value="${esc(a.role || '')}"></label>
+            <label>Kokoro voice <input type="text" data-field="voice" data-actor-id="${esc(a.id)}" maxlength="40" list="kokoroVoices" value="${esc(a.voice || '')}" placeholder="af_heart"></label>
+            <label>Look / delivery notes <textarea data-field="look" data-actor-id="${esc(a.id)}" rows="2" maxlength="1200">${esc(a.look || '')}</textarea></label>
+          </div>
+          <div class="lines">${linesHtml}</div>
+          <div class="add-line">
+            <select data-new-scene="${esc(a.id)}" title="Scene for the new line">${sceneOptions(sceneIds()[0])}</select>
+            <select data-new-kind="${esc(a.id)}" title="Kind for the new line">${selectOptions(KINDS, 'question')}</select>
+            <input type="text" data-new-text="${esc(a.id)}" maxlength="1000" placeholder="New line, e.g. “What does an FDE actually do?”">
+            <button class="btn primary" type="button" data-add-line="${esc(a.id)}">➕ Add line</button>
+          </div>
+        </div>
+      </section>`;
+    }
+
+    function render() {
+      const actors = data.actors || [];
+      if (!actors.length) {
+        $('actors').innerHTML = `<div class="card empty">
+          <p style="margin:0 0 6px"><b>No side actors yet.</b></p>
+          <p class="stat" style="margin:0">Add one above, or press <b>✨ Add example actor</b> to see a viewer asking a question in the first scene. This page is optional: if the video only needs the main voice-over, skip it.</p>
+          <div class="chips" style="justify-content:center">
+            <span class="chip">❓ someone asking a question</span>
+            <span class="chip">💬 a guest answering</span>
+            <span class="chip">🎬 a reaction</span>
+            <span class="chip">🗣️ another line</span>
+          </div>
+        </div>`;
+      } else {
+        $('actors').innerHTML = actors.map(actorHtml).join('');
+      }
+      updateStats();
+    }
+
+    async function save() {
+      pending = false;
+      pill.saving();
+      const saved = await SaveStatus.quiet({
+        save: () => fetch('/api/side-actors', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) }),
+        verify: async (out) => {
+          const back = await fetch('/api/side-actors', { cache: 'no-store' }).then((r) => r.json());
+          const want = (data.actors || []).reduce((n, a) => n + (a.lines || []).length, 0);
+          const got = (back.actors || []).reduce((n, a) => n + (a.lines || []).length, 0);
+          return (back.actors || []).length === (data.actors || []).length && got === want;
+        },
+      });
+      if (saved) pill.saved(saved.label || 'side actors', saved.sync);
+      else pill.failed('❌ Not saved');
+      return saved;
+    }
+    function queueSave() {
+      pending = true;
+      pill.dirty();
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(save, 550);
+    }
+    function saveNow() {
+      clearTimeout(saveTimer);
+      return save();
+    }
+
+    function findActor(id) { return (data.actors || []).find((a) => a.id === id); }
+    function findLine(actorId, lineId) {
+      const a = findActor(actorId);
+      return a && (a.lines || []).find((l) => l.id === lineId);
+    }
+
+    function copyText(text, btn, okLabel) {
+      const old = btn.textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        btn.textContent = okLabel || '✅ Copied';
+      }).catch(() => { btn.textContent = '⚠️ Blocked'; });
+      setTimeout(() => { btn.textContent = old; }, 1500);
+    }
+    function formatLine(a, l) {
+      return `[${l.scene || 'all'} · ${kindLabel(l.kind || 'line')}] ${a.name || 'Actor'}${a.role ? ` (${a.role})` : ''}: “${l.text || ''}” · ${statusLabel(l.status || 'idea')}`;
+    }
+    function formatActor(a) {
+      const head = `## ${a.name || 'Untitled actor'}${a.role ? ` — ${a.role}` : ''}${a.voice ? ` (voice: ${a.voice})` : ''}`;
+      const look = a.look ? `\nLook / delivery: ${a.look}` : '';
+      const lines = (a.lines || []).map((l) => `- ${formatLine(a, l)}`).join('\n');
+      return `${head}${look}\n${lines || '- (no lines yet)'}`;
+    }
+
+    async function listen(actor, line) {
+      const status = $('previewStatus');
+      if (!line.text || !line.text.trim()) { status.textContent = '⚠️ Add text first'; return; }
+      if (!window.KokoroCtl) { status.textContent = '❌ Kokoro helper not loaded'; return; }
+      const label = `side-actor:${line.id}`;
+      if (window.KokoroCtl.isSpeaking(label)) { window.KokoroCtl.stop(); status.textContent = ''; return; }
+      status.textContent = `⏳ ${actor.name || 'Actor'}…`;
+      try {
+        await window.KokoroCtl.speak(line.text, { voice: actor.voice || 'af_heart', provider: 'kokoro', label });
+        status.textContent = '✅ Played';
+      } catch (e) {
+        status.textContent = `❌ ${e.message || 'Kokoro unavailable'}`;
+      }
+    }
+
+    $('addActor').onclick = () => {
+      const name = $('newName').value.trim();
+      if (!name) { $('newActorHint').textContent = '⚠️ Give the actor a name first.'; $('newName').focus(); return; }
+      data.actors = data.actors || [];
+      data.actors.push({
+        id: uid(),
+        name,
+        role: $('newRole').value.trim(),
+        voice: $('newVoice').value.trim(),
+        look: $('newLook').value.trim(),
+        lines: [],
+      });
+      $('newName').value = ''; $('newRole').value = ''; $('newVoice').value = ''; $('newLook').value = '';
+      $('newActorHint').textContent = 'Actor added. Add its lines below.';
+      render();
+      saveNow();
+    };
+
+    $('addExample').onclick = () => {
+      const scene = sceneIds()[0] || 'S1';
+      data.actors = data.actors || [];
+      data.actors.push({
+        id: uid(),
+        name: 'Curious viewer',
+        role: 'asks the question',
+        voice: 'af_heart',
+        look: 'A viewer who has heard the term FDE but is not sure what it means. Warm, direct, curious.',
+        lines: [{
+          id: uid(),
+          scene,
+          kind: 'question',
+          text: 'What does a Forward Deployed Engineer actually do?',
+          status: 'idea',
+        }],
+      });
+      render();
+      saveNow();
+    };
+
+    $('copyAll').onclick = () => {
+      const actors = data.actors || [];
+      const text = actors.length
+        ? `# Side actor lines\n\n${actors.map(formatActor).join('\n\n')}`
+        : 'No side actors yet.';
+      copyText(text, $('copyAll'));
+    };
+
+    const actorsEl = $('actors');
+
+    function onEdit(e) {
+      const fieldEl = e.target.closest('[data-field]');
+      if (fieldEl) {
+        const a = findActor(fieldEl.dataset.actorId);
+        if (!a) return;
+        a[fieldEl.dataset.field] = fieldEl.value;
+        if (fieldEl.dataset.field === 'name') {
+          const title = actorsEl.querySelector(`[data-actor-title="${a.id}"]`);
+          if (title) title.textContent = a.name || 'Untitled actor';
+        }
+        queueSave();
+        return;
+      }
+      const lineEl = e.target.closest('[data-line-field]');
+      if (lineEl) {
+        const l = findLine(lineEl.dataset.actorId, lineEl.dataset.lineId);
+        if (!l) return;
+        l[lineEl.dataset.lineField] = lineEl.value;
+        if (lineEl.dataset.lineField === 'status') updateStats();
+        queueSave();
+      }
+    }
+    actorsEl.addEventListener('input', onEdit);
+    actorsEl.addEventListener('change', (e) => {
+      if (e.target.matches('select[data-line-field]')) onEdit(e);
+    });
+
+    actorsEl.addEventListener('click', async (e) => {
+      const addLine = e.target.closest('[data-add-line]');
+      if (addLine) {
+        const id = addLine.dataset.addLine;
+        const a = findActor(id);
+        if (!a) return;
+        const sceneEl = actorsEl.querySelector(`[data-new-scene="${id}"]`);
+        const kindEl = actorsEl.querySelector(`[data-new-kind="${id}"]`);
+        const textEl = actorsEl.querySelector(`[data-new-text="${id}"]`);
+        const text = textEl ? textEl.value.trim() : '';
+        if (!text) { if (textEl) textEl.focus(); return; }
+        a.lines = Array.isArray(a.lines) ? a.lines : [];
+        a.lines.push({ id: uid(), scene: sceneEl ? sceneEl.value : sceneIds()[0], kind: kindEl ? kindEl.value : 'question', text, status: 'idea' });
+        render();
+        saveNow();
+        return;
+      }
+      const listenBtn = e.target.closest('[data-listen]');
+      if (listenBtn) {
+        const a = findActor(listenBtn.dataset.listen);
+        const l = findLine(listenBtn.dataset.listen, listenBtn.dataset.lineId);
+        if (a && l) listen(a, l);
+        return;
+      }
+      const copyLine = e.target.closest('[data-copy-line]');
+      if (copyLine) {
+        const a = findActor(copyLine.dataset.copyLine);
+        const l = findLine(copyLine.dataset.copyLine, copyLine.dataset.lineId);
+        if (a && l) copyText(formatLine(a, l), copyLine);
+        return;
+      }
+      const copyActor = e.target.closest('[data-copy-actor]');
+      if (copyActor) {
+        const a = findActor(copyActor.dataset.copyActor);
+        if (a) copyText(formatActor(a), copyActor);
+        return;
+      }
+      const delLine = e.target.closest('[data-del-line]');
+      if (delLine) {
+        const a = findActor(delLine.dataset.delLine);
+        if (!a) return;
+        if (!confirm('Delete this line?')) return;
+        a.lines = (a.lines || []).filter((l) => l.id !== delLine.dataset.lineId);
+        render();
+        saveNow();
+        return;
+      }
+      const delActor = e.target.closest('[data-del-actor]');
+      if (delActor) {
+        const a = findActor(delActor.dataset.delActor);
+        if (!a) return;
+        if (!confirm(`Remove actor “${a.name || 'Untitled actor'}” and all its lines?`)) return;
+        data.actors = (data.actors || []).filter((x) => x.id !== a.id);
+        render();
+        saveNow();
+      }
+    });
+
+    window.addEventListener('pagehide', () => {
+      if (!pending) return;
+      clearTimeout(saveTimer);
+      try {
+        navigator.sendBeacon('/api/side-actors', new Blob([JSON.stringify(data)], { type: 'application/json' }));
+      } catch (e) {}
+    });
+
+    (async () => {
+      const [d, s] = await Promise.all([
+        fetch('/api/side-actors', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({ actors: [] })),
+        fetch('/api/scripts?doc=ours', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({ versions: [] })),
+      ]);
+      data = { actors: Array.isArray(d.actors) ? d.actors.map((a) => ({ ...a, lines: Array.isArray(a.lines) ? a.lines : [] })) : [] };
+      const versions = (s && s.versions) || [];
+      const latest = versions[versions.length - 1];
+      scenes = (latest && latest.scenes) || [];
+      render();
+    })();
+  })();
+  </script>
+</body>
+</html>

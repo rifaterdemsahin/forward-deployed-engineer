@@ -291,6 +291,14 @@ Reuse: copy `public/notes.html`, register `notes` in CLEAN_PAGES/nav/critic, sta
 | Seed | `public/data/lower-thirds.json` | `rules[]`, `kinds{}`, `items[{id, kind, scene, cue, line1, line2, verdict, why}]`; rewrite per video at G0. |
 | State / API | `/api/layouts?kind=lower-thirds`, `GET /api/selected` (`lowerThirds`) | `{selected:{id:true}, edits:{id:{line1,line2}}}`; selected strips with the creator's text and `needsConfirm`. |
 
+## Side actors (v0.7.97, MASTER_SPEC §16.18)
+
+| Part | Files | Contract / how to reuse |
+|---|---|---|
+| Page | `public/side-actors.html` (🎥 Shoot & Previs → 🗣️ Side actors, optional) | Add a side actor (name, role, Kokoro voice, look/delivery notes), actor cards with editable fields, lines per actor (scene from the latest script, kind, text, status), 🔊 Listen via `KokoroCtl`, 📋 copy all/actor/line, delete, ✨ Add example actor, SaveStatus autosave. |
+| Server | `server.mjs` `defaultSideActors`, `sanitizeSideActors`; `GET/POST /api/side-actors` | `{actors:[{id, name, role, voice, look, lines:[{id, scene, kind, text, status}]}], updatedAt}`; ≤30 actors, ≤60 lines each; server-only store `store.sideActors`; `OPTIONAL_PAGES` includes `side-actors`. |
+| Menus / readiness | `nav.js` (`groups` Shoot & Previs, `optionalKeys`, `RELATED`, `HELP`), `server.mjs` (`CLEAN_PAGES`, `PAGE_GROUP`, readiness) | Ⓞ optional badge + skip/use banner; readiness entry never blocks other pages. |
+
 ## Co-Producer panel + persistent E2B sandbox (v0.7.56, Fly cloud mode v0.7.60, MASTER_SPEC §29)
 
 | Part | Files | Contract / how to reuse |

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.97 · 🗣️ Side actors page for optional secondary voices (§16.18)
+
+- 🗣️ Added **`/side-actors`** (🎥 Shoot & Previs, after 🧑‍🎤 Avatar, Ⓞ optional): secondary voices that talk alongside the main voice-over, such as a viewer asking a question or a guest answering.
+- 🎭 Each side actor has a name, role, Kokoro voice, look/delivery notes and its own lines; every line carries a scene (from the latest script), kind (question / answer / reaction / line), text and status (idea / scripted / recorded / approved).
+- 💾 Actors and lines save on the server through `GET/POST /api/side-actors` (`store.sideActors`, sanitized and clamped); **✨ Add example actor** seeds a curious viewer asking “What does a Forward Deployed Engineer actually do?” in the first scene.
+- 🔊 Per-line Kokoro preview (Mac) through `KokoroCtl`, plus **📋 Copy all lines**, per-actor/per-line copy, delete, and a readiness entry that never blocks (optional page).
+- 📌 Kanban: FDE64 done, FDE65 todo.
+
 ## 0.7.96 · Inspiration page analyses topic, spirit, visual style, talking style & animations (§16.17)
 
 - 🎬 Added **The truth about forward deployed engineers** (Accenture, 9:48) to `public/data/inspiration-scripts.json`: 10 chapter-aligned beats with transcripts, plus a five-dimension `analysis` grounded in the YouTube transcript, chapter markers and storyboard frames sampled every 5s — 🎯 Topic, 💫 Spirit, 🎨 Visual style, 🗣️ Talking style (≈160 wpm, rhetorical questions, concrete examples) and 🎞️ Animations (presenter ↔ light graphic-card alternation, sequential three-question reveal, simple diagrams), with `takeaways`.
