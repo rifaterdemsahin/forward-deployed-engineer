@@ -52,7 +52,7 @@ const MIME = {
   '.jpeg': 'image/jpeg',
 };
 
-const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'pinned-comment', 'framework', 'ads', 'ads-runbook', 'retro', 'questions', 'emojis', 'notes', 'prompter', 'dependencies', 'studio', 'production', 'generations', 'lessons', 'checkpoints', 'spec-updates', 'ux-audit', 'coproducer', 'maturity', 'risks', 'artifacts', 'graphics', 'animations', 'media']);
+const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'pinned-comment', 'framework', 'ads', 'ads-runbook', 'retro', 'questions', 'emojis', 'notes', 'prompter', 'dependencies', 'studio', 'production', 'generations', 'lessons', 'checkpoints', 'spec-updates', 'ux-audit', 'coproducer', 'maturity', 'risks', 'artifacts', 'graphics', 'animations', 'media', 'lower-thirds']);
 
 
 // ---------- Auto-favorite: a render starting pins /render in ⭐ Favorites (spec §6) ----------
@@ -190,7 +190,7 @@ function defaultUxAudit() {
   return { selections: {}, activeIndex: 0, updatedAt: null };
 }
 // UX-30: optional pages per video (skipped pages leave readiness and the menus).
-const OPTIONAL_PAGES = ['avatar', 'studio', 'short', 'canva', 'animatic-render', 'ads', 'ads-runbook', 'previs', 'broll', 'graphics', 'animations', 'emojis', 'generations', 'ai-studio-feedback', 'competitor', 'prompter', 'kokoro'];
+const OPTIONAL_PAGES = ['avatar', 'studio', 'short', 'canva', 'animatic-render', 'ads', 'ads-runbook', 'previs', 'broll', 'graphics', 'animations', 'lower-thirds', 'emojis', 'generations', 'ai-studio-feedback', 'competitor', 'prompter', 'kokoro'];
 function defaultOptionalPages() {
   return { skipped: {}, updatedAt: null };
 }
@@ -1696,6 +1696,7 @@ async function pageReadiness(store) {
     base('design', '🎨 Design', '/design', designScore, 'Scene count reads the live script; swatches follow the chosen theme.', [layoutsSaved('format') ? '' : 'Format sketches not saved yet'], 'Save a format sketch on /format.'),
     (() => { const a = (store.layouts && store.layouts.animations) || null; const n = a && a.beats ? Object.values(a.beats).filter((b) => b && b.selected).length : 0; return base('animations', '💫 Animations', '/animations', n ? 90 : 60, n ? `${n} animation(s) selected to use.` : 'No animations selected yet.', [n ? '' : 'Creator has not selected animations yet'], 'Pick styles and select an animation for each graphic.'); })(),
     base('emojis', '😀 Emojis', '/emojis', 80, 'Emoji dictionary and consistency check.', [], 'Agree the dictionary and resolve clashes.'),
+    (() => { const l = (store.layouts && store.layouts['lower-thirds']) || null; const n = l && l.selected ? Object.values(l.selected).filter(Boolean).length : 0; return base('lower-thirds', '🏷️ Lower thirds', '/lower-thirds', n ? 90 : 60, n ? `${n} lower third(s) selected to use.` : 'AI suggestions only; none selected yet.', [n ? '' : 'Creator has not selected lower thirds yet'], 'Select the lower thirds to use and fill in every [CONFIRM].'); })(),
     (() => { const g = (store.layouts && store.layouts.graphics) || null; const n = g && g.verdicts ? Object.keys(g.verdicts).length : 0; return base('graphics', '🖌️ Graphics fit', '/graphics', n ? 90 : 60, n ? `${n} graphic type(s) picked by the creator.` : 'AI suggestions only; no picks yet.', [n ? '' : 'Creator has not picked the graphic types yet'], 'Pick use / try / skip for each graphic type.'); })(),
     base('canva', '📄 Canva', '/canva', store.canva && store.canva.file ? 85 : 40, 'Canva direction board and stage deck.', [store.canva && store.canva.file ? '' : 'No Canva PDF imported yet'], 'Import the Canva PDF on /canva.'),
     base('prompter', '🎙️ Prompter', '/prompter', latest ? 90 : 30, 'Always reads the latest script version.', [], 'Save a script version.'),
@@ -3190,7 +3191,7 @@ async function uxAuditTelemetry(store) {
 
 async function scanProjectPages() {
   const PAGE_GROUP = {
-    research: 'Research & topic', questions: 'Research & topic', inspiration: 'Research & topic', competitor: 'Research & topic', framework: 'Research & topic', artifacts: 'Research & topic', graphics: 'Shoot & Previs', animations: 'Shoot & Previs', media: 'Shoot & Previs',
+    research: 'Research & topic', questions: 'Research & topic', inspiration: 'Research & topic', competitor: 'Research & topic', framework: 'Research & topic', artifacts: 'Research & topic', graphics: 'Shoot & Previs', animations: 'Shoot & Previs', 'lower-thirds': 'Shoot & Previs', media: 'Shoot & Previs',
     script: 'Plan & Script', why: 'Plan & Script', shotlist: 'Plan & Script', strategy: 'Plan & Script', okr: 'Plan & Script', design: 'Plan & Script', emojis: 'Plan & Script', canva: 'Plan & Script', index: 'Plan & Script',
     prompter: 'Shoot & Previs', production: 'Shoot & Previs', studio: 'Shoot & Previs', storyboard: 'Shoot & Previs', broll: 'Shoot & Previs', previs: 'Shoot & Previs', format: 'Shoot & Previs', avatar: 'Shoot & Previs',
     frames: 'Video & Review', generations: 'Video & Review', review: 'Video & Review', render: 'Video & Review', player: 'Video & Review', critic: 'Video & Review', recommendations: 'Video & Review', 'ai-studio-feedback': 'Video & Review', 'animatic-render': 'Video & Review',
@@ -3632,7 +3633,7 @@ const server = createServer(async (req, res) => {
     }
 
     // ---------- Layout / sketch backups (/studio, /storyboard, /format, /ads-runbook) ----------
-    const LAYOUT_KINDS = ['studio', 'storyboard', 'format', 'ads-runbook', 'format-usage', 'prompter', 'critic-recs', 'graphics', 'animations'];
+    const LAYOUT_KINDS = ['studio', 'storyboard', 'format', 'ads-runbook', 'format-usage', 'prompter', 'critic-recs', 'graphics', 'animations', 'lower-thirds'];
     if (path === '/api/layouts' && req.method === 'GET') {
       const store = await readStore();
       const layouts = { ...defaultLayouts(), ...(store.layouts || {}) };
@@ -4530,7 +4531,19 @@ const server = createServer(async (req, res) => {
         return { scene: b.scene, cue: b.cue, svg: b.svg, file: `/video/assets/graphics/draft/${b.svg}.svg`, style: id, styleName: st.name || id, fx: st.fx || null, how: st.how || null };
       });
       const styles = (aseed.styles || []).filter((x) => al.styles && al.styles[x.id]).map(({ id, name, fx, how }) => ({ id, name, fx, how }));
-      return send(res, 200, { emojis, graphics, animations, styles, counts: { emojis: emojis.length, graphics: graphics.length, animations: animations.length, styles: styles.length }, updatedAt: [gl.updatedAt, al.updatedAt].filter(Boolean).sort().pop() || null });
+      // 🏷️ Lower thirds (v0.7.94, spec §16.16): selected strips with the creator's edited text, in script order.
+      let lseed = { items: [], kinds: {} };
+      try { lseed = JSON.parse(await readFile(join(PUBLIC, 'data', 'lower-thirds.json'), 'utf8')); } catch { /* seed missing */ }
+      const ll = (store.layouts && store.layouts['lower-thirds']) || {};
+      const lsel = ll.selected && typeof ll.selected === 'object' ? ll.selected : {};
+      const ledit = ll.edits && typeof ll.edits === 'object' ? ll.edits : {};
+      const lowerThirds = (lseed.items || []).filter((x) => lsel[x.id]).map((x) => {
+        const e = ledit[x.id] || {};
+        const line1 = String(e.line1 != null ? e.line1 : x.line1).slice(0, 80);
+        const line2 = String(e.line2 != null ? e.line2 : x.line2).slice(0, 120);
+        return { id: x.id, kind: x.kind, kindName: (lseed.kinds || {})[x.kind] || x.kind, scene: x.scene, cue: x.cue, line1, line2, style: 'lower-third', needsConfirm: /\[CONFIRM/.test(line1 + line2) };
+      });
+      return send(res, 200, { emojis, graphics, animations, styles, lowerThirds, counts: { emojis: emojis.length, graphics: graphics.length, animations: animations.length, styles: styles.length, lowerThirds: lowerThirds.length }, updatedAt: [gl.updatedAt, al.updatedAt, ll.updatedAt].filter(Boolean).sort().pop() || null });
     }
 
     if (path === '/api/emojis' && req.method === 'GET') {

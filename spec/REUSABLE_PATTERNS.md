@@ -283,6 +283,14 @@ Reuse: copy `public/notes.html`, register `notes` in CLEAN_PAGES/nav/critic, sta
 | Server | `server.mjs` `mediaSniff`, `mediaIsText`, `mediaTypeOf`, `mediaFileHeaders`, `mediaReadable`, `mediaPushAzure`, `mediaLocalPath`, `mediaFreeBytes`, `mediaSanitizeLinks`, `mediaView`; routes `/api/media`, `/api/media/upload`, `/api/media-file` | Any type; kind from the bytes (`MEDIA_TYPES`), HTML/SVG/text by name when clean UTF-8, unknown = download-only, ≤ 200 MB streamed to `DATA_DIR/media/`, free-space guard, Azure `<video>/media/` via the §16.12 SAS (streamed PUT), byte-range serving with nosniff + sandbox CSP. |
 | State | `store.media.items[]` | `{id, file, ext, type, kind, size, name, title, note, tags, links:[{scene, line, quote}], blob, azure, createdAt, updatedAt}`. |
 
+## Lower thirds (v0.7.94, MASTER_SPEC §16.16)
+
+| Part | Files | Contract / how to reuse |
+|---|---|---|
+| Page | `public/lower-thirds.html` (🎥 Shoot & Previs → 🏷️ Lower thirds, optional) | Tiles, rules, strips per scene with 16:9 preview (caption band shown), cue sentence from the latest script (red if missing), editable lines with length/[CONFIRM] warnings, ✅ Select to use, filters, ▶ Play all, 📋 Copy as markdown. |
+| Seed | `public/data/lower-thirds.json` | `rules[]`, `kinds{}`, `items[{id, kind, scene, cue, line1, line2, verdict, why}]`; rewrite per video at G0. |
+| State / API | `/api/layouts?kind=lower-thirds`, `GET /api/selected` (`lowerThirds`) | `{selected:{id:true}, edits:{id:{line1,line2}}}`; selected strips with the creator's text and `needsConfirm`. |
+
 ## Co-Producer panel + persistent E2B sandbox (v0.7.56, Fly cloud mode v0.7.60, MASTER_SPEC §29)
 
 | Part | Files | Contract / how to reuse |
