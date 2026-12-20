@@ -682,7 +682,9 @@
       "status": "done",
       "owner": "claude",
       "note": "On the /dependencies canvas: ↗ button, Ctrl/Cmd-click or middle-click opens the page; Export downloads PDF, PNG or SVG (all or view, dark or light).",
-      "prs": []
+      "prs": [
+        42
+      ]
     }
   ]
 }
