@@ -45,6 +45,7 @@
         { href: '/format', label: '🖼️ Format', key: 'format' },
         { href: '/graphics', label: '🖌️ Graphics fit', key: 'graphics' },
         { href: '/animations', label: '💫 Animations', key: 'animations' },
+        { href: '/lower-thirds', label: '🏷️ Lower thirds', key: 'lower-thirds' },
         { href: '/media', label: '📼 Media', key: 'media' },
         { href: '/emojis', label: '😀 Emojis', key: 'emojis' },
         { href: '/avatar', label: '🧑‍🎤 Avatar', key: 'avatar' },
@@ -115,7 +116,7 @@
 
   // ---- Ⓞ Optional pages (spec §16.11, v0.7.92): a badge in both menus and on the page itself ----
   // The list comes from GET /api/optional-pages (server OPTIONAL_PAGES); this copy only avoids a flash before it loads.
-  const optionalKeys = new Set(['avatar', 'studio', 'short', 'canva', 'animatic-render', 'ads', 'ads-runbook', 'previs', 'broll', 'graphics', 'animations', 'emojis', 'generations', 'ai-studio-feedback', 'competitor', 'prompter', 'kokoro']);
+  const optionalKeys = new Set(['avatar', 'studio', 'short', 'canva', 'animatic-render', 'ads', 'ads-runbook', 'previs', 'broll', 'graphics', 'animations', 'lower-thirds', 'emojis', 'generations', 'ai-studio-feedback', 'competitor', 'prompter', 'kokoro']);
   const optBadge = (k) => (optionalKeys.has(k) ? '<span class="opt-badge" title="Optional page: not every video needs it. Use or skip it per video on /menu.">O</span>' : '');
   function paintOptional(skipped) {
     document.querySelectorAll('#nav .nav-menu a[data-key], #sideNav .side-item-row > a[data-key]').forEach((a) => {
@@ -204,7 +205,7 @@
       ['research', 'inspiration'], ['research', 'questions'], ['research', 'competitor'],
       ['artifacts', 'research'], ['artifacts', 'shotlist'],
       ['why', 'strategy'], ['why', 'checkpoints'], ['why', 'okr'],
-      ['script', 'screenplay'], ['script', 'inspiration'], ['script', 'emojis'], ['graphics', 'emojis'], ['graphics', 'storyboard'], ['graphics', 'shotlist'], ['animations', 'graphics'], ['animations', 'frames'], ['animations', 'emojis'], ['media', 'script'], ['media', 'broll'], ['media', 'artifacts'],
+      ['script', 'screenplay'], ['script', 'inspiration'], ['script', 'emojis'], ['graphics', 'emojis'], ['graphics', 'storyboard'], ['graphics', 'shotlist'], ['animations', 'graphics'], ['animations', 'frames'], ['animations', 'emojis'], ['lower-thirds', 'animations'], ['lower-thirds', 'script'], ['lower-thirds', 'shotlist'], ['media', 'script'], ['media', 'broll'], ['media', 'artifacts'],
       ['dependencies', 'frames'], ['dependencies', 'spec'],
       ['prompter', 'production'], ['prompter', 'frames'], ['prompter', 'screenplay'],
       ['shotlist', 'broll'], ['shotlist', 'storyboard'], ['shotlist', 'frames'],
@@ -257,6 +258,7 @@
       okr: { needs: '/why goals and /strategy.', before: 'Save ticks, round counts and notes on /okr.', unlocks: '/workflow, /retro' },
       design: { needs: 'Latest /script scene count and the chosen theme.', before: 'Confirm swatches match the selected theme and save format sketches.', unlocks: '/storyboard, /format, /canva' },
       media: { needs: 'The latest /script (its scenes and lines) and, for Azure copies, the AZURE_ARTIFACTS_SAS_URL Fly secret.', before: 'Upload the files, then link each one to the scenes or lines it belongs to.', unlocks: 'the shot list, /frames, the edit' },
+      'lower-thirds': { needs: 'The latest /script, /research for names and sources, the 🏷️ style on /animations.', before: 'Select the strips to use, edit the words, fill every [CONFIRM].', unlocks: 'the animation plan, /frames, /render' },
       animations: { needs: 'Draft SVGs from /graphics and the latest /script.', before: 'Pick styles, then select an animation for each graphic.', unlocks: 'the animation plan, /frames, /render' },
       graphics: { needs: 'Latest /script, the shot list and /emojis.', before: 'Pick use / try / skip for each graphic type; fix any red cue.', unlocks: '/storyboard, /frames, the animation plan' },
       emojis: { needs: 'Latest /script, animation plan and menu labels.', before: 'Agree one concept = one emoji and fix clashes.', unlocks: '/storyboard, /canva, /format' },

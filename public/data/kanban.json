@@ -547,6 +547,22 @@
       "prs": [
         37
       ]
+    },
+    {
+      "id": "FDE46",
+      "title": "🏷️ Lower thirds page (/lower-thirds) tied to the script",
+      "status": "done",
+      "owner": "claude",
+      "note": "12 possible strips, preview, edit, ✅ Select to use → /api/selected.",
+      "prs": []
+    },
+    {
+      "id": "FDE47",
+      "title": "Pick the lower thirds to use and fill in the [CONFIRM] parts",
+      "status": "todo",
+      "owner": "erdem",
+      "note": "On /lower-thirds: your name/role, the McKinsey and PwC report titles.",
+      "prs": []
     }
   ]
 }

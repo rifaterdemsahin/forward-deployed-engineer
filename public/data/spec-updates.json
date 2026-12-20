@@ -9,6 +9,19 @@
   },
   "updates": [
     {
+      "version": "0.7.94",
+      "date": "2026-12-20",
+      "title": "Lower thirds page",
+      "kind": "pattern",
+      "sections": [
+        "§16.16"
+      ],
+      "change": "New /lower-thirds page after /animations: possible lower thirds from public/data/lower-thirds.json, each tied to a script scene and cue checked against the latest script, with a 16:9 preview above the caption band, editable lines, the AI's verdict and ✅ Select to use (/api/layouts?kind=lower-thirds); selected strips are added to /api/selected as lowerThirds.",
+      "why": "Lower thirds were scattered across the shot list and graphics notes. One list tied to the script shows which names, terms and sources need a strip, keeps their text short and checked, and only lets the ones the creator picks reach the render.",
+      "trigger": "Creator asked for a lower thirds page after the animations page, listing the possible lower thirds for this project and linking them to the script.",
+      "pr": null
+    },
+    {
       "version": "0.7.93",
       "date": "2026-12-19",
       "title": "More optional pages and a resizable side menu",
