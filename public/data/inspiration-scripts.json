@@ -1,6 +1,192 @@
 {
   "scripts": [
     {
+      "id": "accenture-fde-truth",
+      "title": "The truth about forward deployed engineers",
+      "channel": "Accenture",
+      "url": "https://www.youtube.com/watch?v=EuomPSCJf5k",
+      "thumbnail": "https://i.ytimg.com/vi/EuomPSCJf5k/hqdefault.jpg",
+      "duration": "9:48",
+      "note": "Accenture Tech Talk with Simon Allardice: a myth-busting explainer of the FDE role, its origin, what separates it from consultants and embedded developers, why AI makes it practical, and the 3 questions to understand any FDE role.",
+      "analysis": {
+        "source": "YouTube transcript (en-US), chapter markers and storyboard frames sampled every 5s.",
+        "analyzedAt": "2026-12-20",
+        "topic": {
+          "summary": "A myth-busting explainer of the Forward Deployed Engineer role: where the term came from, why it is spreading, how it differs from consultants and embedded developers, and how to tell what any FDE role actually means. It is a definition and mental-model video, not a career how-to or a job promise.",
+          "bullets": [
+            "Answers one question: what does a Forward Deployed Engineer actually do?",
+            "Starts from the confusion: different organizations mean different things by FDE (a travel-heavy role vs. an AI-fluent developer).",
+            "Uses the origin story — military \"forward deployed\", Palantir about 15 years ago — to anchor the definition.",
+            "Contrasts traditional hand-offs with end-to-end ownership.",
+            "Explains why AI makes the role practical now, without claiming AI defines it.",
+            "Widens the lens: internal vs. external deployments and \"forward deployed\" roles beyond engineering.",
+            "Leaves a reusable 3-question framework: Deployed to whom? Forward of what? Accountable for what?",
+            "Ends by speaking to the viewer who will work with an FDE, with a question instead of a sales pitch.",
+            "Audience: people hearing FDE in meetings and job postings, and people who may work with one. The promise is clarity, not a job guarantee."
+          ]
+        },
+        "spirit": {
+          "summary": "Calm, credible, myth-busting and generous. It demystifies a hyped term instead of selling it: it acknowledges the skeptic, credits history, separates what is new from what is old, and leaves the viewer with a practical way to think.",
+          "bullets": [
+            "Plain-spoken and teacherly; no hype, no hustle, no income or job promises.",
+            "Skeptic-friendly: names the objection (\"this is just a consultant\") and answers it fairly.",
+            "Grounded authority: first-person experience (\"I started programming in the mid 1980s\") in a measured corporate Tech Talk voice.",
+            "Dry, light humour (\"And okay, I'm exaggerating, but really not much.\") keeps it human.",
+            "Viewer-side generosity: ends by speaking to the person who will work with an FDE, not just aspiring FDEs.",
+            "Open-ended close: a reflective question (\"what are you going to ask them to fix first?\") instead of a hard CTA."
+          ]
+        },
+        "visualStyle": {
+          "summary": "Clean editorial Tech Talk look: a dark, minimal presenter set alternates with bright white/cream full-screen explainer cards. Big bold sans-serif headings, black text on light cards, sparse diagrams and labels; the presenter is the anchor and graphics carry definitions and processes.",
+          "bullets": [
+            "Two visual modes alternate: dark presenter shots (single speaker, mid-shot/close-up) and bright light-background full-screen graphic cards.",
+            "Sampled storyboard frames show presenter frames are dark/low-key and graphic frames are about 95% bright, with hard switches between the two.",
+            "Thumbnail is a dark title card: presenter + \"Forward Deployed Engineer\" + a job-postings chart motif + \"TECH TALKS\".",
+            "Typography is large, bold and minimal: short headings and questions, not paragraphs.",
+            "Diagrams are simple: hand-off chain, \"HEAD OFFICE\" vs \"THE CUSTOMER\", how a request travels, a policy document stamped \"APPROVED\".",
+            "No busy backgrounds, stock-photo montage or constant captions; on-screen text is sparse and supports the spoken point.",
+            "Colour is restrained: black, white and cream dominate; brand colour is an accent rather than the background.",
+            "Pacing: presenter-led stretches with short graphic inserts; graphics hold long enough to read."
+          ]
+        },
+        "talkingStyle": {
+          "summary": "Conversational explanatory lecture: direct second-person address, rhetorical questions, numbered signposting and concrete everyday examples. About 160 words per minute — steady, clear, unhurried — with short sentences and almost no jargon left unexplained.",
+          "bullets": [
+            "Direct address: \"if you ever sat in one of those meetings...\" and \"most of you watching this\" pull the viewer in.",
+            "Asks the viewer's objection out loud, then answers it (\"Hang on, this isn't new... Is this just a fancy name for a consultant?\").",
+            "Signposts structure: \"Now the first difference...\", \"But the second difference...\", \"So why do people seem to mean slightly different things by this?\"",
+            "Uses a numbered framework for the takeaway: First, deployed to whom? Second, forward of what? Third, accountable for what?",
+            "Concrete example over abstraction: the finance person reconciling invoices by hand for two days every month; the side spreadsheet; the thing that breaks every few months.",
+            "First-person credibility: \"I started programming in the mid 1980s...\" and \"I'm exaggerating, but really not much.\"",
+            "Parenthetical asides (\"And a quick sidebar...\") and plain-word definitions (\"forward deployed is military language, not technical language\").",
+            "Measured pace: about 1,572 words in 9:48 (~160 wpm), with chapters running 136–166 wpm — steady enough to follow, varied enough not to drone.",
+            "Closes by turning the definition back to the viewer with a question, not a pitch."
+          ]
+        },
+        "animations": {
+          "summary": "Motion is simple and text-led, not flashy: the video cuts between presenter and full-screen graphic cards, then builds short headings, questions and diagram labels in sequence inside those cards. The animation serves the explanation and leaves time to read.",
+          "bullets": [
+            "Main \"animation\" is the presenter ↔ light graphic-card alternation; no continuous kinetic typography or heavy transitions were observed in the 5-second storyboard sample.",
+            "Three-question card builds in order: \"Deployed to whom?\" → \"Forward of what?\" → \"Accountable for what?\", then a summary line (\"Who's the customer? How close do you get to them?\").",
+            "Process graphics use simple labels and diagrams: hand-off chain, \"HEAD OFFICE\" vs \"THE CUSTOMER\", how a request travels, a policy document stamped \"APPROVED\".",
+            "Motion is sparse: headings and questions appear and hold; the spoken explanation carries the pace.",
+            "No full-sentence subtitles burned in; on-screen text is limited to short titles, questions and labels.",
+            "Evidence note: analysed from the YouTube transcript, chapter markers and storyboard frames sampled every 5s; transition styles (cut/wipe) were not resolvable at that sample rate."
+          ]
+        },
+        "takeaways": [
+          "Open by naming the confusion around the topic, then promise to clear it up.",
+          "Borrow the rhythm: voice line → one clean graphic that holds long enough to read → back to the point.",
+          "Use one concrete everyday example (like the finance invoice story) before any framework.",
+          "Ask the viewer's objection out loud before answering it; it builds trust.",
+          "End with a 3-question or 3-step framework the viewer can reuse, then turn the question back to them.",
+          "Keep the spirit calm and honest: no income or job promises, no hype; say what is new and what is not."
+        ]
+      },
+      "beats": [
+        {
+          "id": "R1",
+          "time": "0:00-0:44",
+          "name": "Hook: What is an FDE?",
+          "framing": "Presenter to camera + FDE title overlay",
+          "vo": "There are a lot of meetings about FDEs, but not everyone means the same thing. Some mean a specific travel-heavy job, others mean a software developer who is really good with AI. Let's clear it up.",
+          "onscreen": "FDE",
+          "visual": "Dark presenter shot with an \"FDE\" title overlay; quick switches to light graphic cards.",
+          "transcript": "There are a lot of meetings these days  where people talk about FDE or forward deployed engineers because this term is suddenly  everywhere. Job postings, vendor announcements, requests for training programs. But there's a  problem because not everybody means the same thing when they say FDE. For some organizations,  this is a very specific job all down to how much time you will spend traveling to customers. But  for others, it's almost become kind of a quick way to say a software developer who's really good with  AI. So if you ever sat in one of those meetings and thought, \"Wait, are we all talking about the  same thing here?\" Maybe not. Let's clear it up."
+        },
+        {
+          "id": "R2",
+          "time": "0:44-2:02",
+          "name": "Origin: \"Forward Deployed\"",
+          "framing": "Presenter + light motion-graphic cards",
+          "vo": "Forward deployed is military language: troops in the field, not back at headquarters. Palantir started using the FDE title about 15 years ago for software engineers sent to client sites. The term spread fast and changed along the way.",
+          "onscreen": "FORWARD DEPLOYED",
+          "visual": "Light full-screen explainer cards alternating with presenter cutaways; simple labels and text, including \"HEAD OFFICE\" vs \"THE CUSTOMER\".",
+          "transcript": "The phrase is a little unusual because  forward deployed is military language, not technical language. If you have troops  who are forward deployed, they aren't back at headquarters. They are out there in the field  where things are actually happening. And the original definition of a forward deployed engineer  was a way to talk about an engineer who doesn't stay at head office. They go to where the customer  is and they work from there. They embed with the customer. The software company Palantir started  using this FDE title about 15 years ago for their software engineers who were sent to work directly  at client locations. And a quick sidebar, forward deployed engineer means a software engineer, not  a mechanical engineer or civil engineer. In fact, Palantir's own job title for this is typically  forward deployed software engineer or FDE. Anyway, for a long time this was a fairly niche  job title, but over the last couple of years it's really taken off. And when a term spreads this  fast, it changes along the way. Not everyone uses this term the same way Palantir does. So rather  than saying there's only one true definition, let me talk about what people are usually focused  on when they say FDE. If you picture an old"
+        },
+        {
+          "id": "R3",
+          "time": "2:02-3:16",
+          "name": "The problem with traditional hand-offs",
+          "framing": "Presenter + hand-off diagram",
+          "vo": "In a traditional project, a finance person with a problem tells an analyst, who writes a requirements document, which goes to a project manager, then a developer — and the developer never talks to the person with the problem. Months later the software matches the tickets but not the need.",
+          "onscreen": "Hand-off chain (request → analyst → requirements doc → PM → developer)",
+          "visual": "Light full-screen graphic cards illustrating the hand-offs, with presenter cutaways.",
+          "transcript": "school traditional software project, somewhere  in your organization, there's a person with a problem. Let's say she's in finance and she  has to spend 2 days every month reconciling invoices by hand. So, she explains this problem  to a business analyst. The analyst writes it up as a requirements document. That document goes  to a project manager who breaks it into tasks. The tasks go to a developer who builds what the  tasks say. But at no point does the developer actually talk to the person in finance. And okay,  I'm exaggerating, but really not much. I started programming in the mid 1980s, and the first teams  I worked on, the developers never ever talked directly to a customer. There were always people  in the middle with multiple handoffs between them. But you lose something with all those steps. Not  everything gets communicated. the workaround that the customer only mentions in passing or the  exception that only happens at the end of each quarter. So months later, the customer gets some  software that does exactly what the tickets said, but it's not exactly what she needed or wanted.  Now, if you've been around for a while, you might"
+        },
+        {
+          "id": "R4",
+          "time": "3:16-4:05",
+          "name": "Is this just a consultant?",
+          "framing": "Presenter to camera + light graphics",
+          "vo": "A skeptical viewer may say this is just a consultant with a new name. Embedded developers and consultants who write code are not new. But there are meaningful differences — first, what the role combines.",
+          "onscreen": "IS THIS JUST A CONSULTANT?",
+          "visual": "Presenter-driven explanation with light graphic inserts.",
+          "transcript": "be thinking something like, \"Hang on, this isn't  new. We've had developers working directly with customers forever. This is just a fancy name for  a consultant.\" And we can recognize that the basic idea here of having a software engineer working  directly with a customer. It isn't radical. It's not like, oh, nobody ever thought about doing  this in the last 50 years. No, we did. Embedded developers aren't new. Consultants who write  code aren't new. People have always worked right alongside their customers, even when nobody had a  catchy title for this. But I would caution anyone thinking this is just a new term for something  we've done for decades. It is more than that. There are some very meaningful differences. Now  the first difference is what the role combines."
+        },
+        {
+          "id": "R5",
+          "time": "4:05-4:56",
+          "name": "The skillset: end-to-end ownership",
+          "framing": "Presenter + request-flow graphic",
+          "vo": "An FDE sits with the people with the problem, asks questions, learns the domain, builds the solution and stays until it works with real data. A consultant advises; an on-site developer builds what they are told; an FDE owns the whole result.",
+          "onscreen": "END-TO-END OWNERSHIP · HOW A REQUEST TRAVELS",
+          "visual": "Light diagram of how a request travels, alternating with presenter cutaways.",
+          "transcript": "A forward deployed engineer is theoretically at  least one person who can handle one end to the other of this. They sit with the people with the  problem. They ask questions and they watch how everything gets done. So they need communication  skills. They need domain understanding and then they also build it themselves and they stay with  it until they can prove it actually works in the real world with real data. And this is what  separates an FDE from maybe those roles that came before. A traditional consultant might  advise. A traditional on-site developer might build what they're told, but an FDE is expected to  do both and own the entire result. So the problem of all those multiple handoffs mostly goes  away. But the second difference is why this"
+        },
+        {
+          "id": "R6",
+          "time": "4:56-6:16",
+          "name": "Why AI makes the role practical today",
+          "framing": "Presenter + split graphics",
+          "vo": "AI does not define the role, but it makes the role practical. Before, one person could not do all of it at scale. With AI tools, the person who hears the problem can also build the fix. What is new is that the economics work and companies are hiring for it on purpose.",
+          "onscreen": "HEAD OFFICE / THE CUSTOMER · REQUEST",
+          "visual": "Light graphics including a \"Head office\" vs \"The customer\" split and an invoice-reconciliation example, with presenter cutaways.",
+          "transcript": "is happening now. And this is where AI comes  in. I mentioned that people sometimes use FDE to kind of mean an engineer who's really fluent  with AI. And that's not wrong exactly. Most FDE roles today do involve AI heavily. And a lot of  the people are working on getting AI systems out of the demo phase and actually working inside  a real organization with its real datand its real infrastructure. But I would suggest that the  way to think about this is that AI does not define the role of an FDE, but it does make this role  practical. Because for a long time, putting all of this on one person just didn't scale. Building  software took too long and it required too many hands for the person who understood the problem to  also be the person who delivered the solution. But with AI tools, one capable person can now build  a lot more a lot faster. So the person who hears the problem can realistically also be the person  who fixes it. So to the skeptic, yes, this idea has been around a long time. What's new is that  the economics finally work and companies are now hiring for this role on purpose and in large  numbers. So why do people seem to mean slightly"
+        },
+        {
+          "id": "R7",
+          "time": "6:16-7:18",
+          "name": "Internal vs. external deployments",
+          "framing": "Presenter + light graphics",
+          "vo": "Popular job titles drift. The original FDE went to external customers; now organizations also use FDEs internally for finance, HR or operations. If forward deployed means working directly with the people with the problem, internal deployment counts too.",
+          "onscreen": "INTERNAL VS EXTERNAL",
+          "visual": "Light text and diagram cards alternating with presenter cutaways.",
+          "transcript": "different things by this? And partly this is just  what happens to popular job titles. Some roles might get this new name without changing very much  underneath. But the title often tells you what someone's aiming for, not necessarily what the job  really is right now. But a lot of the variations of how people talk about it, they make more sense  once you notice what the term is being used to describe. The original version of this role was  always about engineers going out to external customers. But now plenty of organizations talk  about FDEs who are internal where the customer is another department in the same organization. It's  finance, it's HR, it's the operations team down the hall. Now, is that still forward deployed?  Well, if forward deployed means you are directly working with the people with the problem, even if  you're not literally sitting at another company's location, then yeah, it kind of is. And this term  forward deployed is also being attached to other"
+        },
+        {
+          "id": "R8",
+          "time": "7:18-7:45",
+          "name": "\"Forward Deployed\" beyond engineering",
+          "framing": "Presenter + light graphic",
+          "vo": "Forward deployed product managers, designers and marketers are now being hired. The term no longer describes a skill set; it describes where you sit relative to the people you serve and what you deliver.",
+          "onscreen": "FORWARD DEPLOYED BEYOND ENGINEERING",
+          "visual": "Light text card and presenter cutaways.",
+          "transcript": "jobs now. People are now hiring forward deployed  product managers, forward deployed designers, even forward deployed marketers. And these of course  aren't engineering jobs. So forward deployed has stopped describing a skill set and it's  describing more of a position of where you are relative to the people that you serve and what  you are responsible for delivering. So when you"
+        },
+        {
+          "id": "R9",
+          "time": "7:45-8:38",
+          "name": "3 questions to understand any FDE role",
+          "framing": "Light motion-graphic card + presenter",
+          "vo": "Ask three questions: Deployed to whom? Forward of what? Accountable for what? Or more simply: who is the customer, how close do you get to them, and what are you responsible for?",
+          "onscreen": "Three questions: Deployed to whom? / Forward of what? / Accountable for what?",
+          "visual": "Light card where the three questions build in sequence, then a summary line (\"Who's the customer? How close do you get to them?\"); presenter cutaways.",
+          "transcript": "hear someone talk about an FDE, you don't need to  focus on one specific definition, but you can ask a few questions. First, deployed to whom? Who is  the customer here? an outside client or another team within your organization. Second, forward  of what? Where is the engineer sitting? Are they with the people who have the problem every day or  are they reading about that problem in a document that's been passed from person to person to  person? And third, what are they accountable for when the work is done? What is this person  responsible for? advice, a demo or a proof of concept, or actually something that works for  the real users in the real world, or more simply, who's the customer? How close do you get to them?  And what are you responsible for? Now, most of you"
+        },
+        {
+          "id": "R10",
+          "time": "8:38-9:48",
+          "name": "How to work effectively with an FDE",
+          "framing": "Presenter + policy-document graphic + closing question",
+          "vo": "Most viewers will not become FDEs, but they may work with one. The approach only works if the FDE hears the real story — the side spreadsheet, the workaround, the thing that breaks every few months — not just the official process. If the fixer is sitting next to you, what will you ask them to fix first?",
+          "onscreen": "APPROVED policy document → closing question",
+          "visual": "Light graphic of an \"APPROVED\" policy document, presenter cutaways, final light card and dark end card.",
+          "transcript": "watching this are not going to become a forward  deployed engineer, but there is a greater and greater chance that you'll work with one, possibly  as the person they've been sent to help. And if that's you, this approach asks something of you,  too. Because the whole point is to get rid of all the handoffs, all the miscommunication. But that  only works if the FDE hears the real story. Not the official process from the policy document, but  the actual one, like the spreadsheet you quietly keep on the side to make everything work, or the  thing that breaks every few months that everybody just works around. They have to hear about  this stuff. An FDE can build something that fits the way the work really happens, but only  if somebody tells them how it really happens. And for a long time, there was always somebody  standing between the people with the problem and the people who could fix it. And that gap is now  getting much smaller. So if the person who could fix the problem is sitting right next to you,  what are you going to ask them to fix first?"
+        }
+      ]
+    },
+    {
       "id": "nate-herk-2027",
       "title": "How I'd Become a Forward Deployed Engineer in 2027 (no code)",
       "channel": "Nate Herk | AI Automation",

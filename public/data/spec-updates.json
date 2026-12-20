@@ -9,6 +9,22 @@
   },
   "updates": [
     {
+      "version": "0.7.96",
+      "date": "2026-12-20",
+      "title": "Inspiration page analyses topic, spirit, visual style, talking style & animations",
+      "kind": "pattern",
+      "sections": [
+        "§16.17",
+        "§5",
+        "§16.10"
+      ],
+      "change": "Added the Accenture video 'The truth about forward deployed engineers' (EuomPSCJf5k) to public/data/inspiration-scripts.json with 10 chapter beats/transcripts and a five-dimension analysis (topic, spirit, visual style, talking style, animations) plus takeaways; renamed the menu/page from Script inspiration to Inspiration; /inspiration renders analysis cards with server-only per-dimension notes that feed Copy notes as prompt; inspiration note keys use the server-safe key transform and old localStorage migrates once.",
+      "why": "The creator wanted inspiration videos analysed beyond script structure — topic, animations, talking style, spirit and visual style — and the menu named Inspiration rather than Script inspiration.",
+      "trigger": "Erdem: inspiration video topic/anomations/talking style https://www.youtube.com/watch?v=EuomPSCJf5k&t=13s > https://forward-deployed-engineer.fly.dev/inspiration > name the menu not script inspiration but inspiration / sprit / visual style / talking style should all be analysed",
+      "pr": null,
+      "where": "main"
+    },
+    {
       "version": "0.7.95",
       "date": "2026-12-20",
       "title": "Dependency diagram on an infinite canvas",

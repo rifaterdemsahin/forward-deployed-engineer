@@ -1,6 +1,6 @@
 {
   "_about": "MASTER_SPEC §27: repo-synced kanban cards merged forward-only on GET /api/kanban. Owner: erdem | claude | both.",
-  "updatedAt": "2026-12-19",
+  "updatedAt": "2026-12-20",
   "cards": [
     {
       "id": "FDE1",
@@ -575,6 +575,22 @@
       "prs": [
         39
       ]
+    },
+    {
+      "id": "FDE62",
+      "title": "Analyse inspiration video across topic, spirit, visual style, talking style & animations",
+      "status": "done",
+      "owner": "claude",
+      "note": "Added Accenture 'The truth about forward deployed engineers' (EuomPSCJf5k) with 10 chapter beats/transcripts and five-dimension analysis; renamed menu/page to Inspiration; analysis cards with server-saved notes feed Copy notes as prompt; spec/changelog/spec-updates/templates updated.",
+      "prs": []
+    },
+    {
+      "id": "FDE63",
+      "title": "Review /inspiration analysis for the Accenture FDE video and write notes",
+      "status": "todo",
+      "owner": "erdem",
+      "note": "Open /inspiration, read the topic/spirit/visual style/talking style/animations cards and takeaways, then write what to borrow in each dimension and copy the prompt.",
+      "prs": []
     }
   ]
 }

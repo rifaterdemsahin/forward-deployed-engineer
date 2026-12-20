@@ -7,11 +7,11 @@
       "emoji": "🔎",
       "page": "/research",
       "goal": "Pick a high-pull topic via Reverse Response, ground every claim in primary sources, and map what distracts the audience.",
-      "doneWhen": "Topic validated in Reverse Response, /research sources linked, /competitor distractions mapped, /framework value proposition clear, and /inspiration beats picked.",
+      "doneWhen": "Topic validated in Reverse Response, /research sources linked, /competitor distractions mapped, /framework value proposition clear, and /inspiration analysed (topic, spirit, visual style, talking style, animations) with beats picked.",
       "direction": [
         "Decide what to shoot first using Reverse Response before opening a blank script.",
         "Collect verifiable evidence on /research and map audience attention thieves on /competitor.",
-        "Pick structural beats on /inspiration and ask tough viewer questions on /questions."
+        "Analyse inspiration videos for topic, spirit, visual style, talking style and animations, pick structural beats on /inspiration, and ask tough viewer questions on /questions."
       ],
       "tasks": [
         {
@@ -36,7 +36,7 @@
         },
         {
           "id": "inspiration",
-          "t": "Pick structural beats and capture My Notes on /inspiration",
+          "t": "Analyse topic, spirit, visual style, talking style & animations and capture My Notes on /inspiration",
           "page": "/inspiration"
         },
         {
