@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🤝 Sponsors · {{VIDEO_TITLE}} video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0 0 14px; }
+    .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+    .tile .n { font-size: 26px; font-weight: 800; line-height: 1.1; }
+    .tile .l { font-size: 12px; color: var(--muted); }
+    .rules { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 6px 14px; font-size: 13.5px; }
+    .cat { border-top: 1px solid var(--line); padding: 10px 0; } .cat:first-child { border-top: 0; }
+    .cat h3 { margin: 0 0 6px; font-size: 15px; }
+    .sp { padding: 10px; border-radius: 10px; margin: 6px 0; border-left: 4px solid var(--line); }
+    .sp.use { border-left-color: var(--ok); } .sp.maybe { border-left-color: var(--brand); } .sp.skip { border-left-color: var(--bad); opacity: .85; }
+    .sp.short { background: color-mix(in srgb, var(--ok) 8%, transparent); }
+    .sp .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 4px 0; font-size: 13px; }
+    .sp .name { font-size: 15px; font-weight: 800; }
+    .sp .why, .sp .prog { font-size: 13px; }
+    .sp .prog, .sp .ev { color: var(--muted); font-size: 12.5px; }
+    .sp input[type=text] { flex: 1; min-width: 200px; }
+    .sp .row select { width: auto; flex: 0 0 auto; padding: 3px 8px; }
+    .sref { font-size: 12px; font-weight: 700; text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 0 7px; }
+    .stars { letter-spacing: 1px; color: var(--brand); font-size: 14px; white-space: nowrap; }
+    .mine button { border: 0; background: none; padding: 0 1px; font-size: 16px; cursor: pointer; color: var(--muted); }
+    .mine button.on { color: var(--brand); }
+    .vd { font-size: 12px; font-weight: 700; }
+    .confirm { color: #fbbf24; font-weight: 700; }
+    .bad { color: #f87171; font-size: 12.5px; }
+    .addf { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
+    .addf input, .addf select { width: 100%; }
+    .del { border: 0; background: none; color: var(--muted); cursor: pointer; }
+  </style>
+</head>
+<body data-page="sponsors">
+  <div id="nav"></div>
+  <main>
+    <h1>🤝 Sponsors</h1>
+    <p class="lead">Sponsors that fit this video's topic, found for you to judge. Each one has the AI's <b>fit score</b> (⭐ 1–5) for the {{VIDEO_TITLE}} story, why it fits, a read angle and the scene of the latest <a href="/script">/script</a> (📜) where it would sit. Give your own score, move it through the pipeline (💡 idea → ⭐ shortlist → ✉️ contacted → 💬 talking → ✅ signed) and add sponsors you find. Nothing here is a deal until you sign it.</p>
+
+    <div class="tiles" id="tiles"></div>
+
+    <section class="card" data-fb-section="🎯 Sponsor topic">
+      <h2>🎯 What a sponsor must fit</h2>
+      <p id="topic"></p>
+      <p class="stat" id="audience"></p>
+    </section>
+
+    <section class="card" data-fb-section="📏 Sponsor rules">
+      <h2>📏 Rules</h2>
+      <ul class="rules" id="rules"></ul>
+    </section>
+
+    <section class="card" data-fb-section="🤝 Sponsor candidates">
+      <div class="toolbar" style="flex-wrap:wrap;gap:10px">
+        <h2 style="margin:0">🤝 Candidates</h2>
+        <span style="flex:1"></span>
+        <label class="stat">Category <select id="fCat"><option value="">all</option></select></label>
+        <label class="stat">Fit <select id="fFit"><option value="0">any</option><option value="4">⭐ 4+</option><option value="5">⭐ 5</option></select></label>
+        <label class="stat">Status <select id="fSt"><option value="">any</option></select></label>
+        <button class="btn" type="button" id="copyMd">📋 Copy as markdown</button>
+        <button class="btn" type="button" id="copyPrompt" title="A prompt for Claude to find more sponsors that fit">🤖 Copy research prompt</button>
+        <span id="status" class="status"></span>
+      </div>
+      <p class="stat">The AI's fit score and verdict (✅ use · 🤔 maybe · ⛔ skip) are only a suggestion; your score and the status decide. <span class="confirm">[CONFIRM]</span> marks programme details nobody has checked yet. Researched <span id="researched"></span>.</p>
+      <div id="list"><p class="stat">Loading…</p></div>
+    </section>
+
+    <section class="card" data-fb-section="➕ Your own sponsor">
+      <h2>➕ Add a sponsor you found</h2>
+      <p class="stat">Name, website and why it fits. No contact emails or rates here: this site is public.</p>
+      <div class="addf">
+        <input type="text" id="aName" maxlength="60" placeholder="Name" aria-label="Sponsor name">
+        <input type="text" id="aUrl" maxlength="200" placeholder="https://…" aria-label="Website">
+        <select id="aCat" aria-label="Category"></select>
+        <select id="aScene" aria-label="Scene"><option value="">scene…</option></select>
+        <input type="text" id="aWhy" maxlength="300" placeholder="Why it fits this video" aria-label="Why it fits" style="grid-column:1/-1">
+      </div>
+      <p><button class="btn" type="button" id="addBtn">➕ Add sponsor</button> <span id="addErr" class="bad"></span></p>
+    </section>
+  </main>
+  <footer>Seed in <code>public/data/sponsors.json</code> (topic, rules, categories, sponsors with fit, verdict, scene, why, angle, evidence, programme); your status, scores, notes and own sponsors in <code>/api/layouts?kind=sponsors</code>. Optional page, spec §16.22.</footer>
+
+  <script src="/assets/save-status.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const safeUrl = (u) => (/^https?:\/\//i.test(String(u || '')) ? String(u) : '');
+    const V = { use: '✅ use', maybe: '🤔 maybe', skip: '⛔ skip' };
+    const ST = { idea: '💡 idea', shortlist: '⭐ shortlist', contacted: '✉️ contacted', talking: '💬 talking', signed: '✅ signed', declined: '⛔ declined' };
+    const stars = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
+    const confirmTag = (s) => esc(s).replace(/\[CONFIRM\]/g, '<span class="confirm">[CONFIRM]</span>');
+    let D = { rules: [], categories: {}, sponsors: [] }, scenes = [];
+    let picks = { status: {}, scores: {}, notes: {}, custom: [] };
+
+    const all = () => [...D.sponsors, ...picks.custom.map((c) => ({ ...c, custom: true, fit: 0, verdict: 'maybe' }))];
+    const statusOf = (s) => picks.status[s.id] || 'idea';
+    const sceneOf = (id) => scenes.find((x) => x.id === id) || null;
+
+    const pill = SaveStatus.pill($('status'));
+    let saveTimer = null;
+    function save() {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
+        const saved = await SaveStatus.quiet({
+          save: () => fetch('/api/layouts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'sponsors', data: picks }) }),
+          verify: async (s) => (await (await fetch('/api/layouts?kind=sponsors')).json()).updatedAt === s.updatedAt,
+        });
+        const n = all().filter((s) => ['shortlist', 'contacted', 'talking', 'signed'].includes(statusOf(s))).length;
+        if (saved) pill.saved(`sponsors · ${n} in the pipeline`); else pill.failed();
+      }, 500);
+    }
+
+    function paintTiles() {
+      const list = all(); const count = (k) => list.filter((s) => statusOf(s) === k).length;
+      const seeded = D.sponsors; const avg = seeded.length ? (seeded.reduce((a, s) => a + s.fit, 0) / seeded.length).toFixed(1) : '0';
+      $('tiles').innerHTML = [
+        [list.length, `🤝 candidates · ${picks.custom.length} added by you`],
+        [seeded.filter((s) => s.fit >= 4).length, '⭐ 4+ AI fit'],
+        [`⭐ ${avg}`, 'average AI fit score'],
+        [count('shortlist'), '⭐ on your shortlist'],
+        [count('contacted') + count('talking'), '✉️ contacted or talking'],
+        [count('signed'), count('signed') ? '✅ signed (disclose it!)' : '✅ signed'],
+      ].map(([n, l]) => `<div class="tile"><div class="n">${n}</div><div class="l">${l}</div></div>`).join('');
+    }
+
+    function paintList() {
+      const cat = $('fCat').value, fit = +$('fFit').value, st = $('fSt').value;
+      const items = all().filter((s) => (!cat || s.category === cat) && (s.custom || s.fit >= fit) && (!st || statusOf(s) === st))
+        .sort((a, b) => (b.fit - a.fit) || a.name.localeCompare(b.name));
+      if (!items.length) { $('list').innerHTML = '<p class="stat">Nothing matches the filter.</p>'; return; }
+      const cats = Object.keys(D.categories);
+      const groups = cats.map((c) => ({ c, items: items.filter((s) => s.category === c) })).filter((g) => g.items.length);
+      $('list').innerHTML = groups.map((g) => `<div class="cat"><h3>${esc(D.categories[g.c] || g.c)}</h3>${g.items.map(row).join('')}</div>`).join('');
+    }
+
+    function row(s) {
+      const mine = picks.scores[s.id] || 0; const st = statusOf(s); const sc = sceneOf(s.scene); const url = safeUrl(s.url);
+      const sceneChip = s.scene ? (sc ? `<a class="sref" href="/script#scene-${esc(s.scene)}" title="${esc(sc.name || '')}">📜 ${esc(s.scene)} · ${esc(sc.name || '')}</a>` : `<span class="bad">⚠️ Scene ${esc(s.scene)} is not in the latest script.</span>`) : '';
+      const ev = (s.evidence || []).filter((e) => safeUrl(e.url)).map((e) => `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.label)}</a>`).join(' · ');
+      return `<div class="sp ${esc(s.verdict)}${['shortlist', 'contacted', 'talking', 'signed'].includes(st) ? ' short' : ''}" id="sp-${esc(s.id)}" data-id="${esc(s.id)}">
+        <div class="row"><span class="name">${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(s.name)} ↗</a>` : esc(s.name)}</span>
+          ${s.custom ? '<span class="vd">✍️ added by you</span>' : `<span class="stars" title="AI fit score for this topic">AI ${stars(s.fit)}</span> <span class="vd">${V[s.verdict] || ''}</span>`}
+          ${sceneChip}
+          <span style="flex:1"></span>
+          <select data-st aria-label="Status">${Object.entries(ST).map(([k, l]) => `<option value="${k}"${k === st ? ' selected' : ''}>${l}</option>`).join('')}</select>
+          ${s.custom ? '<button type="button" class="del" data-act="del" title="Remove this sponsor">🗑️</button>' : ''}</div>
+        <div class="why">💡 ${esc(s.why)}</div>
+        ${s.angle ? `<div class="why">🎬 <b>Read angle:</b> ${esc(s.angle)}</div>` : ''}
+        ${s.program ? `<div class="prog">🧾 ${confirmTag(s.program)}</div>` : ''}
+        ${ev ? `<div class="ev">🔗 ${ev}</div>` : ''}
+        <div class="row"><span class="mine" title="Your fit score">You ${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-score="${n}" class="${n <= mine ? 'on' : ''}" aria-label="${n} stars">${n <= mine ? '★' : '☆'}</button>`).join('')}</span>
+          <input type="text" data-note value="${esc(picks.notes[s.id] || '')}" maxlength="400" placeholder="Your note (tried it? next step? no emails or rates)" aria-label="Note"></div>
+      </div>`;
+    }
+
+    const paintAll = () => { paintTiles(); paintList(); };
+
+    $('list').addEventListener('click', (e) => {
+      const card = e.target.closest('.sp'); if (!card) return; const id = card.dataset.id;
+      const sc = e.target.closest('[data-score]');
+      if (sc) { const n = +sc.dataset.score; if (picks.scores[id] === n) delete picks.scores[id]; else picks.scores[id] = n; paintAll(); save(); return; }
+      if (e.target.closest('[data-act="del"]')) {
+        picks.custom = picks.custom.filter((c) => c.id !== id); delete picks.status[id]; delete picks.scores[id]; delete picks.notes[id]; paintAll(); save();
+      }
+    });
+    $('list').addEventListener('change', (e) => {
+      if (!e.target.hasAttribute('data-st')) return; const id = e.target.closest('.sp').dataset.id;
+      if (e.target.value === 'idea') delete picks.status[id]; else picks.status[id] = e.target.value; paintAll(); save();
+    });
+    $('list').addEventListener('input', (e) => {
+      if (!e.target.hasAttribute('data-note')) return; const id = e.target.closest('.sp').dataset.id;
+      if (e.target.value.trim()) picks.notes[id] = e.target.value.slice(0, 400); else delete picks.notes[id]; save();
+    });
+    ['fCat', 'fFit', 'fSt'].forEach((id) => $(id).addEventListener('change', paintList));
+
+    $('addBtn').addEventListener('click', () => {
+      const name = $('aName').value.trim(); const url = $('aUrl').value.trim(); const why = $('aWhy').value.trim();
+      if (!name) { $('addErr').textContent = 'Give the sponsor a name.'; return; }
+      if (url && !safeUrl(url)) { $('addErr').textContent = 'The website must start with http:// or https://.'; return; }
+      if (/@|\b\d{6,}\b/.test(why + url)) { $('addErr').textContent = 'No emails or long numbers here: this site is public.'; return; }
+      if (picks.custom.length >= 50) { $('addErr').textContent = 'You already have 50 of your own sponsors.'; return; }
+      $('addErr').textContent = '';
+      picks.custom.push({ id: 'own-' + Date.now().toString(36), name: name.slice(0, 60), url: url.slice(0, 200), category: $('aCat').value, scene: $('aScene').value, why: why.slice(0, 300) });
+      ['aName', 'aUrl', 'aWhy'].forEach((id) => { $(id).value = ''; });
+      paintAll(); save();
+    });
+
+    $('copyMd').addEventListener('click', async () => {
+      const lines = ['# 🤝 Sponsors', '', '| Sponsor | Category | AI fit | Your score | Status | Scene | Why | Note |', '|---|---|---|---|---|---|---|---|'];
+      all().forEach((s) => lines.push(`| ${s.name} | ${D.categories[s.category] || s.category} | ${s.fit ? s.fit + '/5' : '—'} | ${picks.scores[s.id] ? picks.scores[s.id] + '/5' : ''} | ${ST[statusOf(s)]} | ${s.scene || ''} | ${String(s.why || '').replace(/\|/g, '/')} | ${String(picks.notes[s.id] || '').replace(/\|/g, '/')} |`));
+      await navigator.clipboard.writeText(lines.join('\n') + '\n');
+      $('copyMd').textContent = '✅ Copied'; setTimeout(() => { $('copyMd').textContent = '📋 Copy as markdown'; }, 1500);
+    });
+    $('copyPrompt').addEventListener('click', async () => {
+      const have = all().map((s) => s.name).join(', ');
+      const p = [`Find YouTube sponsors for a video about: ${D.topic}`, `Audience: ${D.audience}`,
+        `Scenes: ${scenes.map((s) => `${s.id} ${s.name}`).join('; ')}`, `Already on the list: ${have}.`,
+        'For each new sponsor give: name, website, category, fit 1-5 for this topic, why it fits, a 30-60 s read angle, the best scene, and evidence that it sponsors YouTube creators (link). Mark anything unverified [CONFIRM]. Do not invent prices or deal sizes.',
+        'Rules:', ...D.rules.map((r) => `- ${r.text}`)].join('\n');
+      await navigator.clipboard.writeText(p + '\n');
+      $('copyPrompt').textContent = '✅ Copied'; setTimeout(() => { $('copyPrompt').textContent = '🤖 Copy research prompt'; }, 1500);
+    });
+
+    (async function init() {
+      const [d, p, s] = await Promise.all([
+        fetch('/data/sponsors.json?v={{APP_VERSION}}').then((r) => r.json()).catch(() => null),
+        fetch('/api/layouts?kind=sponsors').then((r) => r.json()).catch(() => null),
+        fetch('/api/scripts?doc=ours').then((r) => r.json()).catch(() => null),
+      ]);
+      if (!d) { $('list').innerHTML = '<p class="bad">⚠️ Could not load /data/sponsors.json.</p>'; return; }
+      D = { rules: [], categories: {}, sponsors: [], ...d };
+      const x = p && p.data;
+      if (x) picks = { status: { ...(x.status || {}) }, scores: { ...(x.scores || {}) }, notes: { ...(x.notes || {}) }, custom: Array.isArray(x.custom) ? x.custom.slice(0, 50) : [] };
+      const v = s && s.versions && s.versions[s.versions.length - 1];
+      scenes = (v && v.scenes) || [];
+      $('topic').textContent = D.topic || ''; $('audience').textContent = D.audience ? `👥 ${D.audience}` : '';
+      $('researched').textContent = D.researchedAt || '?';
+      $('rules').innerHTML = D.rules.map((r) => `<li>${esc(r.emoji)} ${confirmTag(r.text)}</li>`).join('');
+      const catOpts = Object.entries(D.categories).map(([k, l]) => `<option value="${esc(k)}">${esc(l)}</option>`).join('');
+      $('fCat').insertAdjacentHTML('beforeend', catOpts); $('aCat').innerHTML = catOpts;
+      $('fSt').insertAdjacentHTML('beforeend', Object.entries(ST).map(([k, l]) => `<option value="${k}">${l}</option>`).join(''));
+      $('aScene').insertAdjacentHTML('beforeend', scenes.map((sc) => `<option value="${esc(sc.id)}">${esc(sc.id)} · ${esc(sc.name || '')}</option>`).join(''));
+      paintAll();
+      if (location.hash) document.querySelector(location.hash)?.scrollIntoView({ block: 'start' });
+    })();
+  </script>
+</body>
+</html>

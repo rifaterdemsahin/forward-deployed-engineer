@@ -9,6 +9,19 @@
   },
   "updates": [
     {
+      "version": "0.7.102",
+      "date": "2026-12-20",
+      "title": "Sponsors page in Plan & Script",
+      "kind": "pattern",
+      "sections": [
+        "§16.22"
+      ],
+      "change": "New optional /sponsors page in Plan & Script: researched sponsor candidates from public/data/sponsors.json, each with an AI fit score 1–5 for the topic, verdict, why, read angle, script scene, evidence links and [CONFIRM] programme details; the creator's score, note, status pipeline and own sponsors in /api/layouts?kind=sponsors; readiness counts the shortlist.",
+      "why": "Sponsors were never planned before the script, so a read could land in the hook, push a tool the creator never used, or go undisclosed. Planning them against the topic and scenes keeps the read honest and placed on purpose.",
+      "trigger": "Creator asked for an optional sponsors page in the planning phase that finds sponsors related to the topic, written into the spec.",
+      "pr": 43
+    },
+    {
       "version": "0.7.101",
       "date": "2026-12-20",
       "title": "Canvas boxes open in a new tab, canvas exports PDF, PNG and SVG",

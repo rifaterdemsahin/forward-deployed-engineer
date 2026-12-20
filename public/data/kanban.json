@@ -685,6 +685,24 @@
       "prs": [
         42
       ]
+    },
+    {
+      "id": "FDE75",
+      "title": "🤝 Sponsors page: topic-fit sponsor candidates, status pipeline",
+      "status": "done",
+      "owner": "claude",
+      "note": "/sponsors in Plan & Script (optional); 18 researched candidates with fit score, read angle, scene, evidence; your score, note, status and own sponsors.",
+      "prs": [
+        43
+      ]
+    },
+    {
+      "id": "FDE76",
+      "title": "Score the sponsor ideas and shortlist the ones you would really use",
+      "status": "todo",
+      "owner": "erdem",
+      "note": "On /sponsors: give your own score, try the tools, move the good ones to ⭐ shortlist, and check every [CONFIRM] before contacting anyone.",
+      "prs": []
     }
   ]
 }

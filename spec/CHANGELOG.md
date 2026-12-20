@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.102 · 🤝 Sponsors page in Plan & Script (§16.22)
+
+- 🤝 New optional page **`/sponsors`** in ✍️ Plan & Script, after ✳️ Strategy (Ⓞ optional, skip it per video on `/menu`).
+- 🔎 18 researched candidates for the Forward Deployed Engineer topic in seven groups (already in this workspace, AI coding tools, deploy & infrastructure, observability, learning & career, data & AI platforms, team productivity), each with the AI's fit score 1–5, a verdict, why it fits, a 30–60 s read angle, the script scene it would sit after, evidence links and the programme details still marked `[CONFIRM]`.
+- ⭐ Your own score, a note and a status pipeline (💡 idea → ⭐ shortlist → ✉️ contacted → 💬 talking → ✅ signed / ⛔ declined), plus ➕ sponsors you find yourself. Saved on the server in `/api/layouts?kind=sponsors`.
+- 📏 Rules: only sponsors you would really use, always disclose, one read per video and never in the hook, no unchecked claims, and no emails, rates or contracts on this public page.
+- 📋 Copy as markdown and 🤖 Copy research prompt (asks Claude for more sponsors with the same rules).
+- 📌 Kanban: FDE75 done, FDE76 (score and shortlist sponsors) for the creator.
+
 ## 0.7.101 · ↗ Canvas boxes open their page in a new tab + ⬇️ PDF, PNG and SVG export (§5.4.1)
 
 - ↗ Every page box on the `/dependencies` canvas has an ↗ button that opens the page in a new tab. Ctrl/Cmd-click or middle-click on any box does the same (a pipeline box opens the first page it is shown on).

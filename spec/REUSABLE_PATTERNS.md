@@ -325,6 +325,14 @@ Reuse: copy `public/notes.html`, register `notes` in CLEAN_PAGES/nav/critic, sta
 | Seed | `public/data/sound.json` | `rules[]`, `sounds[{id, kind, emoji, name, desc, source}]`, `items[{id, kind, scene, cue, sound, fit, verdict, why}]`; rewrite per video at G0. |
 | State / API | `/api/layouts?kind=sound`, `GET /api/selected` (`sound`) | `{selected:{id:true}, scores:{id:n}, notes:{id:str}}`; selected music and effects with `fit`, `yourScore`, `note`. |
 
+## Sponsors (v0.7.102, MASTER_SPEC §16.22)
+
+| Part | Files | Contract / how to reuse |
+|---|---|---|
+| Page | `public/sponsors.html` (✍️ Plan & Script → 🤝 Sponsors, optional) | Tiles, topic + audience, rules, candidates by category with AI fit ⭐ 1–5, verdict, scene chip (red if missing), why, read angle, `[CONFIRM]` programme, evidence links, your ⭐ score, note, status pipeline, filters, 📋 Copy as markdown, 🤖 Copy research prompt, ➕ add your own. |
+| Seed | `public/data/sponsors.json` | `topic`, `audience`, `researchedAt`, `rules[]`, `categories{}`, `sponsors[{id, name, category, url, fit, verdict, scene, why, angle, evidence[], program}]`; research per video at G0. |
+| State / API | `/api/layouts?kind=sponsors` | `{status:{id:stage}, scores:{id:n}, notes:{id:str}, custom:[…]}`; no emails, rates or contracts (public site). |
+
 ## Co-Producer panel + persistent E2B sandbox (v0.7.56, Fly cloud mode v0.7.60, MASTER_SPEC §29)
 
 | Part | Files | Contract / how to reuse |

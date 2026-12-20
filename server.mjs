@@ -52,7 +52,7 @@ const MIME = {
   '.jpeg': 'image/jpeg',
 };
 
-const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'pinned-comment', 'framework', 'ads', 'ads-runbook', 'retro', 'questions', 'emojis', 'notes', 'prompter', 'dependencies', 'studio', 'production', 'generations', 'lessons', 'checkpoints', 'spec-updates', 'ux-audit', 'coproducer', 'maturity', 'risks', 'artifacts', 'graphics', 'animations', 'media', 'lower-thirds', 'side-actors', 'screencaptures', 'character', 'core-message', 'sound']);
+const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'pinned-comment', 'framework', 'ads', 'ads-runbook', 'retro', 'questions', 'emojis', 'notes', 'prompter', 'dependencies', 'studio', 'production', 'generations', 'lessons', 'checkpoints', 'spec-updates', 'ux-audit', 'coproducer', 'maturity', 'risks', 'artifacts', 'graphics', 'animations', 'media', 'lower-thirds', 'side-actors', 'screencaptures', 'character', 'core-message', 'sound', 'sponsors']);
 
 
 // ---------- Auto-favorite: a render starting pins /render in ⭐ Favorites (spec §6) ----------
@@ -190,7 +190,7 @@ function defaultUxAudit() {
   return { selections: {}, activeIndex: 0, updatedAt: null };
 }
 // UX-30: optional pages per video (skipped pages leave readiness and the menus).
-const OPTIONAL_PAGES = ['avatar', 'studio', 'short', 'canva', 'animatic-render', 'ads', 'ads-runbook', 'previs', 'broll', 'graphics', 'animations', 'lower-thirds', 'sound', 'side-actors', 'screencaptures', 'emojis', 'generations', 'ai-studio-feedback', 'competitor', 'prompter', 'kokoro'];
+const OPTIONAL_PAGES = ['avatar', 'studio', 'short', 'canva', 'animatic-render', 'ads', 'ads-runbook', 'previs', 'broll', 'graphics', 'animations', 'lower-thirds', 'sound', 'side-actors', 'screencaptures', 'emojis', 'generations', 'ai-studio-feedback', 'competitor', 'prompter', 'kokoro', 'sponsors'];
 function defaultOptionalPages() {
   return { skipped: {}, updatedAt: null };
 }
@@ -1860,6 +1860,7 @@ async function pageReadiness(store) {
     (() => { const a = (store.layouts && store.layouts.animations) || null; const n = a && a.beats ? Object.values(a.beats).filter((b) => b && b.selected).length : 0; return base('animations', '💫 Animations', '/animations', n ? 90 : 60, n ? `${n} animation(s) selected to use.` : 'No animations selected yet.', [n ? '' : 'Creator has not selected animations yet'], 'Pick styles and select an animation for each graphic.'); })(),
     base('emojis', '😀 Emojis', '/emojis', 80, 'Emoji dictionary and consistency check.', [], 'Agree the dictionary and resolve clashes.'),
     (() => { const l = (store.layouts && store.layouts['lower-thirds']) || null; const n = l && l.selected ? Object.values(l.selected).filter(Boolean).length : 0; return base('lower-thirds', '🏷️ Lower thirds', '/lower-thirds', n ? 90 : 60, n ? `${n} lower third(s) selected to use.` : 'AI suggestions only; none selected yet.', [n ? '' : 'Creator has not selected lower thirds yet'], 'Select the lower thirds to use and fill in every [CONFIRM].'); })(),
+    (() => { const l = (store.layouts && store.layouts.sponsors) || null; const st = l && l.status ? Object.values(l.status) : []; const n = st.filter((v) => ['shortlist', 'contacted', 'talking', 'signed'].includes(v)).length; return base('sponsors', '🤝 Sponsors', '/sponsors', n ? 90 : 60, n ? `${n} sponsor(s) shortlisted or in talks.` : 'AI suggestions only; nothing shortlisted yet.', [n ? '' : 'Creator has not shortlisted a sponsor yet'], 'Score the sponsor ideas and shortlist the ones that fit.'); })(),
     (() => { const l = (store.layouts && store.layouts.sound) || null; const n = l && l.selected ? Object.values(l.selected).filter(Boolean).length : 0; return base('sound', '🎵 Sound & music', '/sound', n ? 90 : 60, n ? `${n} music/sound effect cue(s) selected to use.` : 'AI fit scores only; nothing selected yet.', [n ? '' : 'Creator has not selected music or sound effects yet'], 'Listen, score and select the music beds and effects to use.'); })(),
     (() => { const g = (store.layouts && store.layouts.graphics) || null; const n = g && g.verdicts ? Object.keys(g.verdicts).length : 0; return base('graphics', '🖌️ Graphics fit', '/graphics', n ? 90 : 60, n ? `${n} graphic type(s) picked by the creator.` : 'AI suggestions only; no picks yet.', [n ? '' : 'Creator has not picked the graphic types yet'], 'Pick use / try / skip for each graphic type.'); })(),
     base('canva', '📄 Canva', '/canva', store.canva && store.canva.file ? 85 : 40, 'Canva direction board and stage deck.', [store.canva && store.canva.file ? '' : 'No Canva PDF imported yet'], 'Import the Canva PDF on /canva.'),
@@ -3403,7 +3404,7 @@ async function scanProjectPages() {
     research: 'Research & topic', questions: 'Research & topic', inspiration: 'Research & topic', competitor: 'Research & topic', framework: 'Research & topic', artifacts: 'Research & topic', graphics: 'Shoot & Previs', animations: 'Shoot & Previs', 'lower-thirds': 'Shoot & Previs', sound: 'Shoot & Previs', media: 'Shoot & Previs',
     script: 'Plan & Script', why: 'Plan & Script', shotlist: 'Plan & Script', strategy: 'Plan & Script', okr: 'Plan & Script', design: 'Plan & Script', emojis: 'Plan & Script', canva: 'Plan & Script', index: 'Plan & Script',
     prompter: 'Shoot & Previs', production: 'Shoot & Previs', studio: 'Shoot & Previs', storyboard: 'Shoot & Previs', broll: 'Shoot & Previs', previs: 'Shoot & Previs', format: 'Shoot & Previs', avatar: 'Shoot & Previs', 'side-actors': 'Shoot & Previs', screencaptures: 'Shoot & Previs',
-    character: 'Plan & Script', 'core-message': 'Plan & Script',
+    character: 'Plan & Script', 'core-message': 'Plan & Script', sponsors: 'Plan & Script',
     frames: 'Video & Review', generations: 'Video & Review', review: 'Video & Review', render: 'Video & Review', player: 'Video & Review', critic: 'Video & Review', recommendations: 'Video & Review', 'ai-studio-feedback': 'Video & Review', 'animatic-render': 'Video & Review',
     videos: 'Publish', short: 'Publish', 'pinned-comment': 'Publish', ads: 'Publish', 'ads-runbook': 'Publish', retro: 'Publish',
     checkpoints: 'Spec & Ops', lessons: 'Spec & Ops', dependencies: 'Spec & Ops', 'spec-updates': 'Spec & Ops', spec: 'Spec & Ops', tools: 'Spec & Ops', prerequisites: 'Spec & Ops', workflow: 'Spec & Ops', 'ux-audit': 'Spec & Ops', feedback: 'Spec & Ops', changes: 'Spec & Ops', kanban: 'Spec & Ops', menu: 'Spec & Ops', sanity: 'Spec & Ops', cost: 'Spec & Ops', kokoro: 'Spec & Ops', skills: 'Spec & Ops', maturity: 'Spec & Ops', risks: 'Spec & Ops', coproducer: 'Spec & Ops', notes: 'Dock / Utility',
@@ -3890,7 +3891,7 @@ const server = createServer(async (req, res) => {
     }
 
     // ---------- Layout / sketch backups (/studio, /storyboard, /format, /ads-runbook) ----------
-    const LAYOUT_KINDS = ['studio', 'storyboard', 'format', 'ads-runbook', 'format-usage', 'prompter', 'critic-recs', 'graphics', 'animations', 'lower-thirds', 'sound'];
+    const LAYOUT_KINDS = ['studio', 'storyboard', 'format', 'ads-runbook', 'format-usage', 'prompter', 'critic-recs', 'graphics', 'animations', 'lower-thirds', 'sound', 'sponsors'];
     if (path === '/api/layouts' && req.method === 'GET') {
       const store = await readStore();
       const layouts = { ...defaultLayouts(), ...(store.layouts || {}) };

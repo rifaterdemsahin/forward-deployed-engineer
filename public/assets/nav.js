@@ -28,6 +28,7 @@
         { href: '/core-message', label: '✈️ Core message', key: 'core-message' },
         { href: '/shotlist', label: '🎥 Shotlist', key: 'shotlist' },
         { href: '/strategy', label: '✳️ Strategy', key: 'strategy' },
+        { href: '/sponsors', label: '🤝 Sponsors', key: 'sponsors' },
         { href: '/okr', label: '🎯 OKRs', key: 'okr' },
         { href: '/design', label: '🎨 Design', key: 'design' },
         { href: '/canva', label: '📄 Canva', key: 'canva' },
@@ -121,7 +122,7 @@
 
   // ---- Ⓞ Optional pages (spec §16.11, v0.7.92): a badge in both menus and on the page itself ----
   // The list comes from GET /api/optional-pages (server OPTIONAL_PAGES); this copy only avoids a flash before it loads.
-  const optionalKeys = new Set(['avatar', 'studio', 'short', 'canva', 'animatic-render', 'ads', 'ads-runbook', 'previs', 'broll', 'graphics', 'animations', 'lower-thirds', 'sound', 'side-actors', 'screencaptures', 'emojis', 'generations', 'ai-studio-feedback', 'competitor', 'prompter', 'kokoro']);
+  const optionalKeys = new Set(['avatar', 'studio', 'short', 'canva', 'animatic-render', 'ads', 'ads-runbook', 'previs', 'broll', 'graphics', 'animations', 'lower-thirds', 'sound', 'side-actors', 'screencaptures', 'emojis', 'generations', 'ai-studio-feedback', 'competitor', 'prompter', 'kokoro', 'sponsors']);
   const optBadge = (k) => (optionalKeys.has(k) ? '<span class="opt-badge" title="Optional page: not every video needs it. Use or skip it per video on /menu.">O</span>' : '');
   function paintOptional(skipped) {
     document.querySelectorAll('#nav .nav-menu a[data-key], #sideNav .side-item-row > a[data-key]').forEach((a) => {
@@ -209,7 +210,7 @@
     const RELATED = [
       ['research', 'inspiration'], ['research', 'questions'], ['research', 'competitor'],
       ['artifacts', 'research'], ['artifacts', 'shotlist'],
-      ['why', 'strategy'], ['why', 'checkpoints'], ['why', 'okr'], ['why', 'character'], ['character', 'core-message'], ['core-message', 'script'], ['core-message', 'framework'],
+      ['why', 'strategy'], ['why', 'checkpoints'], ['why', 'okr'], ['why', 'character'], ['character', 'core-message'], ['core-message', 'script'], ['core-message', 'framework'], ['sponsors', 'strategy'], ['sponsors', 'core-message'], ['sponsors', 'cost'],
       ['script', 'screenplay'], ['script', 'inspiration'], ['script', 'emojis'], ['graphics', 'emojis'], ['graphics', 'storyboard'], ['graphics', 'shotlist'], ['animations', 'graphics'], ['animations', 'frames'], ['animations', 'emojis'], ['lower-thirds', 'animations'], ['lower-thirds', 'script'], ['lower-thirds', 'shotlist'], ['sound', 'lower-thirds'], ['sound', 'animations'], ['sound', 'script'], ['media', 'script'], ['media', 'broll'], ['media', 'artifacts'], ['side-actors', 'script'], ['side-actors', 'previs'], ['screencaptures', 'script'], ['screencaptures', 'shotlist'], ['screencaptures', 'media'],
       ['dependencies', 'frames'], ['dependencies', 'spec'],
       ['prompter', 'production'], ['prompter', 'frames'], ['prompter', 'screenplay'],
@@ -259,6 +260,7 @@
       screenplay: { needs: 'Latest /script version and server-saved script notes.', before: 'Read it once and save screenplay/rehearsal notes.', unlocks: '/prompter, /shotlist, /storyboard' },
       why: { needs: '/framework audience, /research facts and /competitor gaps.', before: 'Score the planned column to 80+ before locking the script.', unlocks: '/script, /strategy, /okr, /retro' },
       character: { needs: '/why, /research and the creator\'s public CV and LinkedIn.', before: 'Check the roles, skills and talking style against the public CV/LinkedIn, then save your edits.', unlocks: '/script, /core-message, /prompter' },
+      sponsors: { needs: 'The topic from /why and /core-message, the latest /script scenes.', before: 'Score the sponsor ideas, try the tools, shortlist the ones that fit and fill every [CONFIRM].', unlocks: 'the sponsor read in /script, /cost, the disclosure on upload' },
       'core-message': { needs: '/character, /why and /framework.', before: 'Agree the one-sentence message, shortest line and slogan, then carry them into the script.', unlocks: '/script, /why, /strategy' },
       shotlist: { needs: 'Latest /script scenes and public/data/shotlist.json references.', before: 'Mark shots and save reference picks/notes on /shotlist.', unlocks: '/broll, /storyboard, /previs, /frames' },
       strategy: { needs: '/why rationale and /framework audience.', before: 'Approve every strategy item and choose the delivery length/format.', unlocks: '/script, /okr, /workflow' },

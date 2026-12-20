@@ -1,0 +1,168 @@
+{
+  "topic": "Forward Deployed Engineer: engineers who sit with the customer, join systems up in messy reality and ship AI that actually works (Palantir made the role famous; AI labs and data platforms now hire for it).",
+  "audience": "Software, DevOps and solutions engineers who want to move into forward deployed / Delivery Pilot work, plus tech leads deciding whether to hire one.",
+  "researchedAt": "2026-12-20",
+  "rules": [
+    { "emoji": "🙋", "text": "Only a sponsor you would use on a real customer deployment. If you have not tried it, try it before you say yes." },
+    { "emoji": "🏷️", "text": "Disclose every paid deal: tick YouTube's paid promotion box and say it out loud and on screen (\"Sponsored by …\")." },
+    { "emoji": "⏱️", "text": "One sponsor per video, one read of 30–60 s, never inside the hook (S1). Best spot: right after a scene where the problem the tool solves has just been shown." },
+    { "emoji": "🧾", "text": "No claims you cannot prove: prices, free tiers and numbers in the read are re-checked on publish day and stay [CONFIRM] until then." },
+    { "emoji": "🎯", "text": "The sponsor must not bend the message. If it pushes a different career path or a competitor's story, skip it." },
+    { "emoji": "🔒", "text": "This site is public: keep contact emails, rates and contracts out of this page. Write only the status and a short note here." }
+  ],
+  "categories": {
+    "used": "🛠️ Already in this workspace",
+    "ai-coding": "🤖 AI coding tools",
+    "infra": "🧰 Deploy & infrastructure",
+    "observe": "🔭 Observability",
+    "learning": "🎓 Learning & career",
+    "data-ai": "📈 Data & AI platforms",
+    "productivity": "📝 Team productivity"
+  },
+  "sponsors": [
+    {
+      "id": "fly", "name": "Fly.io", "category": "used", "url": "https://fly.io",
+      "fit": 5, "verdict": "use", "scene": "S4",
+      "why": "This whole workspace runs on it, so the read is honest. FDEs ship small, working increments close to the customer; a one-command deploy to a region near them shows that loop.",
+      "angle": "Show the five-step loop ending in a real deploy: change, merge, live in the region next to the customer.",
+      "evidence": [{ "label": "Used by this workspace (fly.toml)", "url": "https://forward-deployed-engineer.fly.dev/healthz" }],
+      "program": "[CONFIRM] whether Fly.io runs paid creator sponsorships or only credits."
+    },
+    {
+      "id": "e2b", "name": "E2B", "category": "used", "url": "https://e2b.dev",
+      "fit": 5, "verdict": "use", "scene": "S3",
+      "why": "The Co-Producer already runs coding agents in E2B sandboxes. FDEs increasingly run AI agents against customer code safely; a sandbox is exactly that story.",
+      "angle": "Run an agent on a copy of a customer's messy repo without touching their systems.",
+      "evidence": [{ "label": "Used by the Co-Producer (spec §29)", "url": "https://e2b.dev" }],
+      "program": "[CONFIRM] sponsorship or partner programme and who to contact."
+    },
+    {
+      "id": "canva", "name": "Canva", "category": "used", "url": "https://www.canva.com",
+      "fit": 2, "verdict": "skip", "scene": "S6",
+      "why": "Used for this video's direction board, but it is a design tool, not an engineering one. The audience would not connect it to the FDE job.",
+      "angle": "Only as a small 'how I made this video' credit, not a paid read.",
+      "evidence": [{ "label": "Used on /canva", "url": "https://www.canva.com" }],
+      "program": "Canva has a creator programme [CONFIRM]."
+    },
+    {
+      "id": "augment", "name": "Augment Code", "category": "ai-coding", "url": "https://www.augmentcode.com",
+      "fit": 4, "verdict": "use", "scene": "S3",
+      "why": "An AI coding agent built for large, existing codebases, which is what an FDE walks into at a customer. It already buys YouTube reads on engineering channels.",
+      "angle": "Drop into an unfamiliar enterprise codebase and get context fast: 'day one at a new customer'.",
+      "evidence": [{ "label": "SponsorRadar: 11 YouTube creators, 18 videos, latest July 2026", "url": "https://sponsorradar.com/brands/augment-code" }],
+      "program": "Known YouTube buyer; deals estimated $1.5K–$2.9K per video on 250K–1M channels (SponsorRadar estimate, [CONFIRM] for a smaller channel)."
+    },
+    {
+      "id": "cursor", "name": "Cursor", "category": "ai-coding", "url": "https://cursor.com",
+      "fit": 4, "verdict": "maybe", "scene": "S3",
+      "why": "The AI editor many FDEs use day to day to adapt code at the customer. Strong audience match.",
+      "angle": "Fix a customer integration live with the editor's agent, then review the diff like an FDE would.",
+      "evidence": [],
+      "program": "[CONFIRM] whether Cursor pays for creator reads; it is often used without a deal."
+    },
+    {
+      "id": "warp", "name": "Warp", "category": "ai-coding", "url": "https://www.warp.dev",
+      "fit": 3, "verdict": "maybe", "scene": "S3",
+      "why": "An AI terminal fits the DevOps side of the role ('wears lots of hats, a bit like DevOps a few years ago').",
+      "angle": "Debug a customer's broken deploy from the terminal with AI help.",
+      "evidence": [],
+      "program": "[CONFIRM] Warp creator sponsorships."
+    },
+    {
+      "id": "coderabbit", "name": "CodeRabbit", "category": "ai-coding", "url": "https://www.coderabbit.ai",
+      "fit": 3, "verdict": "maybe", "scene": "S4",
+      "why": "AI code review fits 'human backpropagation': every customer change gets reviewed before it ships.",
+      "angle": "The review step of the five-step loop, with AI catching what a tired FDE would miss.",
+      "evidence": [],
+      "program": "[CONFIRM] CodeRabbit creator programme."
+    },
+    {
+      "id": "vercel", "name": "Vercel", "category": "infra", "url": "https://vercel.com",
+      "fit": 3, "verdict": "maybe", "scene": "S4",
+      "why": "Fast preview deploys suit small increments shown to the customer. Has sponsored developer creators before.",
+      "angle": "Every change gets a preview link the customer can click the same day.",
+      "evidence": [{ "label": "Named as a past sponsor of developer creators", "url": "https://developereducators.com/for-companies/vibe-coding/" }],
+      "program": "[CONFIRM] current programme. Note: this video's own stack is Fly.io, so the demo would not be real."
+    },
+    {
+      "id": "digitalocean", "name": "DigitalOcean", "category": "infra", "url": "https://www.digitalocean.com",
+      "fit": 2, "verdict": "skip", "scene": "S4",
+      "why": "A known creator sponsor, but plain hosting says little about the FDE job and clashes with the Fly.io story.",
+      "angle": "Only if the story moves to 'spin up a customer sandbox in minutes'.",
+      "evidence": [{ "label": "Named as a past sponsor of developer creators", "url": "https://developereducators.com/for-companies/vibe-coding/" }],
+      "program": "[CONFIRM]"
+    },
+    {
+      "id": "supabase", "name": "Supabase", "category": "infra", "url": "https://supabase.com",
+      "fit": 3, "verdict": "maybe", "scene": "S3",
+      "why": "A quick backend for a customer prototype: FDEs often need a database and auth on day two, not month two.",
+      "angle": "Prototype a customer's missing workflow over a weekend with a real database.",
+      "evidence": [],
+      "program": "[CONFIRM] Supabase creator / partner programme."
+    },
+    {
+      "id": "sentry", "name": "Sentry", "category": "observe", "url": "https://sentry.io",
+      "fit": 4, "verdict": "use", "scene": "S1",
+      "why": "The hook is 'software works in the demo, then breaks in the real company'. Error monitoring is how an FDE sees that break first. Has sponsored developer creators.",
+      "angle": "Read placed after S1 ends: 'this is how I find out it broke before the customer calls'.",
+      "evidence": [{ "label": "Named as a past sponsor of developer creators", "url": "https://developereducators.com/for-companies/vibe-coding/" }],
+      "program": "[CONFIRM] current Sentry creator programme."
+    },
+    {
+      "id": "pluralsight", "name": "Pluralsight", "category": "learning", "url": "https://www.pluralsight.com",
+      "fit": 4, "verdict": "maybe", "scene": "S5",
+      "why": "Skills platform for engineers moving into a new role, which matches the call to action (raise your skills for the AI age).",
+      "angle": "A learning path for the skills S3 lists: integration, cloud, AI.",
+      "evidence": [{ "label": "Presenter's past employer (see /character)", "url": "https://www.pluralsight.com" }],
+      "program": "[CONFIRM] affiliate or sponsor deal. ⚠️ Past employer: disclose the link if used."
+    },
+    {
+      "id": "exponent", "name": "Exponent", "category": "learning", "url": "https://www.tryexponent.com",
+      "fit": 4, "verdict": "maybe", "scene": "S6",
+      "why": "Interview prep for tech roles. Viewers who want an FDE job need to pass customer-facing and system design interviews.",
+      "angle": "'If you want this job, here is how to practise the interview.'",
+      "evidence": [],
+      "program": "[CONFIRM] Exponent affiliate / creator programme and whether it covers FDE interviews."
+    },
+    {
+      "id": "brilliant", "name": "Brilliant", "category": "learning", "url": "https://brilliant.org",
+      "fit": 2, "verdict": "skip", "scene": "S6",
+      "why": "A frequent YouTube sponsor, but its maths and logic lessons are far from the FDE job.",
+      "angle": "Only as a generic 'keep learning' read.",
+      "evidence": [],
+      "program": "Well-known YouTube sponsor [CONFIRM]."
+    },
+    {
+      "id": "databricks", "name": "Databricks", "category": "data-ai", "url": "https://www.databricks.com",
+      "fit": 3, "verdict": "maybe", "scene": "S2",
+      "why": "The employer with the most open FDE roles (81 of 358 on 8 Dec 2026). Could sponsor as a hiring message rather than a product read.",
+      "angle": "'Companies like Databricks are hiring for this role right now' as a recruiting sponsorship.",
+      "evidence": [{ "label": "FourWeekMBA: 358 FDE roles, Databricks 81 (8 Dec 2026)", "url": "https://fourweekmba.com/ai-358-forward-deployed-engineer-jobs-are-open-databricks-has-81/" }, { "label": "Built In: companies hiring FDEs", "url": "https://builtin.com/articles/companies-hiring-forward-deployed-engineers" }],
+      "program": "[CONFIRM] Large companies rarely buy small-channel reads; an employer brand deal needs a contact."
+    },
+    {
+      "id": "notion", "name": "Notion", "category": "productivity", "url": "https://www.notion.com",
+      "fit": 2, "verdict": "skip", "scene": "S4",
+      "why": "Useful for customer discovery notes, but generic. Has sponsored creators.",
+      "angle": "The 'understand the customer' step of the loop as a shared notes page.",
+      "evidence": [{ "label": "Named as a past sponsor of developer creators", "url": "https://developereducators.com/for-companies/vibe-coding/" }],
+      "program": "[CONFIRM]"
+    },
+    {
+      "id": "linear", "name": "Linear", "category": "productivity", "url": "https://linear.app",
+      "fit": 3, "verdict": "maybe", "scene": "S4",
+      "why": "Tracks the small increments an FDE ships and feeds back to the product team ('human backpropagation').",
+      "angle": "Customer feedback becomes a tracked issue the product team actually sees.",
+      "evidence": [{ "label": "Named as a past sponsor of developer creators", "url": "https://developereducators.com/for-companies/vibe-coding/" }],
+      "program": "[CONFIRM]"
+    },
+    {
+      "id": "jetbrains", "name": "JetBrains", "category": "productivity", "url": "https://www.jetbrains.com",
+      "fit": 3, "verdict": "maybe", "scene": "S3",
+      "why": "IDEs with an AI assistant; runs a content creator programme for developer creators.",
+      "angle": "Working in a customer's Java or .NET estate with an AI assistant.",
+      "evidence": [{ "label": "JetBrains content creator programme (Jan 2026)", "url": "https://blog.jetbrains.com/blog/2026/01/27/content-creators-wins/" }],
+      "program": "Creator programme exists [CONFIRM] terms."
+    }
+  ]
+}
