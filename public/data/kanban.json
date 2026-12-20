@@ -675,6 +675,14 @@
       "owner": "erdem",
       "note": "On /sound: give your own score, then ✅ Select to use.",
       "prs": []
+    },
+    {
+      "id": "FDE74",
+      "title": "↗ Canvas boxes open in a new tab + ⬇️ PDF, PNG and SVG export",
+      "status": "done",
+      "owner": "claude",
+      "note": "On the /dependencies canvas: ↗ button, Ctrl/Cmd-click or middle-click opens the page; Export downloads PDF, PNG or SVG (all or view, dark or light).",
+      "prs": []
     }
   ]
 }

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.101 · ↗ Canvas boxes open their page in a new tab + ⬇️ PDF, PNG and SVG export (§5.4.1)
+
+- ↗ Every page box on the `/dependencies` canvas has an ↗ button that opens the page in a new tab. Ctrl/Cmd-click or middle-click on any box does the same (a pipeline box opens the first page it is shown on).
+- 🔗 The side panel links the page (or, for a pipeline box, every page it is shown on) with a new-tab link, plus an **↗ Open … in a new tab** button.
+- ⬇️ **Export** in the canvas header downloads the canvas as 📄 PDF, 🖼️ PNG or ✏️ SVG: everything shown or only what is on screen, 🌙 dark as on screen or ☀️ light for printing, with a title line (focus, degree, counts, date, app version). PNG and PDF are drawn at 2× for sharp text; the SVG stays editable.
+- 🧹 Removed a stray merge marker from this changelog.
+- 📌 Kanban: FDE74 done.
+
 ## 0.7.100 · 🎵 Sound & music page (§16.21)
 
 - 🎵 New page `/sound` in 🎥 Shoot & Previs, right after 🏷️ Lower thirds (Ⓞ optional). It lists 23 ideas: 8 music cues (calm pad, tension pad, 70 bpm pulse, a music dip, the brighter lift at the ask, an optional fal.ai bed) and 15 sound effects (whoosh, pop, click, low hit).
@@ -47,7 +55,6 @@
 - 🎯 Pick a focus (or double-click a box) and choose **1st / 2nd / 3rd** degree, both ways or one direction; rings show how far each box is.
 - 💬 Click any box or arrow to read it, jump through its relations and leave feedback; it lands on `/feedback` and shows as 💬 on the canvas.
 - 📌 Kanban: FDE61 done.
-=======
 
 ## 0.7.94 · 🏷️ Lower thirds page (§16.16)
 

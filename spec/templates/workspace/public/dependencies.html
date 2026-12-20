@@ -48,7 +48,7 @@
     #dc .box { flex: 1; display: grid; grid-template-rows: auto 1fr; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; min-width: 0; }
     #dc .hd { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: 13px; }
     #dc .hd b { font-size: 15px; margin-right: 6px; }
-    #dc .hd select, #dc .hd input[type=search] { width: auto; padding: 3px 8px; font-size: 13px; }
+    #dc .hd select, #dc .hd input[type=search] { width: auto; padding: 3px 8px; font-size: 13px; } #dcFocus { max-width: 200px; } #dcFind { max-width: 150px; }
     #dc .hd .btn { padding: 3px 10px; font-size: 13px; }
     #dc .hd .seg .btn.on { border-color: var(--brand); color: var(--brand); }
     #dc .body { display: grid; grid-template-columns: 1fr 340px; min-height: 0; }
@@ -72,6 +72,10 @@
     #dcSvg .e path.h { fill: none; stroke: transparent; stroke-width: 14; cursor: pointer; }
     #dcSvg .e:hover path.l, #dcSvg .e.sel path.l, #dcSvg .e.hl path.l { stroke: #38bdf8; stroke-width: 3; opacity: 1; }
     #dcSvg .e text { fill: #cbd5e1; font-size: 11px; paint-order: stroke; stroke: #0B1120; stroke-width: 4px; pointer-events: none; }
+    #dcSvg .n .go rect { fill: #1e293b; stroke: #38bdf8; stroke-width: 1; } #dcSvg .n .go text { fill: #38bdf8; font: 700 13px Inter, sans-serif; } #dcSvg .n .go:hover rect { fill: #38bdf8; } #dcSvg .n .go:hover text { fill: #0B1120; }
+    #dc .exp { position: relative; } #dc .exp summary { list-style: none; } #dc .exp summary::-webkit-details-marker { display: none; }
+    #dc .exp .menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 5; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: grid; gap: 8px; width: 250px; box-shadow: 0 10px 30px #0008; }
+    #dc .exp .menu .row { display: flex; gap: 6px; flex-wrap: wrap; } #dc .exp .menu select { width: 100%; }
     #dcSvg .fbn { fill: #f59e0b; font: 700 12px Inter, sans-serif; pointer-events: none; }
     #dc .side { border-left: 1px solid var(--line); padding: 12px; overflow-y: auto; font-size: 13px; display: grid; gap: 10px; align-content: start; }
     #dc .side h3 { margin: 0; font-size: 15px; }
@@ -82,7 +86,7 @@
     #dc .zoomui { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 4px; }
     #dc .zoomui .btn { padding: 4px 10px; }
     #dc .stage { position: relative; min-width: 0; min-height: 0; }
-    #dc .hint { position: absolute; left: 12px; bottom: 12px; font-size: 12px; color: var(--muted); background: #0B1120cc; padding: 4px 8px; border-radius: 8px; }
+    #dc .hint { position: absolute; left: 12px; bottom: 12px; right: 270px; font-size: 12px; color: var(--muted); background: #0B1120cc; padding: 4px 8px; border-radius: 8px; }
     @media (max-width: 900px) { #dc .body { grid-template-columns: 1fr; grid-template-rows: 1fr 40vh; } #dc .side { border-left: 0; border-top: 1px solid var(--line); } }
     @media print { #dc { display: none !important; } }
   </style>
@@ -135,13 +139,21 @@
         <input type="search" id="dcFind" placeholder="🔍 Find a box…" aria-label="Find a box">
         <span class="stat" id="dcCount"></span>
         <span style="flex:1"></span>
+        <details class="exp" id="dcExp"><summary class="btn" title="Download the canvas as PDF, PNG or SVG">⬇️ Export</summary>
+          <div class="menu">
+            <label class="stat">What to export<select id="dcExpScope"><option value="all">Everything shown (all boxes)</option><option value="view">Only what is on screen now</option></select></label>
+            <label class="stat">Colours<select id="dcExpTheme"><option value="dark">🌙 Dark (as on screen)</option><option value="light">☀️ Light (for printing)</option></select></label>
+            <div class="row"><button class="btn primary" type="button" data-exp="pdf">📄 PDF</button><button class="btn" type="button" data-exp="png">🖼️ PNG</button><button class="btn" type="button" data-exp="svg">✏️ SVG</button></div>
+            <span class="stat" id="dcExpMsg">PNG and PDF are drawn at 2× for sharp text. SVG stays editable.</span>
+          </div>
+        </details>
         <button class="btn" type="button" id="dcSide" title="Show or hide the side panel">◧ Panel</button>
         <button class="btn" type="button" id="dcClose" title="Close (Esc)">✕</button>
       </div>
       <div class="body" id="dcBody">
         <div class="stage">
           <svg id="dcSvg" aria-label="Dependency canvas"></svg>
-          <div class="hint">Drag to pan · scroll or pinch to zoom · drag a box to move it · click a box or arrow for details and feedback · double-click a box to focus on it</div>
+          <div class="hint">Drag to pan · scroll or pinch to zoom · drag a box to move it · click a box or arrow for details and feedback · double-click to focus · ↗ or Ctrl/Cmd-click opens the page in a new tab</div>
           <div class="zoomui"><button class="btn" type="button" id="dcIn" title="Zoom in (+)">＋</button><button class="btn" type="button" id="dcOut" title="Zoom out (−)">－</button><button class="btn" type="button" id="dcFit" title="Fit everything (0)">⤢ Fit</button><button class="btn" type="button" id="dcReset" title="Put moved boxes back">↺ Layout</button></div>
         </div>
         <aside class="side" id="dcPanel"></aside>
@@ -365,7 +377,7 @@
             <text class="s" x="${w / 2}" y="15" text-anchor="middle">«${esc(n.stereo)}»</text><text x="${w / 2}" y="32" text-anchor="middle" font-weight="700">${esc(short(n.label, 30))}</text>
             <text class="s" x="10" y="60" style="font-style:normal">${esc(ST[n.status] || n.status || '')}</text>${degTxt ? `<text class="deg" x="${w - 8}" y="60" text-anchor="end">${degTxt}</text>` : ''}${fbN ? `<text class="fbn" x="${w - 8}" y="74" text-anchor="end">💬${fbN}</text>` : ''}</g>`;
         return `<g class="${cls}" data-n="${esc(id)}" transform="translate(${p.x},${p.y})"><rect class="b" width="${w}" height="${h}"${hit ? ' style="stroke:#fde047;stroke-width:4"' : ''}></rect>
-            <text class="s" x="10" y="15">«page» ${esc(id)}</text><text x="10" y="34" font-weight="600">${esc(short(n.label, 22))}</text>${degTxt ? `<text class="deg" x="${w - 8}" y="15" text-anchor="end">${degTxt}</text>` : ''}${fbN ? `<text class="fbn" x="${w - 8}" y="34" text-anchor="end">💬${fbN}</text>` : ''}</g>`;
+            <text class="s" x="10" y="15">«page» ${esc(id)}</text><text x="10" y="34" font-weight="600">${esc(short(n.label, 22))}</text>${degTxt ? `<text class="deg" x="${w - 8}" y="15" text-anchor="end">${degTxt}</text>` : ''}${fbN ? `<text class="fbn" x="${w - 32}" y="38" text-anchor="end">💬${fbN}</text>` : ''}<g class="go" data-open="${esc(id)}"><title>Open ${esc(id)} in a new tab</title><rect x="${w - 26}" y="22" width="20" height="20" rx="5"></rect><text x="${w - 16}" y="37" text-anchor="middle">↗</text></g></g>`;
       }).join('');
       $('dcSvg').innerHTML = `<defs><pattern id="dcDots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1.1" fill="#1e293b"></circle></pattern>
           <marker id="dcArr" viewBox="0 0 12 12" refX="11" refY="6" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M1,1 L11,6 L1,11" fill="none" stroke="#94a3b8" stroke-width="1.6"></path></marker></defs>
@@ -399,12 +411,12 @@
       if (S.sel.type === 'node') {
         const n = G.nodes.get(S.sel.id); const r = n.raw || {};
         title = `${n.kind === 'page' ? '📄' : '📦'} ${n.label}`; section = nodeSec(n.id); quote = n.label;
-        sub = n.kind === 'pipe' ? `«${esc(n.stereo)}» · ${esc(ST[n.status] || n.status)}${r.stale && r.stale.length ? ' · stale: ' + esc(r.stale.join(', ')) : ''}<br><code>${esc(r.file || '')}</code><br>${esc(r.update || '')}` : `«page» <a href="${esc(n.id)}">${esc(n.id)}</a>${n.group ? ' · ' + esc(n.group) : ''}${(window.DUET_HELP || {})[n.id.slice(1) || 'index'] ? `<br>Needs: ${esc(window.DUET_HELP[n.id.slice(1) || 'index'].needs)}` : ''}`;
+        sub = n.kind === 'pipe' ? `«${esc(n.stereo)}» · ${esc(ST[n.status] || n.status)}${r.stale && r.stale.length ? ' · stale: ' + esc(r.stale.join(', ')) : ''}<br><code>${esc(r.file || '')}</code><br>${esc(r.update || '')}${(r.pages || []).length ? `<br>Shown on: ${r.pages.map((pg) => `<a href="${esc(pg)}" target="_blank" rel="noopener" title="Open in a new tab">${esc(pg)} ↗</a>`).join(' ')}` : ''}` : `«page» <a href="${esc(n.id)}" target="_blank" rel="noopener" title="Open in a new tab">${esc(n.id)} ↗</a>${n.group ? ' · ' + esc(n.group) : ''}${(window.DUET_HELP || {})[n.id.slice(1) || 'index'] ? `<br>Needs: ${esc(window.DUET_HELP[n.id.slice(1) || 'index'].needs)}` : ''}`;
         // relations from this node, by degree, both ways, independent of the current focus
         const deg = new Map([[n.id, 0]]); let fr = [n.id];
         const es = G.edges.filter((e) => S.pages || e.kind === 'dep');
         for (let d = 1; d <= 3; d++) { const nx = []; for (const id of fr) for (const e of es) { const o = e.from === id ? e.to : e.to === id ? e.from : null; if (o && !deg.has(o)) { deg.set(o, d); nx.push(o); } } fr = nx; }
-        rel = [1, 2, 3].map((d) => { const ids = [...deg].filter(([, v]) => v === d).map(([id]) => id); return ids.length ? `<div><b>${d}${['', 'st', 'nd', 'rd'][d]} degree</b> <span class="stat">(${ids.length})</span><div class="rel">${ids.map((id) => `<button type="button" class="d${d}" data-go="${esc(id)}" title="Select ${esc(id)}">${esc(short(G.nodes.get(id).label, 26))}</button>`).join('')}</div></div>` : ''; }).join('') + `<div class="toolbar" style="margin:0"><button class="btn" type="button" data-focus="${esc(n.id)}">◎ Focus here</button></div>`;
+        rel = [1, 2, 3].map((d) => { const ids = [...deg].filter(([, v]) => v === d).map(([id]) => id); return ids.length ? `<div><b>${d}${['', 'st', 'nd', 'rd'][d]} degree</b> <span class="stat">(${ids.length})</span><div class="rel">${ids.map((id) => `<button type="button" class="d${d}" data-go="${esc(id)}" title="Select ${esc(id)}">${esc(short(G.nodes.get(id).label, 26))}</button>`).join('')}</div></div>` : ''; }).join('') + `<div class="toolbar" style="margin:0;gap:6px"><button class="btn" type="button" data-focus="${esc(n.id)}">◎ Focus here</button>${pageOf(n.id) ? `<a class="btn" href="${esc(pageOf(n.id))}" target="_blank" rel="noopener">↗ Open ${esc(pageOf(n.id))} in a new tab</a>` : ''}</div>`;
       } else {
         const e = G.edges.find((x) => x.from === S.sel.from && x.to === S.sel.to);
         const a = G.nodes.get(e.from), b = G.nodes.get(e.to);
@@ -435,6 +447,74 @@
       $('dcFocus').value = S.focus;
     }
 
+    // A box's page: a page box is its own page; a pipeline box opens the first page it is shown on.
+    function pageOf(id) { const n = G.nodes.get(id); if (!n) return ''; if (n.kind === 'page') return n.id; return ((n.raw || {}).pages || []).map(pageKey).find(Boolean) || ''; }
+    function openPage(id) { const href = pageOf(id) || (String(id).startsWith('/') ? id : ''); if (href) window.open(href, '_blank', 'noopener'); }
+
+    // Export (spec §5.4.1): one standalone SVG of the canvas (styles inlined), then PNG through a canvas and PDF as that PNG in a one-page PDF.
+    const LIGHT = `svg.dcx{background:#ffffff}.dcx .n rect.b{fill:#ffffff;stroke:#94a3b8}.dcx .n.page rect.b{fill:#f1f5f9}.dcx .n text{fill:#0f172a}.dcx .n text.s{fill:#475569}.dcx .e path.l{stroke:#64748b}.dcx .e text{fill:#1e293b;stroke:#ffffff}.dcx .n.ok rect.b{stroke:#16a34a}.dcx .n.stale rect.b,.dcx .n.missing rect.b{stroke:#dc2626}.dcx .n.waiting rect.b,.dcx .n.blocked rect.b{stroke:#d97706}.dcx .e.ok path.l{stroke:#16a34a}.dcx .e.bad path.l{stroke:#dc2626}.dcx .e.wait path.l{stroke:#d97706}.dcx .hdr{fill:#0f172a}.dcx .sub{fill:#475569}.dcx .n .go rect{fill:#e0f2fe;stroke:#0284c7}.dcx .n .go text{fill:#0284c7}.dcx .n.focus rect.b{stroke:#0284c7;stroke-width:3}.dcx .n.sel rect.b{stroke:#c026d3;stroke-width:3}`;
+    function canvasCss() {
+      let css = '';
+      for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules; } catch { continue; } for (const r of rules) if (r.selectorText && r.selectorText.includes('#dcSvg')) css += r.cssText.replaceAll('#dcSvg', '.dcx') + '\n'; }
+      return css + `svg.dcx{font-family:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;background:#0B1120}.dcx .hdr{fill:#e5e7eb;font:800 22px Inter,system-ui,sans-serif}.dcx .sub{fill:#94a3b8;font:400 13px Inter,system-ui,sans-serif}.dcx .e:hover path.l{stroke-width:1.6}.dcx .go{display:none}`;
+    }
+    function exportSvg(scope, theme) {
+      const vp = $('dcVp'); if (!vp) return null;
+      let x0, y0, w, h;
+      if (scope === 'view') { const r = $('dcSvg').getBoundingClientRect(); x0 = -S.tx / S.k; y0 = -S.ty / S.k; w = r.width / S.k; h = r.height / S.k; }
+      else { const bg = vp.querySelector('[data-bg]'), nx = bg && bg.nextSibling; if (bg) bg.remove(); const bb = vp.getBBox(); if (bg) vp.insertBefore(bg, nx); const pad = 40; x0 = bb.x - pad; y0 = bb.y - pad; w = bb.width + pad * 2; h = bb.height + pad * 2; }
+      const head = 70, ver = (document.querySelector('meta[name="app-version"]') || {}).content || '';
+      const fl = S.focus ? `Focus ${(G.nodes.get(S.focus) || {}).label || S.focus} · up to ${S.depth}${['', 'st', 'nd', 'rd'][S.depth]} degree · ${({ both: 'both ways', down: 'what it feeds', up: 'what it needs' })[S.dir]}` : 'All boxes, no focus';
+      const body = [...vp.children].filter((c) => !c.hasAttribute('data-bg')).map((c) => c.outerHTML).join('');
+      const defs = $('dcSvg').querySelector('defs').outerHTML;
+      const W2 = Math.ceil(w), H2 = Math.ceil(h + head);
+      return { w: W2, h: H2, text: `<svg xmlns="http://www.w3.org/2000/svg" class="dcx" width="${W2}" height="${H2}" viewBox="0 0 ${W2} ${H2}"><style>${canvasCss()}${theme === 'light' ? LIGHT : ''}</style>${defs}<rect width="100%" height="100%" fill="${theme === 'light' ? '#ffffff' : '#0B1120'}"></rect><text class="hdr" x="20" y="34">🕸️ Script dependencies</text><text class="sub" x="20" y="56">${esc(fl)} · ${esc($('dcCount').textContent)} · ${new Date().toLocaleString()}${ver ? ' · App v' + esc(ver) : ''}</text><g transform="translate(${-x0},${head - y0})">${body}</g></svg>` };
+    }
+    function fileBase() { const f = S.focus ? '-' + S.focus.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') : ''; return `dependencies${f}-${new Date().toISOString().slice(0, 10)}`; }
+    function download(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+    function rasterize(svg, type) {
+      return new Promise((res, rej) => {
+        const scale = Math.max(0.5, Math.min(2, 8000 / Math.max(svg.w, svg.h)));
+        const img = new Image(); const url = URL.createObjectURL(new Blob([svg.text], { type: 'image/svg+xml' }));
+        img.onload = () => { const c = document.createElement('canvas'); c.width = Math.round(svg.w * scale); c.height = Math.round(svg.h * scale); const x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); c.toBlob((b) => (b ? res({ blob: b, w: c.width, h: c.height }) : rej(new Error('canvas'))), type, 0.92); };
+        img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('svg image')); };
+        img.src = url;
+      });
+    }
+    // One-page PDF holding the JPEG (DCTDecode), page sized to the drawing, longest side 1190 pt (A3).
+    async function pdfFromJpeg(j) {
+      const bytes = new Uint8Array(await j.blob.arrayBuffer());
+      const f = 1190 / Math.max(j.w, j.h), pw = +(j.w * f).toFixed(2), ph = +(j.h * f).toFixed(2);
+      const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+      const put = (x) => { const b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; };
+      const obj = (n, body) => { offs[n] = len; put(`${n} 0 obj\n`); body(); put('\nendobj\n'); };
+      const content = `q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;
+      put('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+      obj(1, () => put('<< /Type /Catalog /Pages 2 0 R >>'));
+      obj(2, () => put('<< /Type /Pages /Kids [3 0 R] /Count 1 >>'));
+      obj(3, () => put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`));
+      obj(4, () => { put(`<< /Type /XObject /Subtype /Image /Width ${j.w} /Height ${j.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bytes.length} >>\nstream\n`); put(bytes); put('\nendstream'); });
+      obj(5, () => put(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`));
+      obj(6, () => put(`<< /Title (Script dependencies) /Producer (FDE workspace) >>`));
+      const xref = len;
+      put(`xref\n0 7\n0000000000 65535 f \n${offs.slice(1).map((o) => String(o).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size 7 /Root 1 0 R /Info 6 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+      return new Blob(parts, { type: 'application/pdf' });
+    }
+    async function doExport(kind) {
+      const msg = $('dcExpMsg'); msg.textContent = 'Preparing…';
+      try {
+        const svg = exportSvg($('dcExpScope').value, $('dcExpTheme').value); if (!svg) throw new Error('nothing drawn');
+        const base = fileBase();
+        if (kind === 'svg') download(new Blob([svg.text], { type: 'image/svg+xml' }), base + '.svg');
+        else if (kind === 'png') download((await rasterize(svg, 'image/png')).blob, base + '.png');
+        else download(await pdfFromJpeg(await rasterize(svg, 'image/jpeg')), base + '.pdf');
+        msg.textContent = `✅ Saved ${base}.${kind} (${svg.w}×${svg.h})`;
+      } catch (e) { msg.textContent = '❌ Export failed: ' + e.message; }
+    }
+    document.addEventListener('pointerdown', (ev) => { if ($('dcExp').open && !ev.target.closest('#dcExp')) $('dcExp').open = false; });
+    $('dcExp').addEventListener('click', (ev) => { const b = ev.target.closest('[data-exp]'); if (b) doExport(b.dataset.exp); });
+    window.DepCanvasExport = { svg: (scope, theme) => exportSvg(scope || 'all', theme || 'dark'), run: doExport };
+
     // Pointer: pan on the background, drag boxes, click to select, double-click to focus.
     let drag = null;
     let lastClick = { id: null, t: 0 };
@@ -444,9 +524,11 @@
       pointers.set(ev.pointerId, svgPt(ev));
       $('dcSvg').setPointerCapture(ev.pointerId);
       if (pointers.size === 2) { const [p1, p2] = [...pointers.values()]; drag = { pinch: true, d: Math.hypot(p1.x - p2.x, p1.y - p2.y), k: S.k }; return; }
-      const nEl = ev.target.closest('[data-n]'), eEl = ev.target.closest('[data-e]');
+      const nEl = ev.target.closest('[data-n]'), eEl = ev.target.closest('[data-e]'), oEl = ev.target.closest('[data-open]');
       const p = svgPt(ev);
-      if (nEl) { const id = nEl.dataset.n; const q = pos.get(id); drag = { node: id, sx: p.x, sy: p.y, ox: q.x, oy: q.y, moved: false }; return; }
+      // middle-click on a box opens its page straight away, like a link
+      if (nEl && ev.button === 1) { ev.preventDefault(); pointers.delete(ev.pointerId); openPage(nEl.dataset.n); return; }
+      if (nEl) { const id = nEl.dataset.n; const q = pos.get(id); drag = { node: id, sx: p.x, sy: p.y, ox: q.x, oy: q.y, moved: false, open: oEl ? oEl.dataset.open : (ev.ctrlKey || ev.metaKey) ? id : null }; return; }
       drag = { pan: true, sx: p.x, sy: p.y, tx: S.tx, ty: S.ty, moved: false, edge: eEl ? Number(eEl.dataset.e) : null };
       $('dcSvg').classList.add('panning');
     });
@@ -466,6 +548,7 @@
       if (!d || d.pinch) return;
       if (d.node && d.redraw) { draw(); return; }
       if (d.moved) return;
+      if (d.open) { openPage(d.open); return; }
       // our own double-click: the first click redraws the canvas, so the browser's dblclick would miss the new box
       const now = Date.now();
       if (d.node && lastClick.id === d.node && now - lastClick.t < 400) { lastClick = { id: null, t: 0 }; setFocus(d.node); S.sel = { type: 'node', id: d.node }; draw(); panel(); return; }
@@ -475,6 +558,7 @@
       else S.sel = null;
       draw(); panel();
     };
+    $('dcSvg').addEventListener('auxclick', (ev) => { if (ev.button === 1) ev.preventDefault(); });
     $('dcSvg').addEventListener('pointerup', endDrag);
     $('dcSvg').addEventListener('pointercancel', endDrag);
     $('dcSvg').addEventListener('wheel', (ev) => { ev.preventDefault(); const p = svgPt(ev); if (ev.ctrlKey || !ev.shiftKey) zoomAt(Math.exp(-ev.deltaY * (ev.ctrlKey ? 0.01 : 0.0015)), p.x, p.y); else { S.tx -= ev.deltaY; setVp(); } }, { passive: false });
