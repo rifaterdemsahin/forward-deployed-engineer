@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🎵 Sound &amp; music · Forward Deployed Engineer video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 0 0 14px; }
+    .tile { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+    .tile .n { font-size: 26px; font-weight: 800; line-height: 1.1; }
+    .tile .l { font-size: 12px; color: var(--muted); }
+    .rules { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 6px 14px; font-size: 13.5px; }
+    .lib { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; }
+    .snd { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 13px; }
+    .snd b { font-size: 14px; } .snd .src { color: var(--muted); font-size: 12px; }
+    .scene { border-top: 1px solid var(--line); padding: 10px 0; } .scene:first-child { border-top: 0; }
+    .scene h3 { margin: 0 0 6px; font-size: 15px; }
+    .it { display: grid; grid-template-columns: 54px 1fr; gap: 12px; padding: 8px; border-radius: 10px; margin: 6px 0; border-left: 4px solid var(--line); }
+    .it.use { border-left-color: var(--ok); } .it.maybe { border-left-color: var(--brand); } .it.skip { border-left-color: var(--bad); opacity: .8; }
+    .it.sel { background: color-mix(in srgb, var(--ok) 8%, transparent); }
+    .playb { width: 50px; height: 50px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); color: var(--text); font-size: 20px; cursor: pointer; }
+    .playb.on { background: var(--brand); color: #111; }
+    .it .cue { color: var(--muted); font-style: italic; font-size: 13px; }
+    .it .cue b { color: var(--text); font-style: normal; background: color-mix(in srgb, var(--brand) 22%, transparent); border-radius: 4px; padding: 0 2px; }
+    .it .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 5px 0; font-size: 13px; }
+    .it input[type=text] { flex: 1; min-width: 200px; }
+    .it .why { font-size: 12.5px; color: var(--muted); }
+    .sref { font-size: 12px; font-weight: 700; text-decoration: none; border: 1px solid var(--line); border-radius: 999px; padding: 0 7px; }
+    .kindp { font-size: 11.5px; font-weight: 800; border-radius: 999px; padding: 0 8px; border: 1px solid var(--line); }
+    .pick { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 999px; padding: 3px 12px; font: inherit; font-size: 12.5px; cursor: pointer; }
+    .pick.on { background: var(--ok); border-color: var(--ok); color: #111; font-weight: 800; }
+    .stars { letter-spacing: 1px; color: var(--brand); font-size: 14px; white-space: nowrap; }
+    .mine button { border: 0; background: none; padding: 0 1px; font-size: 16px; cursor: pointer; color: var(--muted); }
+    .mine button.on { color: var(--brand); }
+    .vd { font-size: 12px; font-weight: 700; }
+    .bad { color: #f87171; font-size: 12.5px; }
+    .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+    .seg button { border: 0; background: none; color: var(--text); padding: 3px 12px; font: inherit; font-size: 12.5px; cursor: pointer; }
+    .seg button.on { background: var(--brand); color: #111; font-weight: 800; }
+  </style>
+</head>
+<body data-page="sound">
+  <div id="nav"></div>
+  <main>
+    <h1>🎵 Sound &amp; music</h1>
+    <p class="lead">The music beds and sound effects this video could use. Each one is tied to its line in the latest <a href="/script">/script</a> (📜) and lands on its cue words. The AI gives each a <b>fit score</b> (⭐ 1–5) for that line; press ▶ to hear it, give your own score, and mark it ✅ <b>Select to use</b>. Only what you select goes to the mix (<code>/api/selected</code>).</p>
+
+    <div class="tiles" id="tiles"></div>
+
+    <section class="card" data-fb-section="📏 Sound rules">
+      <h2>📏 Rules</h2>
+      <ul class="rules" id="rules"></ul>
+    </section>
+
+    <section class="card" data-fb-section="🎚️ Sound library">
+      <h2>🎚️ The sounds</h2>
+      <p class="stat">All of them are made by <code>tools/render/mix-audio.mjs</code> with ffmpeg (royalty-free, no files to license). ▶ plays a Web Audio copy of the same recipe, so it sounds close to the render, not identical.</p>
+      <div class="lib" id="lib"></div>
+    </section>
+
+    <section class="card" data-fb-section="🎵 Sound per script line">
+      <div class="toolbar" style="flex-wrap:wrap;gap:10px">
+        <h2 style="margin:0">🎵 Sound per script line</h2>
+        <span style="flex:1"></span>
+        <span class="seg" id="fK"><button type="button" data-k="all" class="on">All</button><button type="button" data-k="music">🎼 Music</button><button type="button" data-k="sfx">🔊 Effects</button></span>
+        <label class="stat">Fit <select id="fFit"><option value="0">any</option><option value="4">⭐ 4+</option><option value="5">⭐ 5</option></select></label>
+        <label class="stat"><input type="checkbox" id="onlySel"> ✅ Only selected</label>
+        <button class="btn" type="button" id="copyMd">📋 Copy as markdown</button>
+        <span id="status" class="status"></span>
+      </div>
+      <p class="stat">In script order. The AI's fit score and verdict (✅ use · 🤔 maybe · ⛔ skip) are only a suggestion; your score and ✅ Select to use decide.</p>
+      <div id="list"><p class="stat">Loading…</p></div>
+    </section>
+  </main>
+  <footer>Seed in <code>public/data/sound.json</code> (rules, sounds, items with scene + cue + fit); your picks, scores and notes in <code>/api/layouts?kind=sound</code>; the selected list in <code>/api/selected</code> (<code>sound</code>). The render mix is <code>tools/render/mix-audio.mjs</code>. Spec §16.21.</footer>
+
+  <script src="/assets/save-status.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const V = { use: '✅ use', maybe: '🤔 maybe', skip: '⛔ skip' };
+    const stars = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
+    let D = { rules: [], sounds: [], items: [] }, scenes = [];
+    let picks = { selected: {}, scores: {}, notes: {} };
+    let kindF = 'all';
+
+    const snd = (id) => D.sounds.find((s) => s.id === id) || { id, name: id, emoji: '🔈' };
+    const voOf = (id) => String((scenes.find((s) => s.id === id) || {}).vo || '');
+    const cuePos = (it) => voOf(it.scene).toLowerCase().indexOf(String(it.cue).toLowerCase());
+    const order = () => { const ids = scenes.map((s) => s.id); return D.items.slice().sort((a, b) => (ids.indexOf(a.scene) - ids.indexOf(b.scene)) || (cuePos(a) - cuePos(b))); };
+    const sentenceOf = (it) => ((voOf(it.scene).match(/[^.!?]+[.!?]*/g) || []).find((t) => t.toLowerCase().includes(String(it.cue).toLowerCase())) || '').trim();
+    const isSel = (it) => !!picks.selected[it.id];
+    const score = (it) => picks.scores[it.id] || it.fit;
+
+    // ---------- Web Audio previews (same recipes as mix-audio.mjs) ----------
+    let ctx = null, playing = null;
+    const A = () => (ctx = ctx || new (window.AudioContext || window.webkitAudioContext)());
+    function stopAll() { if (playing) { playing.stop(); playing = null; } document.querySelectorAll('.playb.on').forEach((b) => { b.classList.remove('on'); b.textContent = '▶'; }); }
+    function noiseBuf(c, sec) { const b = c.createBuffer(1, c.sampleRate * sec, c.sampleRate); const d = b.getChannelData(0); let l = 0; for (let i = 0; i < d.length; i++) { l = 0.97 * l + 0.03 * (Math.random() * 2 - 1); d[i] = l * 3; } return b; }
+    const CH = { Am: [220, 261.63, 329.63], F: [174.61, 220, 261.63], C: [130.81, 164.81, 196], G: [196, 246.94, 293.66], E: [164.81, 207.65, 246.94] };
+    function pad(c, out, t0, chords, secEach, mult, bright) {
+      const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = bright ? 2400 : 900; lp.connect(out);
+      chords.forEach((name, i) => CH[name].forEach((f) => {
+        const o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.value = f * mult;
+        const s = t0 + i * secEach; g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(0.06, s + 0.6); g.gain.setValueAtTime(0.06, s + secEach - 0.4); g.gain.linearRampToValueAtTime(0, s + secEach);
+        o.connect(g); g.connect(lp); o.start(s); o.stop(s + secEach + 0.05);
+      }));
+      return t0 + chords.length * secEach;
+    }
+    function pulse(c, out, t0, sec, bpm) {
+      for (let t = 0; t < sec; t += 60 / bpm) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 880; o.type = 'sine'; g.gain.setValueAtTime(0.05, t0 + t); g.gain.exponentialRampToValueAtTime(0.0005, t0 + t + 0.25); o.connect(g); g.connect(out); o.start(t0 + t); o.stop(t0 + t + 0.3); }
+    }
+    const RECIPES = {
+      'pad-calm': (c, o, t) => pad(c, o, t, ['Am', 'F', 'C', 'G'], 2, 1, false),
+      'pad-tension': (c, o, t) => { const e = pad(c, o, t, ['Am', 'E', 'Am', 'E'], 1.5, 1, false); pulse(c, o, t, 6, 120); return e; },
+      'pulse-build': (c, o, t) => { const e = pad(c, o, t, ['Am', 'F', 'C', 'G'], 2, 1, false); pulse(c, o, t, 8, 70); return e; },
+      'pad-lift': (c, o, t) => pad(c, o, t, ['F', 'G', 'C', 'C'], 2, 2, true),
+      'music-dip': (c, o, t) => { const e = pad(c, o, t, ['Am', 'F'], 1.5, 1, false); return pad(c, o, e + 2, ['C', 'G'], 1.5, 1, false); },
+      'rhodes-bed': (c, o, t) => { const e = pad(c, o, t, ['Am', 'F', 'C', 'G'], 2.5, 2, true); pulse(c, o, t, 10, 96); return e; },
+      whoosh: (c, o, t) => { const s = c.createBufferSource(); s.buffer = noiseBuf(c, 0.6); const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.8; bp.frequency.setValueAtTime(400, t); bp.frequency.exponentialRampToValueAtTime(2600, t + 0.5); const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.5, t + 0.2); g.gain.linearRampToValueAtTime(0, t + 0.55); s.connect(bp); bp.connect(g); g.connect(o); s.start(t); s.stop(t + 0.6); return t + 0.6; },
+      pop: (c, o, t) => { const s = c.createOscillator(), g = c.createGain(); s.frequency.setValueAtTime(1120, t); s.frequency.exponentialRampToValueAtTime(420, t + 0.12); g.gain.setValueAtTime(0.4, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3); s.connect(g); g.connect(o); s.start(t); s.stop(t + 0.3); return t + 0.3; },
+      click: (c, o, t) => { const s = c.createOscillator(), g = c.createGain(); s.frequency.value = 1900; g.gain.setValueAtTime(0.3, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.08); s.connect(g); g.connect(o); s.start(t); s.stop(t + 0.09); return t + 0.1; },
+      hit: (c, o, t) => { [70, 60].forEach((f) => { const s = c.createOscillator(), g = c.createGain(); s.frequency.setValueAtTime(f * 1.6, t); s.frequency.exponentialRampToValueAtTime(f * 0.6, t + 1.2); g.gain.setValueAtTime(0.6, t); g.gain.exponentialRampToValueAtTime(0.001, t + 1.4); s.connect(g); g.connect(o); s.start(t); s.stop(t + 1.4); }); return t + 1.4; },
+    };
+    function preview(id, btn) {
+      const wasOn = btn && btn.classList.contains('on'); stopAll(); if (wasOn) return;
+      const c = A(); c.resume(); const out = c.createGain(); out.gain.value = 0.9; out.connect(c.destination);
+      const t0 = c.currentTime + 0.05; const end = (RECIPES[id] || RECIPES.click)(c, out, t0);
+      if (btn) { btn.classList.add('on'); btn.textContent = '■'; }
+      const timer = setTimeout(stopAll, (end - t0) * 1000 + 200);
+      playing = { stop: () => { clearTimeout(timer); out.gain.setTargetAtTime(0, c.currentTime, 0.05); setTimeout(() => out.disconnect(), 300); } };
+    }
+
+    // ---------- save (server only, spec §16.11) ----------
+    const pill = SaveStatus.pill($('status'));
+    let saveTimer = null;
+    function save() {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
+        const saved = await SaveStatus.quiet({
+          save: () => fetch('/api/layouts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ kind: 'sound', data: picks }) }),
+          verify: async (s) => (await (await fetch('/api/layouts?kind=sound')).json()).updatedAt === s.updatedAt,
+        });
+        if (saved) pill.saved(`sound · ${D.items.filter(isSel).length} selected`); else pill.failed();
+      }, 500);
+    }
+
+    function paintTiles() {
+      const items = D.items; const missing = items.filter((it) => cuePos(it) < 0).length;
+      const avg = items.length ? (items.reduce((a, it) => a + it.fit, 0) / items.length).toFixed(1) : '0';
+      const covered = new Set(items.filter(isSel).map((it) => it.scene)).size;
+      $('tiles').innerHTML = [
+        [items.filter((x) => x.kind === 'music').length, '🎼 music ideas'],
+        [items.filter((x) => x.kind === 'sfx').length, '🔊 sound effect ideas'],
+        [`⭐ ${avg}`, 'average AI fit score'],
+        [items.filter(isSel).length, `✅ selected by you · ${covered}/${scenes.length || '?'} scenes`],
+        [missing, missing ? '⚠️ cues not in the script' : '📜 cues all in the script'],
+      ].map(([n, l]) => `<div class="tile"><div class="n">${n}</div><div class="l">${l}</div></div>`).join('');
+    }
+
+    function paintLib() {
+      const used = (id) => D.items.filter((it) => it.sound === id);
+      $('lib').innerHTML = D.sounds.map((s) => `<div class="snd"><div class="row" style="display:flex;gap:8px;align-items:center"><button type="button" class="playb" style="width:34px;height:34px;font-size:14px" data-snd="${esc(s.id)}">▶</button><b>${esc(s.emoji)} ${esc(s.name)}</b></div>
+        <div>${esc(s.desc)}</div><div class="src">${s.kind === 'music' ? '🎼 music' : '🔊 effect'} · ${esc(s.source)} · on ${used(s.id).length} line(s), ${used(s.id).filter(isSel).length} selected</div></div>`).join('');
+    }
+
+    function paintList() {
+      const fit = +$('fFit').value; const only = $('onlySel').checked;
+      const items = order().filter((it) => (kindF === 'all' || it.kind === kindF) && it.fit >= fit && (!only || isSel(it)));
+      if (!items.length) { $('list').innerHTML = '<p class="stat">Nothing matches the filter.</p>'; return; }
+      const groups = [];
+      items.forEach((it) => { let g = groups.find((x) => x.id === it.scene); if (!g) groups.push(g = { id: it.scene, items: [] }); g.items.push(it); });
+      $('list').innerHTML = groups.map((g) => {
+        const sc = scenes.find((s) => s.id === g.id) || {};
+        return `<div class="scene" id="scene-${esc(g.id)}"><h3><a href="/script#scene-${esc(g.id)}">📜 ${esc(g.id)}</a> · ${esc(sc.name || '')} <span class="stat">${esc(sc.time || '')}</span></h3>${g.items.map(row).join('')}</div>`;
+      }).join('');
+    }
+
+    function row(it) {
+      const s = snd(it.sound); const sent = sentenceOf(it); const mine = picks.scores[it.id] || 0;
+      const cue = sent ? esc(sent).replace(new RegExp(esc(it.cue).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), (m) => `<b>${m}</b>`) : '';
+      return `<div class="it ${esc(it.verdict)}${isSel(it) ? ' sel' : ''}" id="snd-${esc(it.id)}" data-id="${esc(it.id)}">
+        <div><button type="button" class="playb" data-snd="${esc(it.sound)}" title="Hear ${esc(s.name)}">▶</button></div>
+        <div>
+          <div class="row"><span class="kindp">${it.kind === 'music' ? '🎼 music' : '🔊 effect'}</span> <b>${esc(s.emoji)} ${esc(s.name)}</b>
+            <span class="stars" title="AI fit score for this line">AI ${stars(it.fit)}</span> <span class="vd">${V[it.verdict] || ''}</span>
+            <button type="button" class="pick${isSel(it) ? ' on' : ''}" data-act="sel">${isSel(it) ? '✅ Selected to use' : '☐ Select to use'}</button></div>
+          <div><a class="sref" href="/script#scene-${esc(it.scene)}">📜 ${esc(it.scene)}</a> ${sent ? `<span class="cue">“${cue}”</span>` : `<span class="bad">⚠️ The cue “${esc(it.cue)}” is not in the latest script. Change the cue in <code>sound.json</code> or drop this sound.</span>`}</div>
+          <div class="why">💡 ${esc(it.why)}</div>
+          <div class="row"><span class="mine" title="Your fit score">You ${[1, 2, 3, 4, 5].map((n) => `<button type="button" data-score="${n}" class="${n <= mine ? 'on' : ''}" aria-label="${n} stars">${n <= mine ? '★' : '☆'}</button>`).join('')}</span>
+            <input type="text" data-note value="${esc(picks.notes[it.id] || '')}" maxlength="400" placeholder="Your note (e.g. softer, later, swap for a pop)" aria-label="Note"></div>
+        </div>
+      </div>`;
+    }
+
+    const paintAll = () => { paintTiles(); paintLib(); paintList(); };
+
+    document.addEventListener('click', (e) => {
+      const pb = e.target.closest('.playb'); if (pb) { preview(pb.dataset.snd, pb); return; }
+      const card = e.target.closest('.it'); if (!card) return; const id = card.dataset.id;
+      const sc = e.target.closest('[data-score]');
+      if (sc) { const n = +sc.dataset.score; if (picks.scores[id] === n) delete picks.scores[id]; else picks.scores[id] = n; paintAll(); save(); return; }
+      if (e.target.closest('[data-act="sel"]')) {
+        if (picks.selected[id]) delete picks.selected[id]; else picks.selected[id] = true;
+        paintAll(); save(); document.getElementById(`snd-${id}`)?.scrollIntoView({ block: 'nearest' });
+      }
+    });
+    $('list').addEventListener('input', (e) => {
+      if (!e.target.hasAttribute('data-note')) return; const id = e.target.closest('.it').dataset.id;
+      const v = e.target.value.trim(); if (v) picks.notes[id] = e.target.value; else delete picks.notes[id]; save();
+    });
+    $('fK').addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (!b) return; kindF = b.dataset.k; $('fK').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b)); paintList(); });
+    $('fFit').addEventListener('change', paintList);
+    $('onlySel').addEventListener('change', paintList);
+    $('copyMd').addEventListener('click', async () => {
+      const lines = ['# 🎵 Sound & music', '', '| ✅ | Scene | Cue | Kind | Sound | AI fit | Your score | Note |', '|---|---|---|---|---|---|---|---|'];
+      order().forEach((it) => lines.push(`| ${isSel(it) ? '✅' : ''} | ${it.scene} | ${it.cue} | ${it.kind} | ${snd(it.sound).name} | ${it.fit}/5 | ${picks.scores[it.id] ? picks.scores[it.id] + '/5' : ''} | ${String(picks.notes[it.id] || '').replace(/\|/g, '/')} |`));
+      await navigator.clipboard.writeText(lines.join('\n') + '\n');
+      $('copyMd').textContent = '✅ Copied'; setTimeout(() => { $('copyMd').textContent = '📋 Copy as markdown'; }, 1500);
+    });
+
+    (async function init() {
+      const [d, p, s] = await Promise.all([
+        fetch('/data/sound.json?v={{APP_VERSION}}').then((r) => r.json()).catch(() => null),
+        fetch('/api/layouts?kind=sound').then((r) => r.json()).catch(() => null),
+        fetch('/api/scripts?doc=ours').then((r) => r.json()).catch(() => null),
+      ]);
+      if (!d) { $('list').innerHTML = '<p class="bad">⚠️ Could not load /data/sound.json.</p>'; return; }
+      D = { rules: [], sounds: [], items: [], ...d };
+      const x = p && p.data;
+      if (x) picks = { selected: { ...(x.selected || {}) }, scores: { ...(x.scores || {}) }, notes: { ...(x.notes || {}) } };
+      const v = s && s.versions && s.versions[s.versions.length - 1];
+      scenes = (v && v.scenes) || [];
+      $('rules').innerHTML = D.rules.map((r) => `<li>${esc(r.emoji)} ${esc(r.text)}</li>`).join('');
+      paintAll();
+      if (location.hash) document.querySelector(location.hash)?.scrollIntoView({ block: 'start' });
+    })();
+  </script>
+</body>
+</html>

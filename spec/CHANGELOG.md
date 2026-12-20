@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.100 · 🎵 Sound & music page (§16.21)
+
+- 🎵 New page `/sound` in 🎥 Shoot & Previs, right after 🏷️ Lower thirds (Ⓞ optional). It lists 23 ideas: 8 music cues (calm pad, tension pad, 70 bpm pulse, a music dip, the brighter lift at the ask, an optional fal.ai bed) and 15 sound effects (whoosh, pop, click, low hit).
+- ⭐ Each idea has the AI's fit score (1–5) for its line, a verdict and why. You can give your own score, add a note and mark it ✅ Select to use.
+- 📜 Each one links to its scene on `/script` and shows its sentence in the latest script with the cue highlighted; it turns red if the cue is no longer there.
+- ▶ Every sound plays in the browser, built the same way as the render mix (`mix-audio.mjs`). Selected sounds, with your score and note, are listed in `/api/selected`.
+- 📌 Kanban: FDE71 done, FDE73 (pick the sounds) for the creator, FDE72 (make the mix read your picks).
+
 ## 0.7.99 · 🧑‍💼 Character and ✈️ Core message pages in Plan & Script (§16.20)
 
 - 🧑‍💼 Added **`/character`** (✍️ Plan & Script): defines the presenter **Rifat Erdem Sahin** from his public CV, LinkedIn and GitHub profile plus his own script and delivery cues — what he does, career timeline, skills, talking style, signature phrases, on-camera delivery, do/don't and sources.

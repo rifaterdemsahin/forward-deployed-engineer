@@ -649,6 +649,32 @@
       "owner": "erdem",
       "note": "Open /character and confirm the public CV/LinkedIn role dates, titles and talking style, then open /core-message and approve the one-sentence message, shortest line, slogan and four moves before the next script pass.",
       "prs": []
+    },
+    {
+      "id": "FDE71",
+      "title": "🎵 Sound & music page: fit score per script line, Select to use",
+      "status": "done",
+      "owner": "claude",
+      "note": "/sound after Lower thirds; 23 ideas, previews, your score and note, /api/selected sound.",
+      "prs": [
+        41
+      ]
+    },
+    {
+      "id": "FDE72",
+      "title": "Make mix-audio.mjs place only the selected music and effects",
+      "status": "todo",
+      "owner": "claude",
+      "note": "Read GET /api/selected sound and the word timings instead of the default cues.",
+      "prs": []
+    },
+    {
+      "id": "FDE73",
+      "title": "Listen to and select the music and sound effects to use",
+      "status": "todo",
+      "owner": "erdem",
+      "note": "On /sound: give your own score, then ✅ Select to use.",
+      "prs": []
     }
   ]
 }
