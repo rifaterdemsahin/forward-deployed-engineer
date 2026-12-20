@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="app-version" content="{{APP_VERSION}}">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>💡 Script inspiration · {{VIDEO_TITLE}} video</title>
+  <title>💡 Inspiration · {{VIDEO_TITLE}} video</title>
   <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
   <style>
     main { max-width: 1500px; }
@@ -35,22 +35,36 @@
     .ref-tab img { width: 88px; height: 50px; object-fit: cover; border-radius: 8px; flex-shrink: 0; background: #0b1020; }
     .ref-tab .rt-title { font-weight: 700; font-size: 13px; line-height: 1.3; }
     .ref-tab .rt-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .analysis-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; margin-bottom: 14px; }
+    .analysis-card { border-left: 4px solid var(--accent); display: flex; flex-direction: column; gap: 8px; }
+    .analysis-card h3 { margin: 0; color: var(--brand); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .analysis-card .an-summary { margin: 0; font-size: 14px; line-height: 1.55; }
+    .analysis-card ul, .takeaways { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.5; color: #c9d1e3; }
+    .analysis-card li, .takeaways li { margin-bottom: 4px; }
+    .analysis-card textarea.ed { min-height: 70px; }
+    .analysis-empty { border-style: dashed; color: var(--muted); }
     @media (max-width: 900px) { .cols-head, .beat-row { grid-template-columns: 1fr; } .cols-head { position: static; } }
   </style>
 </head>
 <body data-page="inspiration">
   <div id="nav"></div>
   <main>
-    <h1>💡 Script inspiration</h1>
-    <p class="lead">Compare multiple inspiration videos on the left with your notes on the right. Write which parts you want to take from each beat, then click <b>📋 Copy notes as prompt</b> to iterate on your script in <a href="/script">Script workshop</a>.</p>
+    <h1>💡 Inspiration</h1>
+    <p class="lead">Analyse inspiration videos for <b>topic</b>, <b>spirit</b>, <b>visual style</b>, <b>talking style</b> and <b>animations</b>, then compare their beats with your notes. Write what you want to take from each reference, then click <b>📋 Copy notes as prompt</b> to iterate on your script in <a href="/script">Script workshop</a>.</p>
 
     <div class="ref-picker" id="refPicker"></div>
 
     <div class="grid cols-3" style="margin-bottom:14px">
       <div class="card"><div class="stat">INSPIRATION</div><div style="font-size:18px;font-weight:800;margin-top:4px" id="refTitle">…</div><div class="stat" id="refMeta"></div></div>
       <div class="card"><div class="stat">MY SCRIPT</div><div style="font-size:18px;font-weight:800;margin-top:4px" id="oursTitle">…</div><div class="stat" id="oursMeta"></div></div>
-      <div class="card"><div class="stat">MY NOTES</div><div style="font-size:26px;font-weight:800;margin-top:4px;color:var(--brand)" id="notesCount">0</div><div class="stat">beats noted to steal/adapt</div></div>
+      <div class="card"><div class="stat">MY NOTES</div><div style="font-size:26px;font-weight:800;margin-top:4px;color:var(--brand)" id="notesCount">0</div><div class="stat">notes saved across beats + analysis</div></div>
+      <div class="card"><div class="stat">ANALYSIS</div><div style="font-size:26px;font-weight:800;margin-top:4px;color:var(--accent)" id="analysisCount">—</div><div class="stat" id="analysisSub">topic · spirit · visual · talking · animations</div></div>
     </div>
+
+    <h2>🔬 Analysis · topic · spirit · visual style · talking style · animations</h2>
+    <p class="stat" id="analysisMeta" style="margin-top:-4px">Each reference is analysed for what it says, how it feels, how it looks, how it talks and how it moves. Write what you want to take from each dimension; it feeds the prompt.</p>
+    <div class="analysis-grid" id="analysisGrid"></div>
+    <div class="card" id="takeawaysCard" style="margin-bottom:14px;display:none"><h3 style="margin-top:0">🧲 What to borrow for our video</h3><ul class="takeaways" id="takeaways"></ul></div>
 
     <div class="toolbar">
       <button class="btn primary" id="copyTopBtn" title="Copy all beat notes as a prompt to iterate on your script">📋 Copy notes as prompt</button>
@@ -71,14 +85,24 @@
       <div class="toolbar"><button class="btn primary" id="copyBtn">📋 Copy notes as prompt</button></div>
     </div>
   </main>
-  <footer>Original: YouTube auto-captions of the reference, split by beat (<code>/data/reference-script.json</code>), for research only. Yours: the latest version from <code>/api/scripts?doc=ours</code>. Beat notes and general direction save on the server through <code>/api/inspiration</code>.</footer>
+  <footer>References: YouTube transcripts, chapter markers and storyboard frames (<code>/data/inspiration-scripts.json</code> and <code>/data/reference-script.json</code>), for research only. Yours: the latest version from <code>/api/scripts?doc=ours</code>. Beat notes, analysis notes and general direction save on the server through <code>/api/inspiration</code>.</footer>
   <script src="/assets/save-status.js?v={{APP_VERSION}}"></script>
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/browser-migrate.js?v={{APP_VERSION}}"></script>
   <script>
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const words = (s) => String(s || '').split(/\s+/).filter(Boolean).length;
     const mmss = (sec) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
     const WPM = 150;
+    const ANALYSIS_DIMS = [
+      ['topic', '🎯 Topic'],
+      ['spirit', '💫 Spirit'],
+      ['visualStyle', '🎨 Visual style'],
+      ['talkingStyle', '🗣️ Talking style'],
+      ['animations', '🎞️ Animations'],
+    ];
+    const safeKey = (s) => String(s || '').replace(/[^\w.-]/g, '').slice(0, 60);
+    const dimName = (label) => label.replace(/^\S+\s/, '');
     const gapHi = (s) => esc(s).replace(/\[(CONFIRM|PROOF)[^\]]*\]/g, (m) => `<span class="gap">${m}</span>`);
     let ref = null, refs = [], activeRefIdx = 0, scenes = [], latest = null, autosaveId = null;
 
@@ -87,9 +111,10 @@
       ref = refs[idx] || refs[0];
       document.querySelectorAll('#refPicker .ref-tab').forEach((b, i) => b.classList.toggle('on', i === idx));
       const refWords = ref.beats.reduce((a, b) => a + words(b.transcript || b.vo), 0);
+      const dims = ref.analysis ? ANALYSIS_DIMS.filter(([k]) => ref.analysis[k]).length : 0;
       document.getElementById('refTitle').textContent = ref.title;
-      document.getElementById('refMeta').innerHTML = `${esc(ref.channel)} · ${esc(ref.duration)} · ${ref.beats.length} beats · ~${refWords} words · <a href="${esc(ref.url)}" target="_blank" rel="noopener">watch ↗</a>`;
-      document.getElementById('refHead').textContent = `${ref.channel} · ${ref.beats.length} beats`;
+      document.getElementById('refMeta').innerHTML = `${esc(ref.channel)} · ${esc(ref.duration)} · ${ref.beats.length} beats · ~${refWords} words · ${dims}/${ANALYSIS_DIMS.length} dimensions analysed · <a href="${esc(ref.url)}" target="_blank" rel="noopener">watch ↗</a>`;
+      document.getElementById('refHead').textContent = `${ref.channel} · ${ref.beats.length} beats · ${dims}/${ANALYSIS_DIMS.length} analysed`;
       render();
     }
 
@@ -99,7 +124,7 @@
           ${r.thumbnail ? `<img src="${esc(r.thumbnail)}" alt="" loading="lazy">` : ''}
           <div>
             <div class="rt-title">${esc(r.title)}</div>
-            <div class="rt-sub">${esc(r.channel)} · ${r.beats.length} beats</div>
+            <div class="rt-sub">${esc(r.channel)} · ${r.beats.length} beats${r.analysis ? ' · 🔬 analysed' : ''}</div>
           </div>
         </button>`).join('');
       document.getElementById('refPicker').onclick = (e) => {
@@ -111,9 +136,8 @@
     const NOTES_KEY = 'dp-inspiration-notes-v1';
     const FEEDBACK_KEY = 'dp-inspiration-general-v1';
     let beatNotes = {};
-    try { beatNotes = JSON.parse(localStorage.getItem(NOTES_KEY) || '{}') || {}; } catch { beatNotes = {}; }
     const refKey = (r) => (r && (r.url || r.title)) || 'default';
-    const noteKey = (r, beatId) => `${refKey(r)}::${beatId}`;
+    const noteKey = (r, beatId) => safeKey(`${refKey(r)}::${beatId}`);
     let notesTimer = null;
 
     async function load() {
@@ -126,15 +150,24 @@
       refs = [...(multi.scripts || []), r].filter((x) => x && Array.isArray(x.beats));
       latest = o.versions[o.versions.length - 1];
       scenes = JSON.parse(JSON.stringify(latest.scenes));
-      const serverNotes = srv && srv.notes && typeof srv.notes === 'object' ? srv.notes : {};
+      const serverNotes = {};
+      if (srv && srv.notes && typeof srv.notes === 'object') {
+        for (const [k, v] of Object.entries(srv.notes)) serverNotes[safeKey(k)] = v;
+      }
       const serverGeneral = srv && typeof srv.general === 'string' ? srv.general : '';
       if (Object.keys(serverNotes).length || serverGeneral) {
         beatNotes = serverNotes;
         document.getElementById('feedback').value = serverGeneral;
+        DuetMigrate.drop(NOTES_KEY, FEEDBACK_KEY);
       } else {
-        const savedFb = localStorage.getItem(FEEDBACK_KEY);
-        if (savedFb !== null) document.getElementById('feedback').value = savedFb;
-        if (Object.keys(beatNotes).length || savedFb) saveNotesLocal(true);
+        const oldNotes = DuetMigrate.take(NOTES_KEY, {}) || {};
+        for (const [k, v] of Object.entries(oldNotes)) beatNotes[safeKey(k)] = v;
+        const savedFb = DuetMigrate.take(FEEDBACK_KEY, '');
+        if (savedFb) document.getElementById('feedback').value = savedFb;
+        if (Object.keys(beatNotes).length || savedFb) {
+          await saveNotesLocal(true);
+          DuetMigrate.drop(NOTES_KEY, FEEDBACK_KEY);
+        }
       }
       paintRefPicker();
       selectRef(0);
@@ -146,11 +179,50 @@
       document.getElementById('oursMeta').textContent = `${scenes.length} scenes · ${w} words · ~${mmss((w / WPM) * 60)} at ${WPM} wpm`;
       const notedCount = ref ? ref.beats.filter((b) => (beatNotes[noteKey(ref, b.id)] || '').trim()).length : 0;
       const totalNoted = Object.values(beatNotes).filter((v) => String(v || '').trim()).length;
+      const analysisNoted = ref && ref.analysis ? ANALYSIS_DIMS.filter(([k]) => (beatNotes[noteKey(ref, `analysis:${k}`)] || '').trim()).length : 0;
+      const dimsTotal = ref && ref.analysis ? ANALYSIS_DIMS.filter(([k]) => ref.analysis[k]).length : 0;
       document.getElementById('notesCount').textContent = totalNoted;
-      document.getElementById('oursHead').textContent = `${notedCount}/${ref ? ref.beats.length : 0} beats noted`;
+      document.getElementById('analysisCount').textContent = ref && ref.analysis ? `${analysisNoted}/${dimsTotal}` : '—';
+      document.getElementById('analysisSub').textContent = ref && ref.analysis
+        ? `${dimsTotal}/${ANALYSIS_DIMS.length} dimensions analysed · ${analysisNoted} noted`
+        : 'no analysis yet for this reference';
+      document.getElementById('oursHead').textContent = `${notedCount}/${ref ? ref.beats.length : 0} beats noted · ${analysisNoted}/${dimsTotal} analysis`;
+    }
+
+    function renderAnalysis() {
+      const grid = document.getElementById('analysisGrid');
+      const meta = document.getElementById('analysisMeta');
+      const takeCard = document.getElementById('takeawaysCard');
+      const an = ref && ref.analysis;
+      if (!an) {
+        meta.textContent = 'No topic / spirit / visual style / talking style / animations analysis saved for this reference yet.';
+        grid.innerHTML = `<div class="card analysis-empty">This reference has structure beats only — no full analysis yet. Add <code>analysis</code> (topic, spirit, visualStyle, talkingStyle, animations) in <code>public/data/inspiration-scripts.json</code>.</div>`;
+        takeCard.style.display = 'none';
+        return;
+      }
+      meta.textContent = `Analysed from ${an.source || 'reference material'}${an.analyzedAt ? ` · ${an.analyzedAt}` : ''}. Write what you want to take from each dimension; it feeds the prompt.`;
+      grid.innerHTML = ANALYSIS_DIMS.filter(([k]) => an[k]).map(([k, label]) => {
+        const dim = an[k];
+        const key = noteKey(ref, `analysis:${k}`);
+        const val = beatNotes[key] || '';
+        return `<div class="card analysis-card" data-analysis="${esc(k)}">
+          <h3>${esc(label)}<span class="stat" style="margin-left:auto" data-note-badge="${esc(key)}">${val.trim() ? '✓ Noted' : '—'}</span></h3>
+          <p class="an-summary">${esc(dim.summary || '')}</p>
+          ${Array.isArray(dim.bullets) && dim.bullets.length ? `<ul>${dim.bullets.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>` : ''}
+          <div class="kv">What do I take from <b>${esc(dimName(label))}</b> for our video?</div>
+          <textarea class="ed note-ed analysis-ed" data-note-key="${esc(key)}" placeholder="Write what you want to take from ${esc(dimName(label))}…">${esc(val)}</textarea>
+        </div>`;
+      }).join('');
+      if (Array.isArray(an.takeaways) && an.takeaways.length) {
+        takeCard.style.display = '';
+        document.getElementById('takeaways').innerHTML = an.takeaways.map((t) => `<li>${esc(t)}</li>`).join('');
+      } else {
+        takeCard.style.display = 'none';
+      }
     }
 
     function render() {
+      renderAnalysis();
       const showTx = document.getElementById('showTx').checked;
       let html = '';
       for (const b of ref.beats) {
@@ -175,7 +247,6 @@
     }
 
     function saveNotesLocal(immediate = false) {
-      try { localStorage.setItem(NOTES_KEY, JSON.stringify(beatNotes)); } catch {}
       const st = document.getElementById('notesStatus');
       if (st) { st.className = 'ss-pill'; st.textContent = '💾 Saving to server…'; }
       clearTimeout(notesTimer);
@@ -192,10 +263,11 @@
           if (st) { st.className = 'ss-pill err'; st.textContent = '✗ Could not save: ' + e.message; }
         }
       };
-      if (immediate) run(); else notesTimer = setTimeout(run, 600);
+      if (immediate) return run();
+      notesTimer = setTimeout(run, 600);
     }
 
-    document.getElementById('rows').addEventListener('input', (e) => {
+    const onNoteInput = (e) => {
       const el = e.target.closest('.note-ed');
       if (!el) return;
       const key = el.dataset.noteKey;
@@ -204,21 +276,26 @@
       if (badge) badge.textContent = el.value.trim() ? '✓ Noted' : '—';
       saveNotesLocal();
       stats();
-    });
-    document.getElementById('feedback').addEventListener('input', (e) => {
-      try { localStorage.setItem(FEEDBACK_KEY, e.target.value); } catch {}
-      saveNotesLocal();
-    });
+    };
+    document.getElementById('rows').addEventListener('input', onNoteInput);
+    document.getElementById('analysisGrid').addEventListener('input', onNoteInput);
+    document.getElementById('feedback').addEventListener('input', () => saveNotesLocal());
     document.getElementById('showTx').addEventListener('change', render);
 
     function buildPrompt() {
-      const lines = [`Add these to our script and create a new version — iterate on my "{{VIDEO_TITLE}}" script (${latest ? latest.label : 'current'}) using these inspiration notes from /inspiration:`, ''];
+      const lines = [`Add these to our script and create a new version — iterate on my "{{VIDEO_TITLE}}" script (${latest ? latest.label : 'current'}) using these inspiration notes (topic, spirit, visual style, talking style, animations + beats) from /inspiration:`, ''];
       let any = false;
       for (const r of refs) {
         const picked = [];
         for (const b of r.beats) {
           const note = (beatNotes[noteKey(r, b.id)] || '').trim();
           if (note) picked.push(`- [${b.id} · ${b.name}] (${b.time}): ${note}`);
+        }
+        if (r.analysis) {
+          for (const [k, label] of ANALYSIS_DIMS.filter(([dk]) => r.analysis[dk])) {
+            const note = (beatNotes[noteKey(r, `analysis:${k}`)] || '').trim();
+            if (note) picked.push(`- [analysis · ${dimName(label)}]: ${note}`);
+          }
         }
         if (picked.length) {
           any = true;
@@ -231,8 +308,8 @@
         any = true;
         lines.push('## General direction', general, '');
       }
-      if (!any) lines.push('(No beat notes written yet — add notes on the right side first.)', '');
-      lines.push('Keep my {{VIDEO_TITLE}} topic and voice, steal only the structure/ideas noted above, and keep or resolve any [CONFIRM]/[PROOF] markers.');
+      if (!any) lines.push('(No notes written yet — add notes on the right side first.)', '');
+      lines.push('Keep my {{VIDEO_TITLE}} topic and voice, steal only the structure/ideas/analysis noted above, and keep or resolve any [CONFIRM]/[PROOF] markers.');
       return lines.join('\n');
     }
 

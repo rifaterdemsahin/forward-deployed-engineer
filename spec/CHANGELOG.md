@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.96 · Inspiration page analyses topic, spirit, visual style, talking style & animations (§16.17)
+
+- 🎬 Added **The truth about forward deployed engineers** (Accenture, 9:48) to `public/data/inspiration-scripts.json`: 10 chapter-aligned beats with transcripts, plus a five-dimension `analysis` grounded in the YouTube transcript, chapter markers and storyboard frames sampled every 5s — 🎯 Topic, 💫 Spirit, 🎨 Visual style, 🗣️ Talking style (≈160 wpm, rhetorical questions, concrete examples) and 🎞️ Animations (presenter ↔ light graphic-card alternation, sequential three-question reveal, simple diagrams), with `takeaways`.
+- 🏷️ Renamed the menu item and page from **Script inspiration** to **💡 Inspiration** in `public/assets/nav.js`, `public/inspiration.html`, `public/index.html`, `public/kokoro.html`, readiness titles in `server.mjs` and the starter template.
+- 🔬 `/inspiration` now renders `#analysisGrid` with five analysis cards and a "what to borrow" card; each dimension has its own server-saved note, counted in `#analysisCount`, and included in **📋 Copy notes as prompt** as `- [analysis · <dimension>]: …`.
+- 🗄️ Inspiration notes are now server-only: old `localStorage` values migrate once through `browser-migrate.js` (`DuetMigrate.take/drop`), and keys use the same server-safe transform as `cleanKeyMap` (`safeKey`: strip non-`[\w.-]`, 60 chars) so saved beat and analysis notes survive a reload.
+- ✅ Verified with `npm run check`, local API save/reload of analysis notes, and headless Chrome render; templates refreshed.
+
 ## 0.7.95 · 🔍 Dependency diagram on an infinite canvas (§5.4.1)
 
 - 🔍 **Open on canvas** on `/dependencies` (or double-click the diagram) opens the UML dependency diagram in a full-screen popup: drag to pan, scroll or pinch to zoom, drag boxes, ⤢ Fit.

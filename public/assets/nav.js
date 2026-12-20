@@ -9,7 +9,7 @@
       items: [
         { href: '/research', label: '🔎 Research', key: 'research' },
         { href: '/questions', label: '❔ Questions', key: 'questions' },
-        { href: '/inspiration', label: '💡 Script inspiration', key: 'inspiration' },
+        { href: '/inspiration', label: '💡 Inspiration', key: 'inspiration' },
         { href: '/competitor', label: '🆚 Competitor', key: 'competitor' },
         { href: '/framework', label: '💎 Value Proposition', key: 'framework' },
         { href: '/artifacts', label: '🖼️ Artifact images', key: 'artifacts' },
@@ -246,7 +246,7 @@
       index: { needs: 'Nothing — this is the workspace front door.', before: 'Start by reading the Business Health card and current workflow stage.', unlocks: '/workflow, /research, /why' },
       research: { needs: '/why topic decision and the source list.', before: 'Re-check every fact and tick ✅ Verified today on /research.', unlocks: '/competitor, /inspiration, /framework, /script' },
       questions: { needs: '/script latest version and /research facts.', before: 'Answer the open viewer questions before locking the script.', unlocks: '/script, /why' },
-      inspiration: { needs: '/research and /competitor attention map.', before: 'Save beat notes and the general direction on /inspiration.', unlocks: '/script, /competitor' },
+      inspiration: { needs: '/research and /competitor attention map.', before: 'Analyse topic, spirit, visual style, talking style and animations, then save beat notes and the general direction on /inspiration.', unlocks: '/script, /competitor' },
       competitor: { needs: '/script latest version and competitor-attention.json.', before: 'Make sure D1–D7 each have a live counter-line in the script.', unlocks: '/script, /why' },
       artifacts: { needs: 'Images you collect while researching (screenshots, diagrams, slides).', before: 'Give each image a title and note; check it says ☁️ In Azure.', unlocks: '/research, /notes, /shotlist' },
       framework: { needs: '/research audience evidence.', before: 'Pick a viewer type and carry it into /why and /ads.', unlocks: '/why, /ads' },
