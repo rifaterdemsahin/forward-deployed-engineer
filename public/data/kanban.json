@@ -547,6 +547,14 @@
       "prs": [
         37
       ]
+    },
+    {
+      "id": "FDE61",
+      "title": "🔍 Dependency canvas: infinite canvas, 2nd/3rd degree, feedback",
+      "status": "done",
+      "owner": "claude",
+      "note": "Popup on /dependencies; feedback on boxes and arrows lands on /feedback.",
+      "prs": []
     }
   ]
 }

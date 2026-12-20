@@ -41,6 +41,50 @@
     table.rd { border-collapse: collapse; width: 100%; font-size: 13.5px; }
     table.rd td, table.rd th { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; }
     ol.rule li { margin: 4px 0; }
+
+    /* 🔍 Canvas popup (v0.7.94): infinite pan/zoom canvas, degrees 1–3 from a focus, feedback on nodes and connections */
+    #dc { position: fixed; inset: 0; z-index: 2147483150; background: #000c; display: none; padding: 14px; }
+    #dc.open { display: flex; }
+    #dc .box { flex: 1; display: grid; grid-template-rows: auto 1fr; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; min-width: 0; }
+    #dc .hd { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: 13px; }
+    #dc .hd b { font-size: 15px; margin-right: 6px; }
+    #dc .hd select, #dc .hd input[type=search] { width: auto; padding: 3px 8px; font-size: 13px; }
+    #dc .hd .btn { padding: 3px 10px; font-size: 13px; }
+    #dc .hd .seg .btn.on { border-color: var(--brand); color: var(--brand); }
+    #dc .body { display: grid; grid-template-columns: 1fr 340px; min-height: 0; }
+    #dc .body.noside { grid-template-columns: 1fr; }
+    #dcSvg { width: 100%; height: 100%; display: block; background: #0B1120; cursor: grab; touch-action: none; font-family: Inter, system-ui, sans-serif; user-select: none; }
+    #dcSvg.panning { cursor: grabbing; }
+    #dcSvg .n { cursor: pointer; }
+    #dcSvg .n rect.b { fill: #111827; stroke: #334155; stroke-width: 1.5; }
+    #dcSvg .n.page rect.b { fill: #0f1a2e; rx: 10; }
+    #dcSvg .n.ok rect.b { stroke: #22c55e; } #dcSvg .n.stale rect.b, #dcSvg .n.missing rect.b { stroke: #ef4444; } #dcSvg .n.waiting rect.b, #dcSvg .n.blocked rect.b { stroke: #f59e0b; }
+    #dcSvg .n.focus rect.b { stroke: #38bdf8; stroke-width: 3; }
+    #dcSvg .n.sel rect.b { stroke: #f0abfc; stroke-width: 3; }
+    #dcSvg .n text { fill: #e5e7eb; font-size: 13px; pointer-events: none; } #dcSvg .n text.s { fill: #94a3b8; font-size: 11px; font-style: italic; }
+    #dcSvg .n text.deg { font: 800 11px ui-monospace, monospace; }
+    #dcSvg .n.d1 text.deg { fill: #38bdf8; } #dcSvg .n.d2 text.deg { fill: #a78bfa; } #dcSvg .n.d3 text.deg { fill: #f472b6; }
+    #dcSvg .n.d2 { opacity: .92; } #dcSvg .n.d3 { opacity: .82; }
+    #dcSvg .e path.l { fill: none; stroke: #64748b; stroke-width: 1.6; }
+    #dcSvg .e.dep path.l { stroke-dasharray: 7 4; } #dcSvg .e.unlocks path.l { stroke-dasharray: 2 4; }
+    #dcSvg .e.ok path.l { stroke: #22c55e; } #dcSvg .e.bad path.l { stroke: #ef4444; } #dcSvg .e.wait path.l { stroke: #f59e0b; }
+    #dcSvg .e.d2 path.l { opacity: .65; } #dcSvg .e.d3 path.l { opacity: .45; }
+    #dcSvg .e path.h { fill: none; stroke: transparent; stroke-width: 14; cursor: pointer; }
+    #dcSvg .e:hover path.l, #dcSvg .e.sel path.l, #dcSvg .e.hl path.l { stroke: #38bdf8; stroke-width: 3; opacity: 1; }
+    #dcSvg .e text { fill: #cbd5e1; font-size: 11px; paint-order: stroke; stroke: #0B1120; stroke-width: 4px; pointer-events: none; }
+    #dcSvg .fbn { fill: #f59e0b; font: 700 12px Inter, sans-serif; pointer-events: none; }
+    #dc .side { border-left: 1px solid var(--line); padding: 12px; overflow-y: auto; font-size: 13px; display: grid; gap: 10px; align-content: start; }
+    #dc .side h3 { margin: 0; font-size: 15px; }
+    #dc .side textarea { width: 100%; box-sizing: border-box; min-height: 80px; }
+    #dc .side ul { margin: 0; padding-left: 18px; } #dc .side li.done { opacity: .55; text-decoration: line-through; }
+    #dc .rel { display: flex; flex-wrap: wrap; gap: 4px; } #dc .rel button { font-size: 12px; padding: 2px 8px; border-radius: 12px; border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer; }
+    #dc .rel button.d1 { border-color: #38bdf8; } #dc .rel button.d2 { border-color: #a78bfa; } #dc .rel button.d3 { border-color: #f472b6; }
+    #dc .zoomui { position: absolute; right: 12px; bottom: 12px; display: flex; gap: 4px; }
+    #dc .zoomui .btn { padding: 4px 10px; }
+    #dc .stage { position: relative; min-width: 0; min-height: 0; }
+    #dc .hint { position: absolute; left: 12px; bottom: 12px; font-size: 12px; color: var(--muted); background: #0B1120cc; padding: 4px 8px; border-radius: 8px; }
+    @media (max-width: 900px) { #dc .body { grid-template-columns: 1fr; grid-template-rows: 1fr 40vh; } #dc .side { border-left: 0; border-top: 1px solid var(--line); } }
+    @media print { #dc { display: none !important; } }
   </style>
 </head>
 <body data-page="dependencies">
@@ -50,6 +94,7 @@
     <p class="lead">Every place the script text feeds, in order. When the script or the prompter text changes, walk this list top to bottom until every box is green (MASTER_SPEC §5.4). <span id="when" class="src"></span> <button class="btn" id="re">↻ Re-check</button></p>
     <h2>UML dependency diagram</h2>
     <p class="legend">Boxes are the places the script lives («stereotype» = what kind of thing it is); a dashed arrow is a UML dependency: the target is built from the source. Green = in sync, red = stale, amber = waiting for you. <b>Click any arrow</b> to leave feedback on that connection; 💬 shows how many open notes it has. Notes also appear on <a href="/feedback">/feedback</a>.</p>
+    <div class="toolbar" style="margin:6px 0 0;gap:8px;flex-wrap:wrap"><button class="btn primary" type="button" id="dcOpen" title="Open the diagram in a popup on an infinite canvas: pan, zoom, 2nd and 3rd degree relations, feedback">🔍 Open on canvas (2nd &amp; 3rd degree)</button><span class="src">Or double-click the diagram.</span></div>
     <div class="uml-wrap"><svg id="uml" viewBox="0 0 1780 560" role="img" aria-label="Script dependency UML diagram"></svg></div>
     <div class="efb" id="efb">
       <h3 id="efbTitle"></h3>
@@ -78,6 +123,31 @@
       <li>Mark the page feedback that asked for the change as done on <a href="/feedback">/feedback</a>.</li>
     </ol>
   </main>
+
+  <div id="dc" role="dialog" aria-modal="true" aria-label="Dependency diagram on a canvas">
+    <div class="box">
+      <div class="hd">
+        <b>🕸️ Dependency canvas</b>
+        <label class="stat">Focus <select id="dcFocus"><option value="">All (no focus)</option></select></label>
+        <span class="seg" id="dcDepth" title="How far from the focus to show: 1st = direct, 2nd = their neighbours, 3rd = one more step"><button class="btn" data-d="1" type="button">1st</button><button class="btn" data-d="2" type="button">2nd</button><button class="btn" data-d="3" type="button">3rd</button></span>
+        <label class="stat" title="Add the site pages each box feeds, and the pages they unlock"><input type="checkbox" id="dcPages" checked> 📄 Pages</label>
+        <label class="stat"><select id="dcDir"><option value="both">⇄ both ways</option><option value="down">→ what it feeds</option><option value="up">← what it needs</option></select></label>
+        <input type="search" id="dcFind" placeholder="🔍 Find a box…" aria-label="Find a box">
+        <span class="stat" id="dcCount"></span>
+        <span style="flex:1"></span>
+        <button class="btn" type="button" id="dcSide" title="Show or hide the side panel">◧ Panel</button>
+        <button class="btn" type="button" id="dcClose" title="Close (Esc)">✕</button>
+      </div>
+      <div class="body" id="dcBody">
+        <div class="stage">
+          <svg id="dcSvg" aria-label="Dependency canvas"></svg>
+          <div class="hint">Drag to pan · scroll or pinch to zoom · drag a box to move it · click a box or arrow for details and feedback · double-click a box to focus on it</div>
+          <div class="zoomui"><button class="btn" type="button" id="dcIn" title="Zoom in (+)">＋</button><button class="btn" type="button" id="dcOut" title="Zoom out (−)">－</button><button class="btn" type="button" id="dcFit" title="Fit everything (0)">⤢ Fit</button><button class="btn" type="button" id="dcReset" title="Put moved boxes back">↺ Layout</button></div>
+        </div>
+        <aside class="side" id="dcPanel"></aside>
+      </div>
+    </div>
+  </div>
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
   <script>
   (function () {
@@ -157,7 +227,295 @@
       $('rd').innerHTML = '<tr><th>Render</th><th>Built</th><th>Captions = script</th><th>Frames = script</th><th>Review PDF</th></tr>' + d.renders.slice().reverse().map((r) => `<tr><td><a href="/frames?v=${esc(r.id)}">${esc(r.id)}</a></td><td>${esc((r.builtAt || '').slice(0, 16).replace('T', ' '))}</td><td>${r.captionsOk ? '✓' : '—'}</td><td>${r.framesOk == null ? 'no frames' : r.framesOk ? '✓' : '—'}</td><td>${r.signoff?.confirmed ? '✓ confirmed' : 'not confirmed'}</td></tr>`).join('');
     }
     $('re').onclick = load;
+    window.DepPage = { get data() { return data; }, get fb() { return fb; }, loadFb: async () => { await loadFb(); drawUml(); return fb; } };
+    $('uml').addEventListener('dblclick', () => window.DepCanvas && window.DepCanvas.open());
     load().catch((e) => { $('flow').textContent = 'Could not check: ' + e.message; });
+  })();
+  </script>
+  <script>
+  // 🔍 Dependency canvas (MASTER_SPEC §5.4.1, v0.7.94): the same /api/dependencies graph, plus the site pages each box
+  // feeds and the pages those unlock (nav.js DUET_HELP), on an infinite pan/zoom SVG canvas. Pick a focus and a depth
+  // (1st/2nd/3rd degree, both ways or one direction); click a box or arrow to read it and leave feedback (/api/page-feedback,
+  // section "node: <id>" or "connection: <from> → <to>"), which shows on /feedback.
+  (function () {
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const short = (t, n) => (String(t).length > n ? String(t).slice(0, n - 1) + '…' : String(t));
+    const POS = { screenplay: [0, 1.5], emotions: [1, 0], seed: [1, 1], audio: [1, 2], elevenlabs: [1, 3], live: [2, 1], prompter: [3, 0.5], render: [2, 2], frames: [3, 2], signoff: [4, 2], publish: [5, 2] };
+    const STEREO = { screenplay: 'source', emotions: 'data', seed: 'artifact', live: 'store', audio: 'audio', elevenlabs: 'audio', prompter: 'page', render: 'video', frames: 'artifact', signoff: 'gate', publish: 'channel' };
+    const ST = { ok: '✓ in sync', stale: '✗ stale', missing: '✗ missing', waiting: '⏳ waiting', blocked: '🔒 blocked' };
+    const W = { pipe: 210, page: 170 }, H = { pipe: 78, page: 46 };
+    const S = { focus: '', depth: 2, pages: true, dir: 'both', side: true, k: 1, tx: 0, ty: 0, sel: null, moved: {}, find: '' };
+    let G = null, view = null;
+
+    const pageKey = (href) => { const m = String(href || '').match(/^\/([a-z0-9-]*)/i); return m && m[1] !== 'api' ? '/' + m[1] : null; }; // /api/… is not a page
+    function pageLabels() {
+      const out = {};
+      for (const g of ((window.DUET_NAV || {}).groups || [])) for (const it of g.items) { const k = pageKey(it.href); if (!it.external && k && !out[k]) out[k] = { label: it.label, group: g.label }; }
+      out['/'] = out['/'] || { label: '🏠 Home', group: '' };
+      return out;
+    }
+    // Full graph: pipeline boxes + edges from /api/dependencies, "shown on" edges to pages, "unlocks" edges between pages.
+    function buildGraph() {
+      const d = window.DepPage.data;
+      const labels = pageLabels();
+      const nodes = new Map(), edges = [];
+      for (const n of d.nodes) nodes.set(n.key, { id: n.key, kind: 'pipe', label: n.label, status: n.status, stereo: STEREO[n.key] || 'artifact', raw: n });
+      for (const e of d.edges || []) edges.push({ from: e.from, to: e.to, label: e.label, kind: 'dep' });
+      const addPage = (k) => { if (!k || nodes.has(k)) return; const l = labels[k]; nodes.set(k, { id: k, kind: 'page', label: l ? l.label : k, group: l ? l.group : '', stereo: 'page' }); };
+      for (const n of d.nodes) for (const p of n.pages || []) { const k = pageKey(p); if (!k) continue; addPage(k); edges.push({ from: n.key, to: k, label: 'shown on', kind: 'shows' }); }
+      const HELP = window.DUET_HELP || {};
+      for (const [key, h] of Object.entries(HELP)) {
+        const from = key === 'index' ? '/' : '/' + key;
+        const targets = (String(h.unlocks || '').match(/\/[a-z0-9-]+/gi) || []).map(pageKey);
+        for (const t of targets) { if (t === from) continue; addPage(from); addPage(t); edges.push({ from, to: t, label: 'unlocks', kind: 'unlocks' }); }
+      }
+      const seen = new Set();
+      return { nodes, edges: edges.filter((e) => { const k = `${e.from}>${e.to}>${e.kind}`; if (seen.has(k) || !nodes.has(e.from) || !nodes.has(e.to)) return false; seen.add(k); return true; }) };
+    }
+    // Which nodes and edges are shown, with their degree from the focus.
+    function computeView() {
+      const edges = G.edges.filter((e) => S.pages || e.kind === 'dep');
+      const deg = new Map();
+      if (S.focus && G.nodes.has(S.focus)) {
+        deg.set(S.focus, 0);
+        let frontier = [S.focus];
+        for (let d = 1; d <= S.depth; d++) {
+          const next = [];
+          for (const id of frontier) for (const e of edges) {
+            const fwd = e.from === id && (S.dir !== 'up'), back = e.to === id && (S.dir !== 'down');
+            const o = fwd ? e.to : back ? e.from : null;
+            if (o && !deg.has(o)) { deg.set(o, d); next.push(o); }
+          }
+          frontier = next;
+        }
+      } else {
+        // No focus: the pipeline, plus (with pages on) the pages it is shown on, as 1st degree.
+        for (const [id, n] of G.nodes) if (n.kind === 'pipe') deg.set(id, 0);
+        if (S.pages) for (const e of edges) if (e.kind === 'shows') deg.set(e.to, deg.has(e.to) ? deg.get(e.to) : 1);
+      }
+      const ve = edges.filter((e) => deg.has(e.from) && deg.has(e.to)).map((e) => ({ ...e, d: Math.max(deg.get(e.from), deg.get(e.to)) || 1 }));
+      return { deg, edges: ve };
+    }
+    // Layout: no focus → the pipeline grid with pages under it; focus → rings by degree around the focus.
+    function layout() {
+      const pos = new Map();
+      if (!S.focus) {
+        for (const [id, n] of G.nodes) if (n.kind === 'pipe' && POS[id]) pos.set(id, { x: POS[id][0] * 330, y: POS[id][1] * 130 });
+        const cols = {};
+        for (const id of view.deg.keys()) {
+          if (pos.has(id)) continue;
+          const owner = view.edges.find((e) => e.to === id && pos.has(e.from));
+          const c = owner ? POS[owner.from][0] : 6;
+          cols[c] = (cols[c] || 0) + 1;
+          pos.set(id, { x: c * 330 + 20, y: 4.4 * 130 + cols[c] * 64 });
+        }
+      } else {
+        pos.set(S.focus, { x: 0, y: 0 });
+        const angle = new Map([[S.focus, 0]]);
+        for (let d = 1; d <= S.depth; d++) {
+          const ring = [...view.deg].filter(([, v]) => v === d).map(([id]) => id);
+          const parentAngle = (id) => { const e = view.edges.find((x) => (x.to === id && angle.has(x.from)) || (x.from === id && angle.has(x.to))); return e ? angle.get(e.to === id ? e.from : e.to) : 0; };
+          ring.sort((a, b) => parentAngle(a) - parentAngle(b));
+          const r = d * 340 + Math.max(0, ring.length - 10) * 12;
+          ring.forEach((id, i) => { const a = (i / Math.max(1, ring.length)) * Math.PI * 2 - Math.PI / 2 + (d % 2 ? 0 : Math.PI / Math.max(2, ring.length)); angle.set(id, a); pos.set(id, { x: Math.cos(a) * r, y: Math.sin(a) * r }); });
+        }
+      }
+      for (const [id, p] of Object.entries(S.moved)) if (pos.has(id)) pos.set(id, { ...p });
+      return pos;
+    }
+    const fbFor = (section) => (window.DepPage.fb || []).filter((f) => f.section === section);
+    const nodeSec = (id) => `node: ${id}`;
+    const edgeSec = (e) => `connection: ${e.from} → ${e.to}`;
+    let pos = new Map();
+    function center(id) { const n = G.nodes.get(id), p = pos.get(id); return { x: p.x + W[n.kind] / 2, y: p.y + H[n.kind] / 2 }; }
+    function border(id, toward) { // where the line from the box centre toward a point leaves the box
+      const n = G.nodes.get(id), c = center(id), w = W[n.kind] / 2 + 4, h = H[n.kind] / 2 + 4;
+      const dx = toward.x - c.x, dy = toward.y - c.y; if (!dx && !dy) return c;
+      const t = Math.min(w / Math.abs(dx || 1e-9), h / Math.abs(dy || 1e-9));
+      return { x: c.x + dx * t, y: c.y + dy * t };
+    }
+    function draw() {
+      view = computeView(); pos = layout();
+      const findQ = S.find.trim().toLowerCase();
+      const byKey = Object.fromEntries(window.DepPage.data.nodes.map((n) => [n.key, n]));
+      const edges = view.edges.map((e, i) => {
+        const a = border(e.from, center(e.to)), b = border(e.to, center(e.from));
+        const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, bend = (e.kind === 'dep' ? 0 : 18);
+        const nx = -(b.y - a.y), ny = b.x - a.x, nl = Math.hypot(nx, ny) || 1;
+        const cx = mx + (nx / nl) * bend, cy = my + (ny / nl) * bend;
+        const d = `M${a.x},${a.y} Q${cx},${cy} ${b.x},${b.y}`;
+        const st = e.kind === 'dep' ? byKey[e.to]?.status : null;
+        const cls = st === 'ok' ? 'ok' : st === 'waiting' || st === 'blocked' ? 'wait' : st ? 'bad' : '';
+        const n = fbFor(edgeSec(e)).filter((f) => f.status === 'open').length;
+        const isSel = S.sel && S.sel.type === 'edge' && S.sel.from === e.from && S.sel.to === e.to;
+        const hl = S.sel && S.sel.type === 'node' && (e.from === S.sel.id || e.to === S.sel.id);
+        return `<g class="e ${e.kind} ${cls} d${e.d}${isSel ? ' sel' : ''}${hl ? ' hl' : ''}" data-e="${i}"><path class="l" d="${d}" marker-end="url(#dcArr)"></path><path class="h" d="${d}"></path>${e.kind === 'dep' ? `<text x="${cx}" y="${cy - 4}" text-anchor="middle">${esc(short(e.label, 26))}</text>` : ''}${n ? `<text class="fbn" x="${cx + 6}" y="${cy + 14}">💬${n}</text>` : ''}</g>`;
+      }).join('');
+      // faint rings with their degree, so 1st / 2nd / 3rd read at a glance (focus mode only)
+      const fc = S.focus && pos.has(S.focus) ? center(S.focus) : null;
+      const rings = fc ? [1, 2, 3].filter((d) => d <= S.depth).map((d) => { const ids = [...view.deg].filter(([, v]) => v === d).map(([id]) => id); if (!ids.length) return ''; const r = Math.max(...ids.map((id) => { const c = center(id); return Math.hypot(c.x - fc.x, c.y - fc.y); })); const col = ['', '#38bdf8', '#a78bfa', '#f472b6'][d]; return `<circle cx="${fc.x}" cy="${fc.y}" r="${r}" fill="none" stroke="${col}" stroke-opacity=".25" stroke-width="2" stroke-dasharray="4 10"></circle><text x="${fc.x}" y="${fc.y - r - 10}" text-anchor="middle" fill="${col}" fill-opacity=".8" font-size="${16 + d * 4}" font-weight="800">${d}${['', 'st', 'nd', 'rd'][d]} degree</text>`; }).join('') : '';
+      const nodes = [...view.deg].map(([id, dg]) => {
+        const n = G.nodes.get(id), p = pos.get(id), w = W[n.kind], h = H[n.kind];
+        const fbN = fbFor(nodeSec(id)).filter((f) => f.status === 'open').length;
+        const hit = findQ && (n.label + ' ' + id).toLowerCase().includes(findQ);
+        const cls = `n ${n.kind} ${n.status || ''} d${dg}${id === S.focus ? ' focus' : ''}${S.sel && S.sel.type === 'node' && S.sel.id === id ? ' sel' : ''}`;
+        const degTxt = S.focus ? (dg === 0 ? '◎ focus' : `${dg}${['', 'st', 'nd', 'rd'][dg]}°`) : '';
+        if (n.kind === 'pipe') return `<g class="${cls}" data-n="${esc(id)}" transform="translate(${p.x},${p.y})"><rect class="b" width="${w}" height="${h}" rx="4"${hit ? ' style="stroke:#fde047;stroke-width:4"' : ''}></rect><line x1="0" y1="40" x2="${w}" y2="40" stroke="#334155"></line>
+            <text class="s" x="${w / 2}" y="15" text-anchor="middle">«${esc(n.stereo)}»</text><text x="${w / 2}" y="32" text-anchor="middle" font-weight="700">${esc(short(n.label, 30))}</text>
+            <text class="s" x="10" y="60" style="font-style:normal">${esc(ST[n.status] || n.status || '')}</text>${degTxt ? `<text class="deg" x="${w - 8}" y="60" text-anchor="end">${degTxt}</text>` : ''}${fbN ? `<text class="fbn" x="${w - 8}" y="74" text-anchor="end">💬${fbN}</text>` : ''}</g>`;
+        return `<g class="${cls}" data-n="${esc(id)}" transform="translate(${p.x},${p.y})"><rect class="b" width="${w}" height="${h}"${hit ? ' style="stroke:#fde047;stroke-width:4"' : ''}></rect>
+            <text class="s" x="10" y="15">«page» ${esc(id)}</text><text x="10" y="34" font-weight="600">${esc(short(n.label, 22))}</text>${degTxt ? `<text class="deg" x="${w - 8}" y="15" text-anchor="end">${degTxt}</text>` : ''}${fbN ? `<text class="fbn" x="${w - 8}" y="34" text-anchor="end">💬${fbN}</text>` : ''}</g>`;
+      }).join('');
+      $('dcSvg').innerHTML = `<defs><pattern id="dcDots" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1.1" fill="#1e293b"></circle></pattern>
+          <marker id="dcArr" viewBox="0 0 12 12" refX="11" refY="6" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M1,1 L11,6 L1,11" fill="none" stroke="#94a3b8" stroke-width="1.6"></path></marker></defs>
+        <g id="dcVp" transform="translate(${S.tx},${S.ty}) scale(${S.k})"><rect x="-50000" y="-50000" width="100000" height="100000" fill="url(#dcDots)" data-bg="1"></rect>${rings}${edges}${nodes}</g>`;
+      const byD = [0, 1, 2, 3].map((d) => [...view.deg.values()].filter((v) => v === d).length);
+      $('dcCount').textContent = S.focus ? `${view.deg.size} boxes · 1st ${byD[1]} · 2nd ${byD[2] || 0} · 3rd ${byD[3] || 0} · ${view.edges.length} arrows` : `${view.deg.size} boxes · ${view.edges.length} arrows`;
+      document.querySelectorAll('#dcDepth .btn').forEach((b) => { b.classList.toggle('on', Number(b.dataset.d) === S.depth); b.disabled = !S.focus; });
+      $('dcBody').classList.toggle('noside', !S.side);
+    }
+    const setVp = () => { const vp = $('dcVp'); if (vp) vp.setAttribute('transform', `translate(${S.tx},${S.ty}) scale(${S.k})`); };
+    function fit() {
+      if (!pos.size) return;
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const [id, p] of pos) { if (!view.deg.has(id)) continue; const n = G.nodes.get(id); x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x + W[n.kind]); y1 = Math.max(y1, p.y + H[n.kind]); }
+      const r = $('dcSvg').getBoundingClientRect(), pad = 40;
+      S.k = Math.max(0.15, Math.min(1.6, Math.min((r.width - pad * 2) / (x1 - x0 || 1), (r.height - pad * 2) / (y1 - y0 || 1))));
+      S.tx = (r.width - (x1 - x0) * S.k) / 2 - x0 * S.k; S.ty = (r.height - (y1 - y0) * S.k) / 2 - y0 * S.k; setVp();
+    }
+    function zoomAt(f, cx, cy) { const k = Math.max(0.1, Math.min(4, S.k * f)); S.tx = cx - (cx - S.tx) * (k / S.k); S.ty = cy - (cy - S.ty) * (k / S.k); S.k = k; setVp(); }
+
+    // Side panel: what is selected, its relations by degree, and feedback.
+    function panel() {
+      const P = $('dcPanel');
+      if (!S.sel) {
+        P.innerHTML = `<h3>How to read it</h3><p class="stat">Each box is a place the script lives («stereotype» = what kind of thing it is) or a site page («page»). Dashed arrows are UML dependencies (the target is built from the source), thin arrows show which page a box appears on, dotted arrows are the page that unlocks the next one.</p>
+          <p class="stat">Pick a <b>Focus</b> (or double-click a box), then <b>1st / 2nd / 3rd</b> to see what it touches directly, what those touch, and one step further. ⇄ / → / ← limits it to one direction.</p>
+          <p class="stat">Click a box or an arrow to read it and leave feedback. Feedback lands on <a href="/feedback">/feedback</a> with the box or connection named.</p>`;
+        return;
+      }
+      let title, sub, section, quote, rel = '';
+      if (S.sel.type === 'node') {
+        const n = G.nodes.get(S.sel.id); const r = n.raw || {};
+        title = `${n.kind === 'page' ? '📄' : '📦'} ${n.label}`; section = nodeSec(n.id); quote = n.label;
+        sub = n.kind === 'pipe' ? `«${esc(n.stereo)}» · ${esc(ST[n.status] || n.status)}${r.stale && r.stale.length ? ' · stale: ' + esc(r.stale.join(', ')) : ''}<br><code>${esc(r.file || '')}</code><br>${esc(r.update || '')}` : `«page» <a href="${esc(n.id)}">${esc(n.id)}</a>${n.group ? ' · ' + esc(n.group) : ''}${(window.DUET_HELP || {})[n.id.slice(1) || 'index'] ? `<br>Needs: ${esc(window.DUET_HELP[n.id.slice(1) || 'index'].needs)}` : ''}`;
+        // relations from this node, by degree, both ways, independent of the current focus
+        const deg = new Map([[n.id, 0]]); let fr = [n.id];
+        const es = G.edges.filter((e) => S.pages || e.kind === 'dep');
+        for (let d = 1; d <= 3; d++) { const nx = []; for (const id of fr) for (const e of es) { const o = e.from === id ? e.to : e.to === id ? e.from : null; if (o && !deg.has(o)) { deg.set(o, d); nx.push(o); } } fr = nx; }
+        rel = [1, 2, 3].map((d) => { const ids = [...deg].filter(([, v]) => v === d).map(([id]) => id); return ids.length ? `<div><b>${d}${['', 'st', 'nd', 'rd'][d]} degree</b> <span class="stat">(${ids.length})</span><div class="rel">${ids.map((id) => `<button type="button" class="d${d}" data-go="${esc(id)}" title="Select ${esc(id)}">${esc(short(G.nodes.get(id).label, 26))}</button>`).join('')}</div></div>` : ''; }).join('') + `<div class="toolbar" style="margin:0"><button class="btn" type="button" data-focus="${esc(n.id)}">◎ Focus here</button></div>`;
+      } else {
+        const e = G.edges.find((x) => x.from === S.sel.from && x.to === S.sel.to);
+        const a = G.nodes.get(e.from), b = G.nodes.get(e.to);
+        title = `🔗 ${a.label} → ${b.label}`; section = edgeSec(e); quote = `${e.from} → ${e.to} (${e.label})`;
+        sub = `${e.kind === 'dep' ? 'UML dependency, carried by' : e.kind === 'shows' ? 'Shown on the page' : 'Page unlocks'}: ${esc(e.label)}${b.status ? ` · target is ${esc(ST[b.status] || b.status)}` : ''}`;
+        rel = `<div class="rel"><button type="button" data-go="${esc(e.from)}">◀ ${esc(short(a.label, 26))}</button><button type="button" data-go="${esc(e.to)}">${esc(short(b.label, 26))} ▶</button></div>`;
+      }
+      const notes = fbFor(section);
+      P.innerHTML = `<h3>${esc(title)}</h3><div class="stat">${sub}</div>${rel}
+        <div><b>💬 Feedback</b> <span class="stat">(${notes.filter((f) => f.status === 'open').length} open)</span></div>
+        <ul>${notes.length ? notes.map((f) => `<li class="${f.status === 'open' ? '' : 'done'}">${f.priority ? `<b>${esc(f.priority)}</b> ` : ''}${esc(f.note)} <span class="stat">${esc(new Date(f.createdAt).toLocaleString())}</span></li>`).join('') : '<li class="stat" style="list-style:none;margin-left:-18px">No feedback here yet.</li>'}</ul>
+        <textarea id="dcNote" placeholder="What is wrong, missing or should change here? (Ctrl/Cmd+Enter saves)" maxlength="2000"></textarea>
+        <div class="toolbar" style="margin:0;gap:8px"><select id="dcPri" style="width:auto"><option value="">No priority</option><option>P0</option><option>P1</option><option>P2</option></select><button class="btn primary" type="button" id="dcSave">💾 Save feedback</button><span class="stat" id="dcMsg"></span></div>`;
+      const save = async () => {
+        const note = $('dcNote').value.trim(); if (!note) { $('dcMsg').textContent = 'Write a note first.'; return; }
+        $('dcMsg').textContent = 'Saving…';
+        const r = await fetch('/api/page-feedback', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ page: '/dependencies', pageLabel: '🕸️ Script dependencies', section, quote, note, priority: $('dcPri').value }) }).catch(() => null);
+        if (!r || !r.ok) { $('dcMsg').textContent = '❌ Not saved'; return; }
+        await window.DepPage.loadFb(); draw(); panel(); $('dcMsg').textContent = `✅ Saved ${new Date().toLocaleTimeString()}`;
+      };
+      $('dcSave').onclick = save;
+      $('dcNote').addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && (ev.metaKey || ev.ctrlKey)) { ev.preventDefault(); save(); } });
+    }
+    function setFocus(id) { S.focus = id || ''; S.moved = {}; $('dcFocus').value = S.focus; draw(); fit(); }
+    function fillFocus() {
+      const opts = [...G.nodes.values()].sort((a, b) => (a.kind === b.kind ? a.label.localeCompare(b.label) : a.kind === 'pipe' ? -1 : 1));
+      $('dcFocus').innerHTML = '<option value="">All (no focus)</option><optgroup label="Script pipeline">' + opts.filter((n) => n.kind === 'pipe').map((n) => `<option value="${esc(n.id)}">📦 ${esc(n.label)}</option>`).join('') + '</optgroup><optgroup label="Pages">' + opts.filter((n) => n.kind === 'page').map((n) => `<option value="${esc(n.id)}">📄 ${esc(n.id)} · ${esc(short(n.label, 28))}</option>`).join('') + '</optgroup>';
+      $('dcFocus').value = S.focus;
+    }
+
+    // Pointer: pan on the background, drag boxes, click to select, double-click to focus.
+    let drag = null;
+    let lastClick = { id: null, t: 0 };
+    const svgPt = (ev) => { const r = $('dcSvg').getBoundingClientRect(); return { x: ev.clientX - r.left, y: ev.clientY - r.top }; };
+    const pointers = new Map();
+    $('dcSvg').addEventListener('pointerdown', (ev) => {
+      pointers.set(ev.pointerId, svgPt(ev));
+      $('dcSvg').setPointerCapture(ev.pointerId);
+      if (pointers.size === 2) { const [p1, p2] = [...pointers.values()]; drag = { pinch: true, d: Math.hypot(p1.x - p2.x, p1.y - p2.y), k: S.k }; return; }
+      const nEl = ev.target.closest('[data-n]'), eEl = ev.target.closest('[data-e]');
+      const p = svgPt(ev);
+      if (nEl) { const id = nEl.dataset.n; const q = pos.get(id); drag = { node: id, sx: p.x, sy: p.y, ox: q.x, oy: q.y, moved: false }; return; }
+      drag = { pan: true, sx: p.x, sy: p.y, tx: S.tx, ty: S.ty, moved: false, edge: eEl ? Number(eEl.dataset.e) : null };
+      $('dcSvg').classList.add('panning');
+    });
+    $('dcSvg').addEventListener('pointermove', (ev) => {
+      if (!drag) return;
+      const p = svgPt(ev); pointers.set(ev.pointerId, p);
+      if (drag.pinch && pointers.size === 2) { const [p1, p2] = [...pointers.values()]; const d = Math.hypot(p1.x - p2.x, p1.y - p2.y); zoomAt((drag.k * d / drag.d) / S.k, (p1.x + p2.x) / 2, (p1.y + p2.y) / 2); return; }
+      const dx = p.x - drag.sx, dy = p.y - drag.sy;
+      if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+      if (drag.node && drag.moved) { S.moved[drag.node] = { x: drag.ox + dx / S.k, y: drag.oy + dy / S.k }; const g = $('dcSvg').querySelector(`[data-n="${CSS.escape(drag.node)}"]`); pos.set(drag.node, S.moved[drag.node]); if (g) g.setAttribute('transform', `translate(${S.moved[drag.node].x},${S.moved[drag.node].y})`); drag.redraw = true; }
+      else if (drag.pan) { S.tx = drag.tx + dx; S.ty = drag.ty + dy; setVp(); }
+    });
+    const endDrag = (ev) => {
+      pointers.delete(ev.pointerId);
+      $('dcSvg').classList.remove('panning');
+      const d = drag; drag = null;
+      if (!d || d.pinch) return;
+      if (d.node && d.redraw) { draw(); return; }
+      if (d.moved) return;
+      // our own double-click: the first click redraws the canvas, so the browser's dblclick would miss the new box
+      const now = Date.now();
+      if (d.node && lastClick.id === d.node && now - lastClick.t < 400) { lastClick = { id: null, t: 0 }; setFocus(d.node); S.sel = { type: 'node', id: d.node }; draw(); panel(); return; }
+      lastClick = { id: d.node || null, t: now };
+      if (d.node) S.sel = { type: 'node', id: d.node };
+      else if (d.edge !== null && d.edge !== undefined) { const e = view.edges[d.edge]; S.sel = { type: 'edge', from: e.from, to: e.to }; }
+      else S.sel = null;
+      draw(); panel();
+    };
+    $('dcSvg').addEventListener('pointerup', endDrag);
+    $('dcSvg').addEventListener('pointercancel', endDrag);
+    $('dcSvg').addEventListener('wheel', (ev) => { ev.preventDefault(); const p = svgPt(ev); if (ev.ctrlKey || !ev.shiftKey) zoomAt(Math.exp(-ev.deltaY * (ev.ctrlKey ? 0.01 : 0.0015)), p.x, p.y); else { S.tx -= ev.deltaY; setVp(); } }, { passive: false });
+    $('dcPanel').addEventListener('click', (ev) => {
+      const go = ev.target.closest('[data-go]'), fo = ev.target.closest('[data-focus]');
+      if (go) { const id = go.dataset.go; if (!view.deg.has(id)) setFocus(id); S.sel = { type: 'node', id }; draw(); panel(); const c = center(id), r = $('dcSvg').getBoundingClientRect(); S.tx = r.width / 2 - c.x * S.k; S.ty = r.height / 2 - c.y * S.k; setVp(); }
+      if (fo) setFocus(fo.dataset.focus);
+    });
+    $('dcFocus').addEventListener('change', () => setFocus($('dcFocus').value));
+    $('dcDepth').addEventListener('click', (ev) => { const b = ev.target.closest('[data-d]'); if (!b || b.disabled) return; S.depth = Number(b.dataset.d); S.moved = {}; draw(); fit(); });
+    $('dcPages').addEventListener('change', () => { S.pages = $('dcPages').checked; S.moved = {}; draw(); fit(); });
+    $('dcDir').addEventListener('change', () => { S.dir = $('dcDir').value; S.moved = {}; draw(); fit(); });
+    $('dcFind').addEventListener('input', () => { S.find = $('dcFind').value; draw(); });
+    $('dcFind').addEventListener('keydown', (ev) => { if (ev.key !== 'Enter') return; const q = S.find.trim().toLowerCase(); const hit = [...G.nodes.values()].find((n) => (n.label + ' ' + n.id).toLowerCase().includes(q)); if (hit) { setFocus(hit.id); S.sel = { type: 'node', id: hit.id }; draw(); panel(); } });
+    $('dcIn').onclick = () => { const r = $('dcSvg').getBoundingClientRect(); zoomAt(1.25, r.width / 2, r.height / 2); };
+    $('dcOut').onclick = () => { const r = $('dcSvg').getBoundingClientRect(); zoomAt(0.8, r.width / 2, r.height / 2); };
+    $('dcFit').onclick = fit;
+    $('dcReset').onclick = () => { S.moved = {}; draw(); fit(); };
+    $('dcSide').onclick = () => { S.side = !S.side; draw(); };
+    function close() { $('dc').classList.remove('open'); document.body.style.overflow = ''; }
+    $('dcClose').onclick = close;
+    document.addEventListener('keydown', (ev) => {
+      if (!$('dc').classList.contains('open')) return;
+      const typing = /input|textarea|select/i.test(ev.target.tagName);
+      if (ev.key === 'Escape') { if (S.sel && !typing) { S.sel = null; draw(); panel(); } else close(); return; }
+      if (typing) return;
+      const r = $('dcSvg').getBoundingClientRect();
+      if (ev.key === '+' || ev.key === '=') zoomAt(1.25, r.width / 2, r.height / 2);
+      if (ev.key === '-') zoomAt(0.8, r.width / 2, r.height / 2);
+      if (ev.key === '0') fit();
+      if (/^[123]$/.test(ev.key) && S.focus) { S.depth = Number(ev.key); S.moved = {}; draw(); fit(); }
+    });
+    function open() {
+      if (!window.DepPage || !window.DepPage.data) return;
+      G = buildGraph(); fillFocus();
+      $('dc').classList.add('open'); document.body.style.overflow = 'hidden';
+      draw(); panel(); requestAnimationFrame(fit);
+    }
+    $('dcOpen').addEventListener('click', open);
+    window.DepCanvas = { open, focus: (id) => { open(); setFocus(id); } };
+    if (new URLSearchParams(location.search).get('canvas')) setTimeout(() => { open(); const f = new URLSearchParams(location.search).get('focus'); if (f) setFocus(f); }, 900);
   })();
   </script>
 </body>

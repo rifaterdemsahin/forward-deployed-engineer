@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.94 · 🔍 Dependency diagram on an infinite canvas (§5.4.1)
+
+- 🔍 **Open on canvas** on `/dependencies` (or double-click the diagram) opens the UML dependency diagram in a full-screen popup: drag to pan, scroll or pinch to zoom, drag boxes, ⤢ Fit.
+- 📄 It also shows the site pages each box feeds and the pages those unlock, so the whole chain from the screenplay to publishing is visible.
+- 🎯 Pick a focus (or double-click a box) and choose **1st / 2nd / 3rd** degree, both ways or one direction; rings show how far each box is.
+- 💬 Click any box or arrow to read it, jump through its relations and leave feedback; it lands on `/feedback` and shows as 💬 on the canvas.
+- 📌 Kanban: FDE61 done.
+
 ## 0.7.93 · More optional pages and a resizable side menu (§16.11, §5.7.3)
 
 - Ⓞ 12 more pages are optional, as you picked: YouTube Ads, Ad runbook, Previs, B-roll, Graphics fit, Animations, Emojis, Generations, AI Studio, Competitor, Prompter and the Kokoro guide. Each shows the O badge and can be skipped for a video.
