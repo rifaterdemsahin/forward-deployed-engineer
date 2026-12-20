@@ -582,7 +582,9 @@
       "status": "done",
       "owner": "claude",
       "note": "Added Accenture 'The truth about forward deployed engineers' (EuomPSCJf5k) with 10 chapter beats/transcripts and five-dimension analysis; renamed menu/page to Inspiration; analysis cards with server-saved notes feed Copy notes as prompt; spec/changelog/spec-updates/templates updated.",
-      "prs": []
+      "prs": [
+        40
+      ]
     },
     {
       "id": "FDE63",
