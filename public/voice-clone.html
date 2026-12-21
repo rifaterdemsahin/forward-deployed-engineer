@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🗣️ Voice clone · Forward Deployed Engineer video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .policy-card { border-left: 4px solid var(--bad); background: var(--panel); border-radius: 14px; padding: 14px 16px; border-top: 1px solid var(--line); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+    .kpi .k { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+    .kpi .v { font-size: 22px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .patch-card { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .patch-card.over-limit { border-left: 4px solid var(--bad); }
+    .patch-grid { display: grid; grid-template-columns: 110px 130px 110px 110px 130px auto; gap: 8px; align-items: end; margin-bottom: 8px; }
+    .patch-card label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 700; margin-bottom: 3px; }
+    .patch-card input, .patch-card select, .patch-card textarea { width: 100%; box-sizing: border-box; }
+    .patch-meta { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 6px; }
+    @media (max-width: 860px) { .patch-grid { grid-template-columns: repeat(2, 1fr); } }
+    pre.cmd { background: #0d1426; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; overflow-x: auto; font-size: 12.5px; margin: 8px 0; }
+  </style>
+</head>
+<body data-page="voice-clone">
+  <div id="nav"></div>
+  <main>
+    <h1>🗣️ Voice clone <span class="pill">optional · fixes only</span></h1>
+    <p class="lead">Track and patch unrecorded, cut-off, or unusable A-roll audio lines in your own cloned voice using the external <a href="https://github.com/rifaterdemsahin/voice-clone" target="_blank" rel="noopener">voice-clone</a> app (MiniMax via fal.ai). Re-record first whenever possible.</p>
+
+    <div class="policy-card" data-fb-section="🗣️ Voice clone · policy">
+      <b>🚫 Guardrail: For fixes only (MASTER_SPEC §23)</b>
+      <p class="stat" style="margin:6px 0 0">Never voice a whole video, new script, ad, or Short with the clone instead of your real recording. Never clone anyone else's voice. Because the talent isn't speaking the patched words on camera, <b>always cover a cloned line with a slide, screen capture, or B-roll</b>. Keep any hosted URL and voice ID out of this public repo while its endpoints have no key.</p>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn primary" type="button" id="addPatch">➕ Add audio gap</button>
+      <button class="btn" type="button" id="saveNow">💾 Save now</button>
+      <button class="btn" type="button" id="copyMd">📋 Copy patch log (.md)</button>
+      <button class="btn" type="button" id="copyEditLog">📝 Copy edit-log snippet</button>
+      <span class="status" id="status">Loading…</span>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="k">Audio gaps logged</div><div class="v" id="kpiTotal">0</div></div>
+      <div class="kpi"><div class="k">Verified / spliced</div><div class="v" id="kpiDone" style="color:var(--ok)">0</div></div>
+      <div class="kpi"><div class="k">Total characters</div><div class="v" id="kpiChars">0</div></div>
+      <div class="kpi"><div class="k">Estimated API cost</div><div class="v" id="kpiCost">$0.00</div></div>
+    </div>
+
+    <h2>1. Audio Gap Patch Log</h2>
+    <section class="card" data-feedback="Voice clone · patch log" data-fb-section="🗣️ Voice clone · patch log">
+      <p class="stat" style="margin-top:0">Saved on the server (<code>/api/voice-clone</code>). Every line stays under <b>1,500 characters</b> per segment. Estimated rates: <b>HD</b> ≈ $0.10 / 1,000 chars (final cut), <b>turbo</b> ≈ $0.06 / 1,000 chars (drafts). Log actual spend on <a href="/cost">/cost</a>.</p>
+      <div id="patchList"><p class="stat">Loading…</p></div>
+    </section>
+
+    <h2>2. 5-Step Patch Workflow</h2>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3 style="margin-top:0">📋 Steps</h3>
+        <ol style="margin:0;padding-left:20px;line-height:1.8;font-size:14px">
+          <li><b>Find the gap</b> in the A-roll edit log (<code>public/video/renders/&lt;id&gt;-edit-log.md</code>). Re-record first if you can.</li>
+          <li><b>Generate</b> each missing line word for word from <code>spec/render/screenplay.mjs</code> (≤ 1,500 chars) in the Mac app (<code>http://localhost:30089/</code>).</li>
+          <li><b>Match to master:</b> convert MP3 → 48 kHz WAV, match loudness &amp; room tone, add short fades at both ends.</li>
+          <li><b>Splice &amp; log:</b> insert into the synced WAV before render, paste the edit-log snippet, and record spend on <a href="/cost">/cost</a>.</li>
+          <li><b>Cover &amp; review:</b> place a slide, screen capture, or B-roll over the patched words and inspect on <a href="/frames">/frames</a> and <a href="/review">/review</a>.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">💻 Run on Mac &amp; Match Audio</h3>
+        <p class="stat" style="margin:0 0 4px">Start the external private app on the Mac (<code>FAL_KEY</code> lives in its own <code>.env</code>):</p>
+        <pre class="cmd"><code>cd ~/projects/voice-clone
+PORT=30089 npm start
+# open http://localhost:30089/</code></pre>
+        <p class="stat" style="margin:8px 0 4px">Convert returned MP3 to the Zoom H1n master 48 kHz WAV:</p>
+        <pre class="cmd"><code>ffmpeg -i patch.mp3 -ar 48000 -ac 1 -c:a pcm_s24le \
+  -af "afade=t=in:d=0.03,afade=t=out:d=0.03" patch-48k.wav</code></pre>
+        <p class="stat" style="margin:6px 0 0">Note: never store the live Fly URL or voice ID in this public repo while its POST endpoints have no key.</p>
+      </div>
+    </div>
+
+    <h2>3. Related Notes &amp; Links</h2>
+    <div class="card">
+      <label class="stat" style="display:block;margin-bottom:4px"><b>Notes for this video's voice patches</b></label>
+      <textarea id="vcNotes" rows="3" maxlength="2000" placeholder="e.g. Room tone matched against S2 clean pause; HD speed 1.0"></textarea>
+      <div class="toolbar" style="margin-bottom:0">
+        <a class="btn" href="/tools#voice-clone">🧰 Tools guide</a>
+        <a class="btn" href="/checkpoints">🚦 Gate G2</a>
+        <a class="btn" href="/cost">💸 Cost ledger</a>
+        <a class="btn" href="/production">🎬 Production</a>
+        <a class="btn" href="/prompter">🎙️ Prompter</a>
+      </div>
+    </div>
+  </main>
+  <footer>Saved on the server via <code>/api/voice-clone</code> (store key <code>voiceClone</code>). Optional tool for audio-gap fixes only (MASTER_SPEC §23).</footer>
+
+  <script src="/assets/save-status.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    (async function () {
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const pill = SaveStatus.pill($('status'));
+      let state = { patches: [], notes: '' };
+      let sceneOptions = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6'];
+      let saveTimer = null;
+
+      const rateOf = (m) => (m === 'turbo' ? 0.06 : 0.10);
+      const estCost = (p) => ((String(p.sentence || '').length) / 1000) * rateOf(p.model);
+
+      function updateKpis() {
+        const total = state.patches.length;
+        const done = state.patches.filter((p) => p.status === 'spliced' || p.status === 'verified').length;
+        const chars = state.patches.reduce((n, p) => n + String(p.sentence || '').length, 0);
+        const cost = state.patches.reduce((n, p) => n + estCost(p), 0);
+        $('kpiTotal').textContent = String(total);
+        $('kpiDone').textContent = `${done}/${total}`;
+        $('kpiChars').textContent = chars.toLocaleString();
+        $('kpiCost').textContent = `$${cost.toFixed(2)}`;
+      }
+
+      function render() {
+        updateKpis();
+        $('vcNotes').value = state.notes || '';
+        const list = $('patchList');
+        if (!state.patches.length) {
+          list.innerHTML = '<p class="stat" style="margin:6px 0">No audio gaps logged yet. If a line was missed during the shoot and cannot be re-recorded, click <b>➕ Add audio gap</b> above.</p>';
+          return;
+        }
+        const opts = (val, arr) => arr.map(([v, l]) => `<option value="${esc(v)}"${v === val ? ' selected' : ''}>${esc(l)}</option>`).join('');
+        list.innerHTML = state.patches.map((p, i) => {
+          const chars = String(p.sentence || '').length;
+          const over = chars > 1500;
+          const scOpts = [...new Set([...sceneOptions, p.scene || ''].filter(Boolean))].map((s) => `<option value="${esc(s)}"${s === p.scene ? ' selected' : ''}>${esc(s)}</option>`).join('');
+          return `<div class="patch-card${over ? ' over-limit' : ''}" data-i="${i}">
+            <div class="patch-grid">
+              <div><label>Scene</label><select data-f="scene">${scOpts}<option value="Outro"${p.scene === 'Outro' ? ' selected' : ''}>Outro</option></select></div>
+              <div><label>Time (start–end)</label><input type="text" data-f="startEnd" value="${esc(p.startEnd || '')}" placeholder="01:12–01:18"></div>
+              <div><label>Model</label><select data-f="model">${opts(p.model || 'hd', [['hd', 'HD ($0.10/1k)'], ['turbo', 'Turbo ($0.06/1k)']])}</select></div>
+              <div><label>Covered by</label><select data-f="coveredBy">${opts(p.coveredBy || 'slide', [['slide', '📊 Slide'], ['broll', '🎞️ B-roll'], ['screen', '🖥️ Screen cap']])}</select></div>
+              <div><label>Status</label><select data-f="status">${opts(p.status || 'gap', [['gap', '🔴 Gap'], ['generated', '🟡 Generated'], ['spliced', '🔵 Spliced'], ['verified', '✅ Verified']])}</select></div>
+              <div><button class="btn danger" type="button" data-del="${i}" title="Remove gap">🗑</button></div>
+            </div>
+            <div><label>Exact word-for-word line from screenplay</label><textarea data-f="sentence" rows="2" placeholder="Paste the exact sentence that was missed or unusable…">${esc(p.sentence || '')}</textarea></div>
+            <div style="margin-top:6px"><label>Note (reason / loudness / splice cue)</label><input type="text" data-f="note" value="${esc(p.note || '')}" placeholder="e.g. Mic clipped on shoot; matched -14 LUFS"></div>
+            <div class="patch-meta">
+              <span>${over ? '⚠️' : '📏'} <b>${chars}</b> / 1,500 chars${over ? ' — split into two segments!' : ''}</span>
+              <span>💸 est. <b>$${estCost(p).toFixed(3)}</b></span>
+              <span>${p.status === 'verified' ? '✅ Covered & reviewed' : 'Remember: cover cloned audio with slide/B-roll'}</span>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      async function saveNow() {
+        clearTimeout(saveTimer);
+        pill.saving();
+        const saved = await SaveStatus.run({
+          save: () => fetch('/api/voice-clone', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify(state),
+          }),
+          verify: async (d) => !!d && Array.isArray(d.patches),
+        });
+        if (saved) {
+          state = saved;
+          pill.saved('Voice clone log saved');
+        } else {
+          pill.failed('Could not save');
+        }
+      }
+      const scheduleSave = () => {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(saveNow, 500);
+      };
+
+      $('addPatch').onclick = () => {
+        state.patches.push({
+          id: 'vc-' + Math.random().toString(36).slice(2, 8),
+          scene: sceneOptions[0] || 'S1',
+          sentence: '',
+          startEnd: '',
+          model: 'hd',
+          coveredBy: 'slide',
+          status: 'gap',
+          note: '',
+        });
+        render();
+        scheduleSave();
+      };
+
+      $('patchList').addEventListener('input', (e) => {
+        const card = e.target.closest('[data-i]');
+        const f = e.target.dataset.f;
+        if (!card || !f) return;
+        const idx = Number(card.dataset.i);
+        state.patches[idx][f] = e.target.value;
+        updateKpis();
+        const chars = String(state.patches[idx].sentence || '').length;
+        card.classList.toggle('over-limit', chars > 1500);
+        const meta = card.querySelector('.patch-meta');
+        if (meta) {
+          meta.innerHTML = `<span>${chars > 1500 ? '⚠️' : '📏'} <b>${chars}</b> / 1,500 chars${chars > 1500 ? ' — split into two segments!' : ''}</span><span>💸 est. <b>$${estCost(state.patches[idx]).toFixed(3)}</b></span><span>${state.patches[idx].status === 'verified' ? '✅ Covered & reviewed' : 'Remember: cover cloned audio with slide/B-roll'}</span>`;
+        }
+        scheduleSave();
+      });
+
+      $('patchList').addEventListener('change', (e) => {
+        const card = e.target.closest('[data-i]');
+        const f = e.target.dataset.f;
+        if (!card || !f) return;
+        state.patches[Number(card.dataset.i)][f] = e.target.value;
+        render();
+        scheduleSave();
+      });
+
+      $('patchList').addEventListener('click', (e) => {
+        const del = e.target.closest('[data-del]');
+        if (!del) return;
+        state.patches.splice(Number(del.dataset.del), 1);
+        render();
+        scheduleSave();
+      });
+
+      $('vcNotes').addEventListener('input', () => {
+        state.notes = $('vcNotes').value;
+        scheduleSave();
+      });
+
+      $('saveNow').onclick = saveNow;
+
+      $('copyMd').onclick = async () => {
+        const cost = state.patches.reduce((n, p) => n + estCost(p), 0);
+        const lines = [
+          '# Voice clone audio-gap patches (fixes only)',
+          '',
+          `Total patches: ${state.patches.length} · Est. cost: $${cost.toFixed(2)}`,
+          '',
+          ...state.patches.map((p, i) => `${i + 1}. [${p.status}] **${p.scene}** (${p.startEnd || 'time TBD'}) · ${p.model} · covered by ${p.coveredBy} — "${p.sentence}"${p.note ? ` _(${p.note})_` : ''}`),
+          state.notes ? `\nNotes: ${state.notes}` : '',
+        ].filter((x) => x !== undefined);
+        try { await navigator.clipboard.writeText(lines.join('\n')); pill.saved('Copied markdown'); } catch { pill.failed('Clipboard blocked'); }
+      };
+
+      $('copyEditLog').onclick = async () => {
+        const lines = [
+          '## Voice-clone gap fixes (MASTER_SPEC §23)',
+          '',
+          '| Scene | Time | Model | Chars | Covered by | Status | Line / Note |',
+          '|---|---|---|---|---|---|---|',
+          ...state.patches.map((p) => `| ${p.scene} | ${p.startEnd || '—'} | ${p.model} | ${String(p.sentence || '').length} | ${p.coveredBy} | ${p.status} | ${String(p.sentence || '').replace(/\|/g, '\\|')}${p.note ? ' — ' + String(p.note).replace(/\|/g, '\\|') : ''} |`),
+        ];
+        try { await navigator.clipboard.writeText(lines.join('\n')); pill.saved('Copied edit-log table'); } catch { pill.failed('Clipboard blocked'); }
+      };
+
+      try {
+        const [vc, sc] = await Promise.all([
+          fetch('/api/voice-clone', { cache: 'no-store' }).then((r) => r.json()),
+          fetch('/api/scripts?doc=ours', { cache: 'no-store' }).then((r) => r.json()).catch(() => ({ versions: [] })),
+        ]);
+        const latest = (sc.versions || []).slice(-1)[0];
+        if (latest && Array.isArray(latest.scenes) && latest.scenes.length) {
+          sceneOptions = latest.scenes.map((s) => s.id).filter(Boolean);
+        }
+        state = { patches: Array.isArray(vc.patches) ? vc.patches : [], notes: vc.notes || '' };
+        render();
+        pill.saved('Loaded');
+      } catch (err) {
+        $('patchList').innerHTML = `<p class="flag">Failed to load /api/voice-clone: ${esc(err.message)}</p>`;
+      }
+    })();
+  </script>
+</body>
+</html>

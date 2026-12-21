@@ -52,7 +52,7 @@ const MIME = {
   '.jpeg': 'image/jpeg',
 };
 
-const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'pinned-comment', 'framework', 'ads', 'ads-runbook', 'retro', 'questions', 'emojis', 'notes', 'prompter', 'dependencies', 'studio', 'production', 'generations', 'lessons', 'checkpoints', 'spec-updates', 'ux-audit', 'coproducer', 'maturity', 'risks', 'artifacts', 'graphics', 'animations', 'media', 'lower-thirds', 'side-actors', 'screencaptures', 'character', 'core-message', 'sound', 'sponsors']);
+const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'pinned-comment', 'framework', 'ads', 'ads-runbook', 'retro', 'questions', 'emojis', 'notes', 'prompter', 'dependencies', 'studio', 'production', 'generations', 'lessons', 'checkpoints', 'spec-updates', 'ux-audit', 'coproducer', 'maturity', 'risks', 'artifacts', 'graphics', 'animations', 'media', 'lower-thirds', 'side-actors', 'screencaptures', 'character', 'core-message', 'sound', 'sponsors', 'voice-clone']);
 
 
 // ---------- Auto-favorite: a render starting pins /render in ⭐ Favorites (spec §6) ----------
@@ -906,6 +906,61 @@ function defaultPrevis() {
 }
 function defaultScriptNotes() {
   return { general: '', scenes: {}, updatedAt: null };
+}
+function defaultVoiceClone() {
+  return { patches: [], notes: '', updatedAt: null };
+}
+function sanitizeVoiceClone(body) {
+  const b = body && typeof body === 'object' ? body : {};
+  const str = (v, max) => String(v ?? '').replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').slice(0, max);
+  const patches = (Array.isArray(b.patches) ? b.patches : []).slice(0, 80).map((p) => ({
+    id: str(p && p.id, 32).replace(/[^\w-]/g, '') || `vc-${randomUUID().slice(0, 8)}`,
+    scene: str(p && p.scene, 20).replace(/[^\w-]/g, '') || 'S1',
+    sentence: str(p && p.sentence, 2500),
+    startEnd: str(p && p.startEnd, 40),
+    model: (p && p.model) === 'turbo' ? 'turbo' : 'hd',
+    coveredBy: ['slide', 'broll', 'screen'].includes(p && p.coveredBy) ? p.coveredBy : 'slide',
+    status: ['gap', 'generated', 'spliced', 'verified'].includes(p && p.status) ? p.status : 'gap',
+    note: str(p && p.note, 400),
+  }));
+  return { patches, notes: str(b.notes, 2000), updatedAt: new Date().toISOString() };
+}
+function defaultDesign() {
+  return {
+    bigIdea: '',
+    centralMetaphor: '',
+    emotionalArc: '',
+    patternInterrupts: '',
+    jokePlan: '',
+    surpriseEnding: '',
+    beats: [],
+    updatedAt: null,
+  };
+}
+function sanitizeDesign(body) {
+  const b = body && typeof body === 'object' ? body : {};
+  const str = (v, max) => String(v ?? '').replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').slice(0, max);
+  const KINDS = ['joke', 'surprise', 'interrupt', 'callback', 'metaphor', 'tone', 'loop'];
+  const STATUSES = ['idea', 'placed', 'scripted', 'tested'];
+  const beats = (Array.isArray(b.beats) ? b.beats : []).slice(0, 60).map((x) => ({
+    id: str(x && x.id, 32).replace(/[^\w-]/g, '') || `b-${randomUUID().slice(0, 8)}`,
+    kind: KINDS.includes(x && x.kind) ? x.kind : 'joke',
+    scene: str(x && x.scene, 24).replace(/[^\w-]/g, '') || 'S1',
+    setup: str(x && x.setup, 800),
+    payoff: str(x && x.payoff, 800),
+    visualCue: str(x && x.visualCue, 400),
+    status: STATUSES.includes(x && x.status) ? x.status : 'idea',
+  }));
+  return {
+    bigIdea: str(b.bigIdea, 1200),
+    centralMetaphor: str(b.centralMetaphor, 1200),
+    emotionalArc: str(b.emotionalArc, 1200),
+    patternInterrupts: str(b.patternInterrupts, 1200),
+    jokePlan: str(b.jokePlan, 1200),
+    surpriseEnding: str(b.surpriseEnding, 1200),
+    beats,
+    updatedAt: new Date().toISOString(),
+  };
 }
 
 // ---------- Co-Producer panel + persistent E2B sandbox (MASTER_SPEC §29) ----------
@@ -1856,7 +1911,7 @@ async function pageReadiness(store) {
     base('shotlist', '🎥 Shotlist', '/shotlist', shotlistScore, 'Starter shotlist created from the live script with reference notes saved on the server.', [shotDone ? '' : 'No shot marked good yet'], 'Mark shots and save reference notes on /shotlist.'),
     base('strategy', '✳️ Strategy', '/strategy', strategyScore, `${stratApproved}/${stratItems.length} strategy items approved.`, [stratApproved === stratItems.length && stratItems.length ? '' : 'Approve all strategy items'], 'Approve all items to auto-tick the workflow.'),
     base('okr', '🎯 OKRs', '/okr', okrScore, '{{VIDEO_TITLE}} OKRs with server-saved ticks, rounds and notes.', [okrTicks ? '' : 'No OKR ticks saved yet'], 'Tick progress on /okr.'),
-    base('design', '🎨 Design', '/design', designScore, 'Scene count reads the live script; swatches follow the chosen theme.', [layoutsSaved('format') ? '' : 'Format sketches not saved yet'], 'Save a format sketch on /format.'),
+    base('design', '🎨 Design', '/design', (() => { const dz = { ...defaultDesign(), ...(store.design || {}) }; const f = ['bigIdea', 'centralMetaphor', 'jokePlan', 'surpriseEnding'].filter((k) => String(dz[k] || '').trim()).length; return Math.min(100, Math.max(designScore, 50 + f * 10 + Math.min(10, (dz.beats || []).length * 3))); })(), 'Abstract novelty studio (jokes, twists, surprise ending) + live script & theme palette.', [layoutsSaved('format') ? '' : 'Format sketches not saved yet'], 'Plan novelty beats on /design or save a format sketch on /format.'),
     (() => { const a = (store.layouts && store.layouts.animations) || null; const n = a && a.beats ? Object.values(a.beats).filter((b) => b && b.selected).length : 0; return base('animations', '💫 Animations', '/animations', n ? 90 : 60, n ? `${n} animation(s) selected to use.` : 'No animations selected yet.', [n ? '' : 'Creator has not selected animations yet'], 'Pick styles and select an animation for each graphic.'); })(),
     base('emojis', '😀 Emojis', '/emojis', 80, 'Emoji dictionary and consistency check.', [], 'Agree the dictionary and resolve clashes.'),
     (() => { const l = (store.layouts && store.layouts['lower-thirds']) || null; const n = l && l.selected ? Object.values(l.selected).filter(Boolean).length : 0; return base('lower-thirds', '🏷️ Lower thirds', '/lower-thirds', n ? 90 : 60, n ? `${n} lower third(s) selected to use.` : 'AI suggestions only; none selected yet.', [n ? '' : 'Creator has not selected lower thirds yet'], 'Select the lower thirds to use and fill in every [CONFIRM].'); })(),
@@ -1872,6 +1927,7 @@ async function pageReadiness(store) {
     base('previs', '🎬 Previs', '/previs', previsScore, 'Previs manifest with server-saved notes.', [`${previsReady}/${previsFrames.length} frames sourced`], 'Source previs frames and add notes on /previs.'),
     base('format', '🖼️ Format', '/format', layoutsSaved('format') ? 90 : 55, 'Format sketches save to the server automatically.', [layoutsSaved('format') ? '' : 'No format sketches saved yet'], 'Draw or note a format sketch on /format.'),
     base('avatar', '🧑‍🎤 Avatar', '/avatar', avatarScore, 'Optional talking-presenter clips; checkmarks sync to /generations.', ['Avatar is optional, not required for every video'], 'Mark good takes if you use an avatar.'),
+    (() => { const vc = { ...defaultVoiceClone(), ...(store.voiceClone || {}) }; const n = vc.patches.length; const done = vc.patches.filter((p) => p.status === 'spliced' || p.status === 'verified').length; return base('voice-clone', '🗣️ Voice clone', '/voice-clone', n ? Math.min(100, 55 + Math.round((done / Math.max(1, n)) * 45)) : 80, n ? `${n} audio gap patch(es) · ${done} spliced/verified.` : 'Optional fix-only audio patch log (no gaps logged).', ['For fixes only — never voice a whole video'], 'Log unrecorded/cut-off A-roll lines if re-recording is impossible.'); })(),
     (() => { const sa = { ...defaultSideActors(), ...(store.sideActors || {}) }; const actors = Array.isArray(sa.actors) ? sa.actors : []; const lines = actors.reduce((n, a) => n + ((a.lines || []).length), 0); const done = actors.reduce((n, a) => n + (a.lines || []).filter((l) => l && ['recorded', 'approved'].includes(l.status)).length, 0); return base('side-actors', '🗣️ Side actors', '/side-actors', lines ? Math.min(100, 60 + Math.round((done / Math.max(1, lines)) * 30) + Math.min(10, actors.length * 2)) : 45, lines ? `${actors.length} actor(s) · ${lines} line(s) · ${done} recorded/approved.` : 'Optional side actors: none added yet.', ['Side actors are optional, not required for every video'], 'Add side-actor lines if the video uses them.'); })(),
     (() => { const sc = { ...defaultScreencaptures(), ...(store.screencaptures || {}) }; const items = Array.isArray(sc.items) ? sc.items : []; const linked = items.filter((x) => x && (x.links || []).length).length; return base('screencaptures', '🖥️ Screen captures', '/screencaptures', items.length ? Math.min(100, 55 + Math.round((linked / Math.max(1, items.length)) * 35) + Math.min(10, items.length)) : 45, items.length ? `${items.length} capture(s) · ${linked} linked to the script.` : 'Optional screen captures: none added yet.', ['Screen captures are optional, not required for every video'], 'Upload screen captures and link them to the script if the video uses them.'); })(),
     (() => { const ch = { ...defaultCharacter(), ...(store.character || {}) }; const filled = ['oneLiner', 'whatHeDoes', 'talkingStyle', 'onCamera'].filter((k) => String(ch[k] || '').trim()).length; return base('character', '🧑‍💼 Character', '/character', Math.min(100, 50 + filled * 12), filled ? `${filled}/4 character sections filled.` : 'Character not defined yet.', [filled < 4 ? 'Fill the character sections' : ''], 'Define who {{AUTHOR}} is and how he talks.'); })(),
@@ -2916,6 +2972,8 @@ async function readStore() {
     existing.screencaptures = existing.screencaptures || defaultScreencaptures();
     existing.character = existing.character || defaultCharacter();
     existing.coreMessage = existing.coreMessage || defaultCoreMessage();
+    existing.voiceClone = existing.voiceClone || defaultVoiceClone();
+    existing.design = existing.design || defaultDesign();
     existing.layouts = existing.layouts || defaultLayouts();
     existing.iteration = existing.iteration || defaultIteration();
     existing.coproducer = existing.coproducer || defaultCoproducer();
@@ -2975,6 +3033,8 @@ async function readStore() {
     screencaptures: defaultScreencaptures(),
     character: defaultCharacter(),
     coreMessage: defaultCoreMessage(),
+    voiceClone: defaultVoiceClone(),
+    design: defaultDesign(),
     layouts: defaultLayouts(),
     iteration: defaultIteration(),
     coproducer: defaultCoproducer(),
@@ -3871,6 +3931,38 @@ const server = createServer(async (req, res) => {
       store.activity = store.activity.slice(-300);
       await writeStore(store);
       return send(res, 200, { ...store.coreMessage, label: 'core message' });
+    }
+
+    // ---------- Voice clone audio-gap patch log (/voice-clone; optional, fixes only, spec §23) ----------
+    if (path === '/api/voice-clone' && req.method === 'GET') {
+      const store = await readStore();
+      return send(res, 200, { ...defaultVoiceClone(), ...(store.voiceClone || {}) });
+    }
+    if (path === '/api/voice-clone' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 256 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
+      const store = await readStore();
+      store.voiceClone = sanitizeVoiceClone(body);
+      store.activity.push({ id: randomUUID(), at: store.voiceClone.updatedAt, action: 'voice-clone', detail: `voice clone: ${store.voiceClone.patches.length} gap patch(es)` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, { ...store.voiceClone, label: 'voice clone' });
+    }
+
+    // ---------- Abstract & novelty design studio (/design, spec §16.21) ----------
+    if (path === '/api/design' && req.method === 'GET') {
+      const store = await readStore();
+      return send(res, 200, { ...defaultDesign(), ...(store.design || {}) });
+    }
+    if (path === '/api/design' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 256 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
+      const store = await readStore();
+      store.design = sanitizeDesign(body);
+      store.activity.push({ id: randomUUID(), at: store.design.updatedAt, action: 'design', detail: `design: ${store.design.beats.length} novelty beat(s)` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, { ...store.design, label: 'design' });
     }
 
     // ---------- Side actors (/side-actors; optional, spec §16.18) ----------

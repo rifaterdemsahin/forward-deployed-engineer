@@ -333,6 +333,13 @@ Reuse: copy `public/notes.html`, register `notes` in CLEAN_PAGES/nav/critic, sta
 | Seed | `public/data/sponsors.json` | `topic`, `audience`, `researchedAt`, `rules[]`, `categories{}`, `sponsors[{id, name, category, url, fit, verdict, scene, why, angle, evidence[], program}]`; research per video at G0. |
 | State / API | `/api/layouts?kind=sponsors` | `{status:{id:stage}, scores:{id:n}, notes:{id:str}, custom:[…]}`; no emails, rates or contracts (public site). |
 
+## Voice clone page & Abstract/Novelty Design Studio (v0.7.103, MASTER_SPEC §16.23)
+
+| Part | Files | Contract / how to reuse |
+|---|---|---|
+| Voice clone page | `public/voice-clone.html` (🎥 Shoot & Previs → 🗣️ Voice clone), `GET/POST /api/voice-clone` | Optional fix-only audio-gap patch log (`store.voiceClone`: `patches[]`, `notes`), 1,500-char warning, cost estimate, 48 kHz WAV ffmpeg snippet, markdown + edit-log copy; keeps hosted URL and voice ID out of the public repo. |
+| Design novelty studio | `public/design.html` (✍️ Plan & Script → 🎨 Design), `GET/POST /api/design` | Abstract creative concept (`bigIdea`, `centralMetaphor`, `emotionalArc`, `patternInterrupts`, `jokePlan`, `surpriseEnding`) + editable `beats[]` (jokes, surprise endings, interrupts, callbacks, metaphors, tone shifts, open loops) alongside live swatches, safe zones, and scene notes. |
+
 ## Co-Producer panel + persistent E2B sandbox (v0.7.56, Fly cloud mode v0.7.60, MASTER_SPEC §29)
 
 | Part | Files | Contract / how to reuse |

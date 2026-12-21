@@ -23,13 +23,29 @@
     .z-over { border-color: var(--accent); }
     .z-sub { grid-column: 1 / -1; border-color: var(--bad); text-align: center; }
     .scene-pill { display: inline-flex; gap: 6px; align-items: center; margin: 3px 6px 3px 0; }
+    .concept-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .concept-card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+    .concept-card label { display: block; font-size: 12px; font-weight: 800; color: var(--brand); margin-bottom: 4px; }
+    .concept-card .hint { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .concept-card textarea { width: 100%; box-sizing: border-box; min-height: 76px; }
+    .beat-card { background: var(--bg); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .beat-card.kind-joke { border-left-color: #fbbf24; }
+    .beat-card.kind-surprise { border-left-color: #f472b6; }
+    .beat-card.kind-interrupt { border-left-color: #38bdf8; }
+    .beat-card.kind-callback { border-left-color: #a78bfa; }
+    .beat-card.kind-metaphor { border-left-color: #34d399; }
+    .beat-top { display: grid; grid-template-columns: 200px 110px 130px auto; gap: 8px; align-items: end; margin-bottom: 8px; }
+    .beat-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 8px; }
+    .beat-card label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 700; margin-bottom: 3px; }
+    .beat-card input, .beat-card select, .beat-card textarea { width: 100%; box-sizing: border-box; }
+    @media (max-width: 760px) { .beat-top { grid-template-columns: 1fr 1fr; } }
   </style>
 </head>
 <body data-page="design">
   <div id="nav"></div>
   <main>
-    <h1>🎨 Video Design System</h1>
-    <p class="lead">The live visual rules for this Forward Deployed Engineer video: the selected theme palette, 1920×1080 safe zones, typography, motion timing and the latest script scenes.</p>
+    <h1>🎨 Video Design &amp; Novelty Studio</h1>
+    <p class="lead">Design the video at <b>two layers</b>: first the <b>abstract creative layer</b> (novel angle, metaphors, jokes, pattern interrupts, surprise ending) that makes the audience remember it, then the concrete visual system (theme palette, 1920×1080 safe zones, pacing, and live scene notes).</p>
 
     <div class="card" id="liveDesign" style="border-left:4px solid var(--brand);margin-bottom:18px">
       <div class="stat">LIVE SCRIPT</div>
@@ -37,11 +53,63 @@
       <div id="liveSceneList" style="margin-top:8px"></div>
     </div>
 
-    <h2>1. Color Palette (follows the selected theme)</h2>
+    <h2>1. ✨ Abstract &amp; Novelty Design (Jokes, Twists &amp; Surprise Ending)</h2>
+    <p class="stat" style="margin-top:-6px">Plan what gives the audience something genuinely <b>novel</b> — before you lock slides or shoot. Saved automatically to the server (<code>/api/design</code>).</p>
+    <div class="toolbar">
+      <button class="btn primary" type="button" id="addBeat">➕ Add creative beat</button>
+      <button class="btn" type="button" id="seedBeats">✨ Add starter ideas</button>
+      <button class="btn" type="button" id="saveDesign">💾 Save now</button>
+      <button class="btn" type="button" id="copyMd">📋 Copy as markdown</button>
+      <button class="btn" type="button" id="copyPrompt">🤖 Copy as script prompt</button>
+      <span class="status" id="designStatus">Loading…</span>
+    </div>
+
+    <div class="concept-grid" data-feedback="Design · abstract concept" data-fb-section="✨ Abstract & Novelty Design">
+      <div class="concept-card">
+        <label>💡 Big novel twist / angle</label>
+        <div class="hint">What makes this video unlike every standard tutorial on the same topic?</div>
+        <textarea data-c="bigIdea" placeholder="e.g. Everyone explains the job title — we treat a Forward Deployed Engineer as 'human backpropagation' inside messy reality."></textarea>
+      </div>
+      <div class="concept-card">
+        <label>🌉 Central metaphor</label>
+        <div class="hint">One everyday image the whole video returns to.</div>
+        <textarea data-c="centralMetaphor" placeholder="e.g. Kitchen contractor opening the wall vs an architect drawing on a clean whiteboard."></textarea>
+      </div>
+      <div class="concept-card">
+        <label>📈 Emotional arc</label>
+        <div class="hint">How should the viewer feel from second 1 to the end card?</div>
+        <textarea data-c="emotionalArc" placeholder="e.g. Intrigue → Recognition → Tension → Laugh / Relief → Confidence to try a small pilot."></textarea>
+      </div>
+      <div class="concept-card">
+        <label>⚡ Pattern interrupts</label>
+        <div class="hint">Unexpected shifts in pacing, tone, framing, or visuals that reset attention.</div>
+        <textarea data-c="patternInterrupts" placeholder="e.g. Sudden silence + blunt whiteboard sketch; flip dark navy to crisp light paper card for 1 reveal."></textarea>
+      </div>
+      <div class="concept-card">
+        <label>😂 Joke / running gag plan</label>
+        <div class="hint">Keep humor warm and aimed at ourselves or the hype — never down at the viewer.</div>
+        <textarea data-c="jokePlan" placeholder="e.g. Running counter of how many times 'just write a better prompt' breaks in the real world."></textarea>
+      </div>
+      <div class="concept-card">
+        <label>🎁 Surprise ending / final callback</label>
+        <div class="hint">The twist or payoff that rewards viewers who stay until the final 20 seconds.</div>
+        <textarea data-c="surpriseEnding" placeholder="e.g. Reveal that the whole script &amp; pilot checklist itself was built using the exact Delivery Pilot loop described in the video."></textarea>
+      </div>
+    </div>
+
+    <div class="card" data-feedback="Design · novelty beats" data-fb-section="✨ Novelty Beats">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+        <h3 style="margin:0">🎭 Planned Novelty Beats (Jokes, Interrupts, Callbacks &amp; Twists)</h3>
+        <span class="stat" id="beatCount">0 beats</span>
+      </div>
+      <div id="beatList"><p class="stat">Loading…</p></div>
+    </div>
+
+    <h2>2. Color Palette (follows the selected theme)</h2>
     <p class="stat" style="margin-top:-6px">Change the theme from the picker in the top menu. These swatches read the live CSS variables, so they always match the selected theme.</p>
     <div class="swatch-grid" id="swatchGrid"></div>
 
-    <h2>2. 1920×1080 Spatial Architecture (Safe Zones)</h2>
+    <h2>3. 1920×1080 Spatial Architecture (Safe Zones)</h2>
     <p class="stat" style="margin-bottom:10px">Keep everything inside the 90% action-safe margin. Presenter window on the left, graphics stage on the right, word-synced captions under the stage.</p>
     <div class="zone-map">
       <div class="zbox z-stage"><b>1 · Chapter label + progress (top)</b><span class="stat">A thin brand progress bar and the chapter name at the top-left.</span></div>
@@ -56,7 +124,7 @@
       <div class="zbox z-sub"><b>4 · Word-synced captions (bottom)</b><span class="stat">42px white, no box, up to 7 words a line · the spoken word turns brand colour on its real timestamp</span></div>
     </div>
 
-    <h2>3. Motion, Typography &amp; Storytelling Rules</h2>
+    <h2>4. Motion, Typography &amp; Storytelling Rules</h2>
     <div class="grid cols-2">
       <div class="card">
         <h3 style="margin-top:0">⚡ Timeline &amp; Pacing</h3>
@@ -78,21 +146,38 @@
       </div>
     </div>
 
-    <h2>4. Scene-by-Scene Design Notes</h2>
+    <h2>5. Scene-by-Scene Design Notes (from live script)</h2>
     <div class="card" id="designNotes"><span class="stat">Loading live script…</span></div>
 
-    <h2>5. Related Design Pages</h2>
+    <h2>6. Related Design Pages</h2>
     <div class="grid cols-3">
       <a class="card" href="/format" style="text-decoration:none;color:inherit">🖼️ <b>Format</b><p class="stat">16:9 zone spec &amp; layout reference; sketches save on the server.</p></a>
       <a class="card" href="/storyboard" style="text-decoration:none;color:inherit">🎞️ <b>Storyboard</b><p class="stat">Scene-by-scene frames and notes from the live script.</p></a>
-      <a class="card" href="/spec" style="text-decoration:none;color:inherit">📐 <b>Master Spec</b><p class="stat">Full reusable architecture &amp; rules.</p></a>
+      <a class="card" href="/script" style="text-decoration:none;color:inherit">✍️ <b>Script</b><p class="stat">Turn planned jokes &amp; twists into spoken lines.</p></a>
     </div>
   </main>
-  <footer>Design system for the Forward Deployed Engineer video. Scene count and scene IDs read the latest script; swatches follow the selected theme.</footer>
+  <footer>Abstract concept &amp; novelty beats saved via <code>/api/design</code> (store key <code>design</code>). Scene list reads the latest script; swatches follow the selected theme.</footer>
+  <script src="/assets/save-status.js?v={{APP_VERSION}}"></script>
   <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
   <script>
-    (function () {
+    (async function () {
+      const $ = (id) => document.getElementById(id);
       const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const pill = SaveStatus.pill($('designStatus'));
+      const KINDS = [
+        ['joke', '😂 Joke / Running Gag'],
+        ['surprise', '🎁 Surprise Ending / Twist'],
+        ['interrupt', '⚡ Pattern Interrupt'],
+        ['callback', '🪃 Callback'],
+        ['metaphor', '🌉 Metaphor'],
+        ['tone', '🎭 Tone Shift'],
+        ['loop', '❓ Open Loop'],
+      ];
+      const STATUSES = [['idea', '💡 Idea'], ['placed', '📍 Placed'], ['scripted', '✍️ Scripted'], ['tested', '✅ Tested']];
+      let sceneOptions = ['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'Outro'];
+      let state = { bigIdea: '', centralMetaphor: '', emotionalArc: '', patternInterrupts: '', jokePlan: '', surpriseEnding: '', beats: [] };
+      let saveTimer = null;
+
       const VARS = [
         ['--bg', 'Background ground'], ['--panel', 'Panel surface'], ['--line', 'Lines & borders'],
         ['--text', 'Primary text'], ['--muted', 'Muted text'], ['--brand', 'Brand / presenter'],
@@ -101,33 +186,180 @@
       function paintSwatches() {
         const cs = getComputedStyle(document.documentElement);
         const theme = document.documentElement.dataset.theme || 'default';
-        const grid = document.getElementById('swatchGrid');
-        grid.innerHTML = VARS.map(([v, label]) => {
+        $('swatchGrid').innerHTML = VARS.map(([v, label]) => {
           const val = (cs.getPropertyValue(v) || '').trim() || '#888';
           return `<div class="swatch"><div class="swatch-top" style="background:${esc(val)}"></div><div class="swatch-body"><b>${esc(val)}</b><div class="stat">${esc(label)} · <code>${esc(v)}</code></div></div></div>`;
         }).join('') + `<div class="card" style="margin:0"><div class="stat">ACTIVE THEME</div><div style="font-size:18px;font-weight:800;margin-top:4px">${esc(theme)}</div><div class="stat">Change it in the top-right theme picker; swatches update live.</div></div>`;
       }
       paintSwatches();
       new MutationObserver(paintSwatches).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-      fetch('/api/scripts?doc=ours', { cache: 'no-store' }).then((r) => r.json()).then((d) => {
-        const versions = d.versions || [];
+
+      function fillConcept() {
+        document.querySelectorAll('[data-c]').forEach((el) => { el.value = state[el.dataset.c] || ''; });
+      }
+
+      function renderBeats() {
+        $('beatCount').textContent = `${state.beats.length} beat${state.beats.length === 1 ? '' : 's'}`;
+        if (!state.beats.length) {
+          $('beatList').innerHTML = '<p class="stat" style="margin:4px 0">No creative beats yet. Click <b>➕ Add creative beat</b> or <b>✨ Add starter ideas</b> to plan jokes, pattern interrupts, callbacks, and a surprise ending.</p>';
+          return;
+        }
+        const opt = (val, list) => list.map(([v, l]) => `<option value="${esc(v)}"${v === val ? ' selected' : ''}>${esc(l)}</option>`).join('');
+        $('beatList').innerHTML = state.beats.map((b, i) => {
+          const scOpts = [...new Set([...sceneOptions, b.scene || ''].filter(Boolean))].map((s) => `<option value="${esc(s)}"${s === b.scene ? ' selected' : ''}>${esc(s)}</option>`).join('');
+          return `<div class="beat-card kind-${esc(b.kind || 'joke')}" data-bi="${i}">
+            <div class="beat-top">
+              <div><label>Type</label><select data-bf="kind">${opt(b.kind || 'joke', KINDS)}</select></div>
+              <div><label>Scene</label><select data-bf="scene">${scOpts}</select></div>
+              <div><label>Status</label><select data-bf="status">${opt(b.status || 'idea', STATUSES)}</select></div>
+              <div style="text-align:right"><button class="btn danger" type="button" data-bdel="${i}" title="Remove beat">🗑</button></div>
+            </div>
+            <div class="beat-two">
+              <div><label>Setup / expectation</label><textarea data-bf="setup" rows="2" placeholder="What the audience expects to happen…">${esc(b.setup || '')}</textarea></div>
+              <div><label>Unexpected payoff / punchline</label><textarea data-bf="payoff" rows="2" placeholder="The twist, laugh, or aha reveal…">${esc(b.payoff || '')}</textarea></div>
+            </div>
+            <div style="margin-top:6px"><label>Abstract visual / sound cue (optional)</label><input type="text" data-bf="visualCue" value="${esc(b.visualCue || '')}" placeholder="e.g. 0.5s dead silence + hard cut to paper card + tiny rimshot"></div>
+          </div>`;
+        }).join('');
+      }
+
+      async function saveNow() {
+        clearTimeout(saveTimer);
+        pill.saving();
+        const saved = await SaveStatus.run({
+          save: () => fetch('/api/design', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify(state),
+          }),
+          verify: async (d) => !!d && Array.isArray(d.beats),
+        });
+        if (saved) {
+          state = saved;
+          pill.saved('Design saved');
+        } else {
+          pill.failed('Could not save');
+        }
+      }
+      const scheduleSave = () => { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 500); };
+
+      document.querySelectorAll('[data-c]').forEach((el) => {
+        el.addEventListener('input', () => { state[el.dataset.c] = el.value; scheduleSave(); });
+      });
+
+      $('addBeat').onclick = () => {
+        state.beats.push({
+          id: 'b-' + Math.random().toString(36).slice(2, 8),
+          kind: 'joke',
+          scene: sceneOptions[0] || 'S1',
+          setup: '',
+          payoff: '',
+          visualCue: '',
+          status: 'idea',
+        });
+        renderBeats();
+        scheduleSave();
+      };
+
+      $('seedBeats').onclick = () => {
+        const samples = [
+          { kind: 'joke', scene: sceneOptions[0] || 'S1', setup: 'Show a shiny "1-click AI prompt" promise everyone expects on YouTube.', payoff: 'Freeze frame with a friendly self-roast: "If that worked, we would all be retired by Tuesday."', visualCue: 'Subtle record-scratch + eyebrow raise', status: 'idea' },
+          { kind: 'interrupt', scene: sceneOptions[Math.min(2, sceneOptions.length - 1)] || 'S3', setup: 'Calm dark-cockpit explainer pacing for 60 seconds.', payoff: 'Sudden 1-second silence and flip to a bright paper sketch: "Now let\'s break it in real life."', visualCue: 'Hard cut to high-contrast card, zero music for 1s', status: 'idea' },
+          { kind: 'callback', scene: sceneOptions[Math.min(4, sceneOptions.length - 1)] || 'S5', setup: 'Refer back to the opening closed-map vs open-map joke.', payoff: 'Show the tiny pilot step actually opening the map.', visualCue: 'Quick visual echo of the S1 icon, now glowing green', status: 'idea' },
+          { kind: 'surprise', scene: 'Outro', setup: 'Viewer expects a generic "subscribe and buy my course" ending.', payoff: 'Twist reveal: the entire workflow that planned, researched, and checked this very video is open right there on screen — invite them to test one small pilot instead.', visualCue: 'Pull back to show the live workspace & end card', status: 'idea' },
+        ];
+        samples.forEach((s) => state.beats.push({ id: 'b-' + Math.random().toString(36).slice(2, 8), ...s }));
+        renderBeats();
+        scheduleSave();
+      };
+
+      $('beatList').addEventListener('input', (e) => {
+        const card = e.target.closest('[data-bi]');
+        const f = e.target.dataset.bf;
+        if (!card || !f) return;
+        state.beats[Number(card.dataset.bi)][f] = e.target.value;
+        scheduleSave();
+      });
+      $('beatList').addEventListener('change', (e) => {
+        const card = e.target.closest('[data-bi]');
+        const f = e.target.dataset.bf;
+        if (!card || !f) return;
+        state.beats[Number(card.dataset.bi)][f] = e.target.value;
+        renderBeats();
+        scheduleSave();
+      });
+      $('beatList').addEventListener('click', (e) => {
+        const del = e.target.closest('[data-bdel]');
+        if (!del) return;
+        state.beats.splice(Number(del.dataset.bdel), 1);
+        renderBeats();
+        scheduleSave();
+      });
+
+      function asMarkdown() {
+        const lines = [
+          '# Abstract & Novelty Video Design',
+          '',
+          state.bigIdea ? `- **Big novel twist:** ${state.bigIdea}` : '',
+          state.centralMetaphor ? `- **Central metaphor:** ${state.centralMetaphor}` : '',
+          state.emotionalArc ? `- **Emotional arc:** ${state.emotionalArc}` : '',
+          state.patternInterrupts ? `- **Pattern interrupts:** ${state.patternInterrupts}` : '',
+          state.jokePlan ? `- **Joke / gag plan:** ${state.jokePlan}` : '',
+          state.surpriseEnding ? `- **Surprise ending:** ${state.surpriseEnding}` : '',
+          '',
+          `## Planned Novelty Beats (${state.beats.length})`,
+          ...state.beats.map((b, i) => `${i + 1}. **[${b.kind}] ${b.scene} (${b.status})** — Setup: ${b.setup || '—'} → Payoff: ${b.payoff || '—'}${b.visualCue ? ` _(Cue: ${b.visualCue})_` : ''}`),
+        ].filter(Boolean);
+        return lines.join('\n');
+      }
+
+      $('saveDesign').onclick = saveNow;
+      $('copyMd').onclick = async () => {
+        try { await navigator.clipboard.writeText(asMarkdown()); pill.saved('Copied markdown'); } catch { pill.failed('Clipboard blocked'); }
+      };
+      $('copyPrompt').onclick = async () => {
+        const prompt = `Weave these abstract/novelty design choices (jokes, pattern interrupts, callbacks, and surprise ending) into our video script while keeping every claim honest:\n\n${asMarkdown()}`;
+        try { await navigator.clipboard.writeText(prompt); pill.saved('Copied script prompt'); } catch { pill.failed('Clipboard blocked'); }
+      };
+
+      try {
+        const [dz, sc] = await Promise.all([
+          fetch('/api/design', { cache: 'no-store' }).then((r) => r.json()),
+          fetch('/api/scripts?doc=ours', { cache: 'no-store' }).then((r) => r.json()),
+        ]);
+        const versions = sc.versions || [];
         const v = versions[versions.length - 1];
         const scenes = v ? v.scenes : [];
+        if (scenes.length) sceneOptions = [...scenes.map((s) => s.id).filter(Boolean), 'Outro'];
         const words = scenes.reduce((n, s) => n + String(s.vo || '').split(/\s+/).filter(Boolean).length, 0);
-        document.getElementById('liveDesignMeta').textContent = `${v ? v.label : 'No script'} · ${scenes.length} scenes · ${words} words · ~${Math.round(words / 150)} min at 150 wpm`;
-        document.getElementById('liveSceneList').innerHTML = scenes.length
+        $('liveDesignMeta').textContent = `${v ? v.label : 'No script'} · ${scenes.length} scenes · ${words} words · ~${Math.round(words / 150)} min at 150 wpm`;
+        $('liveSceneList').innerHTML = scenes.length
           ? scenes.map((s) => `<span class="scene-pill pill">${esc(s.id)} · ${esc(s.name)}</span>`).join('')
           : '<span class="stat flag">No scenes in the latest script.</span>';
-        document.getElementById('designNotes').innerHTML = scenes.length ? scenes.map((s) => `
+        $('designNotes').innerHTML = scenes.length ? scenes.map((s) => `
           <div style="border-top:1px solid var(--line);padding:10px 0">
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="pill">${esc(s.id)}</span><b>${esc(s.name)}</b><span class="stat">${esc(s.time || '')}</span><span class="pill">${String(s.vo || '').split(/\s+/).filter(Boolean).length} words</span></div>
             <div class="stat" style="margin-top:4px"><b>Framing:</b> ${esc(s.framing || '—')}</div>
             <div class="stat"><b>Visual:</b> ${esc(s.visual || '—')}</div>
             <div class="stat"><b>On screen:</b> ${esc(s.onscreen || '—')}</div>
           </div>`).join('') : '<span class="stat">No live scenes yet.</span>';
-      }).catch((err) => {
-        document.getElementById('liveDesignMeta').textContent = 'Could not load the live script: ' + err.message;
-      });
+
+        state = {
+          bigIdea: dz.bigIdea || '',
+          centralMetaphor: dz.centralMetaphor || '',
+          emotionalArc: dz.emotionalArc || '',
+          patternInterrupts: dz.patternInterrupts || '',
+          jokePlan: dz.jokePlan || '',
+          surpriseEnding: dz.surpriseEnding || '',
+          beats: Array.isArray(dz.beats) ? dz.beats : [],
+        };
+        fillConcept();
+        renderBeats();
+        pill.saved('Loaded');
+      } catch (err) {
+        $('liveDesignMeta').textContent = 'Could not load design state: ' + err.message;
+        pill.failed('Load failed');
+      }
     })();
   </script>
 </body>

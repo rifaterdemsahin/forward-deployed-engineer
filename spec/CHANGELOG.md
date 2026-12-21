@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.103 · 🗣️ Voice clone page (`/voice-clone`) & 🎨 Abstract/Novelty Design Studio (`/design`) (§16.23)
+
+- 🗣️ Added **`/voice-clone`** (`public/voice-clone.html`, `GET/POST /api/voice-clone`, `store.voiceClone`) in **🎥 Shoot & Previs** for optional audio-gap fixes only (MASTER_SPEC §23): live scene picker, 1,500-char segment warnings, HD/turbo cost estimate, Mac launch & `ffmpeg` 48 kHz WAV commands, and copyable markdown + edit-log table (no hosted URL or voice ID stored in repo).
+- 🎨 Upgraded **`/design`** (`public/design.html`, `GET/POST /api/design`, `store.design`) in **✍️ Plan & Script** with an **Abstract & Novelty Design Studio** to plan the big novel twist, central metaphor, emotional arc, pattern interrupts, jokes/running gags, surprise ending, and editable novelty beats — with starter examples, `SaveStatus` autosave, copy markdown, and copy script prompt.
+- 🧭 Registered `voice-clone` in `CLEAN_PAGES`, `nav.js` (`previs`, `RELATED`, `HELP`), `PAGE_GROUP`, and `/api/readiness`, refreshed kit templates, and updated MASTER_SPEC §16.23 & REUSABLE_PATTERNS.md.
+
 ## 0.7.102 · 🤝 Sponsors page in Plan & Script (§16.22)
 
 - 🤝 New optional page **`/sponsors`** in ✍️ Plan & Script, after ✳️ Strategy (Ⓞ optional, skip it per video on `/menu`).

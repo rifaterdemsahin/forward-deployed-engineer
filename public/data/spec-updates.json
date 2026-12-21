@@ -9,6 +9,18 @@
   },
   "updates": [
     {
+      "version": "0.7.103",
+      "date": "2026-12-21",
+      "title": "Voice clone page (/voice-clone) and Abstract/Novelty Design Studio (/design)",
+      "kind": "pattern",
+      "sections": ["§16.23", "§23"],
+      "change": "Added /voice-clone (public/voice-clone.html, GET/POST /api/voice-clone, store.voiceClone) for optional fix-only audio-gap patches, and upgraded /design (public/design.html, GET/POST /api/design, store.design) with an Abstract & Novelty Design Studio for jokes, metaphors, pattern interrupts, callbacks, and surprise endings; registered in CLEAN_PAGES, nav.js, PAGE_GROUP, readiness, and docs.",
+      "why": "Gives the creator a dedicated workspace page for fix-only voice-clone patching (without putting live URLs or voice IDs in the public repo) and elevates /design beyond layout zones into planning novel, memorable audience moments.",
+      "trigger": "Erdem: \"have a page for the voiceclone if there is not one already. in the planning have a design page design the video in an abstract manner to give something novel to the audience, such as planning a joke or a suprise ending\".",
+      "pr": null,
+      "where": "main"
+    },
+    {
       "version": "0.7.102",
       "date": "2026-12-20",
       "title": "Sponsors page in Plan & Script",
