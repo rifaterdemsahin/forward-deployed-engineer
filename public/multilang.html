@@ -43,6 +43,11 @@
       <p class="stat" style="margin:6px 0 0;color:var(--text)">Ship <a href="/subtitles">/subtitles</a> first across your top languages (cheap, fast, 100% view pooling). Wait 14 days and check <b>YouTube Studio → Analytics → Geography / Top subtitle languages</b>. Then invest in full multi-language audio dubbing <b>only for the 1–3 languages showing real watch time</b>.</p>
     </div>
 
+    <div class="strategy-card" style="border-left-color:var(--ok)" data-fb-section="🌍 Multi-lang · show not tell principle">
+      <b>👁️ Core Principle: Show, Don't Tell (Built for Every Language)</b>
+      <p class="stat" style="margin:6px 0 0;color:var(--text)">Avoid baked-in written text on slides, graphics, and B-roll unless it is a <b>number</b>, metric, or strictly necessary label. Use <b>visuals, icons, diagrams, and motion</b> to carry the meaning so a Turkish, Spanish, Japanese, or Arabic viewer watching a dubbed audio track never has to read walls of English on screen — and you never have to re-render visuals per language.</p>
+    </div>
+
     <div class="toolbar">
       <button class="btn primary" type="button" id="addDub">➕ Add language plan</button>
       <button class="btn" type="button" id="addStarters">✨ Add starter plan</button>
@@ -56,7 +61,7 @@
       <div class="kpi"><div class="k">Languages tracked</div><div class="v" id="kpiTotal">0</div></div>
       <div class="kpi"><div class="k">Pilot / full dub</div><div class="v" id="kpiDubs">0</div></div>
       <div class="kpi"><div class="k">Dubs mixed / uploaded</div><div class="v" id="kpiDone" style="color:var(--ok)">0</div></div>
-      <div class="kpi"><div class="k">Stem prep complete</div><div class="v" id="kpiStems">0/4</div></div>
+      <div class="kpi"><div class="k">Stem &amp; visual prep</div><div class="v" id="kpiStems">0/5</div></div>
     </div>
 
     <section class="card" data-fb-section="🌍 Multi-lang · voice stack status">
@@ -191,6 +196,7 @@
         { id: 'voice-stem', text: 'Separate English voice-only stem (en-vo.wav, 48 kHz) exported.' },
         { id: 'bed-stem', text: 'Separate music + SFX bed (bed-music-sfx.wav) exported with no voice bleed.' },
         { id: 'exact-len', text: 'Verified target video total duration so every dub track matches frame-for-frame.' },
+        { id: 'visual-no-text', text: 'Show, don\'t tell check: slides avoid unnecessary text (visuals, icons, and numbers only).' },
         { id: 'mla-check', text: 'Checked YouTube Studio → Languages for Multi-Language Audio (MLA) upload access.' },
       ];
 

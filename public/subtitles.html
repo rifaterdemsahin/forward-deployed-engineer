@@ -46,6 +46,11 @@
       <p class="stat" style="margin:6px 0 0;color:var(--text)">Re-rendering and uploading separate videos per language splits your views, likes, watch time, and algorithm momentum. Uploading <b>one master video + multi-language <code>.srt</code> closed captions + localized titles/descriptions</b> keeps 100% of your watch time on one URL, makes YouTube index your video in every target language, lets viewers toggle captions natively, and costs almost nothing to maintain.</p>
     </div>
 
+    <div class="arg-card" style="border-left-color:var(--accent, #f5b942)" data-fb-section="🌐 Subtitles · show not tell principle">
+      <b>👁️ Design Principle: Show, Don't Tell (Minimal On-Screen Text)</b>
+      <p class="stat" style="margin:6px 0 0;color:var(--text)">Make every video effortlessly consumable in <b>any language</b> by putting as little written text on screen as possible. Prefer <b>visuals, icons/emojis, diagrams, motion, and numbers</b> (<code>5×</code>, <code>60 s</code>, <code>1 → 5</code>) over English sentences. Keep words in the <b>voice track and <code>.srt</code> subtitles</b> — never baked into slides unless strictly necessary — so viewers never fight two competing languages on screen and one visual master works globally.</p>
+    </div>
+
     <div class="toolbar">
       <button class="btn primary" type="button" id="addLang">➕ Add language</button>
       <button class="btn" type="button" id="addStarters">✨ Add starter languages</button>
@@ -213,6 +218,7 @@ localizations: { "tr": { "title": "...", "description": "..." } }</code></pre>
       const pill = SaveStatus.pill($('status'));
 
       const CHECK_ITEMS = [
+        { id: 'show-not-tell', text: 'Show, don\'t tell audit: strip non-essential English text from slides/graphics — keep only visuals, icons, and numbers.' },
         { id: 'master-en', text: 'Export/verify clean English master captions (.srt) from the final render (Kokoro/edited timings).' },
         { id: 'glossary', text: 'Lock brand & technical terms in the glossary so LLM translation never mangles them.' },
         { id: 'translate', text: 'Copy the translation prompt, generate UTF-8 <render>.<lang>.srt files, and verify cue counts match master.' },
