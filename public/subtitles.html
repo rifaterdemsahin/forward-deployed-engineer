@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🌐 Multi-language subtitles · Forward Deployed Engineer video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+    .kpi .k { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+    .kpi .v { font-size: 22px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .arg-card { border-left: 4px solid var(--ok); background: var(--panel); border-radius: 14px; padding: 14px 16px; border-top: 1px solid var(--line); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+    .compare { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .compare th, .compare td { border-bottom: 1px solid var(--line); padding: 9px 10px; text-align: left; vertical-align: top; }
+    .compare th { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+    .lang-card { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .lang-card.is-master { border-left: 4px solid var(--ok); }
+    .lang-card.is-rtl { border-right: 4px solid var(--accent, #f5b942); }
+    .lang-grid { display: grid; grid-template-columns: 90px 145px 145px 145px 1fr auto; gap: 8px; align-items: end; margin-bottom: 8px; }
+    .lang-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 6px; }
+    .lang-card label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 700; margin-bottom: 3px; }
+    .lang-card input, .lang-card select, .lang-card textarea { width: 100%; box-sizing: border-box; }
+    .lang-meta { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+    .chk-row { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+    .chk-row:last-child { border-bottom: 0; }
+    .chk-row input[type="checkbox"] { width: auto; margin-top: 3px; }
+    .provider-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .prov-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 12px; border: 1px solid var(--line); background: var(--bg); }
+    .prov-pill.ok { border-color: var(--ok); color: var(--ok); }
+    .prov-pill.warn { border-color: #d99b26; color: #f5c451; }
+    pre.cmd { background: #0d1426; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; overflow-x: auto; font-size: 12.5px; margin: 8px 0; }
+    @media (max-width: 900px) { .lang-grid, .lang-grid2 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .lang-grid, .lang-grid2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body data-page="subtitles">
+  <div id="nav"></div>
+  <main>
+    <h1>🌐 Multi-language subtitles <span class="pill green">YouTube post-production</span></h1>
+    <p class="lead">One English video URL, many languages. Plan, translate, QC, and publish closed-caption <code>.srt</code> tracks and localized titles/descriptions on YouTube — using your <b>Kokoro</b> timing anchor and optional <b>Fish Audio S3 Pro (free over OpenRouter)</b> checks.</p>
+
+    <div class="arg-card" data-fb-section="🌐 Subtitles · the argument">
+      <b>🎯 The Argument: Upload Native Closed Captions (<code>.srt</code>), Never Burn In Translated Videos</b>
+      <p class="stat" style="margin:6px 0 0;color:var(--text)">Re-rendering and uploading separate videos per language splits your views, likes, watch time, and algorithm momentum. Uploading <b>one master video + multi-language <code>.srt</code> closed captions + localized titles/descriptions</b> keeps 100% of your watch time on one URL, makes YouTube index your video in every target language, lets viewers toggle captions natively, and costs almost nothing to maintain.</p>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn primary" type="button" id="addLang">➕ Add language</button>
+      <button class="btn" type="button" id="addStarters">✨ Add starter languages</button>
+      <button class="btn" type="button" id="saveNow">💾 Save now</button>
+      <button class="btn" type="button" id="copyPrompt">🤖 Copy translation prompt</button>
+      <button class="btn" type="button" id="copyPack">📋 Copy YouTube pack (.md)</button>
+      <button class="btn" type="button" id="downloadSrt">⬇️ Download master .srt template</button>
+      <span class="status" id="status">Loading…</span>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="k">Target languages</div><div class="v" id="kpiTotal">0</div></div>
+      <div class="kpi"><div class="k">Ready / uploaded</div><div class="v" id="kpiDone" style="color:var(--ok)">0</div></div>
+      <div class="kpi"><div class="k">Native QC passed</div><div class="v" id="kpiQc">0</div></div>
+      <div class="kpi"><div class="k">Glossary terms locked</div><div class="v" id="kpiGloss">0</div></div>
+    </div>
+
+    <section class="card" data-fb-section="🌐 Subtitles · your voice & tool stack">
+      <h2 style="margin-top:0">1. How Kokoro &amp; Fish over OpenRouter Fit In</h2>
+      <p class="stat" style="margin-top:0">You already have <b>Kokoro</b> (local Mac) and <b>Fish Audio S3 Pro</b> (<code>fish-audio/s3-pro:free</code> via <code>OPENROUTER_API_KEY</code>) wired into <code>/api/tts/speak</code>. Here is the honest division of labor so you do not waste time or hit rate limits:</p>
+      <div class="provider-strip" id="providerStrip"><span class="prov-pill">Checking /api/tts/providers…</span></div>
+      <table class="compare" style="margin-top:12px">
+        <thead>
+          <tr><th>Tool you have</th><th>Role for subtitles</th><th>Why use it here (or not)</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>🔊 Kokoro</b><br><span class="stat">Mac local · $0</span></td>
+            <td><b>Master English timing anchor</b></td>
+            <td>Produces deterministic <code>&lt;id&gt;.words.json</code> &amp; <code>&lt;id&gt;.captions.json</code> on your Mac. Every translated <code>.srt</code> inherits these exact cue numbers and timestamps so nothing drifts out of sync.</td>
+          </tr>
+          <tr>
+            <td><b>🐟 Fish Audio S3 Pro</b><br><span class="stat">OpenRouter free · $0</span></td>
+            <td><b>Optional audio QC / dubbing (not text)</b></td>
+            <td>Fish is a TTS engine — it <b>does not translate subtitles</b>. Use it later on <a href="/multilang">/multilang</a> if a language earns a full audio dub track, or to spot-listen how a translated line sounds aloud. Note: OpenRouter MP3 returns <code>words: null</code>, so keep Kokoro/SRT as your timing source.</td>
+          </tr>
+          <tr>
+            <td><b>🤖 LLM translation</b><br><span class="stat">Claude / DeepSeek / OpenRouter</span></td>
+            <td><b>Translates <code>.srt</code> + title + description</b></td>
+            <td>Takes your master English <code>.srt</code> + locked glossary below and returns exact cue-for-cue translations without breaking timestamps or translating product/framework names.</td>
+          </tr>
+          <tr>
+            <td><b>📺 YouTube Auto-Translate</b><br><span class="stat">Fallback only</span></td>
+            <td><b>Zero-effort baseline</b></td>
+            <td>Better than nothing, but mangles technical jargon (<i>Forward Deployed Engineer</i>, <i>human backpropagation</i>, <i>evals</i>, <i>Delivery Pilot</i>). Replace it with uploaded <code>.srt</code> files for priority languages.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <h2>2. Approach Comparison: Why This Workflow Wins</h2>
+    <section class="card" data-fb-section="🌐 Subtitles · comparison">
+      <table class="compare">
+        <thead>
+          <tr><th>Approach</th><th>Views &amp; SEO</th><th>Cost &amp; Effort</th><th>Technical Accuracy</th><th>Verdict</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>Master <code>.srt</code> + LLM + glossary → YouTube CC</b></td>
+            <td><span class="pill green">All views on 1 URL</span> + indexed per language</td>
+            <td>Very low ($0–$1), 15–20 min/lang</td>
+            <td>High (glossary + QC)</td>
+            <td><b>✅ Do this first</b></td>
+          </tr>
+          <tr>
+            <td><b>YouTube auto-translate only</b></td>
+            <td>1 URL, weak non-EN title search</td>
+            <td>$0, 0 min</td>
+            <td>Medium/Low on jargon</td>
+            <td>Fallback only</td>
+          </tr>
+          <tr>
+            <td><b>Burned-in translated subtitles (new MP4)</b></td>
+            <td><span class="pill" style="border-color:var(--bad);color:var(--bad)">Splits views</span> across channels</td>
+            <td>High (10× re-renders &amp; uploads)</td>
+            <td>Locked forever (can't fix typos)</td>
+            <td>❌ Avoid for long-form</td>
+          </tr>
+          <tr>
+            <td><b>Full translated audio dub (MLA)</b></td>
+            <td>All views on 1 URL + higher watch time</td>
+            <td>Medium/High (timing + mixing)</td>
+            <td>High with QC</td>
+            <td>Next step → <a href="/multilang">/multilang</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <h2>3. Master Source &amp; Do-Not-Translate Glossary</h2>
+    <div class="grid cols-2">
+      <section class="card" data-fb-section="🌐 Subtitles · master source">
+        <h3 style="margin-top:0">Master English Source</h3>
+        <label class="stat" style="display:block;margin-bottom:4px"><b>Master render / caption ID</b></label>
+        <input id="masterRender" placeholder="e.g. initial-format-v4">
+        <label class="stat" style="display:block;margin:10px 0 4px"><b>Caption quality rules</b></label>
+        <ul class="stat" style="margin:0;padding-left:18px;line-height:1.7">
+          <li>Max <b>2 lines</b> per cue, <b>≤ 42 characters</b> per line (≤ 22–28 for CJK).</li>
+          <li>Reading speed target: <b>17–20 characters/sec (CPS)</b>.</li>
+          <li>Never drop, merge, or renumber cues when translating.</li>
+          <li>Upload UTF-8 encoded <code>.srt</code> with <b>With timing</b> selected in YouTube Studio.</li>
+          <li>Arabic (<code>ar</code>) &amp; Hebrew (<code>he</code>): keep punctuation/RTL direction clean and spot-check in YouTube preview.</li>
+        </ul>
+      </section>
+      <section class="card" data-fb-section="🌐 Subtitles · glossary">
+        <h3 style="margin-top:0">Locked Terms (one per line)</h3>
+        <p class="stat" style="margin-top:0">Included verbatim in the translation prompt so technical and brand terms stay consistent.</p>
+        <textarea id="glossary" rows="7" maxlength="4000" placeholder="Forward Deployed Engineer&#10;Delivery Pilot&#10;R.A.I.S.E.&#10;human backpropagation&#10;HyperFrames&#10;Kokoro&#10;Fish Audio&#10;OpenRouter"></textarea>
+      </section>
+    </div>
+
+    <h2>4. Language Subtitle Tracks</h2>
+    <section class="card" data-feedback="Subtitles · language tracks" data-fb-section="🌐 Subtitles · language tracks">
+      <p class="stat" style="margin-top:0">Saved on the server (<code>/api/subtitles</code>). Keep <b>English (<code>en</code>)</b> as the clean master reference, then add the languages you want to publish on YouTube.</p>
+      <div id="langList"><p class="stat">Loading…</p></div>
+    </section>
+
+    <h2>5. What Needs To Be Done From Your End (Publishing Guide)</h2>
+    <div class="grid cols-2">
+      <section class="card" data-fb-section="🌐 Subtitles · your checklist">
+        <h3 style="margin-top:0">✅ Your Action Checklist</h3>
+        <div id="checklist"></div>
+      </section>
+      <section class="card" data-fb-section="🌐 Subtitles · how to publish on YouTube">
+        <h3 style="margin-top:0">📺 How to Publish on YouTube</h3>
+        <p class="stat" style="margin:0 0 6px"><b>Option A — YouTube Studio UI (recommended for 1–8 languages):</b></p>
+        <ol style="margin:0 0 12px;padding-left:20px;line-height:1.75;font-size:13.5px">
+          <li>Open <b>YouTube Studio → Content → select video → Subtitles</b> (or <b>Languages</b>).</li>
+          <li>Confirm <b>English</b> has the verified clean <code>.srt</code> (do not rely on auto-captions as the master).</li>
+          <li>Click <b>Add language</b> → choose target language (e.g., Turkish, Spanish, German).</li>
+          <li>Under <b>Subtitles</b> → <b>Add → Upload file → With timing</b> → pick <code>&lt;render&gt;.&lt;lang&gt;.srt</code> (UTF-8) → <b>Publish</b>.</li>
+          <li>Under <b>Title &amp; description</b> → <b>Add</b> → paste localized title (≤100 chars) and description → <b>Publish</b>.</li>
+        </ol>
+        <p class="stat" style="margin:0 0 4px"><b>Option B — YouTube Data API v3 (optional automation):</b></p>
+        <pre class="cmd"><code># captions.insert (quota: 400 units/upload, scope: youtube.force-ssl)
+POST https://www.googleapis.com/upload/youtube/v3/captions?part=snippet&amp;uploadType=multipart
+snippet: { videoId, language: "tr", name: "Türkçe", isDraft: false }
+media:   renders/&lt;render&gt;.tr.srt (application/octet-stream)
+
+# localized title &amp; description
+PUT https://www.googleapis.com/youtube/v3/videos?part=localizations
+localizations: { "tr": { "title": "...", "description": "..." } }</code></pre>
+      </section>
+    </div>
+
+    <h2>6. Notes</h2>
+    <section class="card">
+      <textarea id="subNotes" rows="3" maxlength="3000" placeholder="e.g. Prioritize TR/ES/DE first; check YouTube Analytics → Geography after 14 days to pick next languages or audio dubs."></textarea>
+      <div class="toolbar" style="margin-bottom:0">
+        <a class="btn" href="/multilang">🌍 Multi-language video (Dubbing)</a>
+        <a class="btn" href="/videos">📺 YouTube Publish</a>
+        <a class="btn" href="/frames">🖼️ Frames &amp; captions</a>
+        <a class="btn" href="/kokoro">🔊 Kokoro guide</a>
+      </div>
+    </section>
+  </main>
+  <footer>Saved on the server via <code>/api/subtitles</code> (store key <code>subtitles</code>). No creator data in <code>localStorage</code>.</footer>
+
+  <script src="/assets/save-status.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    (async function () {
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const pill = SaveStatus.pill($('status'));
+
+      const CHECK_ITEMS = [
+        { id: 'master-en', text: 'Export/verify clean English master captions (.srt) from the final render (Kokoro/edited timings).' },
+        { id: 'glossary', text: 'Lock brand & technical terms in the glossary so LLM translation never mangles them.' },
+        { id: 'translate', text: 'Copy the translation prompt, generate UTF-8 <render>.<lang>.srt files, and verify cue counts match master.' },
+        { id: 'line-len', text: 'Check formatting: ≤ 2 lines/cue, ≤ 42 chars/line, ≤ 17–20 CPS (RTL check for Arabic).' },
+        { id: 'localize-meta', text: 'Write localized YouTube titles (≤ 100 chars) and top-2 description lines for each language.' },
+        { id: 'upload-studio', text: 'Upload .srt files in YouTube Studio (With timing) + publish localized titles/descriptions.' },
+        { id: 'verify-player', text: 'Open the live YouTube video, switch CC language in the gear menu, and spot-check 3 timestamps.' },
+      ];
+
+      const STARTERS = [
+        { code: 'en', name: 'English (Master)', role: 'master', status: 'ready', tool: 'kokoro-master', title: '', description: '', file: '', qc: true, note: 'Source of truth for all cue timings.' },
+        { code: 'tr', name: 'Turkish', role: 'target', status: 'todo', tool: 'llm-glossary', title: '', description: '', file: '', qc: false, note: 'High priority; check idioms and technical terms.' },
+        { code: 'es', name: 'Spanish', role: 'target', status: 'todo', tool: 'llm-glossary', title: '', description: '', file: '', qc: false, note: 'Largest global YouTube reach.' },
+        { code: 'de', name: 'German', role: 'target', status: 'todo', tool: 'llm-glossary', title: '', description: '', file: '', qc: false, note: 'Watch line length — German words run ~20% longer.' },
+        { code: 'fr', name: 'French', role: 'target', status: 'todo', tool: 'llm-glossary', title: '', description: '', file: '', qc: false, note: '' },
+        { code: 'pt-BR', name: 'Portuguese (Brazil)', role: 'target', status: 'todo', tool: 'llm-glossary', title: '', description: '', file: '', qc: false, note: '' },
+        { code: 'ja', name: 'Japanese', role: 'target', status: 'todo', tool: 'llm-glossary', title: '', description: '', file: '', qc: false, note: 'Keep ≤ 22–28 chars per line.' },
+        { code: 'ar', name: 'Arabic', role: 'target', status: 'todo', tool: 'llm-glossary', title: '', description: '', file: '', qc: false, note: 'RTL — spot-check punctuation in YouTube preview.' },
+      ];
+
+      const DEFAULT_GLOSSARY = [
+        'Forward Deployed Engineer',
+        'Delivery Pilot',
+        'R.A.I.S.E.',
+        'human backpropagation',
+        'HyperFrames',
+        'Kokoro',
+        'Fish Audio',
+        'OpenRouter',
+        'MCP',
+      ].join('\n');
+
+      let state = { masterRender: '', glossary: DEFAULT_GLOSSARY, tracks: [], checks: {}, notes: '' };
+      let scriptScenes = [];
+      let saveTimer = null;
+
+      function updateKpis() {
+        const total = state.tracks.length;
+        const done = state.tracks.filter((t) => t.status === 'ready' || t.status === 'uploaded').length;
+        const qc = state.tracks.filter((t) => t.qc).length;
+        const gloss = String(state.glossary || '').split('\n').map((s) => s.trim()).filter(Boolean).length;
+        $('kpiTotal').textContent = String(total);
+        $('kpiDone').textContent = `${done}/${total}`;
+        $('kpiQc').textContent = `${qc}/${total}`;
+        $('kpiGloss').textContent = String(gloss);
+      }
+
+      function renderChecklist() {
+        $('checklist').innerHTML = CHECK_ITEMS.map((c) => `
+          <label class="chk-row">
+            <input type="checkbox" data-chk="${c.id}" ${state.checks[c.id] ? 'checked' : ''}>
+            <span>${esc(c.text)}</span>
+          </label>`).join('');
+        $('checklist').querySelectorAll('input[data-chk]').forEach((el) => {
+          el.addEventListener('change', () => {
+            state.checks[el.dataset.chk] = el.checked;
+            scheduleSave();
+          });
+        });
+      }
+
+      function renderTracks() {
+        const box = $('langList');
+        if (!state.tracks.length) {
+          box.innerHTML = '<p class="stat">No languages yet. Click <b>✨ Add starter languages</b> or <b>➕ Add language</b>.</p>';
+          updateKpis();
+          return;
+        }
+        box.innerHTML = state.tracks.map((t, i) => {
+          const isMaster = t.role === 'master' || t.code === 'en';
+          const isRtl = ['ar', 'he', 'fa', 'ur'].includes(String(t.code || '').toLowerCase());
+          const fileName = t.file || `${state.masterRender || 'render'}.${t.code || 'lang'}.srt`;
+          return `
+            <div class="lang-card ${isMaster ? 'is-master' : ''} ${isRtl ? 'is-rtl' : ''}" data-i="${i}">
+              <div class="lang-grid">
+                <div><label>Code</label><input data-f="code" value="${esc(t.code)}" placeholder="tr"></div>
+                <div><label>Language</label><input data-f="name" value="${esc(t.name)}" placeholder="Turkish"></div>
+                <div><label>Role</label><select data-f="role">
+                  <option value="master" ${t.role === 'master' ? 'selected' : ''}>Master source</option>
+                  <option value="target" ${t.role !== 'master' ? 'selected' : ''}>Target CC</option>
+                </select></div>
+                <div><label>Status</label><select data-f="status">
+                  <option value="todo" ${t.status === 'todo' ? 'selected' : ''}>⏳ Todo</option>
+                  <option value="translating" ${t.status === 'translating' ? 'selected' : ''}>✍️ Translating</option>
+                  <option value="qc" ${t.status === 'qc' ? 'selected' : ''}>🔍 In QC</option>
+                  <option value="ready" ${t.status === 'ready' ? 'selected' : ''}>✅ Ready</option>
+                  <option value="uploaded" ${t.status === 'uploaded' ? 'selected' : ''}>📺 Uploaded</option>
+                </select></div>
+                <div><label>Translation / Timing Tool</label><select data-f="tool">
+                  <option value="kokoro-master" ${t.tool === 'kokoro-master' ? 'selected' : ''}>🔊 Kokoro master</option>
+                  <option value="llm-glossary" ${t.tool === 'llm-glossary' ? 'selected' : ''}>🤖 LLM + glossary</option>
+                  <option value="human" ${t.tool === 'human' ? 'selected' : ''}>🧑 Human translator</option>
+                  <option value="youtube-auto" ${t.tool === 'youtube-auto' ? 'selected' : ''}>📺 YouTube auto (fallback)</option>
+                </select></div>
+                <div><button class="btn" type="button" data-del="${i}" title="Remove language">🗑️</button></div>
+              </div>
+              <div class="lang-grid2">
+                <div><label>Localized YouTube Title (≤100 chars)</label><input data-f="title" maxlength="100" value="${esc(t.title)}" placeholder="Curiosity-driven localized title"></div>
+                <div><label>SRT Filename</label><input data-f="file" value="${esc(fileName)}" placeholder="initial-format-v4.tr.srt"></div>
+              </div>
+              <div class="lang-grid2">
+                <div><label>Localized Description (top 2 lines)</label><textarea data-f="description" rows="2" maxlength="1000" placeholder="Opening hook + value without spoiling the answer">${esc(t.description)}</textarea></div>
+                <div><label>QC / Formatting Notes</label><textarea data-f="note" rows="2" maxlength="600" placeholder="e.g. Verified technical terms and CPS">${esc(t.note)}</textarea></div>
+              </div>
+              <div class="lang-meta">
+                <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;text-transform:none;font-weight:500">
+                  <input type="checkbox" data-f="qc" style="width:auto" ${t.qc ? 'checked' : ''}>
+                  <span>Native/human QC checked</span>
+                </label>
+                <span>Title: <b>${String(t.title || '').length}</b>/100</span>
+                ${isRtl ? '<span class="pill gold">RTL language</span>' : ''}
+              </div>
+            </div>`;
+        }).join('');
+
+        box.querySelectorAll('.lang-card').forEach((card) => {
+          const i = Number(card.dataset.i);
+          card.querySelectorAll('[data-f]').forEach((el) => {
+            el.addEventListener(el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input', () => {
+              state.tracks[i][el.dataset.f] = el.type === 'checkbox' ? el.checked : el.value;
+              updateKpis();
+              scheduleSave();
+            });
+          });
+        });
+        box.querySelectorAll('[data-del]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.tracks.splice(Number(btn.dataset.del), 1);
+            renderTracks();
+            scheduleSave();
+          });
+        });
+        updateKpis();
+      }
+
+      async function saveNow() {
+        state.masterRender = $('masterRender').value.trim();
+        state.glossary = $('glossary').value;
+        state.notes = $('subNotes').value;
+        pill.saving();
+        try {
+          const r = await fetch('/api/subtitles', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify(state),
+          });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          const saved = await r.json();
+          state = saved;
+          pill.saved('Saved to server');
+        } catch (err) {
+          pill.error(err.message || 'Save failed');
+        }
+      }
+
+      function scheduleSave() {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(saveNow, 700);
+      }
+
+      function buildSrtTemplate() {
+        const pad = (n) => String(n).padStart(2, '0');
+        const ts = (sec) => {
+          const s = Math.max(0, Math.floor(sec));
+          return `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)},000`;
+        };
+        if (!scriptScenes.length) return '1\n00:00:00,000 --> 00:00:04,000\n[Replace with final master English captions]\n';
+        let t = 0;
+        let idx = 1;
+        const blocks = [];
+        for (const sc of scriptScenes) {
+          const text = String(sc.narration || sc.text || '').replace(/\s+/g, ' ').trim();
+          if (!text) continue;
+          const words = text.split(' ');
+          for (let i = 0; i < words.length; i += 10) {
+            const chunk = words.slice(i, i + 10).join(' ');
+            const dur = Math.max(2, Math.round((chunk.split(' ').length / 2.6)));
+            blocks.push(`${idx}\n${ts(t)} --> ${ts(t + dur)}\n${chunk}\n`);
+            t += dur;
+            idx++;
+          }
+        }
+        return blocks.join('\n');
+      }
+
+      async function copyText(text, label) {
+        try {
+          await navigator.clipboard.writeText(text);
+          pill.saved(label);
+        } catch {
+          pill.error('Clipboard blocked');
+        }
+      }
+
+      $('addLang').addEventListener('click', () => {
+        state.tracks.push({ code: '', name: '', role: 'target', status: 'todo', tool: 'llm-glossary', title: '', description: '', file: '', qc: false, note: '' });
+        renderTracks();
+        scheduleSave();
+      });
+      $('addStarters').addEventListener('click', () => {
+        const existing = new Set(state.tracks.map((t) => String(t.code || '').toLowerCase()));
+        let added = 0;
+        for (const s of STARTERS) {
+          if (!existing.has(s.code.toLowerCase())) {
+            state.tracks.push({ ...s, file: `${state.masterRender || 'render'}.${s.code}.srt` });
+            added++;
+          }
+        }
+        renderTracks();
+        scheduleSave();
+        pill.saved(added ? `Added ${added} starter languages` : 'Starters already present');
+      });
+      $('saveNow').addEventListener('click', saveNow);
+      $('masterRender').addEventListener('input', scheduleSave);
+      $('glossary').addEventListener('input', () => { updateKpis(); scheduleSave(); });
+      $('subNotes').addEventListener('input', scheduleSave);
+
+      $('copyPrompt').addEventListener('click', () => {
+        const targets = state.tracks.filter((t) => t.role !== 'master' && t.code).map((t) => `${t.name} (${t.code})`).join(', ') || 'Turkish (tr), Spanish (es), German (de)';
+        const terms = String(state.glossary || '').split('\n').map((s) => s.trim()).filter(Boolean).map((s) => `- ${s}`).join('\n');
+        const prompt = [
+          'You are a YouTube technical subtitle translator.',
+          `Translate the attached English .srt file (${state.masterRender || 'master render'}) into: ${targets}.`,
+          '',
+          'Strict rules:',
+          '1. Keep EVERY cue number and timestamp EXACTLY unchanged.',
+          '2. Max 2 lines per cue, max 42 chars/line (22-28 for CJK), target ≤17-20 chars/sec.',
+          '3. Keep the tone natural, clear, and conversational — avoid stiff literal phrasing.',
+          '4. Also return a localized YouTube title (≤100 chars, curiosity-driven, no spoilers) and top-2 description lines per language.',
+          '5. Output clean UTF-8 .srt blocks per language.',
+          '',
+          'Do NOT translate or mangle these terms:',
+          terms || '- Forward Deployed Engineer',
+          '',
+          '[PASTE MASTER ENGLISH .SRT HERE]',
+        ].join('\n');
+        copyText(prompt, 'Copied translation prompt');
+      });
+
+      $('copyPack').addEventListener('click', () => {
+        const lines = [
+          `# YouTube Multi-Language Subtitle Pack (${state.masterRender || 'render'})`,
+          '',
+          '| Code | Language | Status | Tool | QC | File | Localized Title |',
+          '|---|---|---|---|---|---|---|',
+          ...state.tracks.map((t) => `| ${t.code} | ${t.name} | ${t.status} | ${t.tool} | ${t.qc ? 'Yes' : 'No'} | ${t.file || ''} | ${String(t.title || '').replace(/\|/g, '/')} |`),
+          '',
+          '## Glossary',
+          String(state.glossary || ''),
+        ];
+        copyText(lines.join('\n'), 'Copied subtitle pack (.md)');
+      });
+
+      $('downloadSrt').addEventListener('click', () => {
+        const blob = new Blob([buildSrtTemplate()], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `${state.masterRender || 'master'}.en.srt`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        pill.saved('Downloaded .srt template');
+      });
+
+      // Load TTS provider readiness (Kokoro + Fish over OpenRouter)
+      fetch('/api/tts/providers', { cache: 'no-store' })
+        .then((r) => r.json())
+        .then((d) => {
+          const list = Array.isArray(d.providers) ? d.providers : [];
+          $('providerStrip').innerHTML = list.map((p) => {
+            const cls = p.ready === true ? 'ok' : p.id === 'kokoro' ? '' : 'warn';
+            const badge = p.id === 'kokoro' ? 'Mac local' : p.ready ? `ready via ${p.route}` : `missing ${p.env}`;
+            return `<span class="prov-pill ${cls}"><b>${esc(p.label)}</b> · ${esc(badge)}</span>`;
+          }).join('') || '<span class="prov-pill">No provider status</span>';
+        })
+        .catch(() => { $('providerStrip').innerHTML = '<span class="prov-pill warn">Could not check /api/tts/providers</span>'; });
+
+      // Load latest script for starter SRT export + saved subtitle state
+      try {
+        const [subRes, scRes] = await Promise.all([
+          fetch('/api/subtitles', { cache: 'no-store' }),
+          fetch('/api/scripts?doc=ours', { cache: 'no-store' }).catch(() => null),
+        ]);
+        if (subRes.ok) {
+          const d = await subRes.json();
+          state = {
+            masterRender: d.masterRender || '',
+            glossary: d.glossary || DEFAULT_GLOSSARY,
+            tracks: Array.isArray(d.tracks) ? d.tracks : [],
+            checks: d.checks && typeof d.checks === 'object' ? d.checks : {},
+            notes: d.notes || '',
+          };
+        }
+        if (scRes && scRes.ok) {
+          const sd = await scRes.json();
+          const v = (sd.versions || []).at(-1);
+          scriptScenes = Array.isArray(v?.scenes) ? v.scenes : [];
+        }
+      } catch (err) {
+        pill.error('Load failed');
+      }
+
+      $('masterRender').value = state.masterRender;
+      $('glossary').value = state.glossary;
+      $('subNotes').value = state.notes;
+      renderChecklist();
+      renderTracks();
+      pill.saved('Loaded');
+    })();
+  </script>
+</body>
+</html>

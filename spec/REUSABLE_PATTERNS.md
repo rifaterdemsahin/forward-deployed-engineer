@@ -340,6 +340,13 @@ Reuse: copy `public/notes.html`, register `notes` in CLEAN_PAGES/nav/critic, sta
 | Voice clone page | `public/voice-clone.html` (🎥 Shoot & Previs → 🗣️ Voice clone), `GET/POST /api/voice-clone` | Optional fix-only audio-gap patch log (`store.voiceClone`: `patches[]`, `notes`), 1,500-char warning, cost estimate, 48 kHz WAV ffmpeg snippet, markdown + edit-log copy; keeps hosted URL and voice ID out of the public repo. |
 | Design novelty studio | `public/design.html` (✍️ Plan & Script → 🎨 Design), `GET/POST /api/design` | Abstract creative concept (`bigIdea`, `centralMetaphor`, `emotionalArc`, `patternInterrupts`, `jokePlan`, `surpriseEnding`) + editable `beats[]` (jokes, surprise endings, interrupts, callbacks, metaphors, tone shifts, open loops) alongside live swatches, safe zones, and scene notes. |
 
+## Multi-language subtitles & video dubbing (v0.7.104, MASTER_SPEC §16.24)
+
+| Part | Files | Contract / how to reuse |
+|---|---|---|
+| Multi-language subtitles | `public/subtitles.html` (🚀 Publish → 🌐 Subtitles), `GET/POST /api/subtitles` | Server-saved YouTube CC matrix (`store.subtitles`: `masterRender`, `glossary`, `tracks[]`, `checks`, `notes`), argument for CC `.srt` vs burned-in translations, Kokoro vs Fish (OpenRouter) role clarity, live `/api/tts/providers`, Studio + Data API v3 publish guide, `.srt` template download, translation prompt copy. |
+| Multi-language video (MLA) | `public/multilang.html` (🚀 Publish → 🌍 Multi-lang video, optional), `GET/POST /api/multilang` | Subtitles-first YouTube Multi-Language Audio (MLA) dubbing planner (`store.multilang`: `stemChecks`, `languages[]`, `notes`), 6-stage pipeline, clean-stem checklist, copyable `ffmpeg` `atempo` & `-14 LUFS` commands, live Fish OpenRouter `/api/tts/test`, time-fit dubbing prompt. |
+
 ## Co-Producer panel + persistent E2B sandbox (v0.7.56, Fly cloud mode v0.7.60, MASTER_SPEC §29)
 
 | Part | Files | Contract / how to reuse |

@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🌍 Multi-language video · {{VIDEO_TITLE}} video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+    .kpi .k { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+    .kpi .v { font-size: 22px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .strategy-card { border-left: 4px solid var(--accent, #f5b942); background: var(--panel); border-radius: 14px; padding: 14px 16px; border-top: 1px solid var(--line); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+    .compare { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .compare th, .compare td { border-bottom: 1px solid var(--line); padding: 9px 10px; text-align: left; vertical-align: top; }
+    .compare th { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+    .dub-card { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .dub-grid { display: grid; grid-template-columns: 80px 140px 150px 165px 145px auto; gap: 8px; align-items: end; margin-bottom: 8px; }
+    .dub-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .dub-card label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 700; margin-bottom: 3px; }
+    .dub-card input, .dub-card select, .dub-card textarea { width: 100%; box-sizing: border-box; }
+    .chk-row { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+    .chk-row:last-child { border-bottom: 0; }
+    .chk-row input[type="checkbox"] { width: auto; margin-top: 3px; }
+    .provider-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }
+    .prov-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 12px; border: 1px solid var(--line); background: var(--bg); }
+    .prov-pill.ok { border-color: var(--ok); color: var(--ok); }
+    .prov-pill.warn { border-color: #d99b26; color: #f5c451; }
+    pre.cmd { background: #0d1426; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; overflow-x: auto; font-size: 12.5px; margin: 8px 0; }
+    @media (max-width: 900px) { .dub-grid, .dub-grid2 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .dub-grid, .dub-grid2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body data-page="multilang">
+  <div id="nav"></div>
+  <main>
+    <h1>🌍 Multi-language video <span class="pill">optional · YouTube audio dubs</span></h1>
+    <p class="lead">Everything that needs to happen to offer this video in multiple spoken languages on YouTube — using <b>Multi-Language Audio (MLA)</b> tracks, clean separated stems, and your existing <b>Kokoro</b> / <b>Fish Audio S3 Pro (free over OpenRouter)</b> voice stack.</p>
+
+    <div class="strategy-card" data-fb-section="🌍 Multi-lang · sequencing rule">
+      <b>🧭 Sequencing Rule: Subtitles First → Dub Only the Winning Languages</b>
+      <p class="stat" style="margin:6px 0 0;color:var(--text)">Ship <a href="/subtitles">/subtitles</a> first across your top languages (cheap, fast, 100% view pooling). Wait 14 days and check <b>YouTube Studio → Analytics → Geography / Top subtitle languages</b>. Then invest in full multi-language audio dubbing <b>only for the 1–3 languages showing real watch time</b>.</p>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn primary" type="button" id="addDub">➕ Add language plan</button>
+      <button class="btn" type="button" id="addStarters">✨ Add starter plan</button>
+      <button class="btn" type="button" id="saveNow">💾 Save now</button>
+      <button class="btn" type="button" id="copyTimeFit">🤖 Copy time-fit dub prompt</button>
+      <button class="btn" type="button" id="copyMd">📋 Copy plan (.md)</button>
+      <span class="status" id="status">Loading…</span>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="k">Languages tracked</div><div class="v" id="kpiTotal">0</div></div>
+      <div class="kpi"><div class="k">Pilot / full dub</div><div class="v" id="kpiDubs">0</div></div>
+      <div class="kpi"><div class="k">Dubs mixed / uploaded</div><div class="v" id="kpiDone" style="color:var(--ok)">0</div></div>
+      <div class="kpi"><div class="k">Stem prep complete</div><div class="v" id="kpiStems">0/4</div></div>
+    </div>
+
+    <section class="card" data-fb-section="🌍 Multi-lang · voice stack status">
+      <h2 style="margin-top:0">1. Voice Stack Check (Kokoro vs Fish over OpenRouter)</h2>
+      <div class="provider-strip" id="providerStrip"><span class="prov-pill">Checking /api/tts/providers…</span></div>
+      <div class="toolbar" style="margin:10px 0 8px">
+        <button class="btn" type="button" id="testFish">🧪 Test Fish Audio (OpenRouter)</button>
+        <span class="stat" id="testOut"></span>
+      </div>
+      <table class="compare">
+        <thead>
+          <tr><th>Engine</th><th>Cost</th><th>Best used for</th><th>Gotcha to know</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>🐟 Fish Audio S3 Pro</b><br><span class="stat">OpenRouter <code>fish-audio/s3-pro:free</code></span></td>
+            <td>$0 (free tier)</td>
+            <td><b>Primary free multilingual dub track</b> — natural prosody across languages; already wired in <code>/api/tts/speak</code>.</td>
+            <td>Free tier has rate limits; MP3 returns <code>words: null</code>, so generate per-beat clips and fit them to the English timecodes.</td>
+          </tr>
+          <tr>
+            <td><b>🔊 Kokoro</b><br><span class="stat">Local Mac</span></td>
+            <td>$0 (local)</td>
+            <td>Fast English master timing + draft voice previews where a supported language pack exists.</td>
+            <td>Mac-only; narrower multilingual naturalness than Fish S3 Pro.</td>
+          </tr>
+          <tr>
+            <td><b>🎙️ HeyGen Voice Turbo</b><br><span class="stat">OpenRouter free</span></td>
+            <td>$0 (free tier)</td>
+            <td>Backup free voice engine if Fish S3 Pro rate-limits during a batch run.</td>
+            <td>Streams 44.1 kHz PCM; convert to 48 kHz WAV before mixing.</td>
+          </tr>
+          <tr>
+            <td><b>📺 YouTube Auto-Dubbing</b><br><span class="stat">Built-in (if enabled)</span></td>
+            <td>$0</td>
+            <td>Zero-effort preview track to test demand before doing a custom dub.</td>
+            <td>Check Studio eligibility; technical jargon needs manual verification.</td>
+          </tr>
+          <tr>
+            <td><b>🗣️ Voice Clone</b><br><span class="stat"><a href="/voice-clone">/voice-clone</a> (§23)</span></td>
+            <td>Paid API</td>
+            <td><b>Fixes only</b> — short missing A-roll sentences.</td>
+            <td>Do <b>not</b> use the clone to dub an entire video into another language.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <h2>2. What Needs To Happen (6-Stage Dubbing Pipeline)</h2>
+    <div class="grid cols-2">
+      <section class="card" data-fb-section="🌍 Multi-lang · pipeline">
+        <ol style="margin:0;padding-left:20px;line-height:1.78;font-size:13.8px">
+          <li><b>Export clean English stems:</b> save <b>voice-only</b> (<code>en-vo.wav</code>) separately from <b>music + SFX bed</b> (<code>bed-music-sfx.wav</code>). Never try to strip English out of an already mixed MP4.</li>
+          <li><b>Freeze beat timecodes:</b> lock <code>start → end</code> durations per sentence from the final English master (<code>.captions.json</code> or <code>.srt</code>).</li>
+          <li><b>Time-fit translation (isochronic):</b> translate for <b>spoken duration</b>, not just word accuracy. Spanish, Turkish, and German often run 15–30% longer than English — tighten phrasing so it fits inside the slot.</li>
+          <li><b>Generate per-segment dubs:</b> run Fish Audio S3 Pro (OpenRouter) or Kokoro per cue → convert to 48 kHz mono WAV → gently time-fit with <code>atempo</code> (keep ≤ <code>1.12×</code> so it sounds natural).</li>
+          <li><b>Mix &amp; normalize to −14 LUFS:</b> layer dubbed voice over <code>bed-music-sfx.wav</code> with the same ducking as English. Export one full-length audio file matching the <b>exact total video duration</b>.</li>
+          <li><b>QC &amp; publish on YouTube MLA:</b> Studio → Content → video → <b>Languages → Add language → Audio → Upload</b> (plus matching <code>.srt</code> &amp; localized title/description).</li>
+        </ol>
+      </section>
+      <section class="card" data-fb-section="🌍 Multi-lang · ffmpeg commands">
+        <h3 style="margin-top:0">Copyable Audio Commands (Mac)</h3>
+        <p class="stat" style="margin:0 0 4px">1. Convert Fish MP3 clip &amp; fit gently inside a beat slot (≤ 1.12×):</p>
+        <pre class="cmd"><code>ffmpeg -i seg01-tr.mp3 -ar 48000 -ac 1 -c:a pcm_s24le \
+  -af "atempo=1.06,afade=t=in:d=0.02,afade=t=out:d=0.02" seg01-tr-48k.wav</code></pre>
+        <p class="stat" style="margin:8px 0 4px">2. Mix dubbed voice with clean music/SFX bed &amp; normalize to −14 LUFS:</p>
+        <pre class="cmd"><code>ffmpeg -i dub-tr-vo-48k.wav -i bed-music-sfx.wav \
+  -filter_complex "[0:a]loudnorm=I=-14:TP=-1.5:LRA=11[vo];[1:a]volume=0.22[bed];[vo][bed]amix=inputs=2:duration=longest:dropout_transition=2" \
+  -ar 48000 -c:a aac -b:a 192k master-tr.m4a</code></pre>
+        <h3 style="margin:12px 0 6px">✅ Master Stem Prep Checklist</h3>
+        <div id="stemChecks"></div>
+      </section>
+    </div>
+
+    <h2>3. Delivery Strategy Comparison</h2>
+    <section class="card" data-fb-section="🌍 Multi-lang · strategy">
+      <table class="compare">
+        <thead>
+          <tr><th>Delivery Option</th><th>URL &amp; Analytics</th><th>On-screen slides/text</th><th>Recommendation</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>YouTube Multi-Language Audio (MLA)</b></td>
+            <td>One unified video URL (best for algorithm &amp; authority)</td>
+            <td>Stays English (use matching CC <code>.srt</code> + visual slides)</td>
+            <td><b>✅ Best default</b> when MLA is available in your Studio</td>
+          </tr>
+          <tr>
+            <td><b>Separate localized upload / channel</b></td>
+            <td>Splits views, subs, and ad testing budgets</td>
+            <td>Can localize slide text &amp; thumbnail text</td>
+            <td>Only for a major proven market later</td>
+          </tr>
+          <tr>
+            <td><b>Subtitles only (no dub)</b></td>
+            <td>One unified video URL</td>
+            <td>Stays English + translated CC</td>
+            <td>Always step 1 (<a href="/subtitles">/subtitles</a>)</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <h2>4. Per-Language Dubbing Plan</h2>
+    <section class="card" data-feedback="Multi-lang · dubbing plan" data-fb-section="🌍 Multi-lang · dubbing plan">
+      <p class="stat" style="margin-top:0">Saved on the server (<code>/api/multilang</code>). Track which languages stay subtitles-only versus which ones earn a pilot or full audio dub.</p>
+      <div id="dubList"><p class="stat">Loading…</p></div>
+    </section>
+
+    <h2>5. Notes</h2>
+    <section class="card">
+      <textarea id="mlNotes" rows="3" maxlength="3000" placeholder="e.g. Check whether YouTube Studio shows 'Add audio' under Languages on this channel. Keep slides light on English sentences so dubbed tracks feel native."></textarea>
+      <div class="toolbar" style="margin-bottom:0">
+        <a class="btn" href="/subtitles">🌐 Multi-language subtitles</a>
+        <a class="btn" href="/sound">🎵 Sound &amp; music stems</a>
+        <a class="btn" href="/videos">📺 YouTube Publish</a>
+        <a class="btn" href="/voice-clone">🗣️ Voice clone (fixes only)</a>
+      </div>
+    </section>
+  </main>
+  <footer>Saved on the server via <code>/api/multilang</code> (store key <code>multilang</code>). No creator data in <code>localStorage</code>.</footer>
+
+  <script src="/assets/save-status.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    (async function () {
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const pill = SaveStatus.pill($('status'));
+
+      const STEMS = [
+        { id: 'voice-stem', text: 'Separate English voice-only stem (en-vo.wav, 48 kHz) exported.' },
+        { id: 'bed-stem', text: 'Separate music + SFX bed (bed-music-sfx.wav) exported with no voice bleed.' },
+        { id: 'exact-len', text: 'Verified target video total duration so every dub track matches frame-for-frame.' },
+        { id: 'mla-check', text: 'Checked YouTube Studio → Languages for Multi-Language Audio (MLA) upload access.' },
+      ];
+
+      const STARTERS = [
+        { code: 'tr', name: 'Turkish', tier: 'pilot-dub', engine: 'fish-openrouter', status: 'planned', durationDelta: '', voiceRef: 'Turkish clear explainer', note: 'Start with a 60s pilot dub on the hook + core story.' },
+        { code: 'es', name: 'Spanish', tier: 'pilot-dub', engine: 'fish-openrouter', status: 'planned', durationDelta: '', voiceRef: 'Neutral LatAm / ES', note: 'Tighten phrasing ~15% for time-fit.' },
+        { code: 'de', name: 'German', tier: 'subtitles-only', engine: 'youtube-auto', status: 'planned', durationDelta: '', voiceRef: '', note: 'Promote to dub only if subtitle watch time is strong.' },
+        { code: 'fr', name: 'French', tier: 'subtitles-only', engine: 'youtube-auto', status: 'planned', durationDelta: '', voiceRef: '', note: '' },
+      ];
+
+      let state = { stemChecks: {}, languages: [], notes: '' };
+      let saveTimer = null;
+
+      function updateKpis() {
+        const total = state.languages.length;
+        const dubs = state.languages.filter((l) => l.tier === 'pilot-dub' || l.tier === 'full-dub').length;
+        const done = state.languages.filter((l) => l.status === 'mixed' || l.status === 'qc' || l.status === 'uploaded').length;
+        const stems = STEMS.filter((s) => state.stemChecks[s.id]).length;
+        $('kpiTotal').textContent = String(total);
+        $('kpiDubs').textContent = String(dubs);
+        $('kpiDone').textContent = `${done}/${total}`;
+        $('kpiStems').textContent = `${stems}/${STEMS.length}`;
+      }
+
+      function renderStems() {
+        $('stemChecks').innerHTML = STEMS.map((s) => `
+          <label class="chk-row">
+            <input type="checkbox" data-stem="${s.id}" ${state.stemChecks[s.id] ? 'checked' : ''}>
+            <span>${esc(s.text)}</span>
+          </label>`).join('');
+        $('stemChecks').querySelectorAll('input[data-stem]').forEach((el) => {
+          el.addEventListener('change', () => {
+            state.stemChecks[el.dataset.stem] = el.checked;
+            updateKpis();
+            scheduleSave();
+          });
+        });
+      }
+
+      function renderDubs() {
+        const box = $('dubList');
+        if (!state.languages.length) {
+          box.innerHTML = '<p class="stat">No language dub plans yet. Click <b>✨ Add starter plan</b> or <b>➕ Add language plan</b>.</p>';
+          updateKpis();
+          return;
+        }
+        box.innerHTML = state.languages.map((l, i) => `
+          <div class="dub-card" data-i="${i}">
+            <div class="dub-grid">
+              <div><label>Code</label><input data-f="code" value="${esc(l.code)}" placeholder="tr"></div>
+              <div><label>Language</label><input data-f="name" value="${esc(l.name)}" placeholder="Turkish"></div>
+              <div><label>Decision</label><select data-f="tier">
+                <option value="subtitles-only" ${l.tier === 'subtitles-only' ? 'selected' : ''}>🌐 Subtitles only</option>
+                <option value="pilot-dub" ${l.tier === 'pilot-dub' ? 'selected' : ''}>🧪 Pilot dub (60s)</option>
+                <option value="full-dub" ${l.tier === 'full-dub' ? 'selected' : ''}>🎙️ Full MLA dub</option>
+                <option value="skip" ${l.tier === 'skip' ? 'selected' : ''}>⏭️ Skip for now</option>
+              </select></div>
+              <div><label>Audio Engine</label><select data-f="engine">
+                <option value="fish-openrouter" ${l.engine === 'fish-openrouter' ? 'selected' : ''}>🐟 Fish S3 Pro (OpenRouter)</option>
+                <option value="kokoro" ${l.engine === 'kokoro' ? 'selected' : ''}>🔊 Kokoro (local Mac)</option>
+                <option value="heygen-openrouter" ${l.engine === 'heygen-openrouter' ? 'selected' : ''}>🎙️ HeyGen Turbo (free)</option>
+                <option value="youtube-auto" ${l.engine === 'youtube-auto' ? 'selected' : ''}>📺 YouTube auto-dub</option>
+                <option value="human-vo" ${l.engine === 'human-vo' ? 'selected' : ''}>🧑 Human VO actor</option>
+              </select></div>
+              <div><label>Status</label><select data-f="status">
+                <option value="planned" ${l.status === 'planned' ? 'selected' : ''}>📋 Planned</option>
+                <option value="translated" ${l.status === 'translated' ? 'selected' : ''}>✍️ Time-fit script</option>
+                <option value="tts-generated" ${l.status === 'tts-generated' ? 'selected' : ''}>🔊 Audio generated</option>
+                <option value="mixed" ${l.status === 'mixed' ? 'selected' : ''}>🎚️ Mixed (-14 LUFS)</option>
+                <option value="qc" ${l.status === 'qc' ? 'selected' : ''}>🔍 QC passed</option>
+                <option value="uploaded" ${l.status === 'uploaded' ? 'selected' : ''}>📺 Uploaded MLA</option>
+              </select></div>
+              <div><button class="btn" type="button" data-del="${i}" title="Remove">🗑️</button></div>
+            </div>
+            <div class="dub-grid2">
+              <div><label>Voice Direction / Length Delta</label><input data-f="voiceRef" value="${esc(l.voiceRef)}" placeholder="e.g. Warm explainer, +8% length → atempo 1.06"></div>
+              <div><label>Notes</label><input data-f="note" value="${esc(l.note)}" placeholder="Next action or blocker"></div>
+            </div>
+          </div>`).join('');
+
+        box.querySelectorAll('.dub-card').forEach((card) => {
+          const i = Number(card.dataset.i);
+          card.querySelectorAll('[data-f]').forEach((el) => {
+            el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => {
+              state.languages[i][el.dataset.f] = el.value;
+              updateKpis();
+              scheduleSave();
+            });
+          });
+        });
+        box.querySelectorAll('[data-del]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.languages.splice(Number(btn.dataset.del), 1);
+            renderDubs();
+            scheduleSave();
+          });
+        });
+        updateKpis();
+      }
+
+      async function saveNow() {
+        state.notes = $('mlNotes').value;
+        pill.saving();
+        try {
+          const r = await fetch('/api/multilang', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify(state),
+          });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          state = await r.json();
+          pill.saved('Saved to server');
+        } catch (err) {
+          pill.error(err.message || 'Save failed');
+        }
+      }
+
+      function scheduleSave() {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(saveNow, 700);
+      }
+
+      async function copyText(text, label) {
+        try {
+          await navigator.clipboard.writeText(text);
+          pill.saved(label);
+        } catch {
+          pill.error('Clipboard blocked');
+        }
+      }
+
+      $('addDub').addEventListener('click', () => {
+        state.languages.push({ code: '', name: '', tier: 'subtitles-only', engine: 'fish-openrouter', status: 'planned', durationDelta: '', voiceRef: '', note: '' });
+        renderDubs();
+        scheduleSave();
+      });
+      $('addStarters').addEventListener('click', () => {
+        const existing = new Set(state.languages.map((l) => String(l.code || '').toLowerCase()));
+        let added = 0;
+        for (const s of STARTERS) {
+          if (!existing.has(s.code.toLowerCase())) { state.languages.push({ ...s }); added++; }
+        }
+        renderDubs();
+        scheduleSave();
+        pill.saved(added ? `Added ${added} starter plans` : 'Starters already present');
+      });
+      $('saveNow').addEventListener('click', saveNow);
+      $('mlNotes').addEventListener('input', scheduleSave);
+
+      $('copyTimeFit').addEventListener('click', () => {
+        const targets = state.languages.filter((l) => l.tier === 'pilot-dub' || l.tier === 'full-dub').map((l) => `${l.name} (${l.code})`).join(', ') || 'Turkish (tr), Spanish (es)';
+        const prompt = [
+          'You are a dubbing script adapter (isochronic / time-fit translation).',
+          `Adapt the attached timestamped English script into spoken ${targets} for YouTube Multi-Language Audio.`,
+          '',
+          'Rules:',
+          '1. Match each segment\'s spoken duration to the English start→end slot (no rushing, max ~10% overflow).',
+          '2. Favor natural, punchy spoken wording over literal word-for-word translation.',
+          '3. Keep brand/technical terms accurate ({{VIDEO_TITLE}}, Delivery Pilot, R.A.I.S.E., MCP, HyperFrames).',
+          '4. Return a table: | Segment | Slot (s) | Translated spoken line | Est. syllables |',
+          '',
+          '[PASTE TIMESTAMPED ENGLISH SCRIPT / .SRT HERE]',
+        ].join('\n');
+        copyText(prompt, 'Copied time-fit prompt');
+      });
+
+      $('copyMd').addEventListener('click', () => {
+        const lines = [
+          '# Multi-Language Video Dubbing Plan',
+          '',
+          '| Code | Language | Decision | Engine | Status | Voice / Delta | Note |',
+          '|---|---|---|---|---|---|---|',
+          ...state.languages.map((l) => `| ${l.code} | ${l.name} | ${l.tier} | ${l.engine} | ${l.status} | ${l.voiceRef || ''} | ${String(l.note || '').replace(/\|/g, '/')} |`),
+        ];
+        copyText(lines.join('\n'), 'Copied plan (.md)');
+      });
+
+      $('testFish').addEventListener('click', async () => {
+        $('testOut').textContent = 'Testing Fish Audio S3 Pro via /api/tts/test…';
+        try {
+          const r = await fetch('/api/tts/test', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ provider: 'fish' }),
+          });
+          const d = await r.json().catch(() => ({}));
+          if (!r.ok || d.ok === false) {
+            $('testOut').textContent = `❌ ${d.error || `HTTP ${r.status}`}`;
+            return;
+          }
+          $('testOut').textContent = `✅ Ready (${d.route || 'ok'}${d.ms ? `, ${d.ms} ms` : ''})`;
+        } catch (err) {
+          $('testOut').textContent = `❌ ${err.message || 'Test failed'}`;
+        }
+      });
+
+      fetch('/api/tts/providers', { cache: 'no-store' })
+        .then((r) => r.json())
+        .then((d) => {
+          const list = Array.isArray(d.providers) ? d.providers : [];
+          $('providerStrip').innerHTML = list.map((p) => {
+            const cls = p.ready === true ? 'ok' : p.id === 'kokoro' ? '' : 'warn';
+            const badge = p.id === 'kokoro' ? 'Mac local' : p.ready ? `ready via ${p.route}` : `missing ${p.env}`;
+            return `<span class="prov-pill ${cls}"><b>${esc(p.label)}</b> · ${esc(badge)}</span>`;
+          }).join('') || '<span class="prov-pill">No provider status</span>';
+        })
+        .catch(() => { $('providerStrip').innerHTML = '<span class="prov-pill warn">Could not check /api/tts/providers</span>'; });
+
+      try {
+        const r = await fetch('/api/multilang', { cache: 'no-store' });
+        if (r.ok) {
+          const d = await r.json();
+          state = {
+            stemChecks: d.stemChecks && typeof d.stemChecks === 'object' ? d.stemChecks : {},
+            languages: Array.isArray(d.languages) ? d.languages : [],
+            notes: d.notes || '',
+          };
+        }
+      } catch {
+        pill.error('Load failed');
+      }
+
+      $('mlNotes').value = state.notes;
+      renderStems();
+      renderDubs();
+      pill.saved('Loaded');
+    })();
+  </script>
+</body>
+</html>

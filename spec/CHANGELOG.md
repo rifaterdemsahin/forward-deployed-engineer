@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.104 · 🌐 Multi-language subtitles (`/subtitles`) & 🌍 Multi-language video (`/multilang`) (§16.24)
+
+- 🌐 Added **`/subtitles`** (`public/subtitles.html`, `GET/POST /api/subtitles`, `store.subtitles`) in **🚀 Publish** for YouTube multi-language closed captions (`.srt`): explains why native CC on one URL beats burned-in translations, clarifies Kokoro (master English timing anchor) vs Fish Audio S3 Pro free over OpenRouter (audio QC/dubs, not text translation), tracks target languages + localized titles/descriptions + locked glossary + QC checklist, includes live `/api/tts/providers`, YouTube Studio & Data API publishing guide, starter `.srt` download, and translation prompt copy.
+- 🌍 Added optional **`/multilang`** (`public/multilang.html`, `GET/POST /api/multilang`, `store.multilang`) in **🚀 Publish** for YouTube Multi-Language Audio (MLA) dubbing: subtitles-first sequencing rule, voice stack comparison (Fish S3 Pro OpenRouter, Kokoro local, HeyGen Turbo free, YouTube auto-dub, fix-only Voice Clone §23), 6-stage isochronic dubbing pipeline, clean-stem checklist, copyable `ffmpeg` commands (`atempo` + `−14 LUFS`), live Fish OpenRouter `/api/tts/test`, time-fit translation prompt, and per-language dubbing tracker.
+- 🧭 Registered both in `CLEAN_PAGES`, `OPTIONAL_PAGES`/`optionalKeys` (`multilang`), `nav.js` (`publish`, `RELATED`, `HELP`), `PAGE_GROUP`, `/api/readiness`, MASTER_SPEC §16.24, REUSABLE_PATTERNS.md, and refreshed kit templates.
+
 ## 0.7.103 · 🗣️ Voice clone page (`/voice-clone`) & 🎨 Abstract/Novelty Design Studio (`/design`) (§16.23)
 
 - 🗣️ Added **`/voice-clone`** (`public/voice-clone.html`, `GET/POST /api/voice-clone`, `store.voiceClone`) in **🎥 Shoot & Previs** for optional audio-gap fixes only (MASTER_SPEC §23): live scene picker, 1,500-char segment warnings, HD/turbo cost estimate, Mac launch & `ffmpeg` 48 kHz WAV commands, and copyable markdown + edit-log table (no hosted URL or voice ID stored in repo).

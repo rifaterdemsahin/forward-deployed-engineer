@@ -9,6 +9,18 @@
   },
   "updates": [
     {
+      "version": "0.7.104",
+      "date": "2026-12-21",
+      "title": "Multi-language subtitles (/subtitles) and multi-language video dubbing (/multilang)",
+      "kind": "pattern",
+      "sections": ["§16.24"],
+      "change": "Added /subtitles (public/subtitles.html, GET/POST /api/subtitles, store.subtitles) and optional /multilang (public/multilang.html, GET/POST /api/multilang, store.multilang) in Publish: YouTube CC .srt argument, Kokoro vs Fish Audio S3 Pro (OpenRouter) role clarity, glossary-locked translation prompt, Studio & Data API v3 publish guide, starter .srt export, plus the 6-stage YouTube Multi-Language Audio (MLA) dubbing pipeline with clean-stem checklist, ffmpeg commands, and live Fish test button.",
+      "why": "Pooling all views and watch time on one YouTube URL via multi-language closed captions is the highest-ROI internationalization step, while audio dubbing requires clean separated stems and time-fit scripts so the creator should ship subtitles first and dub only winning languages.",
+      "trigger": "Erdem: \"for post production add sub support fior multiple languages, have a page for it, this is for youtube and what needs to be done from my end i have the kokoro, fish over openrouter . Make the argument how to do it and how to publish it. Also have a page for multi language support for the video and what needs to happen\".",
+      "pr": null,
+      "where": "main"
+    },
+    {
       "version": "0.7.103",
       "date": "2026-12-21",
       "title": "Voice clone page (/voice-clone) and Abstract/Novelty Design Studio (/design)",

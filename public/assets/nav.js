@@ -77,6 +77,8 @@
       label: '🚀 Publish',
       items: [
         { href: '/videos', label: '📺 YouTube Publish', key: 'videos' },
+        { href: '/subtitles', label: '🌐 Subtitles', key: 'subtitles' },
+        { href: '/multilang', label: '🌍 Multi-lang video', key: 'multilang' },
         { href: '/short', label: '📱 Short', key: 'short' },
         { href: '/pinned-comment', label: '📌 Pinned comment', key: 'pinned-comment' },
         { href: '/ads', label: '📣 YouTube Ads', key: 'ads' },
@@ -123,7 +125,7 @@
 
   // ---- Ⓞ Optional pages (spec §16.11, v0.7.92): a badge in both menus and on the page itself ----
   // The list comes from GET /api/optional-pages (server OPTIONAL_PAGES); this copy only avoids a flash before it loads.
-  const optionalKeys = new Set(['avatar', 'studio', 'short', 'canva', 'animatic-render', 'ads', 'ads-runbook', 'previs', 'broll', 'graphics', 'animations', 'lower-thirds', 'sound', 'side-actors', 'screencaptures', 'emojis', 'generations', 'ai-studio-feedback', 'competitor', 'prompter', 'kokoro', 'sponsors']);
+  const optionalKeys = new Set(['avatar', 'studio', 'short', 'canva', 'animatic-render', 'ads', 'ads-runbook', 'previs', 'broll', 'graphics', 'animations', 'lower-thirds', 'sound', 'side-actors', 'screencaptures', 'emojis', 'generations', 'ai-studio-feedback', 'competitor', 'prompter', 'kokoro', 'sponsors', 'multilang']);
   const optBadge = (k) => (optionalKeys.has(k) ? '<span class="opt-badge" title="Optional page: not every video needs it. Use or skip it per video on /menu.">O</span>' : '');
   function paintOptional(skipped) {
     document.querySelectorAll('#nav .nav-menu a[data-key], #sideNav .side-item-row > a[data-key]').forEach((a) => {
@@ -221,6 +223,8 @@
       ['studio', 'tools'], ['production', 'tools'], ['production', 'prerequisites'],
       ['frames', 'render'], ['frames', 'feedback'], ['review', 'render'], ['review', 'feedback'], ['review', 'critic'], ['review', 'recommendations'],
       ['videos', 'pinned-comment'], ['videos', 'ads'], ['ads', 'ads-runbook'], ['ads', 'retro'], ['retro', 'cost'],
+      ['subtitles', 'videos'], ['subtitles', 'frames'], ['subtitles', 'kokoro'], ['subtitles', 'multilang'],
+      ['multilang', 'videos'], ['multilang', 'kokoro'], ['multilang', 'voice-clone'], ['multilang', 'sound'],
       ['lessons', 'spec-updates'], ['spec-updates', 'spec'], ['spec-updates', 'changes'], ['spec', 'workflow'],
       ['ux-audit', 'workflow'], ['ux-audit', 'menu'], ['ux-audit', 'cost'], ['maturity', 'ux-audit'], ['maturity', 'retro'], ['maturity', 'coproducer'], ['risks', 'maturity'], ['risks', 'kanban'], ['risks', 'lessons'],
       ['review', 'generations'], ['frames', 'generations'],
@@ -320,6 +324,8 @@
       sanity: { needs: 'Live /script and /api/renders.', before: 'Resolve live script markers and render gaps.', unlocks: '/review, /frames, /videos' },
       cost: { needs: '/ads spend, ledger lines, /generations assets and the live script length.', before: 'Fill real hours, rate and prices; opportunity cost follows the script length.', unlocks: '/retro, /workflow, /index' },
       kokoro: { needs: 'Docker and Kokoro running on the Mac.', before: 'Start Kokoro locally for TTS.', unlocks: '/script, /previs, /prompter' },
+      subtitles: { needs: 'Final master English captions from /frames or /render, plus /kokoro timing anchor.', before: 'Lock glossary terms, translate cue-for-cue .srt files, QC line lengths, and upload in YouTube Studio.', unlocks: '/videos, /multilang' },
+      multilang: { needs: 'Clean voice + music/SFX stems and /subtitles demand data from YouTube Analytics.', before: 'Ship subtitles first; then time-fit translate and dub only the winning languages via Fish S3 Pro (OpenRouter) or Kokoro.', unlocks: '/videos, /subtitles' },
       skills: { needs: 'spec/skills/ docs.', before: 'Read the skill before running the pipeline.', unlocks: '/tools, /workflow' },
       notes: { needs: 'Working docs in public/notes and public/data/notes.json.', before: 'Link each note to the scene it feeds.', unlocks: '/research, /script' },
     };
