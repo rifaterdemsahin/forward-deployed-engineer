@@ -985,6 +985,7 @@ Two **✍️ Plan & Script** pages that settle who is speaking and what the vide
 
 - **`/qrcodes` (`public/qrcodes.html`, `public/assets/qr.js`, `GET/POST /api/qrcodes`, `store.qrcodes`):** optional page (`OPTIONAL_PAGES` / `optionalKeys`) in **🎥 Shoot & Previs**, right after `🏷️ Lower thirds`. Prepares scannable QR codes linked to live script scenes (`S1`–`S6`), generated client-side by the zero-dependency pure-JS encoder `public/assets/qr.js` (Byte mode, Versions 1–10, ECC level M, 4-module white quiet zone, vector SVG + 1024px PNG downloads).
 - **Show, Don't Tell & scanability rules:** minimal label (`Scan ↗` + icon, never prose), keep QR overlays above the caption band (`y < 0.81`), 180–240 px on 1080p, hold ≥ 5–8 s, prefer short URLs, optional UTM auto-tagging (`utm_source=youtube&utm_medium=qr&utm_campaign=<scene>`), and keep matching clickable links in the YouTube description and `/pinned-comment`. Stores `items[{id, scene, label, url, placement, holdSec, timing, status, note}]`, `useUtm`, `checks`, and `notes`.
+- **Menu phase classification (top & left menus):** every group in `public/assets/nav.js` carries `phase: 'preprod' | 'prod' | 'postprod' | 'ops'` (`PRE` = Research & topic + Plan & Script; `PROD` = Shoot & Previs; `POST` = Video & Review + Publish; `OPS` = Producer Controls + Setup & Reference), painted as `.phase-tag` pills on top dropdowns and left group headers, with `.side-phase-hdr` section dividers in the left side menu.
 
 ## 17. Kokoro listening, diagnostics and the Mac tunnel (reusable pattern)
 

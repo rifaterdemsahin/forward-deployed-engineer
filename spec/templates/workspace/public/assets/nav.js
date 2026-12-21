@@ -2,9 +2,16 @@
 (function () {
   // Menu layout 2 (v0.7.23, MASTER_SPEC §5): groups in production order, items by how often the creator used them
   // in the first video (most used first). Rarely used pages sit at the end of their group or in 📐 Spec & Ops.
+  const PHASES = {
+    preprod: { label: 'Pre-prod', badge: 'PRE', emoji: '📝' },
+    prod: { label: 'Prod', badge: 'PROD', emoji: '🎥' },
+    postprod: { label: 'Post-prod', badge: 'POST', emoji: '✂️' },
+    ops: { label: 'Ops', badge: 'OPS', emoji: '🛠️' },
+  };
   const groups = [
     {
       id: 'research',
+      phase: 'preprod',
       label: '🔎 Research & topic',
       items: [
         { href: '/research', label: '🔎 Research', key: 'research' },
@@ -18,6 +25,7 @@
     },
     {
       id: 'plan',
+      phase: 'preprod',
       label: '✍️ Plan & Script',
       items: [
         { href: 'https://reverse-response-marketing.fly.dev/', label: '🎯 Reverse response: what to shoot ↗', key: 'reverse-response', external: true },
@@ -37,6 +45,7 @@
     },
     {
       id: 'previs',
+      phase: 'prod',
       label: '🎥 Shoot & Previs',
       items: [
         { href: '/prompter', label: '🎙️ Prompter', key: 'prompter' },
@@ -61,6 +70,7 @@
     },
     {
       id: 'video',
+      phase: 'postprod',
       label: '▶️ Video & Review',
       items: [
         { href: '/frames', label: '🖼️ Frames', key: 'frames' },
@@ -75,6 +85,7 @@
     },
     {
       id: 'publish',
+      phase: 'postprod',
       label: '🚀 Publish',
       items: [
         { href: '/videos', label: '📺 YouTube Publish', key: 'videos' },
@@ -89,6 +100,7 @@
     },
     {
       id: 'producer',
+      phase: 'ops',
       label: '🎛️ Producer Controls',
       items: [
         { href: '/workflow', label: '🔄 Workflow', key: 'workflow' },
@@ -106,6 +118,7 @@
     },
     {
       id: 'setup',
+      phase: 'ops',
       label: '📚 Setup & Reference',
       items: [
         { href: '/lessons', label: '🧠 Lessons', key: 'lessons' },
@@ -163,12 +176,14 @@
 
   const groupHtml = groups.map((g) => {
     const isActiveGroup = g.items.some((i) => i.key === page);
+    const ph = PHASES[g.phase] || null;
+    const phBadge = ph ? `<span class="phase-tag phase-${g.phase}" title="Production phase: ${ph.label}">${ph.badge}</span>` : '';
     const itemsHtml = g.items
       .map((l) => `<a href="${l.href}" data-key="${l.key}" class="${l.key === page ? 'active' : ''}"${l.external ? ' target="_blank" rel="noopener"' : ''}><span class="nav-label">${l.label}</span>${optBadge(l.key)}</a>`)
       .join('');
     return `
-      <div class="nav-group" data-group="${g.id}">
-        <button type="button" class="nav-drop-btn ${isActiveGroup ? 'active' : ''}" aria-expanded="false">${g.label} ▾</button>
+      <div class="nav-group" data-group="${g.id}" data-phase="${g.phase || ''}">
+        <button type="button" class="nav-drop-btn ${isActiveGroup ? 'active' : ''}" aria-expanded="false">${phBadge}${g.label} ▾</button>
         <div class="nav-menu">${itemsHtml}</div>
       </div>`;
   }).join('');
@@ -416,18 +431,22 @@
     aside.id = 'sideNav';
     aside.setAttribute('aria-label', 'Workspace menu');
     aside.innerHTML = `<button type="button" class="side-toggle" title="Collapse or expand the side menu (\\)">☰</button>
-      <nav class="side-body"><div class="side-search" role="search"><input type="search" id="menuSearch" placeholder="🔍 Search pages…" aria-label="Search the menu" title="Search every page by name, group or what it does (/ or Ctrl+K)" autocomplete="off" spellcheck="false"><kbd class="side-search-kbd" aria-hidden="true">/</kbd></div><div class="side-search-results" id="menuSearchResults" role="listbox" aria-label="Search results" hidden></div>${groups.map((g) => {
+      <nav class="side-body"><div class="side-search" role="search"><input type="search" id="menuSearch" placeholder="🔍 Search pages…" aria-label="Search the menu" title="Search every page by name, group or what it does (/ or Ctrl+K)" autocomplete="off" spellcheck="false"><kbd class="side-search-kbd" aria-hidden="true">/</kbd></div><div class="side-search-results" id="menuSearchResults" role="listbox" aria-label="Search results" hidden></div>${(() => { let lastPhase = ''; return groups.map((g) => {
         const active = g.items.some((i) => i.key === page);
         const isOpen = g.id in groupOpen ? groupOpen[g.id] : active;
-        return `<div class="side-group${isOpen ? ' open' : ''}${active ? ' active' : ''}" data-sgroup="${g.id}">
-          <button type="button" class="side-head"><span class="side-head-lbl">${g.label}</span><span class="menu-progress" data-prog="${g.id}"><span class="menu-count">0/${g.items.length}</span><span class="menu-battery"><span class="menu-battery-fill"></span></span></span><span class="side-caret">▸</span></button>
+        const ph = PHASES[g.phase] || null;
+        const phHeader = ph && g.phase !== lastPhase ? `<div class="side-phase-hdr phase-${g.phase}" data-phase-hdr="${g.phase}">${ph.emoji} ${ph.label}</div>` : '';
+        lastPhase = g.phase || '';
+        const phBadge = ph ? `<span class="phase-tag phase-${g.phase}" title="Production phase: ${ph.label}">${ph.badge}</span>` : '';
+        return `${phHeader}<div class="side-group${isOpen ? ' open' : ''}${active ? ' active' : ''}" data-sgroup="${g.id}" data-phase="${g.phase || ''}">
+          <button type="button" class="side-head"><span class="side-head-lbl">${phBadge}${g.label}</span><span class="menu-progress" data-prog="${g.id}"><span class="menu-count">0/${g.items.length}</span><span class="menu-battery"><span class="menu-battery-fill"></span></span></span><span class="side-caret">▸</span></button>
           <div class="side-items">${g.items.map((l) => {
             const st = menuStates[l.key] || '';
             const hideBtn = l.key === 'menu' ? '' : `<button type="button" class="side-hide" data-hide-key="${l.key}" aria-label="Hide ${l.label}" title="Hide from menu (unhide anytime at bottom or on /menu)">👁️</button>`;
             return `<div class="side-item-row" data-key="${l.key}" draggable="true"><span class="side-drag" title="Drag to reorder in menu" aria-hidden="true">⠿</span><button type="button" class="side-state${st === 'done' ? ' done' : ''}" data-state-key="${l.key}" aria-label="Toggle status for ${l.label}" title="State: 😴 untouched → ⏳ in progress → ✅ done (click to cycle)">${stateIcon(st)}</button><a href="${l.href}" data-key="${l.key}" class="${l.key === page ? 'active' : ''}"${l.external ? ' target="_blank" rel="noopener"' : ''}>${l.label}${optBadge(l.key)}</a>${hideBtn}</div>`;
           }).join('')}</div>
         </div>`;
-      }).join('')}<div class="side-save-msg" id="sideSaveMsg" aria-live="polite"></div><div class="side-footer" id="sideFooter"><button type="button" class="side-unhide" id="sideUnhideAll">👁️ Show hidden items (<span id="sideHiddenCount">0</span>)</button></div></nav>`;
+      }).join(''); })()}<div class="side-save-msg" id="sideSaveMsg" aria-live="polite"></div><div class="side-footer" id="sideFooter"><button type="button" class="side-unhide" id="sideUnhideAll">👁️ Show hidden items (<span id="sideHiddenCount">0</span>)</button></div></nav>`;
     document.body.prepend(aside);
 
     function paintMenuProgress() {
