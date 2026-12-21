@@ -347,6 +347,13 @@ Reuse: copy `public/notes.html`, register `notes` in CLEAN_PAGES/nav/critic, sta
 | Multi-language subtitles | `public/subtitles.html` (🚀 Publish → 🌐 Subtitles), `GET/POST /api/subtitles` | Server-saved YouTube CC matrix (`store.subtitles`: `masterRender`, `glossary`, `tracks[]`, `checks`, `notes`), argument for CC `.srt` vs burned-in translations, Kokoro vs Fish (OpenRouter) role clarity, live `/api/tts/providers`, Studio + Data API v3 publish guide, `.srt` template download, translation prompt copy. |
 | Multi-language video (MLA) | `public/multilang.html` (🚀 Publish → 🌍 Multi-lang video, optional), `GET/POST /api/multilang` | Subtitles-first YouTube Multi-Language Audio (MLA) dubbing planner (`store.multilang`: `stemChecks`, `languages[]`, `notes`), 6-stage pipeline, clean-stem checklist, copyable `ffmpeg` `atempo` & `-14 LUFS` commands, live Fish OpenRouter `/api/tts/test`, time-fit dubbing prompt. |
 
+## Scene QR codes & links (v0.7.105, MASTER_SPEC §16.25)
+
+| Part | Files | Contract / how to reuse |
+|---|---|---|
+| Pure-JS QR encoder | `public/assets/qr.js` (`window.DuetQR`) | Zero-dependency QR Code Model 2 generator (Byte mode, v1–v10, ECC M, 4-module quiet zone): `encode(text)`, `toSvg(text, opts)`, `downloadSvg(...)`, `downloadPng(...)`. |
+| Scene QR codes page | `public/qrcodes.html` (🎥 Shoot & Previs → 📱 QR codes), `GET/POST /api/qrcodes` | Live scene coverage strip from `/api/scripts?doc=ours`, per-scene QR cards with SVG/PNG downloads, optional UTM tags, 16:9 safe-zone diagram (`y < 0.81`), scan-test checklist, markdown & overlay prompt export (`store.qrcodes`). |
+
 ## Co-Producer panel + persistent E2B sandbox (v0.7.56, Fly cloud mode v0.7.60, MASTER_SPEC §29)
 
 | Part | Files | Contract / how to reuse |

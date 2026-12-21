@@ -52,7 +52,7 @@ const MIME = {
   '.jpeg': 'image/jpeg',
 };
 
-const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'pinned-comment', 'framework', 'ads', 'ads-runbook', 'retro', 'questions', 'emojis', 'notes', 'prompter', 'dependencies', 'studio', 'production', 'generations', 'lessons', 'checkpoints', 'spec-updates', 'ux-audit', 'coproducer', 'maturity', 'risks', 'artifacts', 'graphics', 'animations', 'media', 'lower-thirds', 'side-actors', 'screencaptures', 'character', 'core-message', 'sound', 'sponsors', 'voice-clone', 'subtitles', 'multilang']);
+const CLEAN_PAGES = new Set(['index', 'script', 'storyboard', 'videos', 'spec', 'skills', 'prerequisites', 'okr', 'competitor', 'format', 'previs', 'tools', 'workflow', 'sanity', 'review', 'ai-studio-feedback', 'cost', 'broll', 'critic', 'design', 'recommendations', 'frames', 'shotlist', 'avatar', 'inspiration', 'kokoro', 'changes', 'menu', 'strategy', 'research', 'kanban', 'canva', 'feedback', 'animatic-render', 'render', 'why', 'short', 'pinned-comment', 'framework', 'ads', 'ads-runbook', 'retro', 'questions', 'emojis', 'notes', 'prompter', 'dependencies', 'studio', 'production', 'generations', 'lessons', 'checkpoints', 'spec-updates', 'ux-audit', 'coproducer', 'maturity', 'risks', 'artifacts', 'graphics', 'animations', 'media', 'lower-thirds', 'side-actors', 'screencaptures', 'character', 'core-message', 'sound', 'sponsors', 'voice-clone', 'subtitles', 'multilang', 'qrcodes']);
 
 
 // ---------- Auto-favorite: a render starting pins /render in ⭐ Favorites (spec §6) ----------
@@ -976,6 +976,38 @@ function sanitizeSubtitles(body) {
 }
 function defaultMultilang() {
   return { stemChecks: {}, languages: [], notes: '', updatedAt: null };
+}
+function defaultQrcodes() {
+  return { items: [], useUtm: false, checks: {}, notes: '', updatedAt: null };
+}
+function sanitizeQrcodes(body) {
+  const b = body && typeof body === 'object' ? body : {};
+  const str = (v, max) => String(v ?? '').replace(/[\u0000-\u0008\u000b-\u001f]/g, ' ').slice(0, max);
+  const PLACEMENTS = ['bottom-right', 'top-right', 'top-left', 'center-card', 'endcard'];
+  const STATUSES = ['idea', 'ready', 'placed', 'tested'];
+  const items = (Array.isArray(b.items) ? b.items : []).slice(0, 60).map((x) => {
+    const rawUrl = str(x && x.url, 220).trim();
+    const url = rawUrl && !/^https?:\/\//i.test(rawUrl) ? '' : rawUrl;
+    return {
+      id: str(x && x.id, 36).replace(/[^\w-]/g, '') || `qr-${randomUUID().slice(0, 8)}`,
+      scene: str(x && x.scene, 24).replace(/[^\w-]/g, '') || 'S1',
+      label: str(x && x.label, 48),
+      url,
+      placement: PLACEMENTS.includes(x && x.placement) ? x.placement : 'bottom-right',
+      holdSec: Math.max(3, Math.min(60, Number(x && x.holdSec) || 6)),
+      timing: str(x && x.timing, 40),
+      status: STATUSES.includes(x && x.status) ? x.status : 'idea',
+      note: str(x && x.note, 300),
+    };
+  });
+  const checks = {};
+  if (b.checks && typeof b.checks === 'object') {
+    for (const [k, v] of Object.entries(b.checks).slice(0, 20)) {
+      const ck = String(k).replace(/[^\w-]/g, '').slice(0, 40);
+      if (ck) checks[ck] = Boolean(v);
+    }
+  }
+  return { items, useUtm: Boolean(b.useUtm), checks, notes: str(b.notes, 2000), updatedAt: new Date().toISOString() };
 }
 function sanitizeMultilang(body) {
   const b = body && typeof body === 'object' ? body : {};
@@ -1995,6 +2027,7 @@ async function pageReadiness(store) {
     (() => { const vc = { ...defaultVoiceClone(), ...(store.voiceClone || {}) }; const n = vc.patches.length; const done = vc.patches.filter((p) => p.status === 'spliced' || p.status === 'verified').length; return base('voice-clone', '🗣️ Voice clone', '/voice-clone', n ? Math.min(100, 55 + Math.round((done / Math.max(1, n)) * 45)) : 80, n ? `${n} audio gap patch(es) · ${done} spliced/verified.` : 'Optional fix-only audio patch log (no gaps logged).', ['For fixes only — never voice a whole video'], 'Log unrecorded/cut-off A-roll lines if re-recording is impossible.'); })(),
     (() => { const sb = { ...defaultSubtitles(), ...(store.subtitles || {}) }; const n = sb.tracks.length; const done = sb.tracks.filter((t) => t.status === 'ready' || t.status === 'uploaded').length; return base('subtitles', '🌐 Subtitles', '/subtitles', n ? Math.min(100, 45 + Math.round((done / Math.max(1, n)) * 55)) : 40, n ? `${n} language track(s) · ${done} ready/uploaded.` : 'Multi-language YouTube CC plan not started yet.', [n ? '' : 'Add target languages on /subtitles'], 'Export master English .srt, lock glossary, translate and upload to YouTube Studio.'); })(),
     (() => { const ml = { ...defaultMultilang(), ...(store.multilang || {}) }; const n = ml.languages.length; const done = ml.languages.filter((l) => ['mixed', 'qc', 'uploaded'].includes(l.status)).length; return base('multilang', '🌍 Multi-lang video', '/multilang', n ? Math.min(100, 55 + Math.round((done / Math.max(1, n)) * 45)) : 65, n ? `${n} language dub plan(s) · ${done} mixed/uploaded.` : 'Optional YouTube Multi-Language Audio (MLA) dubbing plan.', ['Optional — ship subtitles first, then dub winners'], 'Export clean voice + bed stems and pilot dub winning languages.'); })(),
+    (() => { const qr = { ...defaultQrcodes(), ...(store.qrcodes || {}) }; const n = qr.items.length; const done = qr.items.filter((x) => x.status === 'placed' || x.status === 'tested').length; return base('qrcodes', '📱 QR codes', '/qrcodes', n ? Math.min(100, 50 + Math.round((done / Math.max(1, n)) * 50)) : 45, n ? `${n} scene QR link(s) · ${done} placed/tested.` : 'No scene QR codes prepared yet.', [n ? '' : 'Prepare scene QR links on /qrcodes'], 'Generate SVG/PNG QR codes for key scenes and verify on a real phone.'); })(),
     (() => { const sa = { ...defaultSideActors(), ...(store.sideActors || {}) }; const actors = Array.isArray(sa.actors) ? sa.actors : []; const lines = actors.reduce((n, a) => n + ((a.lines || []).length), 0); const done = actors.reduce((n, a) => n + (a.lines || []).filter((l) => l && ['recorded', 'approved'].includes(l.status)).length, 0); return base('side-actors', '🗣️ Side actors', '/side-actors', lines ? Math.min(100, 60 + Math.round((done / Math.max(1, lines)) * 30) + Math.min(10, actors.length * 2)) : 45, lines ? `${actors.length} actor(s) · ${lines} line(s) · ${done} recorded/approved.` : 'Optional side actors: none added yet.', ['Side actors are optional, not required for every video'], 'Add side-actor lines if the video uses them.'); })(),
     (() => { const sc = { ...defaultScreencaptures(), ...(store.screencaptures || {}) }; const items = Array.isArray(sc.items) ? sc.items : []; const linked = items.filter((x) => x && (x.links || []).length).length; return base('screencaptures', '🖥️ Screen captures', '/screencaptures', items.length ? Math.min(100, 55 + Math.round((linked / Math.max(1, items.length)) * 35) + Math.min(10, items.length)) : 45, items.length ? `${items.length} capture(s) · ${linked} linked to the script.` : 'Optional screen captures: none added yet.', ['Screen captures are optional, not required for every video'], 'Upload screen captures and link them to the script if the video uses them.'); })(),
     (() => { const ch = { ...defaultCharacter(), ...(store.character || {}) }; const filled = ['oneLiner', 'whatHeDoes', 'talkingStyle', 'onCamera'].filter((k) => String(ch[k] || '').trim()).length; return base('character', '🧑‍💼 Character', '/character', Math.min(100, 50 + filled * 12), filled ? `${filled}/4 character sections filled.` : 'Character not defined yet.', [filled < 4 ? 'Fill the character sections' : ''], 'Define who Rifat Erdem Sahin is and how he talks.'); })(),
@@ -3043,6 +3076,7 @@ async function readStore() {
     existing.design = existing.design || defaultDesign();
     existing.subtitles = existing.subtitles || defaultSubtitles();
     existing.multilang = existing.multilang || defaultMultilang();
+    existing.qrcodes = existing.qrcodes || defaultQrcodes();
     existing.layouts = existing.layouts || defaultLayouts();
     existing.iteration = existing.iteration || defaultIteration();
     existing.coproducer = existing.coproducer || defaultCoproducer();
@@ -3106,6 +3140,7 @@ async function readStore() {
     design: defaultDesign(),
     subtitles: defaultSubtitles(),
     multilang: defaultMultilang(),
+    qrcodes: defaultQrcodes(),
     layouts: defaultLayouts(),
     iteration: defaultIteration(),
     coproducer: defaultCoproducer(),
@@ -3534,7 +3569,7 @@ async function scanProjectPages() {
   const PAGE_GROUP = {
     research: 'Research & topic', questions: 'Research & topic', inspiration: 'Research & topic', competitor: 'Research & topic', framework: 'Research & topic', artifacts: 'Research & topic', graphics: 'Shoot & Previs', animations: 'Shoot & Previs', 'lower-thirds': 'Shoot & Previs', sound: 'Shoot & Previs', media: 'Shoot & Previs',
     script: 'Plan & Script', why: 'Plan & Script', shotlist: 'Plan & Script', strategy: 'Plan & Script', okr: 'Plan & Script', design: 'Plan & Script', emojis: 'Plan & Script', canva: 'Plan & Script', index: 'Plan & Script',
-    prompter: 'Shoot & Previs', production: 'Shoot & Previs', studio: 'Shoot & Previs', storyboard: 'Shoot & Previs', broll: 'Shoot & Previs', previs: 'Shoot & Previs', format: 'Shoot & Previs', avatar: 'Shoot & Previs', 'side-actors': 'Shoot & Previs', screencaptures: 'Shoot & Previs',
+    prompter: 'Shoot & Previs', production: 'Shoot & Previs', studio: 'Shoot & Previs', storyboard: 'Shoot & Previs', broll: 'Shoot & Previs', previs: 'Shoot & Previs', format: 'Shoot & Previs', avatar: 'Shoot & Previs', 'side-actors': 'Shoot & Previs', screencaptures: 'Shoot & Previs', qrcodes: 'Shoot & Previs',
     character: 'Plan & Script', 'core-message': 'Plan & Script', sponsors: 'Plan & Script',
     frames: 'Video & Review', generations: 'Video & Review', review: 'Video & Review', render: 'Video & Review', player: 'Video & Review', critic: 'Video & Review', recommendations: 'Video & Review', 'ai-studio-feedback': 'Video & Review', 'animatic-render': 'Video & Review',
     videos: 'Publish', short: 'Publish', 'pinned-comment': 'Publish', ads: 'Publish', 'ads-runbook': 'Publish', retro: 'Publish', subtitles: 'Publish', multilang: 'Publish',
@@ -4066,6 +4101,22 @@ const server = createServer(async (req, res) => {
       store.activity = store.activity.slice(-300);
       await writeStore(store);
       return send(res, 200, { ...store.multilang, label: 'multilang' });
+    }
+
+    // ---------- Scene QR codes & links (/qrcodes, spec §16.25) ----------
+    if (path === '/api/qrcodes' && req.method === 'GET') {
+      const store = await readStore();
+      return send(res, 200, { ...defaultQrcodes(), ...(store.qrcodes || {}) });
+    }
+    if (path === '/api/qrcodes' && req.method === 'POST') {
+      let body;
+      try { body = JSON.parse(await readBody(req, 256 * 1024)); } catch (err) { return send(res, 400, { error: err.message }); }
+      const store = await readStore();
+      store.qrcodes = sanitizeQrcodes(body);
+      store.activity.push({ id: randomUUID(), at: store.qrcodes.updatedAt, action: 'qrcodes', detail: `qrcodes: ${store.qrcodes.items.length} scene QR link(s)` });
+      store.activity = store.activity.slice(-300);
+      await writeStore(store);
+      return send(res, 200, { ...store.qrcodes, label: 'qrcodes' });
     }
 
     // ---------- Side actors (/side-actors; optional, spec §16.18) ----------

@@ -9,6 +9,18 @@
   },
   "updates": [
     {
+      "version": "0.7.105",
+      "date": "2026-12-21",
+      "title": "QR codes & scene links page (/qrcodes) with zero-dependency encoder",
+      "kind": "pattern",
+      "sections": ["§16.25"],
+      "change": "Added /qrcodes (public/qrcodes.html, GET/POST /api/qrcodes, store.qrcodes) in Shoot & Previs and zero-dependency pure-JS encoder public/assets/qr.js (Byte mode, v1–v10, ECC M, SVG + 1024px PNG downloads). Maps QR codes to live script scenes, adds optional UTM tags, 16:9 safe-zone guide (above y < 0.81), starter links, scan-test checklist, and overlay prompt export.",
+      "why": "Desktop and TV viewers cannot click links in the video player; scene-linked QR codes prepared above the caption band with minimal Show-Don't-Tell labels let them scan straight to the repo, research, or CTA without cluttering the frame.",
+      "trigger": "Erdem: \"have a qr code page and links on the scenes and prepare for it. > include it in the spec\".",
+      "pr": null,
+      "where": "main"
+    },
+    {
       "version": "0.7.104",
       "date": "2026-12-21",
       "title": "Multi-language subtitles (/subtitles) and multi-language video dubbing (/multilang)",

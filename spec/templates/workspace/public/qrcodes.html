@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>📱 QR codes &amp; scene links · {{VIDEO_TITLE}} video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+    .kpi .k { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+    .kpi .v { font-size: 22px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .rule-card { border-left: 4px solid var(--ok); background: var(--panel); border-radius: 14px; padding: 14px 16px; border-top: 1px solid var(--line); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+    .scene-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .scene-box { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+    .scene-box.has-qr { border-left: 4px solid var(--ok); }
+    .scene-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; font-size: 13.5px; }
+    .qr-card { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; display: grid; grid-template-columns: 168px 1fr; gap: 14px; align-items: start; }
+    .qr-preview { background: #fff; border-radius: 10px; padding: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+    .qr-preview svg { width: 148px; height: 148px; display: block; }
+    .qr-preview .qr-cap { font-size: 11px; color: #111827; font-weight: 700; text-align: center; line-height: 1.25; }
+    .qr-grid { display: grid; grid-template-columns: 95px 1fr 145px 100px 120px auto; gap: 8px; align-items: end; margin-bottom: 8px; }
+    .qr-grid2 { display: grid; grid-template-columns: 1fr 155px; gap: 8px; margin-bottom: 8px; }
+    .qr-card label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 700; margin-bottom: 3px; }
+    .qr-card input, .qr-card select, .qr-card textarea { width: 100%; box-sizing: border-box; }
+    .qr-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+    .qr-err { color: var(--bad); font-size: 12px; font-weight: 600; }
+    .chk-row { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+    .chk-row:last-child { border-bottom: 0; }
+    .chk-row input[type="checkbox"] { width: auto; margin-top: 3px; }
+    .safe-mock { position: relative; aspect-ratio: 16 / 9; background: #0c1222; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+    .safe-cap { position: absolute; left: 0; right: 0; bottom: 0; height: 19%; background: rgba(239,68,68,.16); border-top: 1px dashed rgba(239,68,68,.65); display: flex; align-items: center; justify-content: center; font-size: 11px; color: #fca5a5; }
+    .safe-qr { position: absolute; width: 12%; aspect-ratio: 1 / 1; background: #fff; color: #111; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; box-shadow: 0 4px 12px rgba(0,0,0,.45); }
+    .safe-qr.br { right: 3.5%; bottom: 22%; }
+    .safe-qr.tr { right: 3.5%; top: 6%; }
+    .safe-qr.tl { left: 3.5%; top: 6%; }
+    @media (max-width: 900px) { .qr-card { grid-template-columns: 1fr; } .qr-grid, .qr-grid2 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .qr-grid, .qr-grid2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body data-page="qrcodes">
+  <div id="nav"></div>
+  <main>
+    <h1>📱 QR codes &amp; scene links <span class="pill green">1920×1080 ready</span></h1>
+    <p class="lead">Prepare scannable QR codes linked to specific scenes (<code>S1</code>–<code>S6</code>) so desktop and TV viewers can jump straight to the repo, research, Delivery Pilot page, or CTA — generated locally with zero external dependencies.</p>
+
+    <div class="rule-card" data-fb-section="📱 QR codes · rules">
+      <b>👁️ Show, Don't Tell + Scanability Rules</b>
+      <p class="stat" style="margin:6px 0 0;color:var(--text)">Keep QR overlays <b>minimal</b> (icon + 2–3 word label like <code>Scan ↗</code> — never a sentence), stay <b>above the caption band</b> (<code>y &lt; 0.81</code>), hold on screen for <b>≥ 5–8 seconds</b>, keep a <b>4-module white quiet zone</b>, and prefer <b>short URLs</b> (bigger modules scan much faster from a couch). Every QR here renders crisp vector SVG and 1024px PNG right in the browser.</p>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn primary" type="button" id="addQr">➕ Add QR code</button>
+      <button class="btn" type="button" id="addStarters">✨ Add starter scene links</button>
+      <button class="btn" type="button" id="saveNow">💾 Save now</button>
+      <button class="btn" type="button" id="copyMd">📋 Copy link sheet (.md)</button>
+      <button class="btn" type="button" id="copyPrompt">🤖 Copy overlay prompt</button>
+      <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;margin-left:auto;cursor:pointer">
+        <input type="checkbox" id="useUtm" style="width:auto">
+        <span>Auto-append UTM tags</span>
+      </label>
+      <span class="status" id="status">Loading…</span>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="k">QR codes prepared</div><div class="v" id="kpiTotal">0</div></div>
+      <div class="kpi"><div class="k">Scenes covered</div><div class="v" id="kpiScenes">0/0</div></div>
+      <div class="kpi"><div class="k">Placed / tested</div><div class="v" id="kpiDone" style="color:var(--ok)">0</div></div>
+      <div class="kpi"><div class="k">Checklist passed</div><div class="v" id="kpiChecks">0/5</div></div>
+    </div>
+
+    <h2>1. Scene Coverage (Live from Script)</h2>
+    <section class="card" data-fb-section="📱 QR codes · scene coverage">
+      <div class="scene-strip" id="sceneStrip"><p class="stat">Loading scenes…</p></div>
+    </section>
+
+    <h2>2. QR Code Cards &amp; Downloads</h2>
+    <section class="card" data-feedback="QR codes · scene cards" data-fb-section="📱 QR codes · scene cards">
+      <p class="stat" style="margin-top:0">Saved on the server (<code>/api/qrcodes</code>). Download <b>SVG</b> (sharpest for HyperFrames / Canva / video editors) or <b>PNG (1024px)</b>. Shorter URLs create simpler, faster-scanning QR patterns.</p>
+      <div id="qrList"><p class="stat">Loading…</p></div>
+    </section>
+
+    <h2>3. Safe Placement &amp; Pre-Export Checklist</h2>
+    <div class="grid cols-2">
+      <section class="card" data-fb-section="📱 QR codes · safe zones">
+        <h3 style="margin-top:0">16:9 Safe-Zone Map (1920×1080)</h3>
+        <div class="safe-mock">
+          <div class="safe-qr tl">TL</div>
+          <div class="safe-qr tr">TR</div>
+          <div class="safe-qr br">BR ✓</div>
+          <div class="safe-cap">Caption band (y &gt; 0.81) — keep QR codes above this line</div>
+        </div>
+        <p class="stat" style="margin:8px 0 0">Recommended size: <b>180–240 px</b> square on 1080p. Best default position: <b>bottom-right (above caption band)</b> or <b>top-right</b> for slides with diagrams.</p>
+      </section>
+      <section class="card" data-fb-section="📱 QR codes · checklist">
+        <h3 style="margin-top:0">✅ Preparation Checklist</h3>
+        <div id="checklist"></div>
+      </section>
+    </div>
+
+    <h2>4. Notes</h2>
+    <section class="card">
+      <textarea id="qrNotes" rows="3" maxlength="2000" placeholder="e.g. Export all placed QRs as SVG into public/video/assets/images/ before the final HyperFrames/Canva render. Test every QR on a real phone from 2 meters away."></textarea>
+      <div class="toolbar" style="margin-bottom:0">
+        <a class="btn" href="/script">✍️ Script</a>
+        <a class="btn" href="/lower-thirds">🏷️ Lower thirds</a>
+        <a class="btn" href="/frames">🖼️ Frames</a>
+        <a class="btn" href="/videos">📺 YouTube Publish</a>
+        <a class="btn" href="/pinned-comment">📌 Pinned comment</a>
+      </div>
+    </section>
+  </main>
+  <footer>Saved on the server via <code>/api/qrcodes</code> (store key <code>qrcodes</code>). Generated in-browser by <code>public/assets/qr.js</code> (zero external dependencies).</footer>
+
+  <script src="/assets/qr.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/save-status.js?v={{APP_VERSION}}"></script>
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    (async function () {
+      const $ = (id) => document.getElementById(id);
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const pill = SaveStatus.pill($('status'));
+
+      const CHECK_ITEMS = [
+        { id: 'short-urls', text: 'Every URL is live (HTTP 200) and as short as possible for fast scanning.' },
+        { id: 'caption-clear', text: 'Every QR sits above the bottom caption band (y < 0.81) with a white quiet zone.' },
+        { id: 'hold-time', text: 'Each QR holds on screen for ≥ 5–8 seconds so viewers can grab their phone.' },
+        { id: 'phone-scan', text: 'Scanned every exported SVG/PNG with a real phone camera at arm\'s length (or TV distance).' },
+        { id: 'pinned-sync', text: 'Matching clickable links are also in the YouTube description and /pinned-comment.' },
+      ];
+
+      const STARTERS = [
+        { scene: 'S1', label: 'Workspace ↗', url: 'https://{{APP_NAME}}.fly.dev/', placement: 'bottom-right', holdSec: 6, timing: 'at 0:45', status: 'idea', note: 'Live production workspace & roadmap.' },
+        { scene: 'S2', label: 'Research ↗', url: 'https://{{APP_NAME}}.fly.dev/research', placement: 'top-right', holdSec: 6, timing: 'at 1:35', status: 'idea', note: 'Palantir & Delivery Pilot references.' },
+        { scene: 'S4', label: 'GitHub Repo ↗', url: 'https://github.com/{{GITHUB_OWNER}}/{{APP_NAME}}', placement: 'bottom-right', holdSec: 7, timing: 'at 4:20', status: 'idea', note: 'Open spec, templates & 5-step loop.' },
+        { scene: 'S5', label: 'Value Prop ↗', url: 'https://{{APP_NAME}}.fly.dev/framework', placement: 'top-right', holdSec: 6, timing: 'at 5:45', status: 'idea', note: 'Delivery Pilot vs FDE comparison.' },
+        { scene: 'S6', label: 'Join & Comment ↗', url: '{{SOURCE_URL}}', placement: 'endcard', holdSec: 10, timing: 'at 7:05', status: 'idea', note: 'End-card CTA / source breakdown link.' },
+      ];
+
+      let scenes = [];
+      let state = { items: [], useUtm: false, checks: {}, notes: '' };
+      let saveTimer = null;
+
+      function effectiveUrl(item) {
+        const raw = String(item.url || '').trim();
+        if (!raw) return '';
+        if (!state.useUtm) return raw;
+        try {
+          const u = new URL(raw);
+          if (!u.searchParams.has('utm_source')) u.searchParams.set('utm_source', 'youtube');
+          if (!u.searchParams.has('utm_medium')) u.searchParams.set('utm_medium', 'qr');
+          if (!u.searchParams.has('utm_campaign')) u.searchParams.set('utm_campaign', String(item.scene || 'video').toLowerCase());
+          return u.toString();
+        } catch {
+          return raw;
+        }
+      }
+
+      function slug(s) {
+        return String(s || 'qr').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'qr';
+      }
+
+      function safeQrSvg(url, label) {
+        if (!url) return '<div style="font-size:12px;color:#6b7280;text-align:center;padding:12px">Add a URL to generate QR</div>';
+        if (!/^https?:\/\//i.test(url)) return '<div class="qr-err" style="padding:10px;text-align:center">URL must start with http(s)://</div>';
+        try {
+          return window.DuetQR.toSvg(url, { size: 148, label: label || url });
+        } catch (err) {
+          return `<div class="qr-err" style="padding:10px;text-align:center">${esc(err.message)}</div>`;
+        }
+      }
+
+      function updateKpis() {
+        const covered = new Set(state.items.map((x) => x.scene)).size;
+        const done = state.items.filter((x) => x.status === 'placed' || x.status === 'tested').length;
+        const chks = CHECK_ITEMS.filter((c) => state.checks[c.id]).length;
+        $('kpiTotal').textContent = String(state.items.length);
+        $('kpiScenes').textContent = `${covered}/${Math.max(1, scenes.length)}`;
+        $('kpiDone').textContent = `${done}/${state.items.length}`;
+        $('kpiChecks').textContent = `${chks}/${CHECK_ITEMS.length}`;
+      }
+
+      function renderSceneStrip() {
+        if (!scenes.length) {
+          $('sceneStrip').innerHTML = '<p class="stat">No script scenes loaded yet. You can still add custom QR codes below.</p>';
+          return;
+        }
+        $('sceneStrip').innerHTML = scenes.map((sc) => {
+          const matches = state.items.filter((x) => x.scene === sc.id);
+          return `
+            <div class="scene-box ${matches.length ? 'has-qr' : ''}">
+              <div class="scene-head">
+                <span>${esc(sc.id)} · ${esc(sc.time || '')}</span>
+                <span class="pill ${matches.length ? 'green' : ''}">${matches.length} QR</span>
+              </div>
+              <div class="stat" style="font-size:12.5px">${esc(sc.name || '')}</div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto">
+                <button class="btn" type="button" data-add-scene="${esc(sc.id)}" style="padding:4px 9px;font-size:12px">➕ Add QR</button>
+                <a class="btn" href="/script#scene-${esc(sc.id)}" style="padding:4px 9px;font-size:12px">📜 Scene</a>
+              </div>
+            </div>`;
+        }).join('');
+        $('sceneStrip').querySelectorAll('[data-add-scene]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.items.push({ id: `qr-${Date.now().toString(36)}`, scene: btn.dataset.addScene, label: 'Scan ↗', url: '', placement: 'bottom-right', holdSec: 6, timing: '', status: 'idea', note: '' });
+            renderSceneStrip();
+            renderList();
+            scheduleSave();
+          });
+        });
+      }
+
+      function renderChecklist() {
+        $('checklist').innerHTML = CHECK_ITEMS.map((c) => `
+          <label class="chk-row">
+            <input type="checkbox" data-chk="${c.id}" ${state.checks[c.id] ? 'checked' : ''}>
+            <span>${esc(c.text)}</span>
+          </label>`).join('');
+        $('checklist').querySelectorAll('[data-chk]').forEach((el) => {
+          el.addEventListener('change', () => {
+            state.checks[el.dataset.chk] = el.checked;
+            updateKpis();
+            scheduleSave();
+          });
+        });
+      }
+
+      function renderList() {
+        const box = $('qrList');
+        if (!state.items.length) {
+          box.innerHTML = '<p class="stat">No QR codes yet. Click <b>✨ Add starter scene links</b> or <b>➕ Add QR code</b>.</p>';
+          updateKpis();
+          return;
+        }
+        const optsFor = (cur) => {
+          const ids = scenes.length ? scenes.map((s) => s.id) : ['S1', 'S2', 'S3', 'S4', 'S5', 'S6'];
+          if (cur && !ids.includes(cur)) ids.unshift(cur);
+          return ids.map((id) => `<option value="${esc(id)}" ${id === cur ? 'selected' : ''}>${esc(id)}</option>`).join('');
+        };
+        box.innerHTML = state.items.map((item, i) => {
+          const url = effectiveUrl(item);
+          return `
+            <div class="qr-card" data-i="${i}">
+              <div class="qr-preview" id="qrPrev-${i}">
+                ${safeQrSvg(url, item.label)}
+                <div class="qr-cap">${esc(item.scene)} · ${esc(item.label || 'Scan ↗')}</div>
+              </div>
+              <div>
+                <div class="qr-grid">
+                  <div><label>Scene</label><select data-f="scene">${optsFor(item.scene)}</select></div>
+                  <div><label>Short Label</label><input data-f="label" maxlength="48" value="${esc(item.label)}" placeholder="GitHub Repo ↗"></div>
+                  <div><label>Placement</label><select data-f="placement">
+                    <option value="bottom-right" ${item.placement === 'bottom-right' ? 'selected' : ''}>↘ Bottom-right</option>
+                    <option value="top-right" ${item.placement === 'top-right' ? 'selected' : ''}>↗ Top-right</option>
+                    <option value="top-left" ${item.placement === 'top-left' ? 'selected' : ''}>↖ Top-left</option>
+                    <option value="center-card" ${item.placement === 'center-card' ? 'selected' : ''}>◻️ Center card</option>
+                    <option value="endcard" ${item.placement === 'endcard' ? 'selected' : ''}>🏁 End card</option>
+                  </select></div>
+                  <div><label>Hold (sec)</label><input data-f="holdSec" type="number" min="3" max="60" value="${Number(item.holdSec) || 6}"></div>
+                  <div><label>Status</label><select data-f="status">
+                    <option value="idea" ${item.status === 'idea' ? 'selected' : ''}>💡 Idea</option>
+                    <option value="ready" ${item.status === 'ready' ? 'selected' : ''}>✅ Ready</option>
+                    <option value="placed" ${item.status === 'placed' ? 'selected' : ''}>🎬 Placed</option>
+                    <option value="tested" ${item.status === 'tested' ? 'selected' : ''}>📱 Scan-tested</option>
+                  </select></div>
+                  <div><button class="btn" type="button" data-del="${i}" title="Remove QR">🗑️</button></div>
+                </div>
+                <div class="qr-grid2">
+                  <div><label>Target URL (http:// or https://)</label><input data-f="url" maxlength="200" value="${esc(item.url)}" placeholder="https://..."></div>
+                  <div><label>Cue / Timestamp</label><input data-f="timing" maxlength="40" value="${esc(item.timing)}" placeholder="at 1:35"></div>
+                </div>
+                <div><label>Note</label><input data-f="note" maxlength="300" value="${esc(item.note)}" placeholder="Why viewers should scan here"></div>
+                <div class="qr-actions">
+                  <button class="btn" type="button" data-svg="${i}">⬇️ SVG</button>
+                  <button class="btn" type="button" data-png="${i}">⬇️ PNG 1024px</button>
+                  <button class="btn" type="button" data-copy="${i}">📋 Copy URL</button>
+                  ${/^https?:\/\//i.test(url) ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">↗ Test link</a>` : ''}
+                  <span class="stat">${url.length} chars${url.length > 100 ? ' · consider shortening' : ''}</span>
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+
+        box.querySelectorAll('.qr-card').forEach((card) => {
+          const i = Number(card.dataset.i);
+          card.querySelectorAll('[data-f]').forEach((el) => {
+            el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => {
+              const f = el.dataset.f;
+              state.items[i][f] = f === 'holdSec' ? Math.max(3, Math.min(60, Number(el.value) || 6)) : el.value;
+              const prev = $(`qrPrev-${i}`);
+              if (prev) {
+                prev.innerHTML = `${safeQrSvg(effectiveUrl(state.items[i]), state.items[i].label)}<div class="qr-cap">${esc(state.items[i].scene)} · ${esc(state.items[i].label || 'Scan ↗')}</div>`;
+              }
+              if (f === 'scene') renderSceneStrip();
+              updateKpis();
+              scheduleSave();
+            });
+          });
+        });
+        box.querySelectorAll('[data-del]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.items.splice(Number(btn.dataset.del), 1);
+            renderSceneStrip();
+            renderList();
+            scheduleSave();
+          });
+        });
+        box.querySelectorAll('[data-svg]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const it = state.items[Number(btn.dataset.svg)];
+            const url = effectiveUrl(it);
+            if (!/^https?:\/\//i.test(url)) return pill.error('Enter a valid http(s) URL');
+            window.DuetQR.downloadSvg(url, `qr-${slug(it.scene)}-${slug(it.label)}.svg`, { label: it.label });
+            pill.saved('Downloaded SVG');
+          });
+        });
+        box.querySelectorAll('[data-png]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const it = state.items[Number(btn.dataset.png)];
+            const url = effectiveUrl(it);
+            if (!/^https?:\/\//i.test(url)) return pill.error('Enter a valid http(s) URL');
+            window.DuetQR.downloadPng(url, `qr-${slug(it.scene)}-${slug(it.label)}.png`, { px: 1024 });
+            pill.saved('Downloaded PNG');
+          });
+        });
+        box.querySelectorAll('[data-copy]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const url = effectiveUrl(state.items[Number(btn.dataset.copy)]);
+            try { await navigator.clipboard.writeText(url); pill.saved('Copied URL'); } catch { pill.error('Clipboard blocked'); }
+          });
+        });
+        updateKpis();
+      }
+
+      async function saveNow() {
+        state.useUtm = $('useUtm').checked;
+        state.notes = $('qrNotes').value;
+        pill.saving();
+        try {
+          const r = await fetch('/api/qrcodes', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify(state),
+          });
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          state = await r.json();
+          pill.saved('Saved to server');
+        } catch (err) {
+          pill.error(err.message || 'Save failed');
+        }
+      }
+
+      function scheduleSave() {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(saveNow, 700);
+      }
+
+      $('addQr').addEventListener('click', () => {
+        state.items.push({ id: `qr-${Date.now().toString(36)}`, scene: scenes[0]?.id || 'S1', label: 'Scan ↗', url: '', placement: 'bottom-right', holdSec: 6, timing: '', status: 'idea', note: '' });
+        renderSceneStrip();
+        renderList();
+        scheduleSave();
+      });
+      $('addStarters').addEventListener('click', () => {
+        const have = new Set(state.items.map((x) => `${x.scene}:${x.url}`));
+        let added = 0;
+        for (const s of STARTERS) {
+          if (!have.has(`${s.scene}:${s.url}`)) {
+            state.items.push({ id: `qr-${Date.now().toString(36)}-${added}`, ...s });
+            added++;
+          }
+        }
+        renderSceneStrip();
+        renderList();
+        scheduleSave();
+        pill.saved(added ? `Added ${added} starter scene links` : 'Starters already added');
+      });
+      $('useUtm').addEventListener('change', () => {
+        state.useUtm = $('useUtm').checked;
+        renderList();
+        scheduleSave();
+      });
+      $('saveNow').addEventListener('click', saveNow);
+      $('qrNotes').addEventListener('input', scheduleSave);
+
+      $('copyMd').addEventListener('click', async () => {
+        const lines = [
+          '# Scene QR Code Link Sheet',
+          '',
+          '| Scene | Label | Timing | Placement | Hold | Status | URL |',
+          '|---|---|---|---|---|---|---|',
+          ...state.items.map((x) => `| ${x.scene} | ${x.label} | ${x.timing || ''} | ${x.placement} | ${x.holdSec}s | ${x.status} | ${effectiveUrl(x)} |`),
+        ];
+        try { await navigator.clipboard.writeText(lines.join('\n')); pill.saved('Copied link sheet (.md)'); } catch { pill.error('Clipboard blocked'); }
+      });
+
+      $('copyPrompt').addEventListener('click', async () => {
+        const rows = state.items.map((x) => `- ${x.scene} (${x.timing || 'TBD'}, ${x.placement}, hold ${x.holdSec}s): "${x.label}" → ${effectiveUrl(x)}`).join('\n');
+        const prompt = [
+          'Place these QR code overlays into the 1920x1080 video edit (Show, Don\'t Tell — minimal label, white quiet zone, above caption band y < 0.81):',
+          rows || '- (no QR codes added yet)',
+          '',
+          'Asset naming: public/video/assets/images/qr-<scene>-<slug>.svg',
+          'Also keep matching clickable links in the YouTube description & pinned comment.',
+        ].join('\n');
+        try { await navigator.clipboard.writeText(prompt); pill.saved('Copied overlay prompt'); } catch { pill.error('Clipboard blocked'); }
+      });
+
+      try {
+        const [qrRes, scRes] = await Promise.all([
+          fetch('/api/qrcodes', { cache: 'no-store' }),
+          fetch('/api/scripts?doc=ours', { cache: 'no-store' }).catch(() => null),
+        ]);
+        if (qrRes.ok) {
+          const d = await qrRes.json();
+          state = {
+            items: Array.isArray(d.items) ? d.items : [],
+            useUtm: Boolean(d.useUtm),
+            checks: d.checks && typeof d.checks === 'object' ? d.checks : {},
+            notes: d.notes || '',
+          };
+        }
+        if (scRes && scRes.ok) {
+          const sd = await scRes.json();
+          const v = (sd.versions || []).at(-1);
+          scenes = Array.isArray(v?.scenes) ? v.scenes : [];
+        }
+      } catch {
+        pill.error('Load failed');
+      }
+
+      $('useUtm').checked = state.useUtm;
+      $('qrNotes').value = state.notes;
+      renderSceneStrip();
+      renderChecklist();
+      renderList();
+      pill.saved('Loaded');
+    })();
+  </script>
+</body>
+</html>

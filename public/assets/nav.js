@@ -49,6 +49,7 @@
         { href: '/graphics', label: '🖌️ Graphics fit', key: 'graphics' },
         { href: '/animations', label: '💫 Animations', key: 'animations' },
         { href: '/lower-thirds', label: '🏷️ Lower thirds', key: 'lower-thirds' },
+        { href: '/qrcodes', label: '📱 QR codes', key: 'qrcodes' },
         { href: '/sound', label: '🎵 Sound & music', key: 'sound' },
         { href: '/media', label: '📼 Media', key: 'media' },
         { href: '/emojis', label: '😀 Emojis', key: 'emojis' },
@@ -225,6 +226,7 @@
       ['videos', 'pinned-comment'], ['videos', 'ads'], ['ads', 'ads-runbook'], ['ads', 'retro'], ['retro', 'cost'],
       ['subtitles', 'videos'], ['subtitles', 'frames'], ['subtitles', 'kokoro'], ['subtitles', 'multilang'],
       ['multilang', 'videos'], ['multilang', 'kokoro'], ['multilang', 'voice-clone'], ['multilang', 'sound'],
+      ['qrcodes', 'script'], ['qrcodes', 'lower-thirds'], ['qrcodes', 'frames'], ['qrcodes', 'videos'], ['qrcodes', 'pinned-comment'],
       ['lessons', 'spec-updates'], ['spec-updates', 'spec'], ['spec-updates', 'changes'], ['spec', 'workflow'],
       ['ux-audit', 'workflow'], ['ux-audit', 'menu'], ['ux-audit', 'cost'], ['maturity', 'ux-audit'], ['maturity', 'retro'], ['maturity', 'coproducer'], ['risks', 'maturity'], ['risks', 'kanban'], ['risks', 'lessons'],
       ['review', 'generations'], ['frames', 'generations'],
@@ -326,6 +328,7 @@
       kokoro: { needs: 'Docker and Kokoro running on the Mac.', before: 'Start Kokoro locally for TTS.', unlocks: '/script, /previs, /prompter' },
       subtitles: { needs: 'Final master English captions from /frames or /render, plus /kokoro timing anchor.', before: 'Lock glossary terms, translate cue-for-cue .srt files, QC line lengths, and upload in YouTube Studio.', unlocks: '/videos, /multilang' },
       multilang: { needs: 'Clean voice + music/SFX stems and /subtitles demand data from YouTube Analytics.', before: 'Ship subtitles first; then time-fit translate and dub only the winning languages via Fish S3 Pro (OpenRouter) or Kokoro.', unlocks: '/videos, /subtitles' },
+      qrcodes: { needs: 'Live /script scenes and target companion URLs.', before: 'Add short http(s) links per scene, export SVG/PNG, keep above y < 0.81, hold ≥ 5–8 s, and scan-test on a phone.', unlocks: '/frames, /videos, /pinned-comment' },
       skills: { needs: 'spec/skills/ docs.', before: 'Read the skill before running the pipeline.', unlocks: '/tools, /workflow' },
       notes: { needs: 'Working docs in public/notes and public/data/notes.json.', before: 'Link each note to the scene it feeds.', unlocks: '/research, /script' },
     };

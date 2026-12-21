@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.105 · 📱 QR codes & scene links (`/qrcodes`) (§16.25)
+
+- 📱 Added **`/qrcodes`** (`public/qrcodes.html`, `GET/POST /api/qrcodes`, `store.qrcodes`) in **🎥 Shoot & Previs** right after `🏷️ Lower thirds`: maps scannable QR codes to live script scenes (`S1`–`S6`) with coverage strip, starter scene links, optional UTM auto-tagging, 16:9 safe-zone diagram (`y < 0.81`), hold-time & scan-test checklist, markdown link sheet, and copyable overlay prompt.
+- 🧩 Added zero-dependency pure-JS QR code encoder **`public/assets/qr.js`** (`window.DuetQR`, Byte mode, Versions 1–10, ECC M) rendering crisp vector SVG previews plus downloadable SVG and 1024px PNG files right in the browser (no CDN or npm packages).
+- 🧭 Registered `qrcodes` in `CLEAN_PAGES`, `nav.js` (`previs`, `RELATED`, `HELP`), `PAGE_GROUP`, `/api/readiness`, MASTER_SPEC §16.25, REUSABLE_PATTERNS.md, and refreshed kit templates.
+
 ## 0.7.104 · 🌐 Multi-language subtitles (`/subtitles`) & 🌍 Multi-language video (`/multilang`) (§16.24)
 
 - 🌐 Added **`/subtitles`** (`public/subtitles.html`, `GET/POST /api/subtitles`, `store.subtitles`) in **🚀 Publish** for YouTube multi-language closed captions (`.srt`): explains why native CC on one URL beats burned-in translations, enforces **Show, don't tell** (avoid baked-in text unless numbers or strictly necessary), clarifies Kokoro (master English timing anchor) vs Fish Audio S3 Pro free over OpenRouter (audio QC/dubs, not text translation), tracks target languages + localized titles/descriptions + locked glossary + QC checklist, includes live `/api/tts/providers`, YouTube Studio & Data API publishing guide, starter `.srt` download, and translation prompt copy.
