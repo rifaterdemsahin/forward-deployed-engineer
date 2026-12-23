@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.106 · Page slideshow (§16.26)
+
+- Review internal menu pages in /slideshow (public/slideshow.html). Scroll at 24 px/s and hold six seconds at the end. Pause on input or F. Opt-in Chrome speech recognition in Turkish opens the embedded page’s DuetFeedback.composer on “Geri bildirim ver”. Stop listening, preserve position and require explicit resume. Only the existing form saves feedback.
+
 ## 0.7.105 · 📱 QR codes & scene links (`/qrcodes`) (§16.25)
 
 - 📱 Added optional **`/qrcodes`** (`public/qrcodes.html`, `GET/POST /api/qrcodes`, `store.qrcodes`, in `OPTIONAL_PAGES`/`optionalKeys`) in **🎥 Shoot & Previs** right after `🏷️ Lower thirds`: maps scannable QR codes to live script scenes (`S1`–`S6`) with coverage strip, starter scene links, optional UTM auto-tagging, 16:9 safe-zone diagram (`y < 0.81`), hold-time & scan-test checklist, markdown link sheet, and copyable overlay prompt.

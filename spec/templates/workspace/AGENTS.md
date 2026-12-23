@@ -163,3 +163,7 @@ Before editing anything in `public/video/`, read [`public/video/AGENTS.md`](publ
 | Voiceover | `tools/kokoro/`, `public/video/assets/audio/vo/` |
 | Co-Producer + E2B sandbox | `public/assets/coproducer.js`, `coproducer.css`, `server.mjs` (`/api/co-producer/*`), `e2b/e2b.Dockerfile`, `tools/coproducer/` |
 | Deployment | `Dockerfile`, `fly.toml` |
+
+### Page slideshow (§16.26)
+
+Review internal menu pages in /slideshow (public/slideshow.html). Scroll at 24 px/s and hold six seconds at the end. Pause on input or F. Opt-in Chrome speech recognition in Turkish opens the embedded page’s DuetFeedback.composer on “Geri bildirim ver”. Stop listening, preserve position and require explicit resume. Only the existing form saves feedback.

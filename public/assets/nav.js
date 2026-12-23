@@ -108,6 +108,7 @@
         { href: '/sanity', label: '🩺 Sanity', key: 'sanity' },
         { href: '/cost', label: '💸 Cost', key: 'cost' },
         { href: '/feedback', label: '🗨️ Feedback hub', key: 'feedback' },
+        { href: '/slideshow', label: '▶ Slideshow', key: 'slideshow' },
         { href: '/ux-audit', label: '🧭 UX & Business Audit', key: 'ux-audit' },
         { href: '/maturity', label: '📶 Maturity matrix', key: 'maturity' },
         { href: '/risks', label: '⚠️ Risks', key: 'risks' },
@@ -136,6 +137,7 @@
   ];
 
   window.DUET_NAV = { groups };
+  if (document.body.dataset.page === "slideshow") return;
 
   // ---- Ⓞ Optional pages (spec §16.11, v0.7.92): a badge in both menus and on the page itself ----
   // The list comes from GET /api/optional-pages (server OPTIONAL_PAGES); this copy only avoids a flash before it loads.

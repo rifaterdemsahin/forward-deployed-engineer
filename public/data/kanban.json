@@ -2,6 +2,7 @@
   "_about": "MASTER_SPEC §27: repo-synced kanban cards merged forward-only on GET /api/kanban. Owner: erdem | claude | both.",
   "updatedAt": "2026-12-20",
   "cards": [
+    {"id": "FDE-slideshow", "title": "Review pages with voice and existing feedback", "status": "done", "owner": "claude", "note": "Open /slideshow", "prs": []},
     {
       "id": "FDE1",
       "title": "Add Research, Review & Retro stages to /workflow",

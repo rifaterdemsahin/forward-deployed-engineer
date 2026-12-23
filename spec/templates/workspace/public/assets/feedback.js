@@ -710,6 +710,7 @@
   }
 
   window.DuetFeedback = {
+    composer,
     formatPrompt,
     refresh,
     update: updateItem,

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="app-version" content="{{APP_VERSION}}">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page slideshow · {{VIDEO_TITLE}}</title>
+<link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+<style>
+body{margin:0;padding:0;height:100dvh;display:flex;flex-direction:column}
+#controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--panel);padding:10px}
+#controls>*{width:auto;max-width:100%;font-size:14px}
+#controls select{flex:1 1 200px;min-width:0}
+#controls small{color:var(--muted);font-size:12px}
+iframe{border:none;width:100%;flex:1;min-height:0}
+progress{width:100%;height:5px;accent-color:var(--brand)}
+</style>
+<body data-page="slideshow">
+<div id="controls">
+<a href="/">Exit</a>
+<select id="pages" aria-label="Review page"></select>
+<button id="prev" class="btn" aria-label="Previous page">←</button>
+<button id="play" class="btn">Pause</button>
+<button id="next" class="btn" aria-label="Next page">→</button>
+<button id="comment" class="btn">💬 Feedback (F)</button>
+<button id="mic" class="btn">Enable voice</button>
+<small id="status" role="status"></small>
+<small>Space to pause or resume · Chrome voice (not Codex) may send audio to its speech service. Say “Geri bildirim ver”.</small>
+</div>
+<progress aria-label="Page scroll" max="1" value="0"></progress>
+<iframe title="Current workspace page"></iframe>
+<script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+<script>
+const el = id => document.getElementById(id);
+const frame = document.querySelector('iframe');
+const pages = el('pages');
+const items = DUET_NAV.groups.flatMap(g => g.items)
+  .filter(i => !i.external && i.key !== 'slideshow' && /^\/(?!\/)/.test(i.href));
+items.forEach((item,i) => pages.add(new Option((i+1)+' / '+items.length+' · '+item.label,item.href)));
+let playing = true, ready = false, bottom = 0, last = 0, fraction = 0, pending = false;
+const editing = () => ready && frame.contentDocument?.getElementById('duetFbOverlay');
+function update(){
+  el('play').textContent = playing ? 'Pause' : 'Resume';
+  el('prev').disabled = !!editing() || pages.selectedIndex === 0;
+  el('next').disabled = !!editing() || pages.selectedIndex === items.length-1;
+  pages.disabled = el('play').disabled = !!editing();
+}
+function pause(){
+  playing = false;
+  bottom = 0;
+  update();
+}
+function feedback(){
+  pause();
+  stopVoice();
+  if (editing()) return;
+  if (!ready || !frame.contentWindow.DuetFeedback){
+    pending = true;
+    el('status').textContent = 'Waiting for page feedback…';
+    return;
+  }
+  pending = false;
+  const win = frame.contentWindow;
+  const y = win.scrollY;
+  const heading = [...win.document.querySelectorAll('main h1,main h2,main h3')]
+    .filter(h => h.getClientRects().length && h.getBoundingClientRect().top <= win.innerHeight/2).pop();
+  win.DuetFeedback.composer({section:(heading?.textContent.trim() || 'Page')+' · '+Math.round(y)+'px'});
+  win.scrollTo(0,y);
+  update();
+}
+function toggle(){
+  if (editing()) return;
+  if (playing) return pause();
+  pending = false;
+  playing = true;
+  last = performance.now();
+  update();
+}
+function keys(e){
+  if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.repeat || editing() ||
+      e.target.closest('input,textarea,select,[contenteditable]')) return;
+  if (e.key.toLowerCase()==='f') feedback();
+  else if (e.code==='Space' && !e.target.closest('button')) toggle();
+  else return;
+  e.preventDefault();
+  e.stopPropagation();
+}
+function show(i){
+  if (editing() || !items[i]) return;
+  ready = pending = false;
+  bottom = fraction = 0;
+  pages.selectedIndex = i;
+  frame.src = pages.value;
+  update();
+}
+frame.onload = () => {
+  const doc = frame.contentDocument;
+  if (!doc || doc.URL === 'about:blank') return;
+  ready = true;
+  doc.addEventListener('keydown',keys,true);
+  for (const event of ['pointerdown','wheel','touchstart','focusin'])
+    doc.addEventListener(event,pause,true);
+  new MutationObserver(update).observe(doc.body,{childList:true});
+  if (pending) feedback();
+  update();
+};
+document.addEventListener('keydown',keys,true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();stopVoice();}});
+pages.onchange = () => show(pages.selectedIndex);
+el('prev').onclick = () => show(pages.selectedIndex-1);
+el('next').onclick = () => show(pages.selectedIndex+1);
+el('play').onclick = toggle;
+el('comment').onclick = feedback;
+function tick(now){
+  requestAnimationFrame(tick);
+  const dt = Math.min(100,now-last);
+  last = now;
+  if (!ready || !frame.contentDocument) return;
+  const win = frame.contentWindow;
+  const max = Math.max(0,win.document.scrollingElement.scrollHeight-win.innerHeight);
+  document.querySelector('progress').value = max ? win.scrollY/max : 1;
+  if (!playing || editing()) return;
+  if (win.scrollY < max-1){
+    bottom = 0;
+    fraction += dt*0.024;
+    if (fraction>=1) win.scrollBy({top:Math.floor(fraction),behavior:'instant'});
+    fraction %= 1;
+  } else if ((bottom+=dt)>=6000){
+    if (pages.selectedIndex+1===items.length) pause();
+    else show(pages.selectedIndex+1);
+  }
+}
+const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+let voice;
+function stopVoice(message='Voice off'){
+  const old = voice;
+  voice = null;
+  old?.abort();
+  el('mic').textContent = 'Enable voice';
+  el('status').textContent = Speech ? message : 'Voice unavailable · use F';
+}
+el('mic').disabled = !Speech;
+stopVoice();
+el('mic').onclick = () => {
+  if (voice) return stopVoice();
+  const r = voice = new Speech();
+  r.lang = 'tr-TR';
+  r.continuous = r.interimResults = true;
+  el('mic').textContent = 'Stop voice';
+  el('status').textContent = 'Requesting microphone…';
+  r.onstart = () => {if (voice===r) el('status').textContent='Listening · Türkçe';};
+  r.onresult = e => {
+    if (voice!==r) return;
+    const words = Array.from(e.results).slice(-3).map(x=>x[0].transcript).join(' ').toLocaleLowerCase('tr').replace(/[^a-zı]/g,'');
+    if (words.includes('geribildirimver')) feedback();
+  };
+  r.onerror = e => {if(voice===r) stopVoice('Voice '+e.error+' · use F');};
+  r.onend = () => {if(voice===r) stopVoice('Listening ended · enable again');};
+  try {r.start();} catch {stopVoice('Voice unavailable · use F');}
+};
+show(0);
+requestAnimationFrame(tick);
+</script>
+</body></html>
