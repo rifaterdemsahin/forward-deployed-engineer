@@ -21,10 +21,10 @@ progress{width:100%;height:5px;accent-color:var(--brand)}
 <button id="prev" class="btn" aria-label="Previous page">←</button>
 <button id="play" class="btn">Pause</button>
 <button id="next" class="btn" aria-label="Next page">→</button>
-<button id="comment" class="btn">💬 Feedback (F)</button>
+<button id="comment" class="btn">💬 Feedback + mic (F)</button>
 <button id="mic" class="btn">Enable voice</button>
 <small id="status" role="status"></small>
-<small>Space to pause or resume · Chrome voice (not Codex) may send audio to its speech service. Say “Geri bildirim ver”.</small>
+<small>Space to pause or resume · Chrome voice (not Codex) may send audio to its speech service. Say “Geri bildirim ver”. F starts dictation. Alternatively use macOS Dictation.</small>
 </div>
 <progress aria-label="Page scroll" max="1" value="0"></progress>
 <iframe title="Current workspace page"></iframe>
@@ -39,6 +39,10 @@ items.forEach((item,i) => pages.add(new Option((i+1)+' / '+items.length+' · '+i
 let playing = true, ready = false, bottom = 0, last = 0, fraction = 0, pending = false;
 const editing = () => ready && frame.contentDocument?.getElementById('duetFbOverlay');
 function update(){
+  if (note && !note.isConnected) {
+    note = null;
+    stopVoice();
+  }
   el('play').textContent = playing ? 'Pause' : 'Resume';
   el('prev').disabled = !!editing() || pages.selectedIndex === 0;
   el('next').disabled = !!editing() || pages.selectedIndex === items.length-1;
@@ -51,7 +55,6 @@ function pause(){
 }
 function feedback(){
   pause();
-  stopVoice();
   if (editing()) return;
   if (!ready || !frame.contentWindow.DuetFeedback){
     pending = true;
@@ -64,7 +67,11 @@ function feedback(){
   const heading = [...win.document.querySelectorAll('main h1,main h2,main h3')]
     .filter(h => h.getClientRects().length && h.getBoundingClientRect().top <= win.innerHeight/2).pop();
   win.DuetFeedback.composer({section:(heading?.textContent.trim() || 'Page')+' · '+Math.round(y)+'px'});
+  note = win.document.getElementById('duetFbNote');
+  note.focus({preventScroll:true});
   win.scrollTo(0,y);
+  if (voice) el('status').textContent = 'Dictating · Türkçe';
+  else if (Speech) startVoice();
   update();
 }
 function toggle(){
@@ -76,7 +83,7 @@ function toggle(){
   update();
 }
 function keys(e){
-  if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.repeat || editing() ||
+  if (e.defaultPrevented || e.shiftKey || e.target.isContentEditable || e.ctrlKey || e.altKey || e.metaKey || e.repeat || editing() ||
       e.target.closest('input,textarea,select,[contenteditable]')) return;
   if (e.key.toLowerCase()==='f') feedback();
   else if (e.code==='Space' && !e.target.closest('button')) toggle();
@@ -125,37 +132,48 @@ function tick(now){
     if (fraction>=1) win.scrollBy({top:Math.floor(fraction),behavior:'instant'});
     fraction %= 1;
   } else if ((bottom+=dt)>=6000){
-    if (pages.selectedIndex+1===items.length) pause();
-    else show(pages.selectedIndex+1);
+    show((pages.selectedIndex+1) % items.length);
   }
 }
 const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
-let voice;
+let voice, note;
 function stopVoice(message='Voice off'){
   const old = voice;
   voice = null;
   old?.abort();
   el('mic').textContent = 'Enable voice';
-  el('status').textContent = Speech ? message : 'Voice unavailable · use F';
+  el('status').textContent = Speech ? message : 'Voice unavailable · type or use macOS Dictation';
 }
 el('mic').disabled = !Speech;
 stopVoice();
-el('mic').onclick = () => {
+el('mic').onclick = startVoice;
+function startVoice(){
   if (voice) return stopVoice();
   const r = voice = new Speech();
   r.lang = 'tr-TR';
-  r.continuous = r.interimResults = true;
+  r.continuous = true;
   el('mic').textContent = 'Stop voice';
   el('status').textContent = 'Requesting microphone…';
-  r.onstart = () => {if (voice===r) el('status').textContent='Listening · Türkçe';};
+  r.onstart = () => {if (voice===r) el('status').textContent=note ? 'Dictating · Türkçe' : 'Listening · Türkçe';};
   r.onresult = e => {
     if (voice!==r) return;
+    if (note) {
+      if (!note.isConnected) return stopVoice();
+      for (const result of Array.from(e.results).slice(e.resultIndex)) {
+        if (!result.isFinal) continue;
+        const text = result[0].transcript.trim();
+        if (!text) continue;
+        note.value += (note.value && !/\s$/.test(note.value) ? ' ' : '') + text;
+        note.dispatchEvent(new Event('input', {bubbles:true}));
+      }
+      return;
+    }
     const words = Array.from(e.results).slice(-3).map(x=>x[0].transcript).join(' ').toLocaleLowerCase('tr').replace(/[^a-zı]/g,'');
     if (words.includes('geribildirimver')) feedback();
   };
-  r.onerror = e => {if(voice===r) stopVoice('Voice '+e.error+' · use F');};
+  r.onerror = e => {if(voice===r) stopVoice('Voice '+e.error+' · type or use macOS Dictation');};
   r.onend = () => {if(voice===r) stopVoice('Listening ended · enable again');};
-  try {r.start();} catch {stopVoice('Voice unavailable · use F');}
+  try {r.start();} catch {stopVoice('Voice unavailable · type or use macOS Dictation');}
 };
 show(0);
 requestAnimationFrame(tick);

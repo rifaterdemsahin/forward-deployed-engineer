@@ -371,4 +371,4 @@ Reuse: copy `public/notes.html`, register `notes` in CLEAN_PAGES/nav/critic, sta
 
 ### Page slideshow (§16.26)
 
-Review internal menu pages in /slideshow (public/slideshow.html). Scroll at 24 px/s and hold six seconds at the end. Pause on input or F. Opt-in Chrome speech recognition in Turkish opens the embedded page’s DuetFeedback.composer on “Geri bildirim ver”. Stop listening, preserve position and require explicit resume. Only the existing form saves feedback.
+Review internal menu pages in /slideshow (public/slideshow.html). Scroll at 24 px/s and hold six seconds at the end. Pause on input or F. Opt-in Chrome speech recognition in Turkish opens the embedded page’s DuetFeedback.composer on “Geri bildirim ver”. Loop pages and dictate into the focused feedback field until stopped or closed. Require explicit resume. Only the existing form saves feedback.

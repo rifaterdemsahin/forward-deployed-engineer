@@ -15,7 +15,7 @@ The source of truth for production rules is [`spec/MASTER_SPEC.md`](spec/MASTER_
 | Deploy target | Fly.io app `forward-deployed-engineer` (region `fra`, volume `dp_data`). Never Azure App Service. |
 | Google Ads account | `info@deliverypilot.net` (Delivery Pilot GBP Expert-mode account; store raw email only in runtime `alertEmail`, never in `public/`). |
 | Tokens | Azure Key Vault `dp-kv-deliverypilot` (`FLY-API-TOKEN`, `FAL-API-KEY`), read with the `az` login on the creator's MacBook Pro. Never ask for a key in chat. |
-| Repo on the Mac | `~/projects/december-2026-video-1-long` |
+| Repo on the Mac | `~/projects/forward-deployed-engineer` |
 | Deploys | **Every merge to `main` deploys** through GitHub Actions (`.github/workflows/fly-deploy.yml`, repo secret `FLY_API_TOKEN`). Don't run `fly deploy` by hand unless Actions is down; then `caffeinate -i fly deploy -a forward-deployed-engineer` on the Mac (L03). |
 | Runs only on the Mac | Live-store writes, fal.ai, Canva media, Reverse Response, Docker/Kokoro/Ollama/mflux. The Co-Producer runs on the Mac **and** on Fly.io via E2B when `COPRODUCER_TOKEN` and the E2B/agent keys are set as Fly secrets; Fly file CRUD runs inside the E2B sandbox. |
 | Standing rules | Every round: update the spec → commit → push → merge (that deploys; check the Actions run) → open `/review` (or the changed page). When the script changes, update every dependent place until `/dependencies` is green. |
@@ -166,4 +166,4 @@ Before editing anything in `public/video/`, read [`public/video/AGENTS.md`](publ
 
 ### Page slideshow (§16.26)
 
-Review internal menu pages in /slideshow (public/slideshow.html). Scroll at 24 px/s and hold six seconds at the end. Pause on input or F. Opt-in Chrome speech recognition in Turkish opens the embedded page’s DuetFeedback.composer on “Geri bildirim ver”. Stop listening, preserve position and require explicit resume. Only the existing form saves feedback.
+Review internal menu pages in /slideshow (public/slideshow.html). Scroll at 24 px/s and hold six seconds at the end. Pause on input or F. Opt-in Chrome speech recognition in Turkish opens the embedded page’s DuetFeedback.composer on “Geri bildirim ver”. Loop after the last page. Plain F or Feedback + mic requests Turkish dictation. The voice command switches to dictation. Append final transcripts to the focused existing note, stop on close, preserve position and require explicit resume. Offer macOS Dictation if unavailable. Only the existing form saves feedback.

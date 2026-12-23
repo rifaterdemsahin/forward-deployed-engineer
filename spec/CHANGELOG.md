@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.58 · Turkish feedback dictation (§16.26)
+
+- Loop the slideshow and append Turkish speech to the existing feedback field with F.
+
 ## 0.7.106 · Page slideshow (§16.26)
 
 - Review internal menu pages in /slideshow (public/slideshow.html). Scroll at 24 px/s and hold six seconds at the end. Pause on input or F. Opt-in Chrome speech recognition in Turkish opens the embedded page’s DuetFeedback.composer on “Geri bildirim ver”. Stop listening, preserve position and require explicit resume. Only the existing form saves feedback.

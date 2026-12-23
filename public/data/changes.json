@@ -1,6 +1,15 @@
 {
-  "updatedAt": "2026-12-23T08:36:27.161Z",
+  "updatedAt": "2026-12-23T09:27:16.421Z",
   "entries": [
+    {
+      "version": "0.1.58",
+      "date": "2026-12-23",
+      "at": "2026-12-23T09:27:16.420Z",
+      "title": "Turkish feedback dictation (§16.26)",
+      "items": [
+        "Loop the slideshow and append Turkish speech to the existing feedback field with F."
+      ]
+    },
     {
       "version": "0.1.0",
       "date": "[CONFIRM: date]",
