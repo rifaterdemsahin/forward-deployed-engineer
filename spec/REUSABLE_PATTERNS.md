@@ -372,3 +372,12 @@ Reuse: copy `public/notes.html`, register `notes` in CLEAN_PAGES/nav/critic, sta
 ### Page slideshow (§16.26)
 
 Review internal menu pages in /slideshow (public/slideshow.html). Scroll at 24 px/s and hold six seconds at the end. Pause on input or F. Opt-in Chrome speech recognition in Turkish opens the embedded page’s DuetFeedback.composer on “Geri bildirim ver”. Loop pages and dictate into the focused feedback field until stopped or closed. Require explicit resume. Only the existing form saves feedback.
+
+## Master asset review page (v0.1.59, MASTER_SPEC §16.27)
+
+| Part | Files | Contract / how to reuse |
+|---|---|---|
+| Page | `public/master-assets.html` (▶️ Video & Review → 🎬 Master asset review) | Client-side master timeline review: integrated `<video>` (`#master-player`, `./sources/master.mp4` or a local file picker), clickable master times that seek to `masterStartSeconds`, four-column table (Master time · What you see · Local source · Keep / cut feedback), asset filters (All assets, Opening, OBS screen and audio, Sony ZV-1, Animated diagram, With feedback, Needs review), prefilled feedback + editable global edit directives, counts and prompt export. |
+| Drafts | `localStorage` keys `master-assets:feedback:v1:<segment id>`, `master-assets:global-rules:v1`, `master-assets:include-global:v1` | Save on `input`/`change`, store an empty string when a prefilled note is cleared, and wrap every `getItem`/`setItem` in `try/catch`; when storage is blocked, keep drafts for the tab and show the warning in `#feedback-status`. |
+| Export | `#copy-feedback`, `#prompt-preview`, `#feedback-status` | Collect all rows with non-empty feedback (including hidden rows, excluding `Keep or cut?`), prepend the master-time/OBS-audio caveat and optional global rules, copy with `navigator.clipboard.writeText`, fall back to selecting the readonly preview, and show a brief copied state. |
+| Registration | `server.mjs` (`CLEAN_PAGES`, `PAGE_GROUP`, `pageReadiness`), `public/assets/nav.js` (`video` group, `RELATED`, `HELP`) | No API or server store; the page is client-side only. Source links use `./sources/<filename>` and `target="_blank"`; missing local files keep the table layout intact. |

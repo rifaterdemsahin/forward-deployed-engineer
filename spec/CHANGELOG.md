@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.59 · 🎬 Master asset review page (`/master-assets`) (§16.27)
+
+- 🎬 Added **`/master-assets`** (`public/master-assets.html`) in **▶️ Video & Review**: integrated master video player with approximate timestamp seeking, 73-segment four-column timeline table, filters (Opening, OBS, Sony ZV-1, Animated diagram, With feedback, Needs review), prefilled Keep/Cut feedback + editable global edit directives, `localStorage` drafts with fallback, and **📋 Copy feedback as a prompt**.
+- 🧭 Registered in `CLEAN_PAGES`, `nav.js` (`video`, `RELATED`, `HELP`), `PAGE_GROUP` and `pageReadiness`; added MASTER_SPEC §16.27, REUSABLE_PATTERNS and AGENTS notes.
+
 ## 0.1.58 · Turkish feedback dictation (§16.26)
 
 - Loop the slideshow and append Turkish speech to the existing feedback field with F.
