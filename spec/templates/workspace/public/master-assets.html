@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="app-version" content="{{APP_VERSION}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>🎬 Master asset review · {{VIDEO_TITLE}} video</title>
+  <link rel="stylesheet" href="/assets/site.css?v={{APP_VERSION}}">
+  <style>
+    .asset-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; margin: 0 0 14px; }
+    .asset-stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+    .asset-stat .k { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+    .asset-stat .v { font-size: 22px; font-weight: 800; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .player-card { margin-bottom: 14px; }
+    .player-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+    .player-head h2 { margin: 0; }
+    .master-video, #master-player { display: block; width: 100%; max-width: none; max-height: 62vh; border-radius: 12px; border: 1px solid var(--line); background: #000; }
+    .player-now { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 8px; font-size: 13px; }
+    .player-now #now-label { color: var(--brand); font-weight: 700; }
+    .file-btn { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); cursor: pointer; }
+    .check input { width: auto; }
+    #global-rules { min-height: 128px; font-size: 13.5px; line-height: 1.5; }
+    .filter-bar { margin: 16px 0 10px; gap: 12px; }
+    .filter-bar label { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--muted); }
+    .filter-bar select { width: auto; min-width: 230px; padding: 7px 10px; }
+    .table-card { padding-bottom: 6px; }
+    .table-scroll { overflow-x: auto; }
+    .master-table { min-width: 820px; }
+    .master-table th:nth-child(1) { width: 150px; }
+    .master-table th:nth-child(2) { width: 26%; }
+    .master-table th:nth-child(3) { width: 30%; }
+    .master-table td { font-size: 13.5px; }
+    .master-table td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .master-table .asset-label { font-weight: 600; line-height: 1.4; }
+    .master-table .source-cell { overflow-wrap: anywhere; line-height: 1.45; }
+    .master-table .source-cell small { color: var(--muted); }
+    .master-table textarea { width: 100%; min-width: 220px; min-height: 58px; font-size: 13.5px; line-height: 1.4; }
+    .master-table tr.active-row { background: color-mix(in srgb, var(--brand) 7%, transparent); }
+    .time-link { appearance: none; background: none; border: 0; padding: 0; margin: 0; color: var(--accent); font: inherit; font-weight: 800; font-variant-numeric: tabular-nums; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+    .time-link:hover { color: var(--brand); }
+    .time-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+    .copy-card { margin-top: 14px; }
+    #prompt-preview { margin-top: 10px; min-height: 180px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+    .small { font-size: 12.5px; }
+    @media (max-width: 700px) {
+      .filter-bar select { min-width: 0; width: 100%; }
+      .filter-bar label { width: 100%; align-items: flex-start; flex-direction: column; gap: 4px; }
+    }
+  </style>
+</head>
+<body data-page="master-assets">
+  <div id="nav"></div>
+  <main>
+    <h1>🎬 Master asset review</h1>
+    <p class="lead">Click a master time to seek the integrated master video player. Click a source filename to open the local file in a new tab. Insert times are approximate after the silence cuts, and <b>OBS supplies the master audio</b>.</p>
+
+    <div class="asset-stats" aria-label="Review summary">
+      <div class="asset-stat"><div class="k">Timeline segments</div><div class="v">73</div></div>
+      <div class="asset-stat"><div class="k">With feedback</div><div class="v" id="stat-feedback">0</div></div>
+      <div class="asset-stat"><div class="k">Needs review</div><div class="v" id="stat-review">0</div></div>
+      <div class="asset-stat"><div class="k">Master length</div><div class="v">2:51:23</div></div>
+    </div>
+
+    <section class="card player-card" data-fb-section="🎬 Master assets · player">
+      <div class="player-head">
+        <div>
+          <h2>▶️ Master video</h2>
+          <p class="stat" style="margin:0">2:51:23 timeline · OBS supplies the master audio · insert times are approximate after silence cuts</p>
+        </div>
+        <label class="btn file-btn" title="Load a local master MP4; it stays on this computer">
+          📂 Load local master
+          <input type="file" id="master-file" accept="video/*" hidden>
+        </label>
+      </div>
+      <video id="master-player" class="master-video" controls preload="metadata" playsinline src="./sources/master.mp4"></video>
+      <div class="player-now">
+        <span id="now-label">Click a master time to seek</span>
+        <span id="time-readout" class="stat">00:00:00 / 02:51:23</span>
+      </div>
+      <p class="stat small" id="player-note" style="margin:8px 0 0">Place the master at <code>./sources/master.mp4</code> or use <b>📂 Load local master</b>. Each timestamp maps to <code>masterStartSeconds</code>.</p>
+    </section>
+
+    <section class="card" data-fb-section="🎬 Master assets · global rules">
+      <div class="toolbar" style="margin:0 0 8px">
+        <h2 style="margin:0">🌍 Global edit directives</h2>
+        <label class="check" style="margin-left:auto"><input type="checkbox" id="include-global" checked> Include in copied prompt</label>
+      </div>
+      <p class="stat" style="margin:0 0 8px">Extracted from the current feedback. They apply to every segment and are copied before the per-clip notes.</p>
+      <textarea id="global-rules" rows="8" aria-label="Global style rules">- No black bars (letterboxing/pillarboxing): scale/crop all assets (OBS, Sony ZV-1, Animated diagrams) to fill the frame edge-to-edge throughout the entire video.
+- Opening &amp; chapter markers (0:00:00): Remove &quot;23 OBS Recording in session order&quot; from the HyperFrames opening and add chapter markers instead.
+- OBS screen replacement: When OBS is the active visual, replace the raw OBS screen capture with a solid background screen while keeping OBS as the master audio track.
+- Sony ZV-1 aesthetic: Apply a glowing frame border/treatment to Sony ZV-1 camera footage (bottom-right overlay).
+- Animation transitions: Use smooth transitions whenever animated lesson diagrams land on screen.</textarea>
+    </section>
+
+    <div class="toolbar filter-bar">
+      <label class="stat" for="asset-filter">Filter assets
+        <select id="asset-filter">
+          <option value="all">All assets</option>
+          <option value="opening">Opening</option>
+          <option value="obs">OBS screen and audio</option>
+          <option value="sony">Sony ZV-1</option>
+          <option value="diagram">Animated diagram</option>
+          <option value="feedback">With feedback</option>
+          <option value="review">Needs review</option>
+        </select>
+      </label>
+      <span id="filter-count" class="stat"></span>
+      <span id="draft-status" class="status" aria-live="polite"></span>
+      <span id="feedback-status" class="status" role="status" style="margin-left:auto"></span>
+    </div>
+
+    <section class="card table-card" data-fb-section="🎬 Master assets · table">
+      <p class="stat" style="margin:0 0 10px">Write <b>Keep or Cut</b> and add any notes. Drafts are saved in this browser when local storage is available. Filtering hides rows without clearing saved drafts.</p>
+      <div class="table-scroll">
+        <table class="master-table">
+          <thead><tr><th scope="col">Master time</th><th scope="col">What you see</th><th scope="col">Local source</th><th scope="col">Keep / cut feedback</th></tr></thead>
+          <tbody>
+          <tr data-kind="opening" data-type="opening" data-feedback-id="00:00:00-opening-normalized.mp4" data-example-id="opening-0.000" data-segment-id="00:00:00-opening-normalized.mp4" data-master-start="0:00:00" data-master-end="0:00:04" data-master-start-seconds="0" data-time-text="0:00:00" data-source-files="opening-normalized.mp4" data-label="🎞️ Opening">
+            <td><button type="button" class="time-link" data-time="0" data-timecode="0:00:00" title="Seek master video to 0:00:00 (approximate after silence cuts)">0:00:00</button>–0:00:04</td>
+            <td class="asset-label">🎞️ Opening</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/opening-normalized.mp4" target="_blank" rel="noopener" title="Open local source opening-normalized.mp4 in a new tab (place it in ./sources/ beside the page)">HyperFrames opening</a></span></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for opening at 0:00:00" placeholder="Keep or cut?">Remove &quot;23 OBS Recording in session order&quot; from the HyperFrames opening and add chapter markers instead.</textarea></td>
+          </tr>
+          <tr data-kind="obs" data-type="obs" data-feedback-id="00:00:04-2026-12-23 17-51-20.mp4" data-example-id="obs-4.000" data-segment-id="00:00:04-2026-12-23 17-51-20.mp4" data-master-start="0:00:04" data-master-end="0:07:27" data-master-start-seconds="4" data-time-text="0:00:04–0:07:27" data-source-files="2026-12-23 17-51-20.mp4" data-label="🖥️ OBS screen and audio">
+            <td><button type="button" class="time-link" data-time="4" data-timecode="0:00:04" title="Seek master video to 0:00:04 (approximate after silence cuts)">0:00:04</button>–0:07:27</td>
+            <td class="asset-label">🖥️ OBS screen and audio</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/2026-12-23%2017-51-20.mp4" target="_blank" rel="noopener" title="Open local source 2026-12-23 17-51-20.mp4 in a new tab (place it in ./sources/ beside the page)">2026-12-23 17-51-20.mp4</a></span></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for obs at 0:00:04" placeholder="Keep or cut?">Replace OBS screen with a solid screen; avoid black bars throughout the video.</textarea></td>
+          </tr>
+          <tr data-kind="obs" data-type="obs" data-feedback-id="00:07:27-2026-12-23 17-59-22.mp4" data-example-id="obs-447.798" data-segment-id="00:07:27-2026-12-23 17-59-22.mp4" data-master-start="0:07:27" data-master-end="0:15:02" data-master-start-seconds="447.798" data-time-text="0:07:27–0:15:02" data-source-files="2026-12-23 17-59-22.mp4" data-label="🖥️ OBS screen and audio">
+            <td><button type="button" class="time-link" data-time="447.798" data-timecode="0:07:27" title="Seek master video to 0:07:27 (approximate after silence cuts)">0:07:27</button>–0:15:02</td>
+            <td class="asset-label">🖥️ OBS screen and audio</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/2026-12-23%2017-59-22.mp4" target="_blank" rel="noopener" title="Open local source 2026-12-23 17-59-22.mp4 in a new tab (place it in ./sources/ beside the page)">2026-12-23 17-59-22.mp4</a></span></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for obs at 0:07:27" placeholder="Keep or cut?">Avoid black bars.</textarea></td>
+          </tr>
+          <tr data-kind="obs" data-type="obs" data-feedback-id="00:15:02-2026-12-23 18-07-25.mp4" data-example-id="obs-902.973" data-segment-id="00:15:02-2026-12-23 18-07-25.mp4" data-master-start="0:15:02" data-master-end="0:23:04" data-master-start-seconds="902.973" data-time-text="0:15:02–0:23:04" data-source-files="2026-12-23 18-07-25.mp4" data-label="🖥️ OBS screen and audio">
+            <td><button type="button" class="time-link" data-time="902.973" data-timecode="0:15:02" title="Seek master video to 0:15:02 (approximate after silence cuts)">0:15:02</button>–0:23:04</td>
+            <td class="asset-label">🖥️ OBS screen and audio</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/2026-12-23%2018-07-25.mp4" target="_blank" rel="noopener" title="Open local source 2026-12-23 18-07-25.mp4 in a new tab (place it in ./sources/ beside the page)">2026-12-23 18-07-25.mp4</a></span></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for obs at 0:15:02" placeholder="Keep or cut?">Sony ZV-1 footage should have a glowing frame aesthetic.</textarea></td>
+          </tr>
+          <tr data-kind="obs" data-type="obs" data-feedback-id="00:23:04-2026-12-23 18-15-26.mp4" data-example-id="obs-1384.173" data-segment-id="00:23:04-2026-12-23 18-15-26.mp4" data-master-start="0:23:04" data-master-end="0:31:09" data-master-start-seconds="1384.173" data-time-text="0:23:04–0:31:09" data-source-files="2026-12-23 18-15-26.mp4" data-label="🖥️ OBS screen and audio">
+            <td><button type="button" class="time-link" data-time="1384.173" data-timecode="0:23:04" title="Seek master video to 0:23:04 (approximate after silence cuts)">0:23:04</button>–0:31:09</td>
+            <td class="asset-label">🖥️ OBS screen and audio</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/2026-12-23%2018-15-26.mp4" target="_blank" rel="noopener" title="Open local source 2026-12-23 18-15-26.mp4 in a new tab (place it in ./sources/ beside the page)">2026-12-23 18-15-26.mp4</a></span></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for obs at 0:23:04" placeholder="Keep or cut?">Avoid black bars; use transitions when animations land.</textarea></td>
+          </tr>
+          <tr data-kind="sony" data-type="sony_zv1" data-feedback-id="00:23:44-camera-0.mp4" data-example-id="sony-1424.373" data-segment-id="00:23:44-camera-0.mp4" data-master-start="0:23:44" data-master-end="0:23:49" data-master-start-seconds="1424.373" data-time-text="0:23:44–0:23:49" data-source-files="camera-0.mp4, C1202.MP4" data-label="📷 Sony ZV-1 · bottom right · Lesson 1.1">
+            <td><button type="button" class="time-link" data-time="1424.373" data-timecode="0:23:44" title="Seek master video to 0:23:44 (approximate after silence cuts)">0:23:44</button>–0:23:49</td>
+            <td class="asset-label">📷 Sony ZV-1 · bottom right · Lesson 1.1</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/camera-0.mp4" target="_blank" rel="noopener" title="Open local source camera-0.mp4 in a new tab (place it in ./sources/ beside the page)">camera-0.mp4</a> · <a href="./sources/C1202.MP4" target="_blank" rel="noopener" title="Open local source C1202.MP4 in a new tab (place it in ./sources/ beside the page)">C1202.MP4</a></span><br><small>OBS 40.2–44.9s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for sony at 0:23:44" placeholder="Keep or cut?">Avoid black bars.</textarea></td>
+          </tr>
+          <tr data-kind="sony" data-type="sony_zv1" data-feedback-id="00:24:20-camera-1.mp4" data-example-id="sony-1460.073" data-segment-id="00:24:20-camera-1.mp4" data-master-start="0:24:20" data-master-end="0:24:24" data-master-start-seconds="1460.073" data-time-text="0:24:20–0:24:24" data-source-files="camera-1.mp4, C1202.MP4" data-label="📷 Sony ZV-1 · bottom right · Lesson 1.1">
+            <td><button type="button" class="time-link" data-time="1460.073" data-timecode="0:24:20" title="Seek master video to 0:24:20 (approximate after silence cuts)">0:24:20</button>–0:24:24</td>
+            <td class="asset-label">📷 Sony ZV-1 · bottom right · Lesson 1.1</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/camera-1.mp4" target="_blank" rel="noopener" title="Open local source camera-1.mp4 in a new tab (place it in ./sources/ beside the page)">camera-1.mp4</a> · <a href="./sources/C1202.MP4" target="_blank" rel="noopener" title="Open local source C1202.MP4 in a new tab (place it in ./sources/ beside the page)">C1202.MP4</a></span><br><small>OBS 75.9–80.1s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for sony at 0:24:20" placeholder="Keep or cut?">Avoid black bars.</textarea></td>
+          </tr>
+          <tr data-kind="diagram" data-type="diagram" data-feedback-id="00:24:28-lesson-1-1-v2.mp4" data-example-id="diagram-1468.373" data-segment-id="00:24:28-lesson-1-1-v2.mp4" data-master-start="0:24:28" data-master-end="0:24:37" data-master-start-seconds="1468.373" data-time-text="0:24:28–0:24:37" data-source-files="lesson-1-1-v2.mp4" data-label="📊 Animated diagram · Lesson 1.1">
+            <td><button type="button" class="time-link" data-time="1468.373" data-timecode="0:24:28" title="Seek master video to 0:24:28 (approximate after silence cuts)">0:24:28</button>–0:24:37</td>
+            <td class="asset-label">📊 Animated diagram · Lesson 1.1</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/lesson-1-1-v2.mp4" target="_blank" rel="noopener" title="Open local source lesson-1-1-v2.mp4 in a new tab (place it in ./sources/ beside the page)">lesson-1-1-v2.mp4</a></span><br><small>OBS 84.2–93.2s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for diagram at 0:24:28" placeholder="Keep or cut?">Avoid black bars; use transitions when animations land.</textarea></td>
+          </tr>
+          <tr data-kind="sony" data-type="sony_zv1" data-feedback-id="00:24:45-camera-2.mp4" data-example-id="sony-1485.673" data-segment-id="00:24:45-camera-2.mp4" data-master-start="0:24:45" data-master-end="0:24:50" data-master-start-seconds="1485.673" data-time-text="0:24:45–0:24:50" data-source-files="camera-2.mp4, C1202.MP4" data-label="📷 Sony ZV-1 · bottom right · Lesson 1.1">
+            <td><button type="button" class="time-link" data-time="1485.673" data-timecode="0:24:45" title="Seek master video to 0:24:45 (approximate after silence cuts)">0:24:45</button>–0:24:50</td>
+            <td class="asset-label">📷 Sony ZV-1 · bottom right · Lesson 1.1</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/camera-2.mp4" target="_blank" rel="noopener" title="Open local source camera-2.mp4 in a new tab (place it in ./sources/ beside the page)">camera-2.mp4</a> · <a href="./sources/C1202.MP4" target="_blank" rel="noopener" title="Open local source C1202.MP4 in a new tab (place it in ./sources/ beside the page)">C1202.MP4</a></span><br><small>OBS 101.5–105.9s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for sony at 0:24:45" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="sony" data-type="sony_zv1" data-feedback-id="00:25:07-camera-3.mp4" data-example-id="sony-1507.573" data-segment-id="00:25:07-camera-3.mp4" data-master-start="0:25:07" data-master-end="0:25:18" data-master-start-seconds="1507.573" data-time-text="0:25:07–0:25:18" data-source-files="camera-3.mp4, C1202.MP4" data-label="📷 Sony ZV-1 · bottom right · Lesson 1.1">
+            <td><button type="button" class="time-link" data-time="1507.573" data-timecode="0:25:07" title="Seek master video to 0:25:07 (approximate after silence cuts)">0:25:07</button>–0:25:18</td>
+            <td class="asset-label">📷 Sony ZV-1 · bottom right · Lesson 1.1</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/camera-3.mp4" target="_blank" rel="noopener" title="Open local source camera-3.mp4 in a new tab (place it in ./sources/ beside the page)">camera-3.mp4</a> · <a href="./sources/C1202.MP4" target="_blank" rel="noopener" title="Open local source C1202.MP4 in a new tab (place it in ./sources/ beside the page)">C1202.MP4</a></span><br><small>OBS 123.4–134.4s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for sony at 0:25:07" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="sony" data-type="sony_zv1" data-feedback-id="00:25:33-camera-4.mp4" data-example-id="sony-1533.073" data-segment-id="00:25:33-camera-4.mp4" data-master-start="0:25:33" data-master-end="0:25:39" data-master-start-seconds="1533.073" data-time-text="0:25:33–0:25:39" data-source-files="camera-4.mp4, C1202.MP4" data-label="📷 Sony ZV-1 · bottom right · Lesson 1.1">
+            <td><button type="button" class="time-link" data-time="1533.073" data-timecode="0:25:33" title="Seek master video to 0:25:33 (approximate after silence cuts)">0:25:33</button>–0:25:39</td>
+            <td class="asset-label">📷 Sony ZV-1 · bottom right · Lesson 1.1</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/camera-4.mp4" target="_blank" rel="noopener" title="Open local source camera-4.mp4 in a new tab (place it in ./sources/ beside the page)">camera-4.mp4</a> · <a href="./sources/C1202.MP4" target="_blank" rel="noopener" title="Open local source C1202.MP4 in a new tab (place it in ./sources/ beside the page)">C1202.MP4</a></span><br><small>OBS 148.9–154.9s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for sony at 0:25:33" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="sony" data-type="sony_zv1" data-feedback-id="00:25:48-camera-5.mp4" data-example-id="sony-1548.573" data-segment-id="00:25:48-camera-5.mp4" data-master-start="0:25:48" data-master-end="0:25:52" data-master-start-seconds="1548.573" data-time-text="0:25:48–0:25:52" data-source-files="camera-5.mp4, C1202.MP4" data-label="📷 Sony ZV-1 · bottom right · Lesson 1.1">
+            <td><button type="button" class="time-link" data-time="1548.573" data-timecode="0:25:48" title="Seek master video to 0:25:48 (approximate after silence cuts)">0:25:48</button>–0:25:52</td>
+            <td class="asset-label">📷 Sony ZV-1 · bottom right · Lesson 1.1</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/camera-5.mp4" target="_blank" rel="noopener" title="Open local source camera-5.mp4 in a new tab (place it in ./sources/ beside the page)">camera-5.mp4</a> · <a href="./sources/C1202.MP4" target="_blank" rel="noopener" title="Open local source C1202.MP4 in a new tab (place it in ./sources/ beside the page)">C1202.MP4</a></span><br><small>OBS 164.4–168.1s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for sony at 0:25:48" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="sony" data-type="sony_zv1" data-feedback-id="00:26:26-camera-0.mp4" data-example-id="sony-1586.673" data-segment-id="00:26:26-camera-0.mp4" data-master-start="0:26:26" data-master-end="0:26:35" data-master-start-seconds="1586.673" data-time-text="0:26:26–0:26:35" data-source-files="camera-0.mp4, C1202.MP4" data-label="📷 Sony ZV-1 · bottom right · Lesson 1.2">
+            <td><button type="button" class="time-link" data-time="1586.673" data-timecode="0:26:26" title="Seek master video to 0:26:26 (approximate after silence cuts)">0:26:26</button>–0:26:35</td>
+            <td class="asset-label">📷 Sony ZV-1 · bottom right · Lesson 1.2</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/camera-0.mp4" target="_blank" rel="noopener" title="Open local source camera-0.mp4 in a new tab (place it in ./sources/ beside the page)">camera-0.mp4</a> · <a href="./sources/C1202.MP4" target="_blank" rel="noopener" title="Open local source C1202.MP4 in a new tab (place it in ./sources/ beside the page)">C1202.MP4</a></span><br><small>OBS 202.5–211.4s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for sony at 0:26:26" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="diagram" data-type="diagram" data-feedback-id="00:26:43-lesson-1-2-v1.mp4" data-example-id="diagram-1603.773" data-segment-id="00:26:43-lesson-1-2-v1.mp4" data-master-start="0:26:43" data-master-end="0:26:48" data-master-start-seconds="1603.773" data-time-text="0:26:43–0:26:48" data-source-files="lesson-1-2-v1.mp4" data-label="📊 Animated diagram · Lesson 1.2">
+            <td><button type="button" class="time-link" data-time="1603.773" data-timecode="0:26:43" title="Seek master video to 0:26:43 (approximate after silence cuts)">0:26:43</button>–0:26:48</td>
+            <td class="asset-label">📊 Animated diagram · Lesson 1.2</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/lesson-1-2-v1.mp4" target="_blank" rel="noopener" title="Open local source lesson-1-2-v1.mp4 in a new tab (place it in ./sources/ beside the page)">lesson-1-2-v1.mp4</a></span><br><small>OBS 219.6–224.5s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for diagram at 0:26:43" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="sony" data-type="sony_zv1" data-feedback-id="00:26:56-camera-1.mp4" data-example-id="sony-1616.573" data-segment-id="00:26:56-camera-1.mp4" data-master-start="0:26:56" data-master-end="0:26:59" data-master-start-seconds="1616.573" data-time-text="0:26:56–0:26:59" data-source-files="camera-1.mp4, C1202.MP4" data-label="📷 Sony ZV-1 · bottom right · Lesson 1.2">
+            <td><button type="button" class="time-link" data-time="1616.573" data-timecode="0:26:56" title="Seek master video to 0:26:56 (approximate after silence cuts)">0:26:56</button>–0:26:59</td>
+            <td class="asset-label">📷 Sony ZV-1 · bottom right · Lesson 1.2</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/camera-1.mp4" target="_blank" rel="noopener" title="Open local source camera-1.mp4 in a new tab (place it in ./sources/ beside the page)">camera-1.mp4</a> · <a href="./sources/C1202.MP4" target="_blank" rel="noopener" title="Open local source C1202.MP4 in a new tab (place it in ./sources/ beside the page)">C1202.MP4</a></span><br><small>OBS 232.4–235.2s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for sony at 0:26:56" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="sony" data-type="sony_zv1" data-feedback-id="00:27:17-camera-2.mp4" data-example-id="sony-1637.773" data-segment-id="00:27:17-camera-2.mp4" data-master-start="0:27:17" data-master-end="0:27:23" data-master-start-seconds="1637.773" data-time-text="0:27:17–0:27:23" data-source-files="camera-2.mp4, C1202.MP4" data-label="📷 Sony ZV-1 · bottom right · Lesson 1.2">
+            <td><button type="button" class="time-link" data-time="1637.773" data-timecode="0:27:17" title="Seek master video to 0:27:17 (approximate after silence cuts)">0:27:17</button>–0:27:23</td>
+            <td class="asset-label">📷 Sony ZV-1 · bottom right · Lesson 1.2</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/camera-2.mp4" target="_blank" rel="noopener" title="Open local source camera-2.mp4 in a new tab (place it in ./sources/ beside the page)">camera-2.mp4</a> · <a href="./sources/C1202.MP4" target="_blank" rel="noopener" title="Open local source C1202.MP4 in a new tab (place it in ./sources/ beside the page)">C1202.MP4</a></span><br><small>OBS 253.6–259.7s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for sony at 0:27:17" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="diagram" data-type="diagram" data-feedback-id="00:27:40-lesson-1-2-v1.mp4" data-example-id="diagram-1660.773" data-segment-id="00:27:40-lesson-1-2-v1.mp4" data-master-start="0:27:40" data-master-end="0:27:48" data-master-start-seconds="1660.773" data-time-text="0:27:40–0:27:48" data-source-files="lesson-1-2-v1.mp4" data-label="📊 Animated diagram · Lesson 1.2">
+            <td><button type="button" class="time-link" data-time="1660.773" data-timecode="0:27:40" title="Seek master video to 0:27:40 (approximate after silence cuts)">0:27:40</button>–0:27:48</td>
+            <td class="asset-label">📊 Animated diagram · Lesson 1.2</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/lesson-1-2-v1.mp4" target="_blank" rel="noopener" title="Open local source lesson-1-2-v1.mp4 in a new tab (place it in ./sources/ beside the page)">lesson-1-2-v1.mp4</a></span><br><small>OBS 276.6–284.5s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for diagram at 0:27:40" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="sony" data-type="sony_zv1" data-feedback-id="00:28:06-camera-3.mp4" data-example-id="sony-1686.673" data-segment-id="00:28:06-camera-3.mp4" data-master-start="0:28:06" data-master-end="0:28:13" data-master-start-seconds="1686.673" data-time-text="0:28:06–0:28:13" data-source-files="camera-3.mp4, C1202.MP4" data-label="📷 Sony ZV-1 · bottom right · Lesson 1.2">
+            <td><button type="button" class="time-link" data-time="1686.673" data-timecode="0:28:06" title="Seek master video to 0:28:06 (approximate after silence cuts)">0:28:06</button>–0:28:13</td>
+            <td class="asset-label">📷 Sony ZV-1 · bottom right · Lesson 1.2</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/camera-3.mp4" target="_blank" rel="noopener" title="Open local source camera-3.mp4 in a new tab (place it in ./sources/ beside the page)">camera-3.mp4</a> · <a href="./sources/C1202.MP4" target="_blank" rel="noopener" title="Open local source C1202.MP4 in a new tab (place it in ./sources/ beside the page)">C1202.MP4</a></span><br><small>OBS 302.5–309.5s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for sony at 0:28:06" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="sony" data-type="sony_zv1" data-feedback-id="00:28:26-camera-4.mp4" data-example-id="sony-1706.473" data-segment-id="00:28:26-camera-4.mp4" data-master-start="0:28:26" data-master-end="0:28:29" data-master-start-seconds="1706.473" data-time-text="0:28:26–0:28:29" data-source-files="camera-4.mp4, C1202.MP4" data-label="📷 Sony ZV-1 · bottom right · Lesson 1.2">
+            <td><button type="button" class="time-link" data-time="1706.473" data-timecode="0:28:26" title="Seek master video to 0:28:26 (approximate after silence cuts)">0:28:26</button>–0:28:29</td>
+            <td class="asset-label">📷 Sony ZV-1 · bottom right · Lesson 1.2</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/camera-4.mp4" target="_blank" rel="noopener" title="Open local source camera-4.mp4 in a new tab (place it in ./sources/ beside the page)">camera-4.mp4</a> · <a href="./sources/C1202.MP4" target="_blank" rel="noopener" title="Open local source C1202.MP4 in a new tab (place it in ./sources/ beside the page)">C1202.MP4</a></span><br><small>OBS 322.3–325.5s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for sony at 0:28:26" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="sony" data-type="sony_zv1" data-feedback-id="00:28:41-camera-5.mp4" data-example-id="sony-1721.973" data-segment-id="00:28:41-camera-5.mp4" data-master-start="0:28:41" data-master-end="0:28:49" data-master-start-seconds="1721.973" data-time-text="0:28:41–0:28:49" data-source-files="camera-5.mp4, C1202.MP4" data-label="📷 Sony ZV-1 · bottom right · Lesson 1.2">
+            <td><button type="button" class="time-link" data-time="1721.973" data-timecode="0:28:41" title="Seek master video to 0:28:41 (approximate after silence cuts)">0:28:41</button>–0:28:49</td>
+            <td class="asset-label">📷 Sony ZV-1 · bottom right · Lesson 1.2</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/camera-5.mp4" target="_blank" rel="noopener" title="Open local source camera-5.mp4 in a new tab (place it in ./sources/ beside the page)">camera-5.mp4</a> · <a href="./sources/C1202.MP4" target="_blank" rel="noopener" title="Open local source C1202.MP4 in a new tab (place it in ./sources/ beside the page)">C1202.MP4</a></span><br><small>OBS 337.8–344.9s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for sony at 0:28:41" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="diagram" data-type="diagram" data-feedback-id="00:28:52-lesson-1-2-v1.mp4" data-example-id="diagram-1732.773" data-segment-id="00:28:52-lesson-1-2-v1.mp4" data-master-start="0:28:52" data-master-end="0:29:01" data-master-start-seconds="1732.773" data-time-text="0:28:52–0:29:01" data-source-files="lesson-1-2-v1.mp4" data-label="📊 Animated diagram · Lesson 1.2">
+            <td><button type="button" class="time-link" data-time="1732.773" data-timecode="0:28:52" title="Seek master video to 0:28:52 (approximate after silence cuts)">0:28:52</button>–0:29:01</td>
+            <td class="asset-label">📊 Animated diagram · Lesson 1.2</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/lesson-1-2-v1.mp4" target="_blank" rel="noopener" title="Open local source lesson-1-2-v1.mp4 in a new tab (place it in ./sources/ beside the page)">lesson-1-2-v1.mp4</a></span><br><small>OBS 348.6–357.6s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for diagram at 0:28:52" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="diagram" data-type="diagram" data-feedback-id="00:29:16-lesson-1-2-v1.mp4" data-example-id="diagram-1756.773" data-segment-id="00:29:16-lesson-1-2-v1.mp4" data-master-start="0:29:16" data-master-end="0:29:25" data-master-start-seconds="1756.773" data-time-text="0:29:16–0:29:25" data-source-files="lesson-1-2-v1.mp4" data-label="📊 Animated diagram · Lesson 1.2">
+            <td><button type="button" class="time-link" data-time="1756.773" data-timecode="0:29:16" title="Seek master video to 0:29:16 (approximate after silence cuts)">0:29:16</button>–0:29:25</td>
+            <td class="asset-label">📊 Animated diagram · Lesson 1.2</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/lesson-1-2-v1.mp4" target="_blank" rel="noopener" title="Open local source lesson-1-2-v1.mp4 in a new tab (place it in ./sources/ beside the page)">lesson-1-2-v1.mp4</a></span><br><small>OBS 372.6–381.6s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for diagram at 0:29:16" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="diagram" data-type="diagram" data-feedback-id="00:30:05-lesson-1-3-v1.mp4" data-example-id="diagram-1805.773" data-segment-id="00:30:05-lesson-1-3-v1.mp4" data-master-start="0:30:05" data-master-end="0:30:14" data-master-start-seconds="1805.773" data-time-text="0:30:05–0:30:14" data-source-files="lesson-1-3-v1.mp4" data-label="📊 Animated diagram · Lesson 1.3">
+            <td><button type="button" class="time-link" data-time="1805.773" data-timecode="0:30:05" title="Seek master video to 0:30:05 (approximate after silence cuts)">0:30:05</button>–0:30:14</td>
+            <td class="asset-label">📊 Animated diagram · Lesson 1.3</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/lesson-1-3-v1.mp4" target="_blank" rel="noopener" title="Open local source lesson-1-3-v1.mp4 in a new tab (place it in ./sources/ beside the page)">lesson-1-3-v1.mp4</a></span><br><small>OBS 421.6–430.6s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for diagram at 0:30:05" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="obs" data-type="obs" data-feedback-id="00:31:09-2026-12-23 18-23-29.mp4" data-example-id="obs-1869.429" data-segment-id="00:31:09-2026-12-23 18-23-29.mp4" data-master-start="0:31:09" data-master-end="0:39:06" data-master-start-seconds="1869.429" data-time-text="0:31:09–0:39:06" data-source-files="2026-12-23 18-23-29.mp4" data-label="🖥️ OBS screen and audio">
+            <td><button type="button" class="time-link" data-time="1869.429" data-timecode="0:31:09" title="Seek master video to 0:31:09 (approximate after silence cuts)">0:31:09</button>–0:39:06</td>
+            <td class="asset-label">🖥️ OBS screen and audio</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/2026-12-23%2018-23-29.mp4" target="_blank" rel="noopener" title="Open local source 2026-12-23 18-23-29.mp4 in a new tab (place it in ./sources/ beside the page)">2026-12-23 18-23-29.mp4</a></span></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for obs at 0:31:09" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="diagram" data-type="diagram" data-feedback-id="00:31:53-lesson-1-3-v1.mp4" data-example-id="diagram-1913.929" data-segment-id="00:31:53-lesson-1-3-v1.mp4" data-master-start="0:31:53" data-master-end="0:32:02" data-master-start-seconds="1913.929" data-time-text="0:31:53–0:32:02" data-source-files="lesson-1-3-v1.mp4" data-label="📊 Animated diagram · Lesson 1.3">
+            <td><button type="button" class="time-link" data-time="1913.929" data-timecode="0:31:53" title="Seek master video to 0:31:53 (approximate after silence cuts)">0:31:53</button>–0:32:02</td>
+            <td class="asset-label">📊 Animated diagram · Lesson 1.3</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/lesson-1-3-v1.mp4" target="_blank" rel="noopener" title="Open local source lesson-1-3-v1.mp4 in a new tab (place it in ./sources/ beside the page)">lesson-1-3-v1.mp4</a></span><br><small>OBS 44.5–53.5s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for diagram at 0:31:53" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="sony" data-type="sony_zv1" data-feedback-id="00:33:06-camera-0.mp4" data-example-id="sony-1986.229" data-segment-id="00:33:06-camera-0.mp4" data-master-start="0:33:06" data-master-end="0:33:10" data-master-start-seconds="1986.229" data-time-text="0:33:06–0:33:10" data-source-files="camera-0.mp4, C1202.MP4" data-label="📷 Sony ZV-1 · bottom right · Lesson 1.3">
+            <td><button type="button" class="time-link" data-time="1986.229" data-timecode="0:33:06" title="Seek master video to 0:33:06 (approximate after silence cuts)">0:33:06</button>–0:33:10</td>
+            <td class="asset-label">📷 Sony ZV-1 · bottom right · Lesson 1.3</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/camera-0.mp4" target="_blank" rel="noopener" title="Open local source camera-0.mp4 in a new tab (place it in ./sources/ beside the page)">camera-0.mp4</a> · <a href="./sources/C1202.MP4" target="_blank" rel="noopener" title="Open local source C1202.MP4 in a new tab (place it in ./sources/ beside the page)">C1202.MP4</a></span><br><small>OBS 116.8–120.8s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for sony at 0:33:06" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="diagram" data-type="diagram" data-feedback-id="00:33:24-lesson-1-3-v1.mp4" data-example-id="diagram-2004.929" data-segment-id="00:33:24-lesson-1-3-v1.mp4" data-master-start="0:33:24" data-master-end="0:33:33" data-master-start-seconds="2004.929" data-time-text="0:33:24–0:33:33" data-source-files="lesson-1-3-v1.mp4" data-label="📊 Animated diagram · Lesson 1.3">
+            <td><button type="button" class="time-link" data-time="2004.929" data-timecode="0:33:24" title="Seek master video to 0:33:24 (approximate after silence cuts)">0:33:24</button>–0:33:33</td>
+            <td class="asset-label">📊 Animated diagram · Lesson 1.3</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/lesson-1-3-v1.mp4" target="_blank" rel="noopener" title="Open local source lesson-1-3-v1.mp4 in a new tab (place it in ./sources/ beside the page)">lesson-1-3-v1.mp4</a></span><br><small>OBS 135.5–144.5s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for diagram at 0:33:24" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="diagram" data-type="diagram" data-feedback-id="00:33:38-lesson-1-3-v1.mp4" data-example-id="diagram-2018.929" data-segment-id="00:33:38-lesson-1-3-v1.mp4" data-master-start="0:33:38" data-master-end="0:33:44" data-master-start-seconds="2018.929" data-time-text="0:33:38–0:33:44" data-source-files="lesson-1-3-v1.mp4" data-label="📊 Animated diagram · Lesson 1.3">
+            <td><button type="button" class="time-link" data-time="2018.929" data-timecode="0:33:38" title="Seek master video to 0:33:38 (approximate after silence cuts)">0:33:38</button>–0:33:44</td>
+            <td class="asset-label">📊 Animated diagram · Lesson 1.3</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/lesson-1-3-v1.mp4" target="_blank" rel="noopener" title="Open local source lesson-1-3-v1.mp4 in a new tab (place it in ./sources/ beside the page)">lesson-1-3-v1.mp4</a></span><br><small>OBS 149.5–155.5s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for diagram at 0:33:38" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="sony" data-type="sony_zv1" data-feedback-id="00:35:51-camera-1.mp4" data-example-id="sony-2151.229" data-segment-id="00:35:51-camera-1.mp4" data-master-start="0:35:51" data-master-end="0:35:54" data-master-start-seconds="2151.229" data-time-text="0:35:51–0:35:54" data-source-files="camera-1.mp4, C1202.MP4" data-label="📷 Sony ZV-1 · bottom right · Lesson 1.3">
+            <td><button type="button" class="time-link" data-time="2151.229" data-timecode="0:35:51" title="Seek master video to 0:35:51 (approximate after silence cuts)">0:35:51</button>–0:35:54</td>
+            <td class="asset-label">📷 Sony ZV-1 · bottom right · Lesson 1.3</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/camera-1.mp4" target="_blank" rel="noopener" title="Open local source camera-1.mp4 in a new tab (place it in ./sources/ beside the page)">camera-1.mp4</a> · <a href="./sources/C1202.MP4" target="_blank" rel="noopener" title="Open local source C1202.MP4 in a new tab (place it in ./sources/ beside the page)">C1202.MP4</a></span><br><small>OBS 281.8–285.3s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for sony at 0:35:51" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="obs" data-type="obs" data-feedback-id="00:39:06-2026-12-23 18-31-30.mp4" data-example-id="obs-2346.432" data-segment-id="00:39:06-2026-12-23 18-31-30.mp4" data-master-start="0:39:06" data-master-end="0:46:58" data-master-start-seconds="2346.432" data-time-text="0:39:06–0:46:58" data-source-files="2026-12-23 18-31-30.mp4" data-label="🖥️ OBS screen and audio">
+            <td><button type="button" class="time-link" data-time="2346.432" data-timecode="0:39:06" title="Seek master video to 0:39:06 (approximate after silence cuts)">0:39:06</button>–0:46:58</td>
+            <td class="asset-label">🖥️ OBS screen and audio</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/2026-12-23%2018-31-30.mp4" target="_blank" rel="noopener" title="Open local source 2026-12-23 18-31-30.mp4 in a new tab (place it in ./sources/ beside the page)">2026-12-23 18-31-30.mp4</a></span></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for obs at 0:39:06" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="sony" data-type="sony_zv1" data-feedback-id="00:40:17-camera-0.mp4" data-example-id="sony-2417.832" data-segment-id="00:40:17-camera-0.mp4" data-master-start="0:40:17" data-master-end="0:40:20" data-master-start-seconds="2417.832" data-time-text="0:40:17–0:40:20" data-source-files="camera-0.mp4, C1202.MP4" data-label="📷 Sony ZV-1 · bottom right · Lesson 1.4">
+            <td><button type="button" class="time-link" data-time="2417.832" data-timecode="0:40:17" title="Seek master video to 0:40:17 (approximate after silence cuts)">0:40:17</button>–0:40:20</td>
+            <td class="asset-label">📷 Sony ZV-1 · bottom right · Lesson 1.4</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/camera-0.mp4" target="_blank" rel="noopener" title="Open local source camera-0.mp4 in a new tab (place it in ./sources/ beside the page)">camera-0.mp4</a> · <a href="./sources/C1202.MP4" target="_blank" rel="noopener" title="Open local source C1202.MP4 in a new tab (place it in ./sources/ beside the page)">C1202.MP4</a></span><br><small>OBS 71.4–74.4s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for sony at 0:40:17" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="diagram" data-type="diagram" data-feedback-id="00:40:38-lesson-1-4-v1.mp4" data-example-id="diagram-2438.532" data-segment-id="00:40:38-lesson-1-4-v1.mp4" data-master-start="0:40:38" data-master-end="0:40:47" data-master-start-seconds="2438.532" data-time-text="0:40:38–0:40:47" data-source-files="lesson-1-4-v1.mp4" data-label="📊 Animated diagram · Lesson 1.4">
+            <td><button type="button" class="time-link" data-time="2438.532" data-timecode="0:40:38" title="Seek master video to 0:40:38 (approximate after silence cuts)">0:40:38</button>–0:40:47</td>
+            <td class="asset-label">📊 Animated diagram · Lesson 1.4</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/lesson-1-4-v1.mp4" target="_blank" rel="noopener" title="Open local source lesson-1-4-v1.mp4 in a new tab (place it in ./sources/ beside the page)">lesson-1-4-v1.mp4</a></span><br><small>OBS 92.1–101.1s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for diagram at 0:40:38" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="sony" data-type="sony_zv1" data-feedback-id="00:40:55-camera-1.mp4" data-example-id="sony-2455.332" data-segment-id="00:40:55-camera-1.mp4" data-master-start="0:40:55" data-master-end="0:40:57" data-master-start-seconds="2455.332" data-time-text="0:40:55–0:40:57" data-source-files="camera-1.mp4, C1202.MP4" data-label="📷 Sony ZV-1 · bottom right · Lesson 1.4">
+            <td><button type="button" class="time-link" data-time="2455.332" data-timecode="0:40:55" title="Seek master video to 0:40:55 (approximate after silence cuts)">0:40:55</button>–0:40:57</td>
+            <td class="asset-label">📷 Sony ZV-1 · bottom right · Lesson 1.4</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/camera-1.mp4" target="_blank" rel="noopener" title="Open local source camera-1.mp4 in a new tab (place it in ./sources/ beside the page)">camera-1.mp4</a> · <a href="./sources/C1202.MP4" target="_blank" rel="noopener" title="Open local source C1202.MP4 in a new tab (place it in ./sources/ beside the page)">C1202.MP4</a></span><br><small>OBS 108.9–111.4s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for sony at 0:40:55" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="diagram" data-type="diagram" data-feedback-id="00:41:21-lesson-1-4-v1.mp4" data-example-id="diagram-2481.532" data-segment-id="00:41:21-lesson-1-4-v1.mp4" data-master-start="0:41:21" data-master-end="0:41:30" data-master-start-seconds="2481.532" data-time-text="0:41:21–0:41:30" data-source-files="lesson-1-4-v1.mp4" data-label="📊 Animated diagram · Lesson 1.4">
+            <td><button type="button" class="time-link" data-time="2481.532" data-timecode="0:41:21" title="Seek master video to 0:41:21 (approximate after silence cuts)">0:41:21</button>–0:41:30</td>
+            <td class="asset-label">📊 Animated diagram · Lesson 1.4</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/lesson-1-4-v1.mp4" target="_blank" rel="noopener" title="Open local source lesson-1-4-v1.mp4 in a new tab (place it in ./sources/ beside the page)">lesson-1-4-v1.mp4</a></span><br><small>OBS 135.1–144.1s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for diagram at 0:41:21" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="obs" data-type="obs" data-feedback-id="00:46:58-2026-12-23 18-39-34.mp4" data-example-id="obs-2818.690" data-segment-id="00:46:58-2026-12-23 18-39-34.mp4" data-master-start="0:46:58" data-master-end="0:54:45" data-master-start-seconds="2818.69" data-time-text="0:46:58–0:54:45" data-source-files="2026-12-23 18-39-34.mp4" data-label="🖥️ OBS screen and audio">
+            <td><button type="button" class="time-link" data-time="2818.69" data-timecode="0:46:58" title="Seek master video to 0:46:58 (approximate after silence cuts)">0:46:58</button>–0:54:45</td>
+            <td class="asset-label">🖥️ OBS screen and audio</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/2026-12-23%2018-39-34.mp4" target="_blank" rel="noopener" title="Open local source 2026-12-23 18-39-34.mp4 in a new tab (place it in ./sources/ beside the page)">2026-12-23 18-39-34.mp4</a></span></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for obs at 0:46:58" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="diagram" data-type="diagram" data-feedback-id="00:54:11-lesson-2-1-v1.mp4" data-example-id="diagram-3251.023" data-segment-id="00:54:11-lesson-2-1-v1.mp4" data-master-start="0:54:11" data-master-end="0:54:20" data-master-start-seconds="3251.023" data-time-text="0:54:11–0:54:20" data-source-files="lesson-2-1-v1.mp4" data-label="📊 Animated diagram · Lesson 2.1">
+            <td><button type="button" class="time-link" data-time="3251.023" data-timecode="0:54:11" title="Seek master video to 0:54:11 (approximate after silence cuts)">0:54:11</button>–0:54:20</td>
+            <td class="asset-label">📊 Animated diagram · Lesson 2.1</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/lesson-2-1-v1.mp4" target="_blank" rel="noopener" title="Open local source lesson-2-1-v1.mp4 in a new tab (place it in ./sources/ beside the page)">lesson-2-1-v1.mp4</a></span><br><small>OBS 449.0–458.0s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for diagram at 0:54:11" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="sony" data-type="sony_zv1" data-feedback-id="00:54:38-camera-0.mp4" data-example-id="sony-3278.823" data-segment-id="00:54:38-camera-0.mp4" data-master-start="0:54:38" data-master-end="0:54:41" data-master-start-seconds="3278.823" data-time-text="0:54:38–0:54:41" data-source-files="camera-0.mp4, C1202.MP4" data-label="📷 Sony ZV-1 · bottom right · Lesson 2.1">
+            <td><button type="button" class="time-link" data-time="3278.823" data-timecode="0:54:38" title="Seek master video to 0:54:38 (approximate after silence cuts)">0:54:38</button>–0:54:41</td>
+            <td class="asset-label">📷 Sony ZV-1 · bottom right · Lesson 2.1</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/camera-0.mp4" target="_blank" rel="noopener" title="Open local source camera-0.mp4 in a new tab (place it in ./sources/ beside the page)">camera-0.mp4</a> · <a href="./sources/C1202.MP4" target="_blank" rel="noopener" title="Open local source C1202.MP4 in a new tab (place it in ./sources/ beside the page)">C1202.MP4</a></span><br><small>OBS 476.8–479.3s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for sony at 0:54:38" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="obs" data-type="obs" data-feedback-id="00:54:45-2026-12-23 18-47-37.mp4" data-example-id="obs-3285.752" data-segment-id="00:54:45-2026-12-23 18-47-37.mp4" data-master-start="0:54:45" data-master-end="1:01:57" data-master-start-seconds="3285.752" data-time-text="0:54:45–1:01:57" data-source-files="2026-12-23 18-47-37.mp4" data-label="🖥️ OBS screen and audio">
+            <td><button type="button" class="time-link" data-time="3285.752" data-timecode="0:54:45" title="Seek master video to 0:54:45 (approximate after silence cuts)">0:54:45</button>–1:01:57</td>
+            <td class="asset-label">🖥️ OBS screen and audio</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/2026-12-23%2018-47-37.mp4" target="_blank" rel="noopener" title="Open local source 2026-12-23 18-47-37.mp4 in a new tab (place it in ./sources/ beside the page)">2026-12-23 18-47-37.mp4</a></span></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for obs at 0:54:45" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="diagram" data-type="diagram" data-feedback-id="00:55:12-lesson-2-1-v1.mp4" data-example-id="diagram-3312.552" data-segment-id="00:55:12-lesson-2-1-v1.mp4" data-master-start="0:55:12" data-master-end="0:55:21" data-master-start-seconds="3312.552" data-time-text="0:55:12–0:55:21" data-source-files="lesson-2-1-v1.mp4" data-label="📊 Animated diagram · Lesson 2.1">
+            <td><button type="button" class="time-link" data-time="3312.552" data-timecode="0:55:12" title="Seek master video to 0:55:12 (approximate after silence cuts)">0:55:12</button>–0:55:21</td>
+            <td class="asset-label">📊 Animated diagram · Lesson 2.1</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/lesson-2-1-v1.mp4" target="_blank" rel="noopener" title="Open local source lesson-2-1-v1.mp4 in a new tab (place it in ./sources/ beside the page)">lesson-2-1-v1.mp4</a></span><br><small>OBS 26.8–35.8s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for diagram at 0:55:12" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="sony" data-type="sony_zv1" data-feedback-id="00:55:24-camera-1.mp4" data-example-id="sony-3324.752" data-segment-id="00:55:24-camera-1.mp4" data-master-start="0:55:24" data-master-end="0:55:28" data-master-start-seconds="3324.752" data-time-text="0:55:24–0:55:28" data-source-files="camera-1.mp4, C1202.MP4" data-label="📷 Sony ZV-1 · bottom right · Lesson 2.1">
+            <td><button type="button" class="time-link" data-time="3324.752" data-timecode="0:55:24" title="Seek master video to 0:55:24 (approximate after silence cuts)">0:55:24</button>–0:55:28</td>
+            <td class="asset-label">📷 Sony ZV-1 · bottom right · Lesson 2.1</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/camera-1.mp4" target="_blank" rel="noopener" title="Open local source camera-1.mp4 in a new tab (place it in ./sources/ beside the page)">camera-1.mp4</a> · <a href="./sources/C1202.MP4" target="_blank" rel="noopener" title="Open local source C1202.MP4 in a new tab (place it in ./sources/ beside the page)">C1202.MP4</a></span><br><small>OBS 39.0–43.0s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for sony at 0:55:24" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="diagram" data-type="diagram" data-feedback-id="00:57:42-lesson-2-2-v1.mp4" data-example-id="diagram-3462.652" data-segment-id="00:57:42-lesson-2-2-v1.mp4" data-master-start="0:57:42" data-master-end="0:57:51" data-master-start-seconds="3462.652" data-time-text="0:57:42–0:57:51" data-source-files="lesson-2-2-v1.mp4" data-label="📊 Animated diagram · Lesson 2.2">
+            <td><button type="button" class="time-link" data-time="3462.652" data-timecode="0:57:42" title="Seek master video to 0:57:42 (approximate after silence cuts)">0:57:42</button>–0:57:51</td>
+            <td class="asset-label">📊 Animated diagram · Lesson 2.2</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/lesson-2-2-v1.mp4" target="_blank" rel="noopener" title="Open local source lesson-2-2-v1.mp4 in a new tab (place it in ./sources/ beside the page)">lesson-2-2-v1.mp4</a></span><br><small>OBS 176.9–185.9s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for diagram at 0:57:42" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="diagram" data-type="diagram" data-feedback-id="00:57:54-lesson-2-2-v1.mp4" data-example-id="diagram-3474.952" data-segment-id="00:57:54-lesson-2-2-v1.mp4" data-master-start="0:57:54" data-master-end="0:58:03" data-master-start-seconds="3474.952" data-time-text="0:57:54–0:58:03" data-source-files="lesson-2-2-v1.mp4" data-label="📊 Animated diagram · Lesson 2.2">
+            <td><button type="button" class="time-link" data-time="3474.952" data-timecode="0:57:54" title="Seek master video to 0:57:54 (approximate after silence cuts)">0:57:54</button>–0:58:03</td>
+            <td class="asset-label">📊 Animated diagram · Lesson 2.2</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/lesson-2-2-v1.mp4" target="_blank" rel="noopener" title="Open local source lesson-2-2-v1.mp4 in a new tab (place it in ./sources/ beside the page)">lesson-2-2-v1.mp4</a></span><br><small>OBS 189.2–198.2s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for diagram at 0:57:54" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="diagram" data-type="diagram" data-feedback-id="00:58:21-lesson-2-3-v1.mp4" data-example-id="diagram-3501.352" data-segment-id="00:58:21-lesson-2-3-v1.mp4" data-master-start="0:58:21" data-master-end="0:58:30" data-master-start-seconds="3501.352" data-time-text="0:58:21–0:58:30" data-source-files="lesson-2-3-v1.mp4" data-label="📊 Animated diagram · Lesson 2.3">
+            <td><button type="button" class="time-link" data-time="3501.352" data-timecode="0:58:21" title="Seek master video to 0:58:21 (approximate after silence cuts)">0:58:21</button>–0:58:30</td>
+            <td class="asset-label">📊 Animated diagram · Lesson 2.3</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/lesson-2-3-v1.mp4" target="_blank" rel="noopener" title="Open local source lesson-2-3-v1.mp4 in a new tab (place it in ./sources/ beside the page)">lesson-2-3-v1.mp4</a></span><br><small>OBS 215.6–224.6s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for diagram at 0:58:21" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="sony" data-type="sony_zv1" data-feedback-id="00:59:00-camera-0.mp4" data-example-id="sony-3540.752" data-segment-id="00:59:00-camera-0.mp4" data-master-start="0:59:00" data-master-end="0:59:04" data-master-start-seconds="3540.752" data-time-text="0:59:00–0:59:04" data-source-files="camera-0.mp4, C1202.MP4" data-label="📷 Sony ZV-1 · bottom right · Lesson 2.3">
+            <td><button type="button" class="time-link" data-time="3540.752" data-timecode="0:59:00" title="Seek master video to 0:59:00 (approximate after silence cuts)">0:59:00</button>–0:59:04</td>
+            <td class="asset-label">📷 Sony ZV-1 · bottom right · Lesson 2.3</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/camera-0.mp4" target="_blank" rel="noopener" title="Open local source camera-0.mp4 in a new tab (place it in ./sources/ beside the page)">camera-0.mp4</a> · <a href="./sources/C1202.MP4" target="_blank" rel="noopener" title="Open local source C1202.MP4 in a new tab (place it in ./sources/ beside the page)">C1202.MP4</a></span><br><small>OBS 255.0–259.0s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for sony at 0:59:00" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="sony" data-type="sony_zv1" data-feedback-id="01:00:52-camera-1.mp4" data-example-id="sony-3652.052" data-segment-id="01:00:52-camera-1.mp4" data-master-start="1:00:52" data-master-end="1:00:56" data-master-start-seconds="3652.052" data-time-text="1:00:52–1:00:56" data-source-files="camera-1.mp4, C1202.MP4" data-label="📷 Sony ZV-1 · bottom right · Lesson 2.3">
+            <td><button type="button" class="time-link" data-time="3652.052" data-timecode="1:00:52" title="Seek master video to 1:00:52 (approximate after silence cuts)">1:00:52</button>–1:00:56</td>
+            <td class="asset-label">📷 Sony ZV-1 · bottom right · Lesson 2.3</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/camera-1.mp4" target="_blank" rel="noopener" title="Open local source camera-1.mp4 in a new tab (place it in ./sources/ beside the page)">camera-1.mp4</a> · <a href="./sources/C1202.MP4" target="_blank" rel="noopener" title="Open local source C1202.MP4 in a new tab (place it in ./sources/ beside the page)">C1202.MP4</a></span><br><small>OBS 378.8–383.0s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for sony at 1:00:52" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="obs" data-type="obs" data-feedback-id="01:01:57-2026-12-23 19-02-08.mp4" data-example-id="obs-3717.393" data-segment-id="01:01:57-2026-12-23 19-02-08.mp4" data-master-start="1:01:57" data-master-end="1:09:59" data-master-start-seconds="3717.393" data-time-text="1:01:57–1:09:59" data-source-files="2026-12-23 19-02-08.mp4" data-label="🖥️ OBS screen and audio">
+            <td><button type="button" class="time-link" data-time="3717.393" data-timecode="1:01:57" title="Seek master video to 1:01:57 (approximate after silence cuts)">1:01:57</button>–1:09:59</td>
+            <td class="asset-label">🖥️ OBS screen and audio</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/2026-12-23%2019-02-08.mp4" target="_blank" rel="noopener" title="Open local source 2026-12-23 19-02-08.mp4 in a new tab (place it in ./sources/ beside the page)">2026-12-23 19-02-08.mp4</a></span></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for obs at 1:01:57" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="diagram" data-type="diagram" data-feedback-id="01:02:45-lesson-2-2-v1.mp4" data-example-id="diagram-3765.493" data-segment-id="01:02:45-lesson-2-2-v1.mp4" data-master-start="1:02:45" data-master-end="1:02:50" data-master-start-seconds="3765.493" data-time-text="1:02:45–1:02:50" data-source-files="lesson-2-2-v1.mp4" data-label="📊 Animated diagram · Lesson 2.2">
+            <td><button type="button" class="time-link" data-time="3765.493" data-timecode="1:02:45" title="Seek master video to 1:02:45 (approximate after silence cuts)">1:02:45</button>–1:02:50</td>
+            <td class="asset-label">📊 Animated diagram · Lesson 2.2</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/lesson-2-2-v1.mp4" target="_blank" rel="noopener" title="Open local source lesson-2-2-v1.mp4 in a new tab (place it in ./sources/ beside the page)">lesson-2-2-v1.mp4</a></span><br><small>OBS 48.1–53.3s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for diagram at 1:02:45" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="sony" data-type="sony_zv1" data-feedback-id="01:03:16-camera-0.mp4" data-example-id="sony-3796.693" data-segment-id="01:03:16-camera-0.mp4" data-master-start="1:03:16" data-master-end="1:03:20" data-master-start-seconds="3796.693" data-time-text="1:03:16–1:03:20" data-source-files="camera-0.mp4, C1204.MP4" data-label="📷 Sony ZV-1 · bottom right · Lesson 2.2">
+            <td><button type="button" class="time-link" data-time="3796.693" data-timecode="1:03:16" title="Seek master video to 1:03:16 (approximate after silence cuts)">1:03:16</button>–1:03:20</td>
+            <td class="asset-label">📷 Sony ZV-1 · bottom right · Lesson 2.2</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/camera-0.mp4" target="_blank" rel="noopener" title="Open local source camera-0.mp4 in a new tab (place it in ./sources/ beside the page)">camera-0.mp4</a> · <a href="./sources/C1204.MP4" target="_blank" rel="noopener" title="Open local source C1204.MP4 in a new tab (place it in ./sources/ beside the page)">C1204.MP4</a></span><br><small>OBS 79.3–83.3s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for sony at 1:03:16" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="sony" data-type="sony_zv1" data-feedback-id="01:03:58-camera-1.mp4" data-example-id="sony-3838.193" data-segment-id="01:03:58-camera-1.mp4" data-master-start="1:03:58" data-master-end="1:04:01" data-master-start-seconds="3838.193" data-time-text="1:03:58–1:04:01" data-source-files="camera-1.mp4, C1204.MP4" data-label="📷 Sony ZV-1 · bottom right · Lesson 2.2">
+            <td><button type="button" class="time-link" data-time="3838.193" data-timecode="1:03:58" title="Seek master video to 1:03:58 (approximate after silence cuts)">1:03:58</button>–1:04:01</td>
+            <td class="asset-label">📷 Sony ZV-1 · bottom right · Lesson 2.2</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/camera-1.mp4" target="_blank" rel="noopener" title="Open local source camera-1.mp4 in a new tab (place it in ./sources/ beside the page)">camera-1.mp4</a> · <a href="./sources/C1204.MP4" target="_blank" rel="noopener" title="Open local source C1204.MP4 in a new tab (place it in ./sources/ beside the page)">C1204.MP4</a></span><br><small>OBS 120.8–123.8s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for sony at 1:03:58" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="obs" data-type="obs" data-feedback-id="01:09:59-2026-12-23 19-10-11.mp4" data-example-id="obs-4199.197" data-segment-id="01:09:59-2026-12-23 19-10-11.mp4" data-master-start="1:09:59" data-master-end="1:18:02" data-master-start-seconds="4199.197" data-time-text="1:09:59–1:18:02" data-source-files="2026-12-23 19-10-11.mp4" data-label="🖥️ OBS screen and audio">
+            <td><button type="button" class="time-link" data-time="4199.197" data-timecode="1:09:59" title="Seek master video to 1:09:59 (approximate after silence cuts)">1:09:59</button>–1:18:02</td>
+            <td class="asset-label">🖥️ OBS screen and audio</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/2026-12-23%2019-10-11.mp4" target="_blank" rel="noopener" title="Open local source 2026-12-23 19-10-11.mp4 in a new tab (place it in ./sources/ beside the page)">2026-12-23 19-10-11.mp4</a></span></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for obs at 1:09:59" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="obs" data-type="obs" data-feedback-id="01:18:02-2026-12-23 19-18-14.mp4" data-example-id="obs-4682.119" data-segment-id="01:18:02-2026-12-23 19-18-14.mp4" data-master-start="1:18:02" data-master-end="1:25:50" data-master-start-seconds="4682.119" data-time-text="1:18:02–1:25:50" data-source-files="2026-12-23 19-18-14.mp4" data-label="🖥️ OBS screen and audio">
+            <td><button type="button" class="time-link" data-time="4682.119" data-timecode="1:18:02" title="Seek master video to 1:18:02 (approximate after silence cuts)">1:18:02</button>–1:25:50</td>
+            <td class="asset-label">🖥️ OBS screen and audio</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/2026-12-23%2019-18-14.mp4" target="_blank" rel="noopener" title="Open local source 2026-12-23 19-18-14.mp4 in a new tab (place it in ./sources/ beside the page)">2026-12-23 19-18-14.mp4</a></span></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for obs at 1:18:02" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="obs" data-type="obs" data-feedback-id="01:25:50-2026-12-23 19-26-14.mp4" data-example-id="obs-5150.440" data-segment-id="01:25:50-2026-12-23 19-26-14.mp4" data-master-start="1:25:50" data-master-end="1:33:46" data-master-start-seconds="5150.44" data-time-text="1:25:50–1:33:46" data-source-files="2026-12-23 19-26-14.mp4" data-label="🖥️ OBS screen and audio">
+            <td><button type="button" class="time-link" data-time="5150.44" data-timecode="1:25:50" title="Seek master video to 1:25:50 (approximate after silence cuts)">1:25:50</button>–1:33:46</td>
+            <td class="asset-label">🖥️ OBS screen and audio</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/2026-12-23%2019-26-14.mp4" target="_blank" rel="noopener" title="Open local source 2026-12-23 19-26-14.mp4 in a new tab (place it in ./sources/ beside the page)">2026-12-23 19-26-14.mp4</a></span></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for obs at 1:25:50" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="obs" data-type="obs" data-feedback-id="01:33:46-2026-12-23 19-34-15.mp4" data-example-id="obs-5626.797" data-segment-id="01:33:46-2026-12-23 19-34-15.mp4" data-master-start="1:33:46" data-master-end="1:41:18" data-master-start-seconds="5626.797" data-time-text="1:33:46–1:41:18" data-source-files="2026-12-23 19-34-15.mp4" data-label="🖥️ OBS screen and audio">
+            <td><button type="button" class="time-link" data-time="5626.797" data-timecode="1:33:46" title="Seek master video to 1:33:46 (approximate after silence cuts)">1:33:46</button>–1:41:18</td>
+            <td class="asset-label">🖥️ OBS screen and audio</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/2026-12-23%2019-34-15.mp4" target="_blank" rel="noopener" title="Open local source 2026-12-23 19-34-15.mp4 in a new tab (place it in ./sources/ beside the page)">2026-12-23 19-34-15.mp4</a></span></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for obs at 1:33:46" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="obs" data-type="obs" data-feedback-id="01:41:18-2026-12-23 19-42-16.mp4" data-example-id="obs-6078.967" data-segment-id="01:41:18-2026-12-23 19-42-16.mp4" data-master-start="1:41:18" data-master-end="1:48:22" data-master-start-seconds="6078.967" data-time-text="1:41:18–1:48:22" data-source-files="2026-12-23 19-42-16.mp4" data-label="🖥️ OBS screen and audio">
+            <td><button type="button" class="time-link" data-time="6078.967" data-timecode="1:41:18" title="Seek master video to 1:41:18 (approximate after silence cuts)">1:41:18</button>–1:48:22</td>
+            <td class="asset-label">🖥️ OBS screen and audio</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/2026-12-23%2019-42-16.mp4" target="_blank" rel="noopener" title="Open local source 2026-12-23 19-42-16.mp4 in a new tab (place it in ./sources/ beside the page)">2026-12-23 19-42-16.mp4</a></span></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for obs at 1:41:18" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="obs" data-type="obs" data-feedback-id="01:48:22-2026-12-23 19-50-18.mp4" data-example-id="obs-6502.743" data-segment-id="01:48:22-2026-12-23 19-50-18.mp4" data-master-start="1:48:22" data-master-end="1:55:58" data-master-start-seconds="6502.743" data-time-text="1:48:22–1:55:58" data-source-files="2026-12-23 19-50-18.mp4" data-label="🖥️ OBS screen and audio">
+            <td><button type="button" class="time-link" data-time="6502.743" data-timecode="1:48:22" title="Seek master video to 1:48:22 (approximate after silence cuts)">1:48:22</button>–1:55:58</td>
+            <td class="asset-label">🖥️ OBS screen and audio</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/2026-12-23%2019-50-18.mp4" target="_blank" rel="noopener" title="Open local source 2026-12-23 19-50-18.mp4 in a new tab (place it in ./sources/ beside the page)">2026-12-23 19-50-18.mp4</a></span></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for obs at 1:48:22" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="diagram" data-type="diagram" data-feedback-id="01:55:41-lesson-3-3-v1.mp4" data-example-id="diagram-6941.410" data-segment-id="01:55:41-lesson-3-3-v1.mp4" data-master-start="1:55:41" data-master-end="1:55:50" data-master-start-seconds="6941.41" data-time-text="1:55:41–1:55:50" data-source-files="lesson-3-3-v1.mp4" data-label="📊 Animated diagram · Lesson 3.3">
+            <td><button type="button" class="time-link" data-time="6941.41" data-timecode="1:55:41" title="Seek master video to 1:55:41 (approximate after silence cuts)">1:55:41</button>–1:55:50</td>
+            <td class="asset-label">📊 Animated diagram · Lesson 3.3</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/lesson-3-3-v1.mp4" target="_blank" rel="noopener" title="Open local source lesson-3-3-v1.mp4 in a new tab (place it in ./sources/ beside the page)">lesson-3-3-v1.mp4</a></span><br><small>OBS 463.7–472.7s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for diagram at 1:55:41" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="obs" data-type="obs" data-feedback-id="01:55:58-2026-12-23 19-58-18.mp4" data-example-id="obs-6958.066" data-segment-id="01:55:58-2026-12-23 19-58-18.mp4" data-master-start="1:55:58" data-master-end="2:04:00" data-master-start-seconds="6958.066" data-time-text="1:55:58–2:04:00" data-source-files="2026-12-23 19-58-18.mp4" data-label="🖥️ OBS screen and audio">
+            <td><button type="button" class="time-link" data-time="6958.066" data-timecode="1:55:58" title="Seek master video to 1:55:58 (approximate after silence cuts)">1:55:58</button>–2:04:00</td>
+            <td class="asset-label">🖥️ OBS screen and audio</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/2026-12-23%2019-58-18.mp4" target="_blank" rel="noopener" title="Open local source 2026-12-23 19-58-18.mp4 in a new tab (place it in ./sources/ beside the page)">2026-12-23 19-58-18.mp4</a></span></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for obs at 1:55:58" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="diagram" data-type="diagram" data-feedback-id="01:55:59-lesson-3-3-v1.mp4" data-example-id="diagram-6959.766" data-segment-id="01:55:59-lesson-3-3-v1.mp4" data-master-start="1:55:59" data-master-end="1:56:08" data-master-start-seconds="6959.766" data-time-text="1:55:59–1:56:08" data-source-files="lesson-3-3-v1.mp4" data-label="📊 Animated diagram · Lesson 3.3">
+            <td><button type="button" class="time-link" data-time="6959.766" data-timecode="1:55:59" title="Seek master video to 1:55:59 (approximate after silence cuts)">1:55:59</button>–1:56:08</td>
+            <td class="asset-label">📊 Animated diagram · Lesson 3.3</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/lesson-3-3-v1.mp4" target="_blank" rel="noopener" title="Open local source lesson-3-3-v1.mp4 in a new tab (place it in ./sources/ beside the page)">lesson-3-3-v1.mp4</a></span><br><small>OBS 1.7–10.7s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for diagram at 1:55:59" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="sony" data-type="sony_zv1" data-feedback-id="01:56:50-camera-0.mp4" data-example-id="sony-7010.566" data-segment-id="01:56:50-camera-0.mp4" data-master-start="1:56:50" data-master-end="1:56:53" data-master-start-seconds="7010.566" data-time-text="1:56:50–1:56:53" data-source-files="camera-0.mp4, C1204.MP4" data-label="📷 Sony ZV-1 · bottom right · Lesson 3.3">
+            <td><button type="button" class="time-link" data-time="7010.566" data-timecode="1:56:50" title="Seek master video to 1:56:50 (approximate after silence cuts)">1:56:50</button>–1:56:53</td>
+            <td class="asset-label">📷 Sony ZV-1 · bottom right · Lesson 3.3</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/camera-0.mp4" target="_blank" rel="noopener" title="Open local source camera-0.mp4 in a new tab (place it in ./sources/ beside the page)">camera-0.mp4</a> · <a href="./sources/C1204.MP4" target="_blank" rel="noopener" title="Open local source C1204.MP4 in a new tab (place it in ./sources/ beside the page)">C1204.MP4</a></span><br><small>OBS 52.5–55.1s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for sony at 1:56:50" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="obs" data-type="obs" data-feedback-id="02:04:00-2026-12-23 20-06-21.mp4" data-example-id="obs-7440.782" data-segment-id="02:04:00-2026-12-23 20-06-21.mp4" data-master-start="2:04:00" data-master-end="2:06:09" data-master-start-seconds="7440.782" data-time-text="2:04:00–2:06:09" data-source-files="2026-12-23 20-06-21.mp4" data-label="🖥️ OBS screen and audio">
+            <td><button type="button" class="time-link" data-time="7440.782" data-timecode="2:04:00" title="Seek master video to 2:04:00 (approximate after silence cuts)">2:04:00</button>–2:06:09</td>
+            <td class="asset-label">🖥️ OBS screen and audio</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/2026-12-23%2020-06-21.mp4" target="_blank" rel="noopener" title="Open local source 2026-12-23 20-06-21.mp4 in a new tab (place it in ./sources/ beside the page)">2026-12-23 20-06-21.mp4</a></span></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for obs at 2:04:00" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="obs" data-type="obs" data-feedback-id="02:06:09-2026-12-23 20-14-34.mp4" data-example-id="obs-7569.182" data-segment-id="02:06:09-2026-12-23 20-14-34.mp4" data-master-start="2:06:09" data-master-end="2:13:33" data-master-start-seconds="7569.182" data-time-text="2:06:09–2:13:33" data-source-files="2026-12-23 20-14-34.mp4" data-label="🖥️ OBS screen and audio">
+            <td><button type="button" class="time-link" data-time="7569.182" data-timecode="2:06:09" title="Seek master video to 2:06:09 (approximate after silence cuts)">2:06:09</button>–2:13:33</td>
+            <td class="asset-label">🖥️ OBS screen and audio</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/2026-12-23%2020-14-34.mp4" target="_blank" rel="noopener" title="Open local source 2026-12-23 20-14-34.mp4 in a new tab (place it in ./sources/ beside the page)">2026-12-23 20-14-34.mp4</a></span></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for obs at 2:06:09" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="obs" data-type="obs" data-feedback-id="02:13:33-2026-12-23 20-22-37.mp4" data-example-id="obs-8013.166" data-segment-id="02:13:33-2026-12-23 20-22-37.mp4" data-master-start="2:13:33" data-master-end="2:21:19" data-master-start-seconds="8013.166" data-time-text="2:13:33–2:21:19" data-source-files="2026-12-23 20-22-37.mp4" data-label="🖥️ OBS screen and audio">
+            <td><button type="button" class="time-link" data-time="8013.166" data-timecode="2:13:33" title="Seek master video to 2:13:33 (approximate after silence cuts)">2:13:33</button>–2:21:19</td>
+            <td class="asset-label">🖥️ OBS screen and audio</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/2026-12-23%2020-22-37.mp4" target="_blank" rel="noopener" title="Open local source 2026-12-23 20-22-37.mp4 in a new tab (place it in ./sources/ beside the page)">2026-12-23 20-22-37.mp4</a></span></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for obs at 2:13:33" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="obs" data-type="obs" data-feedback-id="02:21:19-2026-12-23 20-30-39.mp4" data-example-id="obs-8479.221" data-segment-id="02:21:19-2026-12-23 20-30-39.mp4" data-master-start="2:21:19" data-master-end="2:29:12" data-master-start-seconds="8479.221" data-time-text="2:21:19–2:29:12" data-source-files="2026-12-23 20-30-39.mp4" data-label="🖥️ OBS screen and audio">
+            <td><button type="button" class="time-link" data-time="8479.221" data-timecode="2:21:19" title="Seek master video to 2:21:19 (approximate after silence cuts)">2:21:19</button>–2:29:12</td>
+            <td class="asset-label">🖥️ OBS screen and audio</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/2026-12-23%2020-30-39.mp4" target="_blank" rel="noopener" title="Open local source 2026-12-23 20-30-39.mp4 in a new tab (place it in ./sources/ beside the page)">2026-12-23 20-30-39.mp4</a></span></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for obs at 2:21:19" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="obs" data-type="obs" data-feedback-id="02:29:12-2026-12-23 20-38-41.mp4" data-example-id="obs-8952.698" data-segment-id="02:29:12-2026-12-23 20-38-41.mp4" data-master-start="2:29:12" data-master-end="2:36:00" data-master-start-seconds="8952.698" data-time-text="2:29:12–2:36:00" data-source-files="2026-12-23 20-38-41.mp4" data-label="🖥️ OBS screen and audio">
+            <td><button type="button" class="time-link" data-time="8952.698" data-timecode="2:29:12" title="Seek master video to 2:29:12 (approximate after silence cuts)">2:29:12</button>–2:36:00</td>
+            <td class="asset-label">🖥️ OBS screen and audio</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/2026-12-23%2020-38-41.mp4" target="_blank" rel="noopener" title="Open local source 2026-12-23 20-38-41.mp4 in a new tab (place it in ./sources/ beside the page)">2026-12-23 20-38-41.mp4</a></span></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for obs at 2:29:12" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="obs" data-type="obs" data-feedback-id="02:36:00-2026-12-23 20-46-43.mp4" data-example-id="obs-9360.761" data-segment-id="02:36:00-2026-12-23 20-46-43.mp4" data-master-start="2:36:00" data-master-end="2:44:04" data-master-start-seconds="9360.761" data-time-text="2:36:00–2:44:04" data-source-files="2026-12-23 20-46-43.mp4" data-label="🖥️ OBS screen and audio">
+            <td><button type="button" class="time-link" data-time="9360.761" data-timecode="2:36:00" title="Seek master video to 2:36:00 (approximate after silence cuts)">2:36:00</button>–2:44:04</td>
+            <td class="asset-label">🖥️ OBS screen and audio</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/2026-12-23%2020-46-43.mp4" target="_blank" rel="noopener" title="Open local source 2026-12-23 20-46-43.mp4 in a new tab (place it in ./sources/ beside the page)">2026-12-23 20-46-43.mp4</a></span></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for obs at 2:36:00" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="diagram" data-type="diagram" data-feedback-id="02:38:20-lesson-3-1-v1.mp4" data-example-id="diagram-9500.461" data-segment-id="02:38:20-lesson-3-1-v1.mp4" data-master-start="2:38:20" data-master-end="2:38:29" data-master-start-seconds="9500.461" data-time-text="2:38:20–2:38:29" data-source-files="lesson-3-1-v1.mp4" data-label="📊 Animated diagram · Lesson 3.1">
+            <td><button type="button" class="time-link" data-time="9500.461" data-timecode="2:38:20" title="Seek master video to 2:38:20 (approximate after silence cuts)">2:38:20</button>–2:38:29</td>
+            <td class="asset-label">📊 Animated diagram · Lesson 3.1</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/lesson-3-1-v1.mp4" target="_blank" rel="noopener" title="Open local source lesson-3-1-v1.mp4 in a new tab (place it in ./sources/ beside the page)">lesson-3-1-v1.mp4</a></span><br><small>OBS 139.7–148.7s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for diagram at 2:38:20" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="diagram" data-type="diagram" data-feedback-id="02:38:32-lesson-3-1-v1.mp4" data-example-id="diagram-9512.461" data-segment-id="02:38:32-lesson-3-1-v1.mp4" data-master-start="2:38:32" data-master-end="2:38:41" data-master-start-seconds="9512.461" data-time-text="2:38:32–2:38:41" data-source-files="lesson-3-1-v1.mp4" data-label="📊 Animated diagram · Lesson 3.1">
+            <td><button type="button" class="time-link" data-time="9512.461" data-timecode="2:38:32" title="Seek master video to 2:38:32 (approximate after silence cuts)">2:38:32</button>–2:38:41</td>
+            <td class="asset-label">📊 Animated diagram · Lesson 3.1</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/lesson-3-1-v1.mp4" target="_blank" rel="noopener" title="Open local source lesson-3-1-v1.mp4 in a new tab (place it in ./sources/ beside the page)">lesson-3-1-v1.mp4</a></span><br><small>OBS 151.7–160.7s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for diagram at 2:38:32" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="diagram" data-type="diagram" data-feedback-id="02:40:56-lesson-3-1-v1.mp4" data-example-id="diagram-9656.461" data-segment-id="02:40:56-lesson-3-1-v1.mp4" data-master-start="2:40:56" data-master-end="2:41:05" data-master-start-seconds="9656.461" data-time-text="2:40:56–2:41:05" data-source-files="lesson-3-1-v1.mp4" data-label="📊 Animated diagram · Lesson 3.1">
+            <td><button type="button" class="time-link" data-time="9656.461" data-timecode="2:40:56" title="Seek master video to 2:40:56 (approximate after silence cuts)">2:40:56</button>–2:41:05</td>
+            <td class="asset-label">📊 Animated diagram · Lesson 3.1</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/lesson-3-1-v1.mp4" target="_blank" rel="noopener" title="Open local source lesson-3-1-v1.mp4 in a new tab (place it in ./sources/ beside the page)">lesson-3-1-v1.mp4</a></span><br><small>OBS 295.7–304.7s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for diagram at 2:40:56" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="sony" data-type="sony_zv1" data-feedback-id="02:41:40-camera-0.mp4" data-example-id="sony-9700.661" data-segment-id="02:41:40-camera-0.mp4" data-master-start="2:41:40" data-master-end="2:41:45" data-master-start-seconds="9700.661" data-time-text="2:41:40–2:41:45" data-source-files="camera-0.mp4, Sony ZV-1 C1205.MP4" data-label="📷 Sony ZV-1 · bottom right · Lesson 3.1">
+            <td><button type="button" class="time-link" data-time="9700.661" data-timecode="2:41:40" title="Seek master video to 2:41:40 (approximate after silence cuts)">2:41:40</button>–2:41:45</td>
+            <td class="asset-label">📷 Sony ZV-1 · bottom right · Lesson 3.1</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/camera-0.mp4" target="_blank" rel="noopener" title="Open local source camera-0.mp4 in a new tab (place it in ./sources/ beside the page)">camera-0.mp4</a> · <a href="./sources/Sony%20ZV-1%20C1205.MP4" target="_blank" rel="noopener" title="Open local source Sony ZV-1 C1205.MP4 in a new tab (place it in ./sources/ beside the page)">Sony ZV-1 C1205.MP4</a></span><br><small>OBS 339.9–344.4s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for sony at 2:41:40" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="obs" data-type="obs" data-feedback-id="02:44:04-2026-12-23 20-54-46.mp4" data-example-id="obs-9844.093" data-segment-id="02:44:04-2026-12-23 20-54-46.mp4" data-master-start="2:44:04" data-master-end="2:51:23" data-master-start-seconds="9844.093" data-time-text="2:44:04–2:51:23" data-source-files="2026-12-23 20-54-46.mp4" data-label="🖥️ OBS screen and audio">
+            <td><button type="button" class="time-link" data-time="9844.093" data-timecode="2:44:04" title="Seek master video to 2:44:04 (approximate after silence cuts)">2:44:04</button>–2:51:23</td>
+            <td class="asset-label">🖥️ OBS screen and audio</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/2026-12-23%2020-54-46.mp4" target="_blank" rel="noopener" title="Open local source 2026-12-23 20-54-46.mp4 in a new tab (place it in ./sources/ beside the page)">2026-12-23 20-54-46.mp4</a></span></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for obs at 2:44:04" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="diagram" data-type="diagram" data-feedback-id="02:44:55-lesson-3-2-v1.mp4" data-example-id="diagram-9895.893" data-segment-id="02:44:55-lesson-3-2-v1.mp4" data-master-start="2:44:55" data-master-end="2:45:04" data-master-start-seconds="9895.893" data-time-text="2:44:55–2:45:04" data-source-files="lesson-3-2-v1.mp4" data-label="📊 Animated diagram · Lesson 3.2">
+            <td><button type="button" class="time-link" data-time="9895.893" data-timecode="2:44:55" title="Seek master video to 2:44:55 (approximate after silence cuts)">2:44:55</button>–2:45:04</td>
+            <td class="asset-label">📊 Animated diagram · Lesson 3.2</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/lesson-3-2-v1.mp4" target="_blank" rel="noopener" title="Open local source lesson-3-2-v1.mp4 in a new tab (place it in ./sources/ beside the page)">lesson-3-2-v1.mp4</a></span><br><small>OBS 51.8–60.8s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for diagram at 2:44:55" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="diagram" data-type="diagram" data-feedback-id="02:45:38-lesson-3-2-v1.mp4" data-example-id="diagram-9938.093" data-segment-id="02:45:38-lesson-3-2-v1.mp4" data-master-start="2:45:38" data-master-end="2:45:47" data-master-start-seconds="9938.093" data-time-text="2:45:38–2:45:47" data-source-files="lesson-3-2-v1.mp4" data-label="📊 Animated diagram · Lesson 3.2">
+            <td><button type="button" class="time-link" data-time="9938.093" data-timecode="2:45:38" title="Seek master video to 2:45:38 (approximate after silence cuts)">2:45:38</button>–2:45:47</td>
+            <td class="asset-label">📊 Animated diagram · Lesson 3.2</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/lesson-3-2-v1.mp4" target="_blank" rel="noopener" title="Open local source lesson-3-2-v1.mp4 in a new tab (place it in ./sources/ beside the page)">lesson-3-2-v1.mp4</a></span><br><small>OBS 94.8–103.8s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for diagram at 2:45:38" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          <tr data-kind="sony" data-type="sony_zv1" data-feedback-id="02:45:56-camera-0.mp4" data-example-id="sony-9956.293" data-segment-id="02:45:56-camera-0.mp4" data-master-start="2:45:56" data-master-end="2:46:00" data-master-start-seconds="9956.293" data-time-text="2:45:56–2:46:00" data-source-files="camera-0.mp4, Sony ZV-1 C1205.MP4" data-label="📷 Sony ZV-1 · bottom right · Lesson 3.2">
+            <td><button type="button" class="time-link" data-time="9956.293" data-timecode="2:45:56" title="Seek master video to 2:45:56 (approximate after silence cuts)">2:45:56</button>–2:46:00</td>
+            <td class="asset-label">📷 Sony ZV-1 · bottom right · Lesson 3.2</td>
+            <td class="source-cell"><span class="source-links"><a href="./sources/camera-0.mp4" target="_blank" rel="noopener" title="Open local source camera-0.mp4 in a new tab (place it in ./sources/ beside the page)">camera-0.mp4</a> · <a href="./sources/Sony%20ZV-1%20C1205.MP4" target="_blank" rel="noopener" title="Open local source Sony ZV-1 C1205.MP4 in a new tab (place it in ./sources/ beside the page)">Sony ZV-1 C1205.MP4</a></span><br><small>OBS 113.0–117.5s</small></td>
+            <td><textarea rows="2" aria-label="Keep or cut feedback for sony at 2:45:56" placeholder="Keep or cut?"></textarea></td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card copy-card">
+      <div class="toolbar" style="margin:0">
+        <button type="button" class="btn primary" id="copy-feedback">📋 Copy feedback as a prompt</button>
+        <span class="stat" id="copy-summary"></span>
+      </div>
+      <p class="stat" style="margin:8px 0 0">Copies only rows with non-empty feedback (even when hidden by the filter), plus the global rules when ticked.</p>
+      <textarea id="prompt-preview" aria-label="Feedback prompt" rows="10" readonly hidden></textarea>
+    </section>
+  </main>
+  <footer>Master asset review · client-side drafts in this browser · source files open in a new tab</footer>
+
+  <script src="/assets/nav.js?v={{APP_VERSION}}"></script>
+  <script>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const table = document.querySelector('table.master-table');
+      const rows = [...table.querySelectorAll('tbody tr')];
+      const filter = $('asset-filter');
+      const status = $('feedback-status');
+      const draftStatus = $('draft-status');
+      const preview = $('prompt-preview');
+      const player = $('master-player');
+      const playerNote = $('player-note');
+      const nowLabel = $('now-label');
+      const timeReadout = $('time-readout');
+      const globalBox = $('global-rules');
+      const includeGlobal = $('include-global');
+      const storagePrefix = 'master-assets:feedback:v1:';
+      const globalKey = 'master-assets:global-rules:v1';
+      const includeKey = 'master-assets:include-global:v1';
+      const MASTER_LENGTH = 10283;
+      let storageOk = true;
+
+      try {
+        const probe = storagePrefix + '__probe__';
+        localStorage.setItem(probe, '1');
+        localStorage.removeItem(probe);
+      } catch {
+        storageOk = false;
+        status.textContent = 'Drafts are available until this page closes. Copy feedback before leaving.';
+      }
+
+      function warnStorage() {
+        storageOk = false;
+        status.textContent = 'Drafts are available until this page closes. Copy feedback before leaving.';
+      }
+
+      function feedbackOf(row) {
+        return row.querySelector('textarea').value.trim();
+      }
+
+      function hasFeedback(row) {
+        const value = feedbackOf(row);
+        return value !== '' && value !== 'Keep or cut?';
+      }
+
+      for (const row of rows) {
+        const box = row.querySelector('textarea');
+        const key = storagePrefix + row.dataset.feedbackId;
+        if (storageOk) {
+          try {
+            const saved = localStorage.getItem(key);
+            if (saved !== null) box.value = saved;
+          } catch { warnStorage(); }
+        }
+        const save = () => {
+          if (storageOk) {
+            try { localStorage.setItem(key, box.value); }
+            catch { warnStorage(); }
+          }
+          updateCounts();
+        };
+        box.addEventListener('input', save);
+        box.addEventListener('change', save);
+      }
+
+      if (storageOk) {
+        try {
+          const savedGlobal = localStorage.getItem(globalKey);
+          if (savedGlobal !== null) globalBox.value = savedGlobal;
+          const savedInclude = localStorage.getItem(includeKey);
+          if (savedInclude !== null) includeGlobal.checked = savedInclude === '1';
+        } catch { warnStorage(); }
+      }
+      globalBox.addEventListener('input', () => {
+        if (!storageOk) return;
+        try { localStorage.setItem(globalKey, globalBox.value); } catch { warnStorage(); }
+      });
+      includeGlobal.addEventListener('change', () => {
+        if (!storageOk) return;
+        try { localStorage.setItem(includeKey, includeGlobal.checked ? '1' : '0'); } catch { warnStorage(); }
+      });
+
+      function applyFilter() {
+        const mode = filter.value;
+        let shown = 0;
+        for (const row of rows) {
+          let show = true;
+          if (mode === 'feedback') show = hasFeedback(row);
+          else if (mode === 'review') show = !hasFeedback(row);
+          else if (mode !== 'all') show = row.dataset.kind === mode;
+          row.hidden = !show;
+          if (show) shown += 1;
+        }
+        $('filter-count').textContent = `Showing ${shown} of ${rows.length} segment${rows.length === 1 ? '' : 's'}`;
+      }
+
+      function updateCounts() {
+        const withFeedback = rows.filter(hasFeedback).length;
+        $('stat-feedback').textContent = String(withFeedback);
+        $('stat-review').textContent = String(rows.length - withFeedback);
+        $('copy-summary').textContent = withFeedback ? `${withFeedback} row${withFeedback === 1 ? '' : 's'} with feedback` : 'No feedback yet';
+        applyFilter();
+      }
+
+      filter.addEventListener('change', applyFilter);
+
+      function fmtTime(seconds) {
+        const total = Math.max(0, Math.round(Number(seconds) || 0));
+        const h = Math.floor(total / 3600);
+        const m = Math.floor((total % 3600) / 60);
+        const s = total % 60;
+        return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function updateReadout() {
+        const duration = Number.isFinite(player.duration) && player.duration > 0 ? player.duration : MASTER_LENGTH;
+        const current = Number.isFinite(player.currentTime) ? player.currentTime : 0;
+        timeReadout.textContent = `${fmtTime(current)} / ${fmtTime(duration)}`;
+      }
+
+      player.addEventListener('loadedmetadata', updateReadout);
+      player.addEventListener('timeupdate', updateReadout);
+      player.addEventListener('seeked', updateReadout);
+      player.addEventListener('error', () => {
+        playerNote.textContent = 'Master file not loaded at ./sources/master.mp4 — use 📂 Load local master to seek exactly.';
+      });
+
+      $('master-file').addEventListener('change', (event) => {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        if (player.dataset.objectUrl) URL.revokeObjectURL(player.dataset.objectUrl);
+        const url = URL.createObjectURL(file);
+        player.dataset.objectUrl = url;
+        player.src = url;
+        player.load();
+        nowLabel.textContent = `Loaded ${file.name}`;
+        playerNote.textContent = `Loaded local master: ${file.name}. Click any master time to seek.`;
+        updateReadout();
+      });
+
+      table.addEventListener('click', (event) => {
+        const button = event.target.closest('button[data-time]');
+        if (!button) return;
+        const seconds = Number(button.dataset.time);
+        const timecode = button.dataset.timecode || button.textContent.trim();
+        const row = button.closest('tr');
+        rows.forEach((r) => r.classList.remove('active-row'));
+        if (row) row.classList.add('active-row');
+        nowLabel.textContent = `Seeking to ${timecode}`;
+        try {
+          player.currentTime = seconds;
+          const duration = Number.isFinite(player.duration) && player.duration > 0 ? player.duration : MASTER_LENGTH;
+          timeReadout.textContent = `${fmtTime(seconds)} / ${fmtTime(duration)}`;
+          player.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (player.error || player.readyState === 0) {
+            playerNote.textContent = 'Master file not loaded yet — use 📂 Load local master to seek exactly.';
+          }
+        } catch {
+          playerNote.textContent = 'Master file not loaded yet — use 📂 Load local master to seek exactly.';
+        }
+      });
+
+      function buildPrompt() {
+        const notes = [];
+        for (const row of rows) {
+          if (!hasFeedback(row)) continue;
+          const time = row.dataset.timeText || row.dataset.masterStart;
+          const label = row.dataset.label || row.querySelector('.asset-label').textContent.trim();
+          const sources = row.dataset.sourceFiles || [...row.querySelectorAll('.source-links a')].map((a) => a.textContent.trim()).join(', ');
+          notes.push(`- ${time} | ${label} | ${sources}\n  Feedback: ${feedbackOf(row)}`);
+        }
+        if (!notes.length) return '';
+        const parts = [
+          'Apply this keep/cut feedback to the master video (2:51:23). Times are master timecodes; insert ranges are approximate after silence cuts. OBS supplies the master audio. Check each range against the video before editing.',
+        ];
+        const globalText = includeGlobal.checked ? globalBox.value.trim() : '';
+        if (globalText) parts.push(`Global style rules:\n${globalText}`);
+        parts.push(`Clip-specific notes:\n${notes.join('\n\n')}`);
+        return parts.join('\n\n') + '\n';
+      }
+
+      $('copy-feedback').addEventListener('click', async () => {
+        const prompt = buildPrompt();
+        const count = rows.filter(hasFeedback).length;
+        if (!prompt) {
+          preview.hidden = true;
+          status.textContent = 'Add feedback to at least one row.';
+          return;
+        }
+        preview.value = prompt;
+        try {
+          await navigator.clipboard.writeText(prompt);
+          preview.hidden = true;
+          status.textContent = `Copied feedback from ${count} row${count === 1 ? '' : 's'}, including rows hidden by the filter.`;
+          const button = $('copy-feedback');
+          const original = button.textContent;
+          button.textContent = '✅ Copied!';
+          setTimeout(() => { button.textContent = original; }, 1800);
+        } catch {
+          preview.hidden = false;
+          preview.focus();
+          preview.select();
+          status.textContent = 'Press Ctrl/Cmd+C to copy the selected prompt.';
+        }
+      });
+
+      updateCounts();
+      updateReadout();
+    })();
+  </script>
+</body>
+</html>

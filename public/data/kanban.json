@@ -705,6 +705,8 @@
       "owner": "erdem",
       "note": "On /sponsors: give your own score, try the tools, move the good ones to ⭐ shortlist, and check every [CONFIRM] before contacting anyone.",
       "prs": []
-    }
+    },
+    {"id":"FDE-MASTER-ASSETS","title":"🎬 Master asset review page (/master-assets) in Video & Review","status":"done","owner":"claude","note":"Client-side master timeline review with master-player seeking, 73-row asset table, filters, prefilled Keep/Cut feedback + global edit directives, localStorage drafts and prompt export.","prs":[]},
+    {"id":"FDE-MASTER-ASSETS-REVIEW","title":"Review the master assets and copy the feedback prompt","status":"todo","owner":"erdem","note":"On /master-assets: load the local master, adjust Keep/Cut notes and copy the prompt for the render pipeline.","prs":[]}
   ]
 }

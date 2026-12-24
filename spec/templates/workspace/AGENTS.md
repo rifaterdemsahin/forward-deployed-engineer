@@ -167,3 +167,7 @@ Before editing anything in `public/video/`, read [`public/video/AGENTS.md`](publ
 ### Page slideshow (§16.26)
 
 Review internal menu pages in /slideshow (public/slideshow.html). Scroll at 24 px/s and hold six seconds at the end. Pause on input or F. Opt-in Chrome speech recognition in Turkish opens the embedded page’s DuetFeedback.composer on “Geri bildirim ver”. Loop after the last page. Plain F or Feedback + mic requests Turkish dictation. The voice command switches to dictation. Append final transcripts to the focused existing note, stop on close, preserve position and require explicit resume. Offer macOS Dictation if unavailable. Only the existing form saves feedback.
+
+### Master asset review (§16.27)
+
+Review a long-form master in `/master-assets` (public/master-assets.html, ▶️ Video & Review): integrated master player, clickable approximate master times, four-column asset table, filters, Keep/Cut drafts in `localStorage` (the client-side exception to server-only producer state), editable global edit directives and **📋 Copy feedback as a prompt**. Source links open `./sources/<filename>` in a new tab; put local clips there. When reusing for a new master, replace the rows and keep the `data-kind` / `data-feedback-id` / `data-time` contract.
